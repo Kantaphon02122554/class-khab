@@ -176,17 +176,33 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.ui2:not([data-view="home"]) :is(#noticeBanner, #holidayBanner, #periodBanner, #offlineBar, #pushBanner, #homeCards, #nowNextGrid, #scheduleBlock, #eventsSection, .ap-strip[data-home]) { display: none !important; }
       html.ui2 #chatPanel { position: static !important; max-height: none !important; width: auto !important; min-height: 60vh; margin: 0 !important; border-radius: 1rem !important; }
       html.ui2 #chatPanel button[onclick="toggleChat(false)"] { display: none; }
-      #navV2 { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); }
-      html.dark #navV2 { background: rgba(11, 18, 32, 0.96); border-top-color: #243152; }
-      #navV2 button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: #94a3b8; position: relative; padding: 0.3rem 0; background: transparent; }
-      #navV2 button.on { color: #0f172a; } html.dark #navV2 button.on { color: #fff; }
-      #navV2 button svg { width: 22px; height: 22px; }
+      #navV2, #navSo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); }
+      html.dark #navV2, html.dark #navSo { background: rgba(11, 18, 32, 0.96); border-top-color: #243152; }
+      /* แถบล่างของโซเชียล (ปันขอ 30 พ.ย.): เข้าโซเชียลแล้วแถบล่างสลับเป็น ฟีด · Reels · ค้นหา · โปรไฟล์ ใช้สไตล์เดียวกับแถบหลัก (#navV2) */
+      #navSo { display: none; }
+      html.ui2[data-view="social"] #navV2 { display: none; }
+      html.ui2[data-view="social"] #navSo { display: flex; }
+      .so-back { width: 2.25rem; height: 2.25rem; margin-left: -0.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: inherit; background: transparent; }
+      .so-back:hover { background: rgba(15, 23, 42, 0.06); } html.dark .so-back:hover { background: rgba(255, 255, 255, 0.08); }
+      .so-back svg { width: 22px; height: 22px; }
+      .so-mh-l { display: flex; align-items: center; gap: 0.25rem; }
+      /* ให้แถบโซเชียลตรงกับแถบหลักทุกสภาพ (มืด กด ลดเอฟเฟกต์ จอกว้าง) */
+      html.dark #navSo button.on { color: #fff; } #navSo button:active { transform: scale(0.96); }
+      html.lowfx #navSo { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      @media (max-width: 1023px) { html.lowfx #navSo { background: rgba(255, 255, 255, 0.98); } html.lowfx.dark #navSo { background: rgba(17, 26, 46, 0.98); } }
+      @media (prefers-reduced-transparency: reduce) and (max-width: 1023px) { #navSo { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #fff; } html.dark #navSo { background: #111a2e; } }
+      @media (prefers-reduced-motion: reduce) { #navSo button, #navSo button svg { transition: none !important; } #navSo button:active { transform: none !important; } }
+      @media (forced-colors: active) { #navSo button.on { outline: 2px solid Highlight; outline-offset: -2px; } }
+      @media (min-width: 768px) { #navSo { width: 30rem; } }
+      #navV2 button, #navSo button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: #94a3b8; position: relative; padding: 0.3rem 0; background: transparent; }
+      #navV2 button.on, #navSo button.on { color: #0f172a; } html.dark #navV2 button.on { color: #fff; }
+      #navV2 button svg, #navSo button svg { width: 22px; height: 22px; }
       /* แถบล่างแบบลอย (pill) เลื่อนตามหน้าจอ */
-      #navV2 { left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(92vw, 24rem); transform: translateX(-50%); padding: 6px; gap: 2px; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 22px; background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
-      html.dark #navV2 { background: rgba(17, 26, 46, 0.82); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
-      #navV2 button { border-radius: 16px; padding: 0.45rem 0; transition: background-color .2s, color .2s; }
-      #navV2 button.on { background: #f1f5f9; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 42, 0.12); }
-      html.dark #navV2 button.on { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+      #navV2, #navSo { left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(92vw, 24rem); transform: translateX(-50%); padding: 6px; gap: 2px; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 22px; background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+      html.dark #navV2, html.dark #navSo { background: rgba(17, 26, 46, 0.82); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+      #navV2 button, #navSo button { border-radius: 16px; padding: 0.45rem 0; transition: background-color .2s, color .2s; }
+      #navV2 button.on, #navSo button.on { background: #f1f5f9; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 42, 0.12); }
+      html.dark #navV2 button.on, html.dark #navSo button.on { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
       #navV2 button:active { transform: scale(0.96); }
       /* การเคลื่อนไหวรอบ 2 (แนวทางแท็บพิลเลื่อนตามของ 21st.dev ทำใหม่ด้วย JS ธรรมดา): ตัวชี้แท็บเลื่อนไปปุ่มที่เลือก, เปลี่ยนหน้าแบบเฟด+เลื่อนตามทิศ, ปุ่มยุบตอนกด
          ขยับด้วย transform/opacity เท่านั้น (ไม่ทำให้คำนวณเลย์เอาต์ใหม่ทุกเฟรม) */
@@ -196,10 +212,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark #navInd { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
       html.navind #navInd { opacity: 1; }
       html.navind #navV2 button.on { background: transparent; box-shadow: none; }
-      #navV2 button { z-index: 1; transition: background-color .2s, color .25s, transform var(--d-med) var(--e-out); -webkit-tap-highlight-color: transparent; }
+      #navV2 button, #navSo button { z-index: 1; transition: background-color .2s, color .25s, transform var(--d-med) var(--e-out); -webkit-tap-highlight-color: transparent; }
       #navV2 button:active { transition-duration: .2s, .25s, var(--d-fast); }
-      #navV2 button svg { transition: transform var(--d-slow) var(--e-out); }
-      #navV2 button.on svg { transform: translateY(-1px) scale(1.04); }
+      #navV2 button svg, #navSo button svg { transition: transform var(--d-slow) var(--e-out); }
+      #navV2 button.on svg, #navSo button.on svg { transform: translateY(-1px) scale(1.04); }
       /* ปุ่มยุบตอนกด (แยก #homeCards ออกมาเป็นกฎของตัวเอง ไม่ให้ :is() ดึงน้ำหนัก ID ไปทับคลาส Tailwind ตัวอื่น) */
       html.ui2 :is(.v2-item, .ta-btn, .v2-tabs button, .pb) { transition-property: background-color, color, transform; transition-duration: .15s, .15s, var(--d-med); transition-timing-function: ease, ease, var(--e-out); -webkit-tap-highlight-color: transparent; }
       html.ui2 #homeCards > * { transition-property: background-color, color, transform; transition-duration: .15s, .15s, var(--d-med); transition-timing-function: ease, ease, var(--e-out); -webkit-tap-highlight-color: transparent; }
@@ -293,6 +309,22 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .pf-card { display: flex; align-items: center; gap: 1rem; padding: 0.25rem 0 0.75rem; }
       .pf-av { flex: none; width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 600; color: #fff; background-size: cover; background-position: center; border: 1px solid rgba(15, 23, 42, 0.08); }
       .pf-av-lg { width: 96px; height: 96px; font-size: 2.4rem; }
+      /* โปรไฟล์โซเชียลแบบไอจี: รูปซ้าย ตัวเลขขวา ชื่อ คำอธิบาย ปุ่มแก้ไข แท็บ แล้วตารางสามช่อง */
+      .ig-h { display: flex; align-items: center; gap: 1.25rem; margin: 0.25rem 0 0.75rem; }
+      .ig-av { flex: none; width: 84px; height: 84px; font-size: 2rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; background-size: cover; background-position: center; }
+      .ig-st { flex: 1; display: flex; justify-content: space-around; text-align: center; }
+      .ig-st b { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; } .ig-st span { font-size: 0.78rem; color: #64748b; }
+      .ig-nk { display: block; font-size: 0.95rem; } .ig-bio { font-size: 0.88rem; color: #475569; margin: 0.15rem 0 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; } html.dark .ig-bio { color: #cbd5e1; }
+      .ig-ed { width: 100%; padding: 0.5rem; border-radius: 10px; background: #f1f5f9; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.75rem; } html.dark .ig-ed { background: rgba(255, 255, 255, 0.08); }
+      .ig-tabs { display: flex; border-top: 1px solid #e2e8f0; margin: 0 -1.25rem; } html.dark .ig-tabs { border-color: #243152; }
+      .ig-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.6rem 0; font-size: 0.82rem; font-weight: 600; color: #94a3b8; border-top: 2px solid transparent; margin-top: -1px; }
+      .ig-tabs button[aria-selected="true"] { color: #0f172a; border-top-color: #0f172a; } html.dark .ig-tabs button[aria-selected="true"] { color: #fff; border-top-color: #fff; }
+      .ig-tabs svg { width: 15px; height: 15px; }
+      .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -1.25rem; }
+      .ig-c { aspect-ratio: 1 / 1; overflow: hidden; position: relative; background: #f1f5f9; padding: 0.5rem; font-size: 0.72rem; line-height: 1.45; text-align: left; color: #334155; display: flex; flex-direction: column; gap: 0.2rem; } html.dark .ig-c { background: #1a2338; color: #cbd5e1; }
+      .ig-c small { font-size: 0.65rem; font-weight: 600; color: #64748b; } .ig-c span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .ig-c.vid { padding: 0; background-size: cover; background-position: center; } .ig-c.vid i { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+      .ig-empty { grid-column: 1 / -1; text-align: center; padding: 2rem 0; font-size: 0.85rem; color: #94a3b8; }
       .pf-info { min-width: 0; } .pf-name { font-size: 1.25rem; font-weight: 600; word-break: break-word; } .pf-sub { font-size: 0.85rem; color: #64748b; } .pf-bio { font-size: 0.875rem; margin-top: 0.25rem; word-break: break-word; }
       .pf-edit { width: 100%; padding: 0.6rem; border-radius: 12px; background: #f1f5f9; font-weight: 600; font-size: 0.875rem; } html.dark .pf-edit { background: rgba(255, 255, 255, 0.1); }
       .pf-note { font-size: 0.75rem; color: #94a3b8; margin: 0.5rem 0.25rem 0; }
@@ -615,9 +647,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @media (min-width: 768px) { html.ui2 #homeCards:not(.hidden) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: start; } html.ui2 #homeCards > button { grid-column: 1 / -1; } #navV2 { width: 30rem; } }
       @media (min-width: 1024px) {
         html.ui2 body { padding-bottom: 1rem; padding-left: 6rem; }
-        #navV2 { left: 0; right: auto; top: 4rem; bottom: 0; width: 6rem; transform: none; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 12px 10px; border: 0; border-right: 1px solid #e2e8f0; border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-        html.dark #navV2 { background: #0b1220; border-right-color: #243152; }
-        #navV2 button { flex: none; padding: 0.7rem 0; }
+        #navV2, #navSo { left: 0; right: auto; top: 4rem; bottom: 0; width: 6rem; transform: none; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 12px 10px; border: 0; border-right: 1px solid #e2e8f0; border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        html.dark #navV2, html.dark #navSo { background: #0b1220; border-right-color: #243152; }
+        #navV2 button, #navSo button { flex: none; padding: 0.7rem 0; }
         html.ui2 #homeCards:not(.hidden) { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
       }
 
@@ -1163,7 +1195,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <!-- โซเชียล (เร็วๆ นี้) -->
             <div id="socialV2" class="v2-only v-social">
               <div class="so-mh">
-                <h2>โซเชียล</h2>
+                <div class="so-mh-l"><button type="button" class="so-back" onclick="soExit()" aria-label="ออกจากโซเชียล กลับหน้าตาราง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>โซเชียล</h2></div>
                 <button id="msgBtn" type="button" class="hidden" onclick="setView('msg','inbox')" aria-label="ข้อความ (แชทห้อง โอเพ่นแชท คุยกับแอดมิน)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
                   <span id="msgDot" class="so-mdot hidden"></span>
@@ -1247,10 +1279,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <div id="soProf" class="pf-sheet hidden" onclick="if(event.target===this)soProfClose()">
                   <div class="pf-panel" role="dialog" aria-label="โปรไฟล์เพื่อน">
-                    <div class="pf-ph"><b>โปรไฟล์</b><button type="button" onclick="soProfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                    <div class="so-pfh"><div id="soProfAv" class="pf-av pf-av-lg"></div><div><b id="soProfNick"></b><p id="soProfBio" class="so-pfb"></p></div></div>
-                    <div class="so-lb" id="soProfLb">โพสต์ล่าสุด</div>
-                    <div id="soProfPosts" class="so-pfp"></div>
+                    <div class="pf-ph"><b id="soProfLb">โปรไฟล์</b><button type="button" onclick="soProfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <div class="ig-h"><div id="soProfAv" class="pf-av ig-av"></div><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div>
+                    <b id="soProfNick" class="ig-nk"></b><p id="soProfBio" class="ig-bio"></p>
+                    <button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); openProfileEdit()">แก้ไขโปรไฟล์</button>
+                    <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>โพสต์</button><button id="soProfTC" type="button" role="tab" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reels</button></div>
+                    <div id="soProfPosts" class="ig-grid"></div>
                   </div>
                 </div>
                 <p class="so-rules">กติกา: พูดดีๆ ต่อกัน · ไม่แซะ ไม่ล้อ · ไม่ใส่ข้อมูลส่วนตัวของใคร · เจอโพสต์ที่ไม่โอเคกด "รายงาน" แอดมินจะดู</p>
@@ -1749,6 +1783,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         <p>© ClassKhab • Powered by Tailwind CSS & GitHub Pages</p>
       </footer>
       <!-- แถบล่าง (v2) -->
+      <nav id="navSo" class="v2-only" aria-label="เมนูโซเชียล">
+        <button id="soNavFeed" class="on" aria-current="page" onclick="soNav('feed')"><i data-lucide="house"></i><span>ฟีด</span></button>
+        <button id="soNavReels" onclick="soNav('reels')"><i data-lucide="clapperboard"></i><span>Reels</span></button>
+        <button id="soNavSearch" onclick="soNav('search')"><i data-lucide="search"></i><span>ค้นหา</span></button>
+        <button id="soNavMe" onclick="soNav('me')"><i data-lucide="circle-user"></i><span>โปรไฟล์</span></button>
+      </nav>
       <nav id="navV2" class="v2-only" aria-label="เมนูหลัก">
         <button id="navHome" class="on" aria-current="page" onclick="setView('home')"><i data-lucide="calendar-days"></i><span>ตาราง</span></button>
         <button id="navSocial" onclick="setView('social')"><i data-lucide="sparkles"></i><span>โซเชียล</span></button>
@@ -3704,7 +3744,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (view === 'room' && room === 'study' && !studyOpen) toggleStudy(true);
         if (view === 'home') { updateTimeTracker(); renderSchedule(); }
         if (view === 'portfolio') portfolioEnter();
-        if (view === 'social') soEnter(); else soStop();
+        if (view === 'social') { soNavMark('feed'); soEnter(); } else soStop();
         if (prevView && prevView !== view) playViewIn(VIEW_ORDER.indexOf(view) - VIEW_ORDER.indexOf(prevView));
         if (!noPush) history.pushState({ v: view, r: room }, '');
       }
@@ -5004,18 +5044,75 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send.click(); } };
         await load(); inp.focus();
       }
-      async function soProfOpen(it) {
-        const sh = document.getElementById('soProf'); sh.classList.remove('hidden');
-        document.getElementById('soProfNick').textContent = it.nick; document.getElementById('soProfBio').textContent = '';
-        soAvatar(document.getElementById('soProfAv'), it); document.getElementById('soProfPosts').textContent = '';
+      let soProfData = null;
+      function soProfReset(sh, nick, avIt) {
+        document.getElementById('soProfNick').textContent = nick; document.getElementById('soProfBio').textContent = '';
+        ['soProfNP', 'soProfNC', 'soProfNL'].forEach((i) => { document.getElementById(i).textContent = '–'; });
+        soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
+        document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
         sh.querySelector('button[aria-label="ปิด"]').focus();
-        const r = await soCall({ action: 'profile', id: it.id }); if (!r.ok || sh.classList.contains('hidden')) return;
-        const bio = document.getElementById('soProfBio'); bio.textContent = r.bio || (r.own ? 'ยังไม่มีคำอธิบาย แก้ได้ที่แท็บโปรไฟล์' : 'ยังไม่มีคำอธิบาย');
-        const box = document.getElementById('soProfPosts');
-        (r.posts || []).forEach((p) => { const row = mk('div', 'so-pr'); row.appendChild(mk('span', '', p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' · ' + (p.line || '') : (p.line || '')))); box.appendChild(row); });
-        if (!(r.posts || []).length) box.appendChild(mk('p', 'so-hint', 'ยังไม่มีโพสต์'));
       }
-      function soProfClose() { document.getElementById('soProf').classList.add('hidden'); }
+      function soProfFill(r) {   // ตัวเลข คำอธิบาย ปุ่มแก้ไข (เฉพาะของเรา) แล้ววาดแท็บที่เลือกอยู่
+        soProfData = r; const c = r.counts || {};
+        document.getElementById('soProfNP').textContent = c.posts ?? 0; document.getElementById('soProfNC').textContent = c.clips ?? 0; document.getElementById('soProfNL').textContent = c.likes ?? 0;
+        document.getElementById('soProfBio').textContent = r.bio || (r.own ? 'ยังไม่มีคำอธิบาย กดแก้ไขโปรไฟล์เพื่อเพิ่ม' : '');
+        document.getElementById('soProfEdit').classList.toggle('hidden', !r.own || teacherMode);
+        soProfTab(document.getElementById('soProfTC').getAttribute('aria-selected') === 'true' ? 'clips' : 'posts');
+      }
+      function soProfTab(t) {
+        document.getElementById('soProfTP').setAttribute('aria-selected', t === 'posts' ? 'true' : 'false');
+        document.getElementById('soProfTC').setAttribute('aria-selected', t === 'clips' ? 'true' : 'false');
+        const g = document.getElementById('soProfPosts'); g.textContent = ''; const r = soProfData; if (!r) return;
+        if (t === 'posts') {
+          (r.posts || []).forEach((p) => {
+            const c = mk('div', 'ig-c'); c.appendChild(mk('small', '', p.kind === 'kudos' ? 'ขอบคุณ' : p.kind === 'poll' ? 'โหวต' : 'โพสต์'));
+            c.appendChild(mk('span', '', p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' · ' + (p.line || '') : (p.line || '')))); g.appendChild(c);
+          });
+          if (!(r.posts || []).length) g.appendChild(mk('p', 'ig-empty', 'ยังไม่มีโพสต์'));
+        } else {
+          (r.clips || []).forEach((cl) => {
+            if (!/^[A-Za-z0-9_-]{11}$/.test(cl.yt_id || '')) return;
+            const b = mk('button', 'ig-c vid'); b.type = 'button'; b.setAttribute('aria-label', 'ดูคลิป ' + (cl.title || cl.yt_title || ''));
+            b.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + cl.yt_id + '/hqdefault.jpg)';
+            const ic = document.createElement('i'); ic.setAttribute('data-lucide', 'play'); b.appendChild(ic);
+            b.onclick = () => { soProfClose(); soReelsOpen(); soClipView({ ...cl, title: cl.title || cl.yt_title || '' }, null); };
+            g.appendChild(b);
+          });
+          if (!g.children.length) g.appendChild(mk('p', 'ig-empty', 'ยังไม่มีคลิป'));
+          try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้งานต่อได้ */ }
+        }
+      }
+      async function soProfOpen(it) {
+        const sh = document.getElementById('soProf'); delete sh.dataset.me; sh.classList.remove('hidden'); document.getElementById('soProfLb').textContent = 'โปรไฟล์';
+        soProfReset(sh, it.nick, it);
+        const r = await soCall({ action: 'profile', id: it.id }); if (!r.ok || sh.classList.contains('hidden')) return;
+        soProfFill(r);
+      }
+      function soProfClose() { const sh = document.getElementById('soProf'); sh.classList.add('hidden'); if (sh.dataset.me) { delete sh.dataset.me; soNavMark(soTabNow === 'clips' ? 'reels' : 'feed'); } }
+      // ===== แถบล่างของโซเชียล: ฟีด · Reels · ค้นหา · โปรไฟล์ของฉัน =====
+      function soNavMark(t) {
+        [['Feed', 'feed'], ['Reels', 'reels'], ['Search', 'search'], ['Me', 'me']].forEach(([n, v]) => { const b = document.getElementById('soNav' + n); if (!b) return; b.classList.toggle('on', v === t); if (v === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      }
+      function soNav(t) {
+        if (t !== 'reels' && !document.getElementById('soClipsPane').classList.contains('hidden')) soReelsClose();
+        if (t !== 'me') soProfClose();
+        soNavMark(t);
+        const md = document.getElementById('mainDashboard');
+        if (t === 'feed') { window.scrollTo(0, 0); if (md) md.scrollTop = 0; return; }
+        if (t === 'reels') { soReelsOpen(); return; }
+        if (t === 'search') { const q = document.getElementById('soSearch'); if (q && q.offsetParent) { q.scrollIntoView({ block: 'center' }); q.focus(); } else soNavMark('feed'); return; }
+        if (t === 'me') soMeOpen();
+      }
+      async function soMeOpen() {   // โปรไฟล์ของฉันในโซเชียล (แบบไอจี)
+        const sh = document.getElementById('soProf'); sh.dataset.me = '1'; sh.classList.remove('hidden');
+        const nick = soNick || readProfile().name || 'ฉัน';
+        document.getElementById('soProfLb').textContent = 'โปรไฟล์ของฉัน';
+        soProfReset(sh, nick, { own: true, nick });
+        const r = await soCall({ action: 'me_profile' }); if (sh.classList.contains('hidden')) return;
+        if (!r.ok) { document.getElementById('soProfPosts').appendChild(mk('p', 'ig-empty', 'โหลดโปรไฟล์ไม่ได้ ลองใหม่')); return; }
+        soProfFill(r);
+      }
+      function soExit() { soStop(); setView('home'); }
       function soCompOpen() {
         if (!soCanPost) return;
         if (soTabNow === 'clips') return soClipCompOpen();   // ปุ่ม + ในแท็บคลิป = แชร์คลิป
@@ -5140,7 +5237,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       let soTabNow = 'feed', soClips = [];
       const SO_YT = /^[A-Za-z0-9_-]{11}$/, SO_RATIOS = ['16 / 10', '1 / 1', '4 / 5'];
       const soClipRatio = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return SO_RATIOS[h % SO_RATIOS.length]; };
-      function soReelsClose() { document.getElementById('soClipsPane').classList.add('hidden'); document.body.style.overflow = ''; soTabNow = 'feed'; soClipViewClose(); soClipCompClose(); const o = document.getElementById('soReelBar'); if (!o.classList.contains('hidden')) o.focus(); }
+      function soReelsClose() { document.getElementById('soClipsPane').classList.add('hidden'); document.body.style.overflow = ''; soTabNow = 'feed'; soNavMark('feed'); soClipViewClose(); soClipCompClose(); const o = document.getElementById('soReelBar'); if (!o.classList.contains('hidden')) o.focus(); }
       function soReelBarBuild() {   // แถบ Reels บรรทัดเดียวในฟีด: ไอคอน + จำนวนคลิป + ภาพปกเล็ก 3 ภาพ
         const b = document.getElementById('soReelBar'); b.textContent = '';
         const show = soOpenNow && (soClips.length > 0 || soCanPost); b.classList.toggle('hidden', !show); if (!show) return;
