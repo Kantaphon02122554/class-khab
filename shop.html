@@ -18,6 +18,7 @@
   input, select { padding: 0.6rem 0.75rem; border: 1px solid var(--bd); border-radius: 0.7rem; background: var(--card); width: 100%; }
   button { cursor: pointer; border: 0; border-radius: 0.7rem; padding: 0.65rem 1rem; background: var(--ac); color: #fff; font-weight: 600; min-height: 2.75rem; }
   button.ghost { background: transparent; color: var(--tx); border: 1px solid var(--bd); }
+  a.btnlink { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 0.7rem; background: var(--ac); color: #fff; font-weight: 600; text-decoration: none; }
   button.ok { background: var(--ok); color: #fff; } button.er { background: transparent; color: var(--er); border: 1px solid var(--er); }
   button:disabled { opacity: 0.5; cursor: default; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
@@ -135,6 +136,13 @@
         </div>
         <label class="fld" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:0.6rem"><input id="trial" type="checkbox" style="width:1.4rem;height:1.4rem;padding:0"><span>เปิดให้สั่งได้ทั้งวัน (ใช้ตอนทดลองเท่านั้น) <small style="display:block;font-weight:400">ปิดไว้ตอนขายจริง</small></span></label>
       </div>
+      <div class="card" id="tgCard">
+        <h2 style="margin:0 0 0.25rem;font-size:1rem">แจ้งเตือนทาง Telegram</h2>
+        <p class="mu" id="tgTxt" style="margin:0 0 0.6rem">กำลังโหลด…</p>
+        <div id="tgStep" class="hidden" style="margin-bottom:0.6rem"><a id="tgGo" class="btnlink" href="#" target="_blank" rel="noopener">1. เปิด Telegram แล้วกด Start</a><button id="tgCheck" type="button" style="width:100%;margin-top:0.5rem">2. กดแล้ว ตรวจการเชื่อม</button></div>
+        <button id="tgLink" class="ghost" type="button" style="width:100%">เชื่อม Telegram</button>
+        <button id="tgOff" class="ghost hidden" type="button" style="width:100%;margin-top:0.5rem">เลิกเชื่อม</button>
+      </div>
       <div class="savebar"><button id="saveSet" type="button">บันทึกการตั้งค่า</button></div>
     </div>
   </section>
@@ -205,6 +213,7 @@
     document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
     for (const id of ['orders', 'menu', 'stats', 'set']) $('p-' + id).classList.toggle('hidden', id !== t);
     if (t === 'stats') loadStats();
+    if (t === 'set') tgLoad();
     window.scrollTo({ top: 0 });
   }
   function head(d) {
@@ -312,6 +321,25 @@
     $('err').textContent = r.ok ? '' : 'บันทึกไม่สำเร็จ ตรวจตัวเลขอีกครั้ง'; if (r.ok) toast('บันทึกการตั้งค่าแล้ว'); await load(false);
   };
   $('mode').addEventListener('change', () => renderSettings(data, true));
+  // ===== แจ้งเตือนทาง Telegram: เด้งแม้จอดับหรือไม่ได้เปิดหน้านี้ (iPhone iOS 15 ใช้แจ้งเตือนของเว็บไม่ได้) =====
+  async function tgLoad() {
+    const r = await call({ action: 'tg_status' }); if (!r.ok) { $('tgTxt').textContent = 'โหลดสถานะไม่ได้'; return; }
+    $('tgLink').disabled = !r.ready;
+    $('tgTxt').textContent = !r.ready ? 'ยังไม่ได้ตั้งค่าบอท (ผู้ดูแลระบบต้องตั้งก่อน)' : r.linked ? 'เชื่อมแล้ว ' + r.linked + ' เครื่อง · ออเดอร์ใหม่จะเด้งใน Telegram พร้อมปุ่มเปิดหน้าร้าน' : 'ยังไม่ได้เชื่อม · เชื่อมแล้วออเดอร์ใหม่จะเด้งใน Telegram แม้จอดับ';
+    $('tgLink').textContent = r.linked ? 'เชื่อมเครื่องอื่นเพิ่ม' : 'เชื่อม Telegram';
+    $('tgOff').classList.toggle('hidden', !r.linked);
+  }
+  $('tgLink').onclick = async () => {
+    const r = await call({ action: 'tg_link' });
+    if (!r.ok || !/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[a-z0-9]+$/.test(r.url || '')) { toast('สร้างลิงก์ไม่ได้ ลองใหม่'); return; }
+    $('tgGo').href = r.url; $('tgStep').classList.remove('hidden'); $('tgTxt').textContent = 'ทำตามขั้นตอนด้านล่างภายใน 15 นาที (ต้องมีแอป Telegram)';
+  };
+  $('tgCheck').onclick = async () => {
+    const r = await call({ action: 'tg_check' });
+    if (r.ok) { $('tgStep').classList.add('hidden'); toast('เชื่อม Telegram แล้ว ลองดูข้อความในแชตบอท'); tgLoad(); return; }
+    toast(r.error === 'notyet' ? 'ยังไม่เจอ กด Start ในแชตบอทก่อน แล้วกดตรวจอีกครั้ง' : r.error === 'expired' ? 'ลิงก์หมดอายุ กดเชื่อมใหม่' : r.error === 'max' ? 'เชื่อมได้สูงสุด 5 เครื่อง' : 'ตรวจไม่ได้ ลองใหม่');
+  };
+  $('tgOff').onclick = async () => { if (!(await ask('เลิกเชื่อม Telegram?', 'ทุกเครื่องที่เชื่อมไว้จะไม่ได้รับแจ้งเตือนออเดอร์อีก', 'เลิกเชื่อม'))) return; const r = await call({ action: 'tg_unlink' }); toast(r.ok ? 'เลิกเชื่อมแล้ว' : 'ทำไม่ได้ ลองใหม่'); tgLoad(); };
   $('toggle').onclick = async () => { const on = !data.enabled; const r = await call({ action: 'menu', enabled: on }); if (r.ok) toast(on ? 'เปิดรับออเดอร์แล้ว' : 'ปิดรับออเดอร์แล้ว'); await load(false); };
   $('bell').onclick = () => { sound = !sound; try { localStorage.setItem('fshop_sound', sound ? '1' : '0'); } catch (e) {} if (sound) beep(); toast(sound ? 'เปิดเสียงเตือนแล้ว (ต้องเปิดหน้านี้ค้างไว้)' : 'ปิดเสียงเตือนแล้ว'); render(); };
   $('refresh').onclick = () => { fresh.clear(); load(false); if (tab === 'stats') loadStats(); };
