@@ -753,7 +753,8 @@
         const r = row('คลิป', c.title + (c.note ? ' — ' + c.note : ''), c, [
           btn(c.hidden ? 'แสดง' : 'ซ่อน', c.hidden ? 'แสดงกลับ' : 'ซ่อนคลิปนี้ (ไม่ลบ)', async () => { await api({ action: 'social_clip_hide', id: c.id, hidden: !c.hidden }); openRoom(id); }),
           btn('ลบ', 'ลบคลิปนี้', async () => { if (confirm('ลบคลิปนี้?')) { await api({ action: 'social_clip_delete', id: c.id }); openRoom(id); } })]);
-        const a = mk('a', null, 'เปิดใน YouTube'); a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(c.yt_id); a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a); sc.append(r);
+        const SRC = { yt: ['YouTube', (v) => 'https://www.youtube.com/watch?v=' + v], tt: ['TikTok', (v) => 'https://www.tiktok.com/@/video/' + v], ig: ['Instagram', (v) => 'https://www.instagram.com/p/' + v + '/'], fb: ['Facebook', (v) => 'https://www.facebook.com/watch/?v=' + v] }[c.src || 'yt'] || ['YouTube', (v) => 'https://www.youtube.com/watch?v=' + v];
+        const a = mk('a', null, 'เปิดใน ' + SRC[0]); a.href = SRC[1](encodeURIComponent(c.yt_id)); a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a); sc.append(r);
       });
       sc.append(mk('h3', null, `ความเห็นที่ถูกรายงาน (${s.comments.length})`)); sc.lastChild.style.marginTop = '12px';
       if (!s.comments.length) sc.append(mk('p', 'muted', 'ไม่มี'));

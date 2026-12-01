@@ -611,6 +611,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-center { text-align: center; } .so-in { width: 100%; min-height: 48px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 0.85rem; font-size: 0.95rem; background: #fff; color: #0f172a; } html.dark .so-in { background: #0b1220; border-color: #334155; color: #f1f5f9; } .so-in:focus-visible, .so-ta:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-in:focus-visible, html.dark .so-ta:focus-visible { outline-color: #e2e8f0; }
       .so-ta { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font-size: 0.95rem; line-height: 1.7; background: #fff; color: #0f172a; resize: none; } html.dark .so-ta { background: #0b1220; border-color: #334155; color: #f1f5f9; }
       .so-cv { max-width: 40rem; } .so-cvt { font-size: 0.95rem; line-height: 1.5; padding-right: 0.5rem; overflow-wrap: anywhere; } .so-cvf { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; } .so-cvf iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .so-cvf.tall { aspect-ratio: 9 / 16; max-height: 70vh; width: auto; margin: 0 auto; max-width: 100%; }
+      .so-cc-ph { display: flex; align-items: flex-end; justify-content: flex-start; aspect-ratio: 4 / 5; padding: 0.6rem; background: #1e293b; }
+      .so-cc-src { font-size: 0.7rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.35); padding: 0.15rem 0.5rem; border-radius: 999px; }
+      .src-tt, html.dark .src-tt { background: #111827; } .src-ig, html.dark .src-ig { background: #7c2d5b; } .src-fb, html.dark .src-fb { background: #1e3a8a; }
+      .ig-c.vid .so-cc-src { position: absolute; left: 6px; bottom: 6px; }
       .so-cvw { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; } .so-cvw .so-av-s { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; } .so-cv .so-ac { margin-left: -0.5rem; } .so-cv .so-pfb { margin: 0.7rem 0 0; }
       @media (prefers-reduced-motion: reduce) { .so-cc, .so-tabs button { transition: none; } }
       /* สตอรี่: แถววงกลม + ตัวดูเต็มจอ (ข้อความบนพื้นสีของโปรไฟล์ ไม่มีรูปถ่าย) */
@@ -1258,23 +1263,23 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soClipsPane" class="so-reels hidden" role="dialog" aria-modal="true" aria-label="Reels คลิปจากเพื่อน">
                   <div class="so-rl-h"><b>Reels</b><button type="button" class="so-stx so-rl-x" onclick="soReelsClose()" aria-label="ปิด Reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                   <div class="so-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="soQ" type="search" placeholder="ค้นหาคลิป ชื่อคลิป หรือชื่อเล่นเพื่อน" aria-label="ค้นหาคลิป" autocomplete="off" oninput="soClipsRender()"></div>
-                  <button id="soClipAdd" type="button" class="so-btn so-btn-p so-new hidden" onclick="soClipCompOpen()">แชร์คลิป YouTube</button>
+                  <button id="soClipAdd" type="button" class="so-btn so-btn-p so-new hidden" onclick="soClipCompOpen()">แชร์คลิป</button>
                   <div id="soGrid" class="so-grid" role="list" lang="th"></div>
                   <div id="soClipEmpty" class="so-empty hidden"></div>
-                  <p class="so-hint so-center">ภาพปกโหลดจาก YouTube โดยตรง · คลิปเปิดดูผ่านตัวเล่นของ YouTube</p>
+                  <p class="so-hint so-center">คลิปเล่นผ่านตัวเล่นของ YouTube, TikTok, Instagram หรือ Facebook · ตัวเล่นโหลดเมื่อกดดูเท่านั้น</p>
                 </div>
                 <div id="soClipComp" class="pf-sheet hidden" onclick="if(event.target===this)soClipCompClose()">
                   <div class="pf-panel" role="dialog" aria-label="แชร์คลิป">
-                    <div class="pf-ph"><b>แชร์คลิป YouTube</b><button type="button" onclick="soClipCompClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                    <label for="soClipUrl" class="so-lb">ลิงก์ YouTube</label>
-                    <input id="soClipUrl" class="so-in" inputmode="url" autocomplete="off" placeholder="วางลิงก์ youtube.com หรือ youtu.be" oninput="soClipCount()">
+                    <div class="pf-ph"><b>แชร์คลิป</b><button type="button" onclick="soClipCompClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <label for="soClipUrl" class="so-lb">ลิงก์คลิป</label>
+                    <input id="soClipUrl" class="so-in" inputmode="url" autocomplete="off" placeholder="วางลิงก์ YouTube, TikTok, Instagram หรือ Facebook" oninput="soClipCount()">
                     <label for="soClipTitle" class="so-lb so-lb2">ชื่อที่ใช้ค้นหา <small>ไม่เกิน 60 ตัว</small></label>
                     <input id="soClipTitle" class="so-in" maxlength="60" autocomplete="off" placeholder="เช่น สรุปฟิสิกส์ แรงและการเคลื่อนที่" oninput="soClipCount()">
                     <label for="soClipNote" class="so-lb so-lb2">ทำไมน่าดู <small>ไม่บังคับ</small></label>
                     <textarea id="soClipNote" class="so-ta" maxlength="120" rows="3" placeholder="เช่น อธิบายเข้าใจง่าย ยาว 8 นาที" oninput="soClipCount()"></textarea>
                     <div class="so-row so-row-end"><span id="soClipCnt" class="so-cnt" aria-hidden="true">0/120</span><button id="soClipSend" type="button" class="so-btn so-btn-p" onclick="soClipPost()" disabled>แชร์</button></div>
                     <p id="soClipMsg" class="so-msg hidden" role="status" aria-live="polite"></p>
-                    <p class="so-hint">ใช้ลิงก์ YouTube เท่านั้น · ระบบตรวจชื่อคลิปจริงกับข้อความที่พิมพ์ก่อนขึ้น · ห้ามคลิปที่ไม่เหมาะกับนักเรียน · แอดมินดูได้ว่าใครแชร์</p>
+                    <p class="so-hint">รับลิงก์ YouTube, TikTok, Instagram และ Facebook (คลิปสาธารณะ) · ระบบตรวจชื่อคลิปจริง (YouTube, TikTok) กับข้อความที่พิมพ์ก่อนขึ้น · ห้ามคลิปที่ไม่เหมาะกับนักเรียน · แอดมินดูได้ว่าใครแชร์</p>
                   </div>
                 </div>
                 <div id="soClipView" class="pf-sheet hidden" onclick="if(event.target===this)soClipViewClose()">
@@ -5097,11 +5102,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!(r.posts || []).length) g.appendChild(mk('p', 'ig-empty', 'ยังไม่มีโพสต์'));
         } else {
           (r.clips || []).forEach((cl) => {
-            if (!/^[A-Za-z0-9_-]{11}$/.test(cl.yt_id || '')) return;
+            if (!soClipOk(cl, cl.yt_id)) return;
             const b = mk('button', 'ig-c vid'); b.type = 'button'; b.setAttribute('aria-label', 'ดูคลิป ' + (cl.title || cl.yt_title || ''));
-            b.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + cl.yt_id + '/hqdefault.jpg)';
+            if ((cl.src || 'yt') === 'yt') b.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + cl.yt_id + '/hqdefault.jpg)'; else { b.classList.add('src-' + cl.src); b.appendChild(mk('span', 'so-cc-src', soSrc(cl).name)); }
             const ic = document.createElement('i'); ic.setAttribute('data-lucide', 'play'); b.appendChild(ic);
-            b.onclick = () => { soProfClose(); soReelsOpen(); soClipView({ ...cl, title: cl.title || cl.yt_title || '' }, null); };
+            b.onclick = () => { soProfClose(); soReelsOpen(); soClipView({ ...cl, yt: cl.yt_id, title: cl.title || cl.yt_title || '' }, null); };
             g.appendChild(b);
           });
           if (!g.children.length) g.appendChild(mk('p', 'ig-empty', 'ยังไม่มีคลิป'));
@@ -5277,10 +5282,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ---- แท็บคลิป: กริดการ์ดแบบ Pinterest ของคลิป YouTube ที่เพื่อนแชร์ + ค้นหา (ไม่เก็บวิดีโอเอง ใช้ภาพปกและตัวเล่นของ YouTube) ----
       Object.assign(SO_ERR, {
-        clip_url: 'ลิงก์ต้องเป็นลิงก์ YouTube (youtube.com หรือ youtu.be) ตรวจลิงก์อีกครั้ง', clip_dup: 'มีคนแชร์คลิปนี้แล้ว', clip_missing: 'หาคลิปนี้ไม่เจอ หรือเป็นคลิปส่วนตัว/จำกัดอายุ ลองคลิปอื่น',
+        clip_url: 'ใช้ได้เฉพาะลิงก์คลิปจาก YouTube, TikTok, Instagram หรือ Facebook ลองกดแชร์ > คัดลอกลิงก์ ในแอปแล้ววางใหม่', clip_dup: 'มีคนแชร์คลิปนี้แล้ว', clip_missing: 'หาคลิปนี้ไม่เจอ หรือเป็นคลิปส่วนตัว/จำกัดอายุ ลองคลิปอื่น',
       });
       let soTabNow = 'feed', soClips = [];
       const SO_YT = /^[A-Za-z0-9_-]{11}$/, SO_RATIOS = ['16 / 10', '1 / 1', '4 / 5'];
+      // แหล่งคลิป (1 ธ.ค. 2569): yt YouTube · tt TikTok · ig Instagram · fb Facebook · ตัวเล่นโหลดเมื่อกดดูเท่านั้น (ลดการติดตามจากแอปอื่น)
+      const SO_SRC = {
+        yt: { name: 'YouTube', ok: /^[A-Za-z0-9_-]{11}$/, embed: (id) => 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1', open: (id) => 'https://www.youtube.com/watch?v=' + id },
+        tt: { name: 'TikTok', ok: /^[0-9]{8,25}$/, tall: true, embed: (id) => 'https://www.tiktok.com/player/v1/' + id + '?rel=0&music_info=0&description=0', open: (id) => 'https://www.tiktok.com/@/video/' + id },
+        ig: { name: 'Instagram', ok: /^[A-Za-z0-9_-]{5,40}$/, tall: true, embed: (id) => 'https://www.instagram.com/p/' + id + '/embed/', open: (id) => 'https://www.instagram.com/p/' + id + '/' },
+        fb: { name: 'Facebook', ok: /^[0-9]{5,25}$/, tall: true, embed: (id) => 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent('https://www.facebook.com/watch/?v=' + id), open: (id) => 'https://www.facebook.com/watch/?v=' + id },
+      };
+      const soSrc = (c) => SO_SRC[c.src || 'yt'] || null;
+      const soClipOk = (c, id) => { const s = soSrc(c); return !!s && s.ok.test(String(id ?? c.yt ?? '')); };
       const soClipRatio = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return SO_RATIOS[h % SO_RATIOS.length]; };
       function soReelsClose() { document.getElementById('soClipsPane').classList.add('hidden'); document.body.style.overflow = ''; soTabNow = 'feed'; soNavMark('feed'); soClipViewClose(); soClipCompClose(); const o = document.getElementById('soReelBar'); if (!o.classList.contains('hidden')) o.focus(); }
       function soReelBarBuild() {   // แถบ Reels บรรทัดเดียวในฟีด: ไอคอน + จำนวนคลิป + ภาพปกเล็ก 3 ภาพ
@@ -5289,7 +5303,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const ic = mk('span', 'so-rb-i'); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
         const t = mk('span', 'so-rb-t'); t.append(mk('b', '', 'Reels'), mk('small', '', soClips.length ? soClips.length + ' คลิปจากเพื่อนทั้งโรงเรียน' : 'ยังไม่มีคลิป'));
         const th = mk('span', 'so-rb-th'); th.setAttribute('aria-hidden', 'true');
-        soClips.filter((c) => SO_YT.test(c.yt)).slice(0, 3).forEach((c) => { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.src = 'https://i.ytimg.com/vi/' + c.yt + '/mqdefault.jpg'; i.onerror = () => i.remove(); th.appendChild(i); });
+        soClips.filter((c) => (c.src || 'yt') === 'yt' && SO_YT.test(c.yt)).slice(0, 3).forEach((c) => { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.src = 'https://i.ytimg.com/vi/' + c.yt + '/mqdefault.jpg'; i.onerror = () => i.remove(); th.appendChild(i); });
         b.append(ic, t, th);
       }
       let soClipsAt = 0;
@@ -5310,10 +5324,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const q = soNorm(document.getElementById('soQ').value).trim(), grid = document.getElementById('soGrid'); grid.textContent = '';
         const rows = soClips.filter((c) => !q || soNorm(c.title + ' ' + (c.note || '') + ' ' + (c.yt_title || '') + ' ' + c.nick).includes(q));
         rows.forEach((c) => {
-          if (!SO_YT.test(c.yt)) return;
+          if (!soClipOk(c)) return;
           const b = mk('button', 'so-cc'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เปิดคลิป ' + c.title + ' จาก ' + c.nick);
-          const img = mk('img'); img.loading = 'lazy'; img.alt = ''; img.src = 'https://i.ytimg.com/vi/' + c.yt + '/mqdefault.jpg'; img.referrerPolicy = 'no-referrer'; img.style.aspectRatio = soClipRatio(c.yt);
-          img.onerror = () => { img.removeAttribute('src'); img.classList.add('bad'); };
+          let img;
+          if ((c.src || 'yt') === 'yt') {
+            img = mk('img'); img.loading = 'lazy'; img.alt = ''; img.src = 'https://i.ytimg.com/vi/' + c.yt + '/mqdefault.jpg'; img.referrerPolicy = 'no-referrer'; img.style.aspectRatio = soClipRatio(c.yt);
+            img.onerror = () => { img.removeAttribute('src'); img.classList.add('bad'); };
+          } else { img = mk('span', 'so-cc-ph src-' + c.src); img.appendChild(mk('span', 'so-cc-src', soSrc(c).name)); }   // TikTok/IG/FB ไม่มีภาพปกที่ดึงได้โดยไม่ติดตามผู้ใช้ ใช้พื้นสีแทน
           const sh = mk('span', 'so-cc-sh'); sh.setAttribute('aria-hidden', 'true');
           const top = mk('span', 'so-cc-top'); const av = mk('span', 'so-cc-av'); soAvatar(av, c); const nm = mk('span', 'so-cc-nm', c.own ? 'คุณ' : c.nick);
           const tt = mk('span', 'so-cc-tt', c.title);
@@ -5329,11 +5346,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soCvOpener = opener || null;
         document.getElementById('soCvT').textContent = c.title; document.getElementById('soCvNote').textContent = c.note || '';
         const fr = document.getElementById('soCvFrame'); fr.textContent = '';
-        const f = mk('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + c.yt + '?rel=0&playsinline=1'; f.title = c.yt_title || c.title; f.allow = 'fullscreen; picture-in-picture'; f.allowFullscreen = true;
+        const S = soSrc(c); if (!S || !soClipOk(c)) return; fr.classList.toggle('tall', !!S.tall);
+        const f = mk('iframe'); f.src = S.embed(c.yt); f.title = c.yt_title || c.title; f.allow = 'fullscreen; picture-in-picture'; f.allowFullscreen = true;
         f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'); fr.appendChild(f);
         const who = document.getElementById('soCvWho'); who.textContent = ''; const av = mk('div', 'so-av so-av-s'); soAvatar(av, c); const t = mk('div', 'so-stw'); t.append(mk('b', '', c.own ? 'คุณ' : c.nick), mk('small', '', 'แชร์เมื่อ ' + soAgo(c.created_at))); who.append(av, t);
         const ac = document.getElementById('soCvAct'); ac.textContent = '';
-        const yt = mk('a', 'so-act', 'เปิดใน YouTube'); yt.href = 'https://www.youtube.com/watch?v=' + c.yt; yt.target = '_blank'; yt.rel = 'noopener noreferrer'; ac.appendChild(yt);
+        const yt = mk('a', 'so-act', 'เปิดใน ' + S.name); yt.href = S.open(c.yt); yt.target = '_blank'; yt.rel = 'noopener noreferrer'; ac.appendChild(yt);
         if (c.own) {
           const del = mk('button', 'so-act', 'ลบ'); del.type = 'button'; del.onclick = async () => { if (!confirm('ลบคลิปนี้?')) return; const r = await soCall({ action: 'clip_delete', id: c.id }); if (r.ok) { soClips = soClips.filter((x) => x.id !== c.id); soClipViewClose(); soClipsRender(); } else soNote(SO_ERR[r.error] || 'ลบไม่สำเร็จ ลองใหม่', ''); }; ac.appendChild(del);
         } else if (!c.reported) {
