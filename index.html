@@ -8,6 +8,20 @@
     <link rel="icon" type="image/png" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta name="theme-color" content="#0F172A" />
+    <!-- หน้าโหลด: วาดด้วย CSS ล้วน (ไม่พึ่งสคริปต์/ฟอนต์ภายนอก) จึงขึ้นก่อน Tailwind/ไอคอนที่โหลดจากเน็ต · หายเองเมื่อหน้าพร้อม (ckReady ท้ายหน้า)
+         มีตัวกันค้าง 2 ชั้น: สคริปต์ท้ายหน้าบังคับเปิดที่ 6 วิ และ CSS ซ่อนเองที่ 8 วิ · pointer-events:none จึงไม่บังการกดเลย -->
+    <style id="ck-splash">
+      html::before, html::after { content: ""; position: fixed; pointer-events: none; transition: opacity .25s ease, visibility 0s linear .25s; animation: ckGone 0s linear 8s forwards; }
+      html::before { inset: 0; z-index: 2147483646; background: #0F172A; }
+      html::after { left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; z-index: 2147483647; border-radius: 22px; background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Crect width=%27120%27 height=%27120%27 rx=%2726%27 fill=%27%23000%27/%3E%3Cg transform=%27translate(-6 1) scale(1.1)%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%274.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M60 40C50 33 38 32 26 34v46c12-2 24-1 34 6 10-7 22-8 34-6V34c-12-2-24-1-34 6Z%27/%3E%3Cpath d=%27M60 40v46%27/%3E%3Ccircle cx=%2760%27 cy=%2724%27 r=%275%27/%3E%3Cpath d=%27M44 24h-7M83 24h-7%27/%3E%3C/g%3E%3C/svg%3E") center / cover; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.35); animation: ckPulse 1.4s ease-in-out infinite, ckGone 0s linear 8s forwards; }
+      html.ck-ready::before, html.ck-ready::after { opacity: 0; visibility: hidden; }
+      @keyframes ckPulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.06); opacity: 1; } }
+      @keyframes ckGone { to { visibility: hidden; opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { html::after { animation: ckGone 0s linear 8s forwards; } }
+    </style>
+    <!-- เริ่มต่อเชื่อมต่อเว็บภายนอกล่วงหน้า -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Sarabun & Inter -->
@@ -18,7 +32,9 @@
       rel="stylesheet"
     />
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
+         ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
+    <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
 
     <script>
       tailwind.config = {
@@ -6398,5 +6414,18 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         return h * 60 + m;
       }
     </script>
-  </body>
+      <script>
+      // เปิดหน้าจริง (ซ่อนหน้าโหลด): รอให้เบราว์เซอร์วาดอย่างน้อยหนึ่งเฟรมหลัง DOM พร้อม · ตัวกันค้างที่ 6 วินาที
+      (function () {
+        var done = false;
+        function ckReady() {
+          if (done) return; done = true;
+          requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('ck-ready'); }); });
+        }
+        if (document.readyState === 'interactive' || document.readyState === 'complete') ckReady();
+        else document.addEventListener('DOMContentLoaded', ckReady);
+        setTimeout(function () { document.documentElement.classList.add('ck-ready'); }, 6000);
+      })();
+    </script>
+</body>
 </html>
