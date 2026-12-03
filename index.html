@@ -312,6 +312,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         html.ui2 #authCard[data-mode="room"] .au-form { transform: translate3d(0, 0, 0); }
       }
       @media (prefers-reduced-motion: reduce) { html.ui2 #authCard, html.ui2 #authCard::before, html.ui2 .au-c, html.ui2 .au-c .crest, html.ui2 .au-pl, html.ui2 .au-pr, html.ui2 .au-form { transition: none !important; animation: none !important; } html.ui2 #otpBox, html.ui2 #loginForm { animation: none !important; } }
+      /* หน้าเข้าสู่ระบบโหมดสว่าง = สีขาว ฝั่งแบรนด์เป็นฟ้าอ่อนไล่พีชแบบเดียวกับโลโก้ (ปันขอ 3 ธ.ค.) · โหมดมืดใช้สีเดิม */
+      html.ui2:not(.dark) #authScreen { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+      html.ui2:not(.dark) #authCard { border-color: #e5e9f2; box-shadow: 0 24px 60px -32px rgba(15, 23, 42, 0.28); }
+      html.ui2:not(.dark) .au-panel { background: linear-gradient(160deg, #e8f0ff 0%, #f1f5ff 55%, #ffeee7 100%); color: #0f172a; }
+      html.ui2:not(.dark) .au-pp { color: #475569; }
+      html.ui2:not(.dark) .au-pb { border-color: rgba(15, 23, 42, 0.25); color: #0f172a; } html.ui2:not(.dark) .au-pb:hover { background: rgba(15, 23, 42, 0.05); }
+      html.ui2:not(.dark) #authCard::after { background-color: #eef4ff; }
+      @media (min-width: 768px) { html.ui2:not(.dark) .au-panel { background: none; } html.ui2:not(.dark) #authCard::before { background: #eaf1ff; } }
       /* ปุ่มด่วนบนสุดของหน้าแรก: เปิดแจ้งเตือน / ติดตั้งแอป (ซ่อนบนจอใหญ่ที่หัวเว็บมีปุ่มอยู่แล้ว) */
       #topActions { margin-bottom: 0.75rem; }
       .ta-row { display: flex; gap: 0.5rem; }
