@@ -2,6 +2,20 @@
 <html lang="th" class="h-full bg-slate-50">
   <head>
     <meta charset="UTF-8" />
+    <!-- หน้าแนะนำ (intro.html): พาไปเฉพาะคนที่เปิดหน้าแรกครั้งแรกและยังไม่ล็อกอิน · ไม่พาไปเมื่อมีลิงก์พิเศษ (?..., #...) เปิดจากไอคอนบนหน้าจอโฮม หรือไม่มีเน็ต -->
+    <script>
+      (function () {
+        try {
+          var l = location, ls = localStorage;
+          if (l.search.indexOf('login=1') > -1) { ls.setItem('classkhab_intro_seen', '1'); return; }
+          if (l.search || l.hash || !(l.pathname === '/' || l.pathname === '/index.html') || navigator.onLine === false) return;
+          if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) return;
+          var keys = ['classkhab_intro_seen', 'classkhab_token', 'classkhab_teacher', 'classkhab_student', 'classkhab_grade'];
+          for (var i = 0; i < keys.length; i++) if (ls.getItem(keys[i])) return;
+          l.replace('intro.html');
+        } catch (e) { /* ใช้ storage ไม่ได้: เข้าหน้าเว็บตามปกติ กันวนซ้ำ */ }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ClassKhab - แพลตฟอร์มแจ้งเตือนตารางเรียนอัจฉริยะ</title>
     <link rel="manifest" href="manifest.webmanifest" />
