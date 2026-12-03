@@ -16,7 +16,7 @@
       // ใช้โหมดสว่าง/มืดเดียวกับหน้าหลัก (จำค่าที่เลือกไว้ ไม่งั้นตามเครื่อง)
       try {
         var _t = localStorage.getItem('classkhab_theme');
-        if (_t === 'dark' || (!_t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        if (_t === 'dark') document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>
     <style>
