@@ -41,7 +41,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(d.title, {
       body: d.body,
       icon: 'icon-192.png',
-      badge: 'icon-192.png',
+      badge: 'badge-96.png',
       vibrate: [400, 150, 400, 150, 700],   // สั่นยาวขึ้นให้รู้ตัว (เสียงกำหนดโดยเครื่อง เว็บเปลี่ยนเสียงเองไม่ได้)
       silent: false,
       requireInteraction: true,             // คอม: แจ้งเตือนค้างจนกดปิด ไม่หายเองใน 5 วิ
