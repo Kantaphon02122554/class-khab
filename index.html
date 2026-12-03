@@ -4331,7 +4331,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const list = document.getElementById('gfList'); if (!gfData) { list.textContent = ''; list.appendChild(mk('p', 'gf-empty', 'กำลังโหลด…')); }
         const r = await gfCall({ action: 'list' });
         if (!r.ok) { gfData = null; document.getElementById('gfPending').textContent = ''; document.getElementById('gfAdd').classList.add('hidden'); list.textContent = ''; list.appendChild(mk('p', 'gf-empty', r.error === 'auth' ? 'ออกจากระบบแล้วเข้าใหม่อีกครั้งเพื่อดูหมวดนี้' : 'โหลดไม่ได้ ลองใหม่อีกครั้ง')); const b = mk('button', 'so-btn', 'ลองใหม่'); b.type = 'button'; b.style.cssText = 'display:block;margin:0 auto;min-height:2.75rem'; b.onclick = gfLoad; list.appendChild(b); return; }
-        gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student'); gfRender();
+        gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student' || !!r.needName); gfRender();
       }
       function gfCard(it, kind) {
         const c = mk('div', 'gf-card'); c.appendChild(mk('h4', '', kind === 'inside' ? it.subject : it.teacher)); if (kind !== 'inside') c.appendChild(mk('div', 'gf-sub', it.subject));
@@ -4351,6 +4351,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!gfData) return;
         const q = document.getElementById('gfQ').value.trim().toLowerCase();
         const pend = document.getElementById('gfPending'); pend.textContent = '';
+        if (gfData.needName) {
+          const card = mk('div', 'gf-card'); card.append(mk('h4', '', 'ใส่ชื่อของคุณก่อน'), mk('div', 'gf-sub', 'ใส่ชื่อและนามสกุล ตั้งได้ครั้งเดียว ใช้ทั้งแอป'));
+          const inp = mk('input', 'so-in'); inp.maxLength = 60; inp.placeholder = 'เช่น สมชาย ใจดี'; inp.setAttribute('aria-label', 'ชื่อและนามสกุล'); inp.style.marginTop = '0.5rem';
+          const msg = mk('div', 'gf-sub'); msg.style.color = '#dc2626';
+          const btn = mk('button', 'so-btn so-btn-p gf-ask', 'บันทึกชื่อ'); btn.type = 'button';
+          btn.onclick = async () => {
+            const name = inp.value.trim(); if (!name || !confirm('ใช้ชื่อ "ครู' + name.replace(/^ครู/, '').trim() + '" ใช่ไหม ตั้งแล้วแก้เองไม่ได้')) return;
+            btn.disabled = true; const r = await gfCall({ action: 'setname', name }); btn.disabled = false;
+            if (r.ok) { gfLoad(); return; }
+            msg.textContent = { format: 'ใส่ชื่อและนามสกุล เว้นวรรคระหว่างกัน', words: 'ใช้คำนี้ไม่ได้', taken: 'มีครูใช้ชื่อนี้แล้ว ติดต่อแอดมิน', locked: 'บัญชีนี้มีชื่อแล้ว' }[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่';
+          };
+          card.append(inp, btn, msg); pend.appendChild(card);
+        }
         if ((gfData.threads || []).length && !q) {
           pend.appendChild(mk('p', 'gf-h', 'ข้อความจากนักเรียน'));
           gfData.threads.forEach((t) => {
