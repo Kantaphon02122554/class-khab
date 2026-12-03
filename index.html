@@ -320,6 +320,26 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.ui2:not(.dark) .au-pb { border-color: rgba(15, 23, 42, 0.25); color: #0f172a; } html.ui2:not(.dark) .au-pb:hover { background: rgba(15, 23, 42, 0.05); }
       html.ui2:not(.dark) #authCard::after { background-color: #eef4ff; }
       @media (min-width: 768px) { html.ui2:not(.dark) .au-panel { background: none; } html.ui2:not(.dark) #authCard::before { background: #eaf1ff; } }
+      /* แก้ 0 ร มส. */
+      .gf-ask { width: 100%; min-height: 2.75rem; margin-top: 0.5rem; }
+      .gf-badge { flex: none; min-width: 1.4rem; height: 1.4rem; padding: 0 0.35rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+      #gfChat .gf-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; } #gfChat .gf-top button { min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.8rem; }
+      .gf-msgs { display: flex; flex-direction: column; gap: 0.5rem; height: 45vh; overflow-y: auto; padding: 0.5rem 0; }
+      .gf-m { max-width: 82%; padding: 0.55rem 0.8rem; border-radius: 16px 16px 16px 6px; background: #f1f5f9; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.55; } html.dark .gf-m { background: #1a2338; }
+      .gf-m small { display: block; font-size: 0.68rem; opacity: 0.65; margin-top: 0.15rem; }
+      .gf-m.me { align-self: flex-end; background: #0f172a; color: #fff; border-radius: 16px 16px 6px 16px; } html.dark .gf-m.me { background: #e2e8f0; color: #0f172a; }
+      .gf-send { display: flex; gap: 0.5rem; align-items: flex-end; } .gf-send textarea { flex: 1; min-width: 0; min-height: 2.9rem; max-height: 8rem; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.65rem 0.85rem; font: inherit; font-size: 0.95rem; background: #fff; color: #0f172a; resize: vertical; } html.dark .gf-send textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; } .gf-send button { min-height: 2.9rem; padding: 0 1.1rem; }
+      .gf-t { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; text-align: left; padding: 0.6rem 1rem; margin-top: 0.6rem; border: 1px solid #e2e8f0; border-radius: 14px; overflow-wrap: anywhere; } html.dark .gf-t { border-color: #243152; }
+      .gf-tx { flex: 1; min-width: 0; } .gf-tx b { display: block; font-weight: 600; } .gf-tx small { display: block; font-size: 0.8rem; color: #64748b; } .gf-ch { font-size: 1.4rem; color: #94a3b8; transition: transform .2s; } .gf-t[aria-expanded="true"] .gf-ch { transform: rotate(90deg); }
+      .gf-body .gf-card { margin-top: 0.4rem; background: #f8fafc; } html.dark .gf-body .gf-card { background: #0b1220; }
+      #gfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #gfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .gf-card { border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.9rem 1rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .gf-card { border-color: #243152; }
+      .gf-card h4 { font-weight: 600; font-size: 1rem; line-height: 1.5; } .gf-sub { font-size: 0.85rem; color: #64748b; }
+      .gf-row { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.6; } .gf-row b { font-weight: 600; font-size: 0.82rem; color: #1450f5; white-space: nowrap; } html.dark .gf-row b { color: #a9c4ff; }
+      .gf-by { display: inline-block; margin-top: 0.6rem; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.6rem; border-radius: 999px; background: #eefcc6; color: #3f5a00; } .gf-by.other { background: #eef2f7; color: #475569; } html.dark .gf-by { background: #2a3610; color: #d6f77a; } html.dark .gf-by.other { background: #243152; color: #c3cddc; }
+      .gf-acts { display: flex; gap: 0.5rem; margin-top: 0.6rem; } .gf-acts button { min-height: 2.75rem; padding: 0 1rem; }
+      .gf-lb { display: block; margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; } #gfForm .so-in, #gfForm textarea { width: 100%; margin-top: 0.25rem; } #gfForm textarea { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; background: #fff; color: #0f172a; } html.dark #gfForm textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; }
+      .gf-h { font-weight: 600; margin-top: 1rem; } .gf-empty { text-align: center; color: #94a3b8; padding: 2rem 0; font-size: 0.9rem; }
       /* ปุ่มด่วนบนสุดของหน้าแรก: เปิดแจ้งเตือน / ติดตั้งแอป (ซ่อนบนจอใหญ่ที่หัวเว็บมีปุ่มอยู่แล้ว) */
       #topActions { margin-bottom: 0.75rem; }
       .ta-row { display: flex; gap: 0.5rem; }
@@ -1225,6 +1245,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
                 <button class="v2-item student-only food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
+                <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
                 <button class="v2-item" onclick="toggleTheme()"><i data-lucide="moon"></i><span class="grow">โหมดมืด</span><span class="v2-switch"></span></button>
                 <button class="v2-item" onclick="teacherMode ? toggleTeacherPush() : togglePush()"><i data-lucide="bell"></i><span class="grow">แจ้งเตือนก่อนคาบ</span><small class="pushLabel">เปิดแจ้งเตือน</small></button>
@@ -1582,6 +1603,37 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
             </div>
             <!-- แก้ไขโปรไฟล์ -->
+            <div id="gfSheet" class="pf-sheet hidden" onclick="if(event.target===this)gfClose()">
+              <div class="pf-panel" role="dialog" aria-label="แก้ 0 ร มส.">
+                <div class="pf-ph"><b>แก้ 0 ร มส.</b><button type="button" onclick="gfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="gfBrowse">
+                  <input id="gfQ" class="so-in" type="search" placeholder="ค้นหาชื่อครูหรือวิชา" aria-label="ค้นหาชื่อครูหรือวิชา" autocomplete="off" oninput="gfRender()">
+                  <button id="gfAdd" type="button" class="so-btn so-btn-p hidden" style="width:100%;margin-top:0.7rem;min-height:2.75rem" onclick="gfFormOpen()">เพิ่มข้อมูลการแก้</button>
+                  <div id="gfPending"></div>
+                  <div id="gfList" aria-live="polite"></div>
+                  <p class="gf-sub" style="text-align:center;margin-top:1rem">ดูได้โดยไม่มีใครรู้ว่าคุณติดวิชาไหน ระบบไม่เก็บข้อมูลนั้น</p>
+                </div>
+                <div id="gfChat" class="hidden">
+                  <div class="gf-top"><button type="button" class="so-btn" onclick="gfChatClose()" aria-label="กลับ">←</button><b id="gfWith"></b></div>
+                  <p id="gfRule" class="gf-sub"></p>
+                  <div id="gfMsgs" class="gf-msgs" aria-live="polite"></div>
+                  <div class="gf-send"><textarea id="gfText" maxlength="500" rows="1" placeholder="พิมพ์ข้อความ" aria-label="พิมพ์ข้อความ"></textarea><button id="gfSendBtn" type="button" class="so-btn so-btn-p" onclick="gfSend()">ส่ง</button></div>
+                  <p id="gfChatMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.35rem"></p>
+                </div>
+                <div id="gfForm" class="hidden">
+                  <label class="gf-lb hidden" id="gfTeacherWrap">ครูเจ้าของวิชา<select id="gfTeacher" class="so-in"></select></label>
+                  <label class="gf-lb">วิชา<input id="gfSubject" class="so-in" maxlength="60" placeholder="เช่น คณิตศาสตร์ ค22101"></label>
+                  <label class="gf-lb">ติด 0 ต้องทำอย่างไร<textarea id="gf0" maxlength="400" placeholder="เช่น ส่งงานค้างให้ครบ แล้วสอบแก้ตัว"></textarea></label>
+                  <label class="gf-lb">ติด ร ต้องทำอย่างไร<textarea id="gfR" maxlength="400" placeholder="เช่น ส่งงานที่ขาด"></textarea></label>
+                  <label class="gf-lb">ติด มส. ต้องทำอย่างไร<textarea id="gfMs" maxlength="400" placeholder="เช่น มาเรียนเสริมให้ครบเวลา"></textarea></label>
+                  <label class="gf-lb">ไปหาครูที่ไหน เมื่อไร<input id="gfPlace" class="so-in" maxlength="120" placeholder="เช่น ห้องพักครูคณิต พักเที่ยง"></label>
+                  <label class="gf-lb">ภายในวันที่<input id="gfDue" class="so-in" maxlength="60" placeholder="เช่น 15 มี.ค."></label>
+                  <p id="gfNote" class="gf-sub" style="margin-top:0.6rem"></p>
+                  <div class="gf-acts"><button type="button" class="so-btn" onclick="gfFormClose()">ยกเลิก</button><button id="gfSave" type="button" class="so-btn so-btn-p" style="flex:1" onclick="gfSave()">บันทึก</button></div>
+                  <p id="gfMsg" class="gf-sub" role="status" style="margin-top:0.5rem;color:#dc2626"></p>
+                </div>
+              </div>
+            </div>
             <div id="pfSheet" class="pf-sheet hidden" onclick="if(event.target===this)closeProfileEdit()">
               <div class="pf-panel" role="dialog" aria-label="แก้ไขโปรไฟล์">
                 <div class="pf-ph"><b>แก้ไขโปรไฟล์</b><button onclick="closeProfileEdit()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
@@ -4225,6 +4277,136 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         rate: 'วันนี้นัดครบ 20 รายการแล้ว', filter_link: 'หมายเหตุห้ามมีลิงก์', filter_contact: 'หมายเหตุห้ามมีเบอร์ ไอดี หรืออีเมล', filter_word: 'หมายเหตุมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
       };
       function apptWhen(iso) { return new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+      // ===== แก้ 0 ร มส.: คู่มือรายครู (ครูกรอกของตัวเอง ขึ้นเลย · ครูอื่น/สภากรอก รอครูเจ้าของอนุมัติ) =====
+      let gfData = null, gfEditId = null; const gfShown = new Set();
+      async function gfCall(body) {
+        const tt = teacherMode ? teacherToken() : null, token = tt ? null : getToken();
+        if (!tt && !token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/gradefix`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...(tt ? { ttoken: tt } : { token, sid: getSid() }) }) });
+          const j = await res.json().catch(() => ({})); return { ...j, status: j.status ?? res.status };
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      function gfOpen() { document.getElementById('gfSheet').classList.remove('hidden'); document.getElementById('gfQ').value = ''; gfChatStop(); gfFormClose(); gfLoad(); }
+      function gfClose() { gfChatStop(); document.getElementById('gfSheet').classList.add('hidden'); }
+      let gfWho = null, gfTimer = null, gfLast = '';
+      function gfChatStop() { gfWho = null; clearInterval(gfTimer); gfTimer = null; document.getElementById('gfChat').classList.add('hidden'); }
+      function gfChatOpen(who, name) {
+        gfWho = who; gfLast = '';
+        document.getElementById('gfBrowse').classList.add('hidden'); document.getElementById('gfForm').classList.add('hidden'); document.getElementById('gfChat').classList.remove('hidden');
+        document.getElementById('gfWith').textContent = name; document.getElementById('gfText').value = ''; document.getElementById('gfChatMsg').textContent = '';
+        document.getElementById('gfRule').textContent = who.teacher ? 'ครูจะเห็นเลขประจำตัวและห้องของคุณ แอดมินตรวจย้อนหลังได้ เก็บไว้ 90 วัน คุยเรื่องการแก้ผลการเรียน สุภาพต่อกัน' : 'แอดมินตรวจย้อนหลังได้ เก็บไว้ 90 วัน คุยเรื่องการแก้ผลการเรียนเท่านั้น';
+        const box = document.getElementById('gfMsgs'); box.textContent = ''; box.appendChild(mk('p', 'gf-empty', 'กำลังโหลด…'));
+        gfPoll(); clearInterval(gfTimer); gfTimer = setInterval(() => { if (!document.hidden) gfPoll(); }, 8000);
+      }
+      function gfChatClose() { gfChatStop(); document.getElementById('gfBrowse').classList.remove('hidden'); gfLoad(); }
+      function gfDraw(messages) {
+        const key = messages.map((m) => m.id).join(); if (key === gfLast && key) return; gfLast = key;
+        const box = document.getElementById('gfMsgs'); box.textContent = '';
+        messages.forEach((m) => {
+          const d = mk('div', 'gf-m' + (m.me ? ' me' : ''), m.body);
+          d.appendChild(mk('small', '', new Date(m.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))); box.appendChild(d);
+        });
+        if (!messages.length) box.appendChild(mk('p', 'gf-empty', 'พิมพ์ถามครูได้เลย เช่น วิชาอะไร ติดอะไร และอยากถามอะไร'));
+        box.scrollTop = box.scrollHeight;
+      }
+      async function gfPoll() {
+        const who = gfWho; if (!who) return;
+        const r = await gfCall({ action: 'chat', ...who }); if (who !== gfWho) return;
+        if (r.ok) { gfDraw(r.messages || []); return; }
+        if (!gfLast) { const box = document.getElementById('gfMsgs'); box.textContent = ''; box.appendChild(mk('p', 'gf-empty', 'โหลดข้อความไม่ได้ ลองใหม่อีกครั้ง')); }
+      }
+      async function gfSend() {
+        const who = gfWho, t = document.getElementById('gfText'), btn = document.getElementById('gfSendBtn'), msg = document.getElementById('gfChatMsg');
+        const body = t.value.trim(); if (!who || !body || btn.disabled) return;
+        btn.disabled = true; msg.textContent = '';
+        const r = await gfCall({ action: 'send', body, ...who }); btn.disabled = false;
+        if (who !== gfWho) return;
+        if (!r.ok) { msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ส่งถี่เกินไป รอสักครู่แล้วลองใหม่', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะทักครูได้', auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง' }[r.error] || 'ส่งไม่สำเร็จ ลองใหม่'; return; }
+        t.value = ''; gfDraw(r.messages || []);
+      }
+      // เปิดจากลิงก์แจ้งเตือน (?gf=1)
+      if (/[?&]gf=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (typeof setView === 'function' && (getToken() || teacherToken())) { setView('menu'); gfOpen(); } }, 1200));
+      async function gfLoad() {
+        const list = document.getElementById('gfList'); if (!gfData) { list.textContent = ''; list.appendChild(mk('p', 'gf-empty', 'กำลังโหลด…')); }
+        const r = await gfCall({ action: 'list' });
+        if (!r.ok) { gfData = null; document.getElementById('gfPending').textContent = ''; document.getElementById('gfAdd').classList.add('hidden'); list.textContent = ''; list.appendChild(mk('p', 'gf-empty', r.error === 'auth' ? 'ออกจากระบบแล้วเข้าใหม่อีกครั้งเพื่อดูหมวดนี้' : 'โหลดไม่ได้ ลองใหม่อีกครั้ง')); const b = mk('button', 'so-btn', 'ลองใหม่'); b.type = 'button'; b.style.cssText = 'display:block;margin:0 auto;min-height:2.75rem'; b.onclick = gfLoad; list.appendChild(b); return; }
+        gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student'); gfRender();
+      }
+      function gfCard(it, kind) {
+        const c = mk('div', 'gf-card'); c.appendChild(mk('h4', '', kind === 'inside' ? it.subject : it.teacher)); if (kind !== 'inside') c.appendChild(mk('div', 'gf-sub', it.subject));
+        [['ติด 0', it.fix0], ['ติด ร', it.fixr], ['ติด มส.', it.fixms], ['ไปหาที่', it.place], ['ภายใน', it.due]].forEach(([k, v]) => { if (!v) return; const row = mk('div', 'gf-row'); row.append(mk('b', '', k), mk('span', '', v)); c.appendChild(row); });
+        if (kind !== 'pending') c.appendChild(mk('span', 'gf-by' + (it.byTeacher ? '' : ' other'), it.byTeacher ? 'ครูกรอกเอง' : 'ครูอนุมัติแล้ว'));
+        if (kind === 'pending' || it.mine) {
+          const a = mk('div', 'gf-acts');
+          const btn = (label, cls, fn) => { const b = mk('button', 'so-btn' + cls, label); b.type = 'button'; b.onclick = () => fn(b); a.appendChild(b); };
+          if (kind === 'pending') { btn('อนุมัติ', ' so-btn-p', async (b) => { b.disabled = true; const r = await gfCall({ action: 'approve', id: it.id }); if (r.ok) gfLoad(); else b.disabled = false; }); }
+          else btn('แก้ไข', '', () => gfFormOpen(it));
+          btn(kind === 'pending' ? 'ไม่เอา' : 'ลบ', '', async (b) => { if (!confirm('ลบข้อมูลนี้?')) return; b.disabled = true; const r = await gfCall({ action: 'delete', id: it.id }); if (r.ok) gfLoad(); else b.disabled = false; });
+          c.appendChild(a);
+        }
+        return c;
+      }
+      function gfRender() {
+        if (!gfData) return;
+        const q = document.getElementById('gfQ').value.trim().toLowerCase();
+        const pend = document.getElementById('gfPending'); pend.textContent = '';
+        if ((gfData.threads || []).length && !q) {
+          pend.appendChild(mk('p', 'gf-h', 'ข้อความจากนักเรียน'));
+          gfData.threads.forEach((t) => {
+            const b = mk('button', 'gf-t'); b.type = 'button';
+            const who = 'นักเรียน ' + t.student + (t.room ? ' · ' + t.room : '');
+            const tx = mk('span', 'gf-tx'); tx.append(mk('b', '', who), mk('small', '', t.last)); b.appendChild(tx);
+            if (t.unread) b.appendChild(mk('span', 'gf-badge', String(t.unread)));
+            b.onclick = () => gfChatOpen({ student: t.student }, who); pend.appendChild(b);
+          });
+        }
+        if ((gfData.pending || []).length) { pend.appendChild(mk('p', 'gf-h', 'รอคุณอนุมัติ (' + gfData.pending.length + ')')); gfData.pending.forEach((it) => pend.appendChild(gfCard(it, 'pending'))); pend.appendChild(mk('p', 'gf-h', 'ที่ขึ้นแล้ว')); }
+        const list = document.getElementById('gfList'); list.textContent = '';
+        const rows = (gfData.items || []).filter((it) => !q || (it.teacher + ' ' + it.subject).toLowerCase().includes(q));
+        const groups = new Map(); rows.forEach((it) => { if (!groups.has(it.teacher)) groups.set(it.teacher, []); groups.get(it.teacher).push(it); });
+        let n = 0;
+        groups.forEach((its, name) => {
+          const open = gfShown.has(name) || (!!q && groups.size === 1), id = 'gfT' + (n++);
+          const head = mk('button', 'gf-t'); head.type = 'button'; head.setAttribute('aria-expanded', String(open)); head.setAttribute('aria-controls', id);
+          const tx = mk('span', 'gf-tx'); tx.append(mk('b', '', name), mk('small', '', its.map((i) => i.subject).join(' · '))); const un = its.reduce((m, i) => Math.max(m, i.unread || 0), 0); head.append(tx); if (un) head.append(mk('span', 'gf-badge', String(un))); head.append(mk('span', 'gf-ch', '›'));
+          const body = mk('div', open ? 'gf-body' : 'gf-body hidden'); body.id = id; its.forEach((it) => body.appendChild(gfCard(it, 'inside')));
+          if (gfData.role !== 'teacher' && its[0].tkey) {
+            const ask = mk('button', 'so-btn so-btn-p gf-ask', 'ทักครู'); ask.type = 'button';
+            if (!gfData.canChat) { ask.disabled = true; body.append(ask, mk('p', 'gf-sub', 'ทักครูได้เมื่อล็อกอินด้วยอีเมลโรงเรียน')); }
+            else { ask.onclick = () => gfChatOpen({ teacher: its[0].tkey }, name); body.appendChild(ask); }
+          }
+          head.onclick = () => { const now = body.classList.contains('hidden'); body.classList.toggle('hidden', !now); head.setAttribute('aria-expanded', String(now)); if (now) gfShown.add(name); else gfShown.delete(name); };
+          list.append(head, body);
+        });
+        if (!rows.length) list.appendChild(mk('p', 'gf-empty', q ? 'ไม่เจอครูหรือวิชานี้ ลองพิมพ์คำอื่น หรือถามครูโดยตรง' : 'ยังไม่มีข้อมูล รอครูกรอกก่อนนะ'));
+      }
+      function gfFormOpen(it) {
+        if (!gfData) return; gfEditId = it ? it.id : null;
+        const sel = document.getElementById('gfTeacher'); sel.textContent = '';
+        const teacher = gfData.role === 'teacher';
+        if (!teacher) { const o = mk('option', '', 'เลือกครู'); o.value = ''; sel.appendChild(o); }
+        (gfData.teachers || []).forEach((t) => { const o = mk('option', '', t.me ? t.name + ' (ฉัน)' : t.name); o.value = t.key; if (t.me) o.selected = true; sel.appendChild(o); });
+        document.getElementById('gfTeacherWrap').classList.toggle('hidden', !!it);
+        [['gfSubject', 'subject'], ['gf0', 'fix0'], ['gfR', 'fixr'], ['gfMs', 'fixms'], ['gfPlace', 'place'], ['gfDue', 'due']].forEach(([id, k]) => { document.getElementById(id).value = (it && it[k]) || ''; });
+        document.getElementById('gfNote').textContent = teacher ? 'ของตัวเองขึ้นทันที ของครูท่านอื่นต้องรอครูท่านนั้นอนุมัติ' : 'ข้อมูลจะขึ้นหลังครูเจ้าของวิชาอนุมัติ กรอกเฉพาะที่ครูบอกจริง ไม่ใส่ความเห็นถึงครู';
+        document.getElementById('gfMsg').textContent = '';
+        document.getElementById('gfBrowse').classList.add('hidden'); document.getElementById('gfForm').classList.remove('hidden');
+      }
+      function gfFormClose() { gfEditId = null; document.getElementById('gfForm').classList.add('hidden'); document.getElementById('gfBrowse').classList.remove('hidden'); }
+      async function gfSave() {
+        const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById('gfMsg'), btn = document.getElementById('gfSave');
+        const body = { action: 'save', subject: v('gfSubject'), fix0: v('gf0'), fixr: v('gfR'), fixms: v('gfMs'), place: v('gfPlace'), due: v('gfDue') };
+        if (gfEditId) body.id = gfEditId; else body.teacher = document.getElementById('gfTeacher').value;
+        if (!gfEditId && !body.teacher) { msg.textContent = 'เลือกครูเจ้าของวิชาก่อน'; return; }
+        if (!body.subject || !(body.fix0 || body.fixr || body.fixms)) { msg.textContent = 'กรอกวิชา และวิธีแก้อย่างน้อยหนึ่งช่อง'; return; }
+        btn.disabled = true; msg.textContent = '';
+        const r = await gfCall(body); btn.disabled = false;
+        if (!r.ok) { msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ส่งรออนุมัติไว้เยอะแล้ว รอครูตรวจก่อน', auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', role: 'บัญชีนี้ยังเพิ่มข้อมูลไม่ได้' }[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่'; return; }
+        gfFormClose(); await gfLoad();
+        if (r.status === 'pending') { const p = mk('p', 'gf-empty', 'ส่งแล้ว รอครูเจ้าของวิชาอนุมัติ'); document.getElementById('gfPending').prepend(p); setTimeout(() => p.remove(), 4000); }
+      }
+
       async function apptCall(body, fn = 'appointments') {
         const tt = teacherToken(); if (!tt) return { ok: false, error: 'auth' };
         try {
