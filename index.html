@@ -1628,6 +1628,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <label class="gf-lb">ติด มส. ต้องทำอย่างไร<textarea id="gfMs" maxlength="400" placeholder="เช่น มาเรียนเสริมให้ครบเวลา"></textarea></label>
                   <label class="gf-lb">ไปหาครูที่ไหน เมื่อไร<input id="gfPlace" class="so-in" maxlength="120" placeholder="เช่น ห้องพักครูคณิต พักเที่ยง"></label>
                   <label class="gf-lb">ภายในวันที่<input id="gfDue" class="so-in" maxlength="60" placeholder="เช่น 15 มี.ค."></label>
+                  <label class="gf-lb">ลิงก์แนบ (ไม่บังคับ) เช่น ใบงาน แบบฟอร์ม<input id="gfLink" class="so-in" maxlength="300" inputmode="url" autocomplete="off" placeholder="https:// (Google Drive/Docs/Forms/Classroom, YouTube, Canva)"></label>
                   <p id="gfNote" class="gf-sub" style="margin-top:0.6rem"></p>
                   <div class="gf-acts"><button type="button" class="so-btn" onclick="gfFormClose()">ยกเลิก</button><button id="gfSave" type="button" class="so-btn so-btn-p" style="flex:1" onclick="gfSave()">บันทึก</button></div>
                   <p id="gfMsg" class="gf-sub" role="status" style="margin-top:0.5rem;color:#dc2626"></p>
@@ -4336,6 +4337,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function gfCard(it, kind) {
         const c = mk('div', 'gf-card'); c.appendChild(mk('h4', '', kind === 'inside' ? it.subject : it.teacher)); if (kind !== 'inside') c.appendChild(mk('div', 'gf-sub', it.subject));
         [['ติด 0', it.fix0], ['ติด ร', it.fixr], ['ติด มส.', it.fixms], ['ไปหาที่', it.place], ['ภายใน', it.due]].forEach(([k, v]) => { if (!v) return; const row = mk('div', 'gf-row'); row.append(mk('b', '', k), mk('span', '', v)); c.appendChild(row); });
+        if (it.link && /^https:\/\//.test(it.link)) { const row = mk('div', 'gf-row'), a = mk('a', '', '🔗 เปิดลิงก์ที่ครูแนบ'); a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'color:#2563eb;font-weight:700'; row.append(mk('b', '', 'ลิงก์'), a); c.appendChild(row); }
         if (kind !== 'pending') c.appendChild(mk('span', 'gf-by' + (it.byTeacher ? '' : ' other'), it.byTeacher ? 'ครูกรอกเอง' : 'ครูอนุมัติแล้ว'));
         if (kind === 'pending' || it.mine) {
           const a = mk('div', 'gf-acts');
@@ -4401,7 +4403,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!teacher) { const o = mk('option', '', 'เลือกครู'); o.value = ''; sel.appendChild(o); }
         (gfData.teachers || []).forEach((t) => { const o = mk('option', '', t.me ? t.name + ' (ฉัน)' : t.name); o.value = t.key; if (t.me) o.selected = true; sel.appendChild(o); });
         document.getElementById('gfTeacherWrap').classList.toggle('hidden', !!it);
-        [['gfSubject', 'subject'], ['gf0', 'fix0'], ['gfR', 'fixr'], ['gfMs', 'fixms'], ['gfPlace', 'place'], ['gfDue', 'due']].forEach(([id, k]) => { document.getElementById(id).value = (it && it[k]) || ''; });
+        [['gfSubject', 'subject'], ['gf0', 'fix0'], ['gfR', 'fixr'], ['gfMs', 'fixms'], ['gfPlace', 'place'], ['gfDue', 'due'], ['gfLink', 'link']].forEach(([id, k]) => { document.getElementById(id).value = (it && it[k]) || ''; });
         document.getElementById('gfNote').textContent = teacher ? 'ของตัวเองขึ้นทันที ของครูท่านอื่นต้องรอครูท่านนั้นอนุมัติ' : 'ข้อมูลจะขึ้นหลังครูเจ้าของวิชาอนุมัติ กรอกเฉพาะที่ครูบอกจริง ไม่ใส่ความเห็นถึงครู';
         document.getElementById('gfMsg').textContent = '';
         document.getElementById('gfBrowse').classList.add('hidden'); document.getElementById('gfForm').classList.remove('hidden');
@@ -4409,13 +4411,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function gfFormClose() { gfEditId = null; document.getElementById('gfForm').classList.add('hidden'); document.getElementById('gfBrowse').classList.remove('hidden'); }
       async function gfSave() {
         const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById('gfMsg'), btn = document.getElementById('gfSave');
-        const body = { action: 'save', subject: v('gfSubject'), fix0: v('gf0'), fixr: v('gfR'), fixms: v('gfMs'), place: v('gfPlace'), due: v('gfDue') };
+        const body = { action: 'save', subject: v('gfSubject'), fix0: v('gf0'), fixr: v('gfR'), fixms: v('gfMs'), place: v('gfPlace'), due: v('gfDue'), link: v('gfLink') };
         if (gfEditId) body.id = gfEditId; else body.teacher = document.getElementById('gfTeacher').value;
         if (!gfEditId && !body.teacher) { msg.textContent = 'เลือกครูเจ้าของวิชาก่อน'; return; }
         if (!body.subject || !(body.fix0 || body.fixr || body.fixms)) { msg.textContent = 'กรอกวิชา และวิธีแก้อย่างน้อยหนึ่งช่อง'; return; }
         btn.disabled = true; msg.textContent = '';
         const r = await gfCall(body); btn.disabled = false;
-        if (!r.ok) { msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ส่งรออนุมัติไว้เยอะแล้ว รอครูตรวจก่อน', auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', role: 'บัญชีนี้ยังเพิ่มข้อมูลไม่ได้' }[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่'; return; }
+        if (!r.ok) { msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ส่งรออนุมัติไว้เยอะแล้ว รอครูตรวจก่อน', auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', link_host: 'ลิงก์ต้องเป็น https และจากเว็บที่อนุญาต (Google Drive/Docs/Forms/Classroom, YouTube, Canva, Notion, Quizlet)', role: 'บัญชีนี้ยังเพิ่มข้อมูลไม่ได้' }[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่'; return; }
         gfFormClose(); await gfLoad();
         if (r.status === 'pending') { const p = mk('p', 'gf-empty', 'ส่งแล้ว รอครูเจ้าของวิชาอนุมัติ'); document.getElementById('gfPending').prepend(p); setTimeout(() => p.remove(), 4000); }
       }
