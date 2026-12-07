@@ -339,6 +339,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-by { display: inline-block; margin-top: 0.6rem; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.6rem; border-radius: 999px; background: #eefcc6; color: #3f5a00; } .gf-by.other { background: #eef2f7; color: #475569; } html.dark .gf-by { background: #2a3610; color: #d6f77a; } html.dark .gf-by.other { background: #243152; color: #c3cddc; }
       .gf-acts { display: flex; gap: 0.5rem; margin-top: 0.6rem; } .gf-acts button { min-height: 2.75rem; padding: 0 1rem; }
       .gf-lb { display: block; margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; } #gfForm .so-in, #gfForm textarea { width: 100%; margin-top: 0.25rem; } #gfForm textarea { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; background: #fff; color: #0f172a; } html.dark #gfForm textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; }
+      /* ของหายได้คืน */
+      #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
+      .lf-item img, .lf-ph { flex: none; width: 5.5rem; height: 5.5rem; border-radius: 12px; object-fit: cover; background: #f1f5f9; cursor: zoom-in; } html.dark .lf-ph { background: #1a2338; }
+      .lf-ph { display: flex; align-items: center; justify-content: center; color: #94a3b8; cursor: default; }
+      .lf-item h4 { font-weight: 600; line-height: 1.45; } .lf-item.done { opacity: 0.6; }
+      .lf-tag { display: inline-block; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #dcfce7; color: #166534; margin-left: 0.35rem; }
+      .lf-acts { display: flex; gap: 0.5rem; margin-top: 0.5rem; } .lf-acts button { min-height: 2.5rem; padding: 0 0.8rem; }
+      #lfZoom { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; padding: 1rem; } #lfZoom img { max-width: 100%; max-height: 100%; border-radius: 12px; }
       .gf-h { font-weight: 600; margin-top: 1rem; } .gf-empty { text-align: center; color: #94a3b8; padding: 2rem 0; font-size: 0.9rem; }
       /* ปุ่มด่วนบนสุดของหน้าแรก: เปิดแจ้งเตือน / ติดตั้งแอป (ซ่อนบนจอใหญ่ที่หัวเว็บมีปุ่มอยู่แล้ว) */
       #topActions { margin-bottom: 0.75rem; }
@@ -1244,8 +1253,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-list">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
-                <button class="v2-item student-only food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
+                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
+                <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
                 <button class="v2-item" onclick="toggleTheme()"><i data-lucide="moon"></i><span class="grow">โหมดมืด</span><span class="v2-switch"></span></button>
                 <button class="v2-item" onclick="teacherMode ? toggleTeacherPush() : togglePush()"><i data-lucide="bell"></i><span class="grow">แจ้งเตือนก่อนคาบ</span><small class="pushLabel">เปิดแจ้งเตือน</small></button>
@@ -1632,6 +1642,27 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <p id="gfNote" class="gf-sub" style="margin-top:0.6rem"></p>
                   <div class="gf-acts"><button type="button" class="so-btn" onclick="gfFormClose()">ยกเลิก</button><button id="gfSave" type="button" class="so-btn so-btn-p" style="flex:1" onclick="gfSave()">บันทึก</button></div>
                   <p id="gfMsg" class="gf-sub" role="status" style="margin-top:0.5rem;color:#dc2626"></p>
+                </div>
+              </div>
+            </div>
+            <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
+              <div class="pf-panel" role="dialog" aria-label="ของหายได้คืน">
+                <div class="pf-ph"><b>ของหายได้คืน</b><button type="button" onclick="lfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="lfBrowse">
+                  <input id="lfQ" class="so-in" type="search" placeholder="ค้นหา เช่น กระเป๋า ขวดน้ำ" aria-label="ค้นหาของหาย" autocomplete="off" oninput="lfRender()">
+                  <button id="lfAdd" type="button" class="so-btn so-btn-p hidden" style="width:100%;margin-top:0.7rem;min-height:2.75rem" onclick="lfFormOpen()">ลงประกาศของที่เก็บได้</button>
+                  <div id="lfList" aria-live="polite"></div>
+                  <p class="gf-sub" style="text-align:center;margin-top:1rem">ไปรับของที่จุดรับคืน และบอกลักษณะของให้ตรง ประกาศจะหายไปเองหลัง 30 วัน</p>
+                </div>
+                <div id="lfForm" class="hidden">
+                  <label class="gf-lb">รูปของที่เก็บได้ (ไม่บังคับ)<input id="lfFile" type="file" accept="image/*" class="so-in"></label>
+                  <p class="gf-sub">ถ่ายให้เห็นของชัดๆ อย่าให้เห็นชื่อ บัตร หรือเลขประจำตัว ของที่มีข้อมูลส่วนตัว เช่น กระเป๋าสตางค์ ไม่ต้องใส่รูป ให้เขียนแค่ลักษณะ</p>
+                  <label class="gf-lb">ของอะไร<input id="lfTitle" class="so-in" maxlength="80" placeholder="เช่น ขวดน้ำสีฟ้า มีสติกเกอร์แมว"></label>
+                  <label class="gf-lb">เก็บได้ที่ไหน<input id="lfPlace" class="so-in" maxlength="80" placeholder="เช่น โรงอาหาร โต๊ะริมหน้าต่าง"></label>
+                  <label class="gf-lb">วันที่เก็บได้<input id="lfDate" class="so-in" type="date"></label>
+                  <label class="gf-lb">มารับที่ไหน<input id="lfPickup" class="so-in" maxlength="80" placeholder="เช่น ห้องสภานักเรียน พักเที่ยง"></label>
+                  <div class="gf-acts"><button type="button" class="so-btn" onclick="lfFormClose()">ยกเลิก</button><button id="lfSave" type="button" class="so-btn so-btn-p" style="flex:1" onclick="lfSave()">ลงประกาศ</button></div>
+                  <p id="lfMsg" class="gf-sub" role="status" style="margin-top:0.5rem;color:#dc2626"></p>
                 </div>
               </div>
             </div>
@@ -2531,6 +2562,21 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           .sort((a, b) => a.period - b.period);
         document.body.classList.add('teacher-mode');
       }
+      // ตารางสอนเก็บไว้ในเครื่องตั้งแต่ล็อกอิน ดึงใหม่จากเซิร์ฟเวอร์ทุกครั้งที่เปิดแอป (รอไม่เกิน 4 วินาที ถ้าเน็ตช้าใช้ของเดิม)
+      async function refreshTeacher(st) {
+        if (!st.token) return;
+        try {
+          const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 4000);
+          const res = await fetch(SUPABASE_URL + '/functions/v1/gradefix', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify({ action: 'me', ttoken: st.token }) });
+          clearTimeout(tm);
+          const r = res.ok ? await res.json() : null;
+          if (!r || !r.ok || !Array.isArray(r.schedule)) return;
+          const nt = { ...st, name: r.name || st.name, schedule: r.schedule };
+          if (JSON.stringify(nt) === JSON.stringify(st)) return;
+          localStorage.setItem('classkhab_teacher', JSON.stringify(nt));
+          enterTeacher(nt);
+        } catch (e) { /* ใช้ตารางเดิมในเครื่อง */ }
+      }
       function leaveTeacher() {
         teacherMode = false;
         document.body.classList.remove('teacher-mode');
@@ -3419,7 +3465,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         else if (r.error === 'filter_word') alert(harshMsg(r, 'ข้อความมีถ้อยคำที่ไม่อนุญาต ปรับแล้วลองอีกครั้ง') || 'ข้อความมีถ้อยคำที่ไม่อนุญาต ปรับแล้วลองอีกครั้ง');
         else alert('โพสต์ไม่สำเร็จ ตรวจหัวข้อแล้วลองอีกครั้ง');
       }
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && currentGrade) { if (!teacherMode) { loadAnnouncements(); foodPeek(); } livePeek(); loadNotice(); renderHomeCards(); } });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && currentGrade) { if (!teacherMode) loadAnnouncements(); foodPeek(); livePeek(); loadNotice(); renderHomeCards(); } });
 
       // --- แถบประกาศจากผู้ดูแล (site_notices: ส่งจากหน้าแอดมิน แสดงถึงเวลาหมดอายุ ผู้ใช้ปิดแถบนั้นได้) ---
       async function loadNotice() {
@@ -3577,7 +3623,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         setupLineLink();
         initOtpUi();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // แคชไฟล์เว็บให้เปิดออฟไลน์ได้ + รับแจ้งเตือน
-        try { const st = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null'); if (st && st.name) enterTeacher(st); } catch (e) { /* ล็อกอินครูใหม่ */ }
+        try { const st = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null'); if (st && st.name) { enterTeacher(st); await refreshTeacher(st); } } catch (e) { /* ล็อกอินครูใหม่ */ }
         await Promise.all([loadSchedule(currentGrade), loadSubjects(), loadPeriodSchedule()]);
         if (currentGrade) {
           showDashboard();
@@ -4278,6 +4324,72 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         rate: 'วันนี้นัดครบ 20 รายการแล้ว', filter_link: 'หมายเหตุห้ามมีลิงก์', filter_contact: 'หมายเหตุห้ามมีเบอร์ ไอดี หรืออีเมล', filter_word: 'หมายเหตุมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
       };
       function apptWhen(iso) { return new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+      // ===== ของหายได้คืน: ครู/สภาลงประกาศ ทุกคนดูได้ =====
+      let lfData = null;
+      async function lfCall(body) {
+        const tt = teacherMode ? teacherToken() : null, token = tt ? null : getToken();
+        if (!tt && !token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/lostfound`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...(tt ? { ttoken: tt } : { token, sid: getSid() }) }) });
+          return await res.json().catch(() => ({ ok: false }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      function lfOpen() { document.getElementById('lfSheet').classList.remove('hidden'); document.getElementById('lfQ').value = ''; lfFormClose(); lfLoad(); }
+      function lfClose() { document.getElementById('lfSheet').classList.add('hidden'); }
+      async function lfLoad() {
+        const list = document.getElementById('lfList'); if (!lfData) { list.textContent = ''; list.appendChild(mk('p', 'gf-empty', 'กำลังโหลด…')); }
+        const r = await lfCall({ action: 'list' });
+        if (!r.ok) { list.textContent = ''; list.appendChild(mk('p', 'gf-empty', 'โหลดไม่ได้ ลองใหม่อีกครั้ง')); return; }
+        lfData = r; document.getElementById('lfAdd').classList.toggle('hidden', !r.canPost); lfRender();
+      }
+      function lfRender() {
+        const list = document.getElementById('lfList'); list.textContent = ''; if (!lfData) return;
+        const q = document.getElementById('lfQ').value.trim().toLowerCase();
+        const its = lfData.items.filter((i) => !q || (i.title + ' ' + i.place).toLowerCase().includes(q));
+        if (!its.length) { list.appendChild(mk('p', 'gf-empty', q ? 'ไม่พบของที่ตรงกับคำค้น' : 'ตอนนี้ยังไม่มีประกาศของหาย')); return; }
+        its.forEach((i) => {
+          const card = mk('div', 'lf-item' + (i.returned ? ' done' : ''));
+          if (i.photo) { const im = mk('img'); im.src = i.photo; im.alt = i.title; im.loading = 'lazy'; im.onclick = () => lfZoom(i.photo, i.title); card.appendChild(im); }
+          else { const ph = mk('div', 'lf-ph'); ph.innerHTML = '<i data-lucide="package"></i>'; card.appendChild(ph); }
+          const tx = mk('div'); tx.style.minWidth = '0'; tx.style.flex = '1';
+          const h = mk('h4', '', i.title); if (i.returned) h.appendChild(mk('span', 'lf-tag', 'คืนแล้ว')); tx.appendChild(h);
+          const d = new Date(i.found + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+          tx.append(mk('div', 'gf-sub', 'เก็บได้ที่ ' + i.place + ' · ' + d), mk('div', 'gf-sub', 'รับคืนที่ ' + i.pickup));
+          if (i.canEdit) {
+            const acts = mk('div', 'lf-acts');
+            if (!i.returned) { const b1 = mk('button', 'so-btn so-btn-p', 'คืนแล้ว'); b1.type = 'button'; b1.onclick = () => lfAct('returned', i.id, b1); acts.appendChild(b1); }
+            const b2 = mk('button', 'so-btn', 'ลบ'); b2.type = 'button'; b2.onclick = () => { if (confirm('ลบประกาศนี้ใช่ไหม')) lfAct('delete', i.id, b2); }; acts.appendChild(b2);
+            tx.appendChild(acts);
+          }
+          card.appendChild(tx); list.appendChild(card);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+      function lfZoom(src, alt) { const z = mk('div'); z.id = 'lfZoom'; const im = mk('img'); im.src = src; im.alt = alt; z.appendChild(im); z.onclick = () => z.remove(); document.body.appendChild(z); }
+      async function lfAct(action, id, btn) { btn.disabled = true; const r = await lfCall({ action, id }); btn.disabled = false; if (r.ok) lfLoad(); else alert('ทำไม่สำเร็จ ลองใหม่'); }
+      function lfFormOpen() {
+        ['lfTitle', 'lfPlace', 'lfPickup', 'lfFile'].forEach((k) => { document.getElementById(k).value = ''; });
+        const t = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); const dt = document.getElementById('lfDate'); dt.value = t; dt.max = t;
+        document.getElementById('lfMsg').textContent = '';
+        document.getElementById('lfBrowse').classList.add('hidden'); document.getElementById('lfForm').classList.remove('hidden');
+      }
+      function lfFormClose() { document.getElementById('lfForm').classList.add('hidden'); document.getElementById('lfBrowse').classList.remove('hidden'); }
+      async function lfImg(file) {   // ย่อรูปในเครื่อง (ด้านยาวไม่เกิน 1024px) และวาดใหม่เป็น JPEG ข้อมูลตำแหน่งในรูปจึงไม่ติดไปด้วย
+        const img = await createImageBitmap(file), k = Math.min(1, 1024 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8);
+      }
+      async function lfSave() {
+        const v = (k) => document.getElementById(k).value.trim(), msg = document.getElementById('lfMsg'), btn = document.getElementById('lfSave');
+        if (v('lfTitle').length < 2 || v('lfPlace').length < 2 || v('lfPickup').length < 2 || !v('lfDate')) { msg.textContent = 'กรอกของอะไร ที่ไหน วันที่ และจุดรับคืนให้ครบ'; return; }
+        btn.disabled = true; msg.textContent = '';
+        let image = null; const f = document.getElementById('lfFile').files[0];
+        if (f) { try { image = await lfImg(f); } catch (e) { btn.disabled = false; msg.textContent = 'เปิดรูปนี้ไม่ได้ ลองรูปอื่น'; return; } }
+        const r = await lfCall({ action: 'post', title: v('lfTitle'), place: v('lfPlace'), pickup: v('lfPickup'), found: v('lfDate'), image });
+        btn.disabled = false;
+        if (r.ok) { lfFormClose(); lfLoad(); return; }
+        msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ลงประกาศวันนี้ครบจำนวนแล้ว', img: 'รูปใหญ่เกินไป ลองรูปอื่น', form: 'ตรวจข้อมูลอีกครั้ง วันที่ต้องไม่เกินวันนี้', role: 'ลงประกาศได้เฉพาะครูและสภานักเรียน' }[r.error] || 'ลงประกาศไม่สำเร็จ ลองใหม่';
+      }
       // ===== แก้ 0 ร มส.: คู่มือรายครู (ครูกรอกของตัวเอง ขึ้นเลย · ครูอื่น/สภากรอก รอครูเจ้าของอนุมัติ) =====
       let gfData = null, gfEditId = null; const gfShown = new Set();
       async function gfCall(body) {
@@ -4699,9 +4811,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const FO_ST = { new: 'รอร้านทำ (จ่ายแล้ว)', done: 'เสร็จแล้ว มารับได้', rejected: 'ร้านรับไม่ได้', cancelled: 'ยกเลิกแล้ว' };
       let foSel = { item: null, slot: null, qty: 1 }, foData = null, foBusy = false, foTick = 0, foPoll = 0, foLimitNote = false;
       async function foodCall(body) {
-        const token = getToken(); if (!token) return { ok: false, error: 'auth' };
+        const who = teacherMode ? { ttoken: teacherToken() } : { token: getToken(), sid: getSid() }; if (!(who.ttoken || who.token)) return { ok: false, error: 'auth' };
         try {
-          const res = await fetch(`${SUPABASE_URL}/functions/v1/food`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, token, sid: getSid() }) });
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/food`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...who }) });
           const j = await res.json().catch(() => ({})); return { ...j, status: res.status };
         } catch (e) { return { ok: false, error: 'net' }; }
       }
@@ -4762,13 +4874,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // การ์ดสั่งอาหารบนหน้าตาราง: ถามสถานะร้านเบาๆ (เฉพาะนักเรียนที่ล็อกอินอีเมลแล้ว และเมื่อเปิดระบบ) ไม่ถี่กว่า 1 ครั้ง/นาที
       let foPeekAt = 0;
       async function foodPeek() {
-        if (!FOOD_OPEN || teacherMode || !getSid() || Date.now() - foPeekAt < 60000) return;
+        if (!FOOD_OPEN || !(teacherMode ? teacherToken() : getSid()) || Date.now() - foPeekAt < 60000) return;
         foPeekAt = Date.now();
         const r = await foodCall({ action: 'info' });
         window._food = r && r.ok ? r : null; renderHomeCards();
       }
       function foodCard() {
-        const r = window._food; if (!FOOD_OPEN || teacherMode || !r) return null;
+        const r = window._food; if (!FOOD_OPEN || !r) return null;
         const o = r.mine.filter((x) => x.status === 'new' || x.status === 'done').pop(), q = o ? '#' + (o.id % 1000) + ' · ' + o.item + (o.qty > 1 ? ' × ' + o.qty : '') : '';
         if (o) { const st = foStage(o); return { title: st === 3 ? 'ข้าวไข่ข้นเสร็จแล้ว มารับได้' : st === 2 ? 'ร้านกำลังทำข้าวไข่ข้น' : 'รอจ่ายเงิน', text: q + ' · แตะเพื่อดูออเดอร์' }; }
         if (!r.enabled || !r.open || !r.items.length) return null;
@@ -4789,8 +4901,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (r.open) {
             t.append(document.createTextNode('สั่งตอนพักได้ · มีคนรออยู่ ' + r.queue + ' จาน · รอประมาณ ' + r.queue * r.min_per_dish + ' นาที'));
             const bar = mk('div', 'fd-meter'), fill = mk('span'); fill.style.width = Math.min(100, Math.round((r.queue / Math.max(1, r.cap)) * 100)) + '%'; bar.append(fill); t.append(bar);
-          } else t.textContent = 'สั่งได้ตอนพักเที่ยงของชั้นคุณ เริ่ม ' + r.window.from + ' น. (หยุดรับก่อนหมดพัก ' + r.window.close_before + ' นาที)';
-        } else t.textContent = r.open ? 'สั่งได้ถึง ' + r.cutoff + ' น. · มารับตอนพักเที่ยงของชั้นคุณ' + (r.window && r.window.to ? ' (' + r.window.from + '–' + r.window.to + ')' : '') : 'วันนี้หมดเวลาสั่งแล้ว (สั่งได้ก่อน ' + r.cutoff + ' น. ในวันเรียน)';
+          } else t.textContent = 'สั่งได้ตอนพักเที่ยง' + (teacherMode ? '' : 'ของชั้นคุณ') + ' เริ่ม ' + r.window.from + ' น. (หยุดรับก่อนหมดพัก ' + r.window.close_before + ' นาที)';
+        } else t.textContent = r.open ? 'สั่งได้ถึง ' + r.cutoff + ' น. · มารับตอนพักเที่ยง' + (teacherMode ? '' : 'ของชั้นคุณ') + (r.window && r.window.to ? ' (' + r.window.from + '–' + r.window.to + ')' : '') : 'วันนี้หมดเวลาสั่งแล้ว (สั่งได้ก่อน ' + r.cutoff + ' น. ในวันเรียน)';
         if (r.window && r.window.note) { const n = mk('div', 'fd-sub', 'ช่วงนี้เวลาพักเปลี่ยนตามประกาศโรงเรียน'); n.style.marginTop = '4px'; t.append(n); }
         box.append(t);
       }
@@ -4901,7 +5013,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(items);
         // สั่งเพิ่ม: กลับไปที่เมนูในหน้าสั่ง · ถ้าสั่งไม่ได้ บอกเหตุผลแทนปุ่ม
         const active = r.mine.filter((x) => x.status === 'new').length, max = r.max_active || 2;
-        const why = !r.enabled ? 'ร้านหยุดรับออเดอร์ชั่วคราว' : !r.open ? (r.mode === 'walkup' ? 'ตอนนี้ยังไม่ใช่ช่วงสั่ง (สั่งได้ตอนพักเที่ยงของชั้นคุณ)' : 'วันนี้หมดเวลาสั่งแล้ว') : !r.items.length ? 'วันนี้เมนูหมดแล้ว' : active >= max ? 'สั่งค้างไว้ได้ไม่เกิน ' + max + ' ออเดอร์ รอร้านทำเสร็จก่อนแล้วค่อยสั่งเพิ่ม' : '';
+        const why = !r.enabled ? 'ร้านหยุดรับออเดอร์ชั่วคราว' : !r.open ? (r.mode === 'walkup' ? 'ตอนนี้ยังไม่ใช่ช่วงสั่ง (สั่งได้ตอนพักเที่ยง' + (teacherMode ? '' : 'ของชั้นคุณ') + ')' : 'วันนี้หมดเวลาสั่งแล้ว') : !r.items.length ? 'วันนี้เมนูหมดแล้ว' : active >= max ? 'สั่งค้างไว้ได้ไม่เกิน ' + max + ' ออเดอร์ รอร้านทำเสร็จก่อนแล้วค่อยสั่งเพิ่ม' : '';
         if (why) body.append(mk('p', 'fd-again-note', why));
         else { const more = mk('button', 'fd-again'); more.type = 'button'; more.append(foIcon('plus'), document.createTextNode('สั่งเพิ่ม')); more.onclick = foOrderMore; body.append(more); }
         if (window.lucide) lucide.createIcons();
@@ -6519,7 +6631,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         updateMenuV2();
         avaAutoSync();
         livePeek();
-        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); }
+        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); }
         else { loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
       }
 
