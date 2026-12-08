@@ -339,6 +339,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-by { display: inline-block; margin-top: 0.6rem; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.6rem; border-radius: 999px; background: #eefcc6; color: #3f5a00; } .gf-by.other { background: #eef2f7; color: #475569; } html.dark .gf-by { background: #2a3610; color: #d6f77a; } html.dark .gf-by.other { background: #243152; color: #c3cddc; }
       .gf-acts { display: flex; gap: 0.5rem; margin-top: 0.6rem; } .gf-acts button { min-height: 2.75rem; padding: 0 1rem; }
       .gf-lb { display: block; margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; } #gfForm .so-in, #gfForm textarea { width: 100%; margin-top: 0.25rem; } #gfForm textarea { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; background: #fff; color: #0f172a; } html.dark #gfForm textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; }
+      /* เลือกห้อง: เลือกชั้นก่อนแล้วค่อยเลือกห้อง (ควิซ นัด สอนแทน คลังข้อสอบ) */
+      .rp-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.35rem 0; }
+      .rp-b { min-height: 2.25rem; padding: 0 0.8rem; border-radius: 999px; border: 1px solid rgba(100,116,139,.35); background: transparent; color: inherit; font-size: 0.9rem; font-weight: 600; }
+      .rp-b.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .rp-b.sm { min-height: 2rem; font-size: 0.8rem; font-weight: 600; color: #2563eb; border-color: rgba(37,99,235,.35); }
+      .rp-sum { font-size: 0.82rem; color: #64748b; margin-top: 0.2rem; } html.dark .rp-sum { color: #94a3b8; }
+      .rp-gsel { margin-right: 0.4rem; }
+      .rp-back { min-height: 2.5rem; padding: 0 0.2rem; color: #2563eb; font-weight: 600; font-size: 0.95rem; background: none; border: 0; }
       /* ของหายได้คืน */
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
@@ -4546,7 +4554,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const g = (id) => document.getElementById(id);
         if (!g('apptPlace').childElementCount) {
           for (const p of APPT_PLACES) { const o = mk('option', null, p); o.value = p; g('apptPlace').append(o); }
-          for (const o of document.querySelectorAll('#loginClass option')) { if (o.value) { const c = mk('option', null, o.value); c.value = o.value; g('apptRoom').append(c); } }
+          rpSingle(g('apptRoom'));
         }
         if (!g('apptSheet').dataset.init) { g('apptSheet').dataset.init = '1'; g('apptKind').value = 'room'; g('apptPlace').value = 'ห้องเรียน'; }
         g('apptDate').value = bkkToday(); g('apptDate').min = bkkToday();
@@ -4718,6 +4726,54 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // ---- ฝั่งครู: สร้างควิซ / ดูผล / ปิด ----
       let qtRooms = [];
       function qtNote(msg) { const e = document.getElementById('qtErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
+      // ===== เลือกห้องแบบเลือกชั้นก่อน (ห้องทั้งหมดดึงจากตัวเลือกในหน้าล็อกอิน) =====
+      const RP_GRADES = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+      const rpAll = () => [...document.querySelectorAll('#loginClass option')].map((o) => o.value).filter(Boolean);
+      const rpGrade = (r) => String(r || '').split('/')[0];
+      function rpMine() {   // ห้องที่ครูสอน (จากตารางสอนที่เก็บไว้ในเครื่อง) เรียงตามชั้น
+        let sc = []; try { sc = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).schedule || []; } catch (e) { sc = []; }
+        const all = new Set(rpAll()), out = [];
+        for (const x of sc) { const c = String(x.class || '').trim(); if (all.has(c) && !out.includes(c)) out.push(c); }
+        return out.sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+      }
+      // ห้องเดียว: เพิ่มดรอปดาวน์ "ชั้น" หน้าดรอปดาวน์ห้องเดิม แล้วกรองห้องตามชั้น (โค้ดเดิมอ่าน sel.value ได้ตามเดิม)
+      function rpSingle(sel) {
+        if (sel.dataset.rp) return;
+        sel.dataset.rp = '1';
+        const gs = mk('select'); gs.className = 'rp-gsel'; gs.setAttribute('aria-label', 'ชั้น');
+        for (const G of RP_GRADES) { const o = mk('option', null, G); o.value = G; gs.append(o); }
+        const fill = () => { const keep = sel.value; sel.replaceChildren(); for (const r of rpAll()) if (rpGrade(r) === gs.value) { const o = mk('option', null, r); o.value = r; sel.append(o); } if ([...sel.options].some((o) => o.value === keep)) sel.value = keep; };
+        // ห้องเริ่มต้น: ครู = ห้องแรกในตารางสอน · นักเรียน = ห้องของตัวเอง · ไม่รู้ = ม.1
+        const own = typeof currentGrade === 'string' && rpAll().includes(currentGrade) ? currentGrade : '', first = rpMine()[0] || own;
+        gs.value = first ? rpGrade(first) : 'ม.1';
+        fill(); if (first && [...sel.options].some((o) => o.value === first)) sel.value = first;
+        gs.onchange = () => { fill(); sel.dispatchEvent(new Event('change')); };
+        sel.parentNode.insertBefore(gs, sel);
+      }
+      // หลายห้อง (ควิซ): ปุ่มชั้น → ปุ่มห้องของชั้นนั้น กดเลือก/ยกเลิกได้ทันที + เลือกทั้งชั้น + ห้องที่ฉันสอน
+      function rpMulti(box, getSel, setSel, max) {
+        let grade = (rpMine()[0] && rpGrade(rpMine()[0])) || 'ม.1';
+        const render = () => {
+          box.replaceChildren(); const sel = getSel();
+          const mine = rpMine();
+          if (mine.length) { const q = mk('button', 'rp-b sm', 'ห้องที่ฉันสอน (' + mine.length + ')'); q.type = 'button'; q.onclick = () => { const s2 = getSel().slice(); for (const r of mine) if (!s2.includes(r) && s2.length < max) s2.push(r); setSel(s2); render(); }; const rw = mk('div', 'rp-row'); rw.append(q); box.append(rw); }
+          const gr = mk('div', 'rp-row'); gr.setAttribute('role', 'tablist');
+          for (const G of RP_GRADES) { const n = sel.filter((r) => rpGrade(r) === G).length; const b = mk('button', 'rp-b' + (G === grade ? ' on' : ''), G + (n ? ' · ' + n : '')); b.type = 'button'; b.setAttribute('aria-pressed', G === grade); b.onclick = () => { grade = G; render(); }; gr.append(b); }
+          box.append(gr);
+          const rooms = rpAll().filter((r) => rpGrade(r) === grade), allOn = rooms.length && rooms.every((r) => sel.includes(r));
+          const rr = mk('div', 'rp-row');
+          for (const r of rooms) { const on = sel.includes(r); const b = mk('button', 'rp-b' + (on ? ' on' : ''), r.replace('ม.', '')); b.type = 'button'; b.title = r; b.setAttribute('aria-pressed', on); b.onclick = () => { const s2 = getSel().filter((x) => x !== r); if (!on) { if (s2.length >= max) { qtNote('เลือกได้สูงสุด ' + max + ' ห้อง'); return; } s2.push(r); } setSel(s2); render(); }; rr.append(b); }
+          box.append(rr);
+          const tools = mk('div', 'rp-row');
+          const all = mk('button', 'rp-b sm', allOn ? 'ยกเลิกทั้ง ' + grade : 'เลือกทั้ง ' + grade); all.type = 'button';
+          all.onclick = () => { let s2 = getSel().filter((x) => rpGrade(x) !== grade); if (!allOn) { for (const r of rooms) if (s2.length < max) s2.push(r); } setSel(s2); render(); };
+          tools.append(all);
+          if (sel.length) { const clr = mk('button', 'rp-b sm', 'ล้างทั้งหมด'); clr.type = 'button'; clr.onclick = () => { setSel([]); render(); }; tools.append(clr); }
+          box.append(tools);
+          box.append(mk('div', 'rp-sum', sel.length ? 'เลือกแล้ว ' + sel.length + ' ห้อง: ' + sel.join(', ') : 'ยังไม่ได้เลือกห้อง · กดชั้นแล้วแตะห้องที่ต้องการ'));
+        };
+        render(); return render;
+      }
       function quizTClose() { document.getElementById('qtSheet').classList.add('hidden'); }
       function quizTOpen() { document.getElementById('qtSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); qtList(); }
       async function qtList() {
@@ -4751,7 +4807,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function qtResults(id) {
         const body = document.getElementById('qtBody'); body.replaceChildren(); qtNote('');
         const r = await apptCall({ action: 'results', id }, 'quiz');
-        const back = mk('button', 'fo-act', 'กลับ'); back.onclick = qtList; body.append(back);
+        const back = mk('button', 'rp-back', '‹ กลับ'); back.onclick = qtList; body.append(back);
         if (!r.ok) { qtNote(QZ_ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
         body.append(mk('p', null, `${r.title} · เริ่มเล่น ${r.started} คน · เล่นจบ ${r.finished} คน`)); body.lastChild.style.cssText = 'font-weight:700;margin:0.5rem 0';
         body.append(mk('div', 'pf-l', 'ตอบถูกต่อข้อ'));
@@ -4771,16 +4827,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function qtForm() {
         const body = document.getElementById('qtBody'); body.replaceChildren(); qtNote(''); qtRooms = [];
-        const back = mk('button', 'fo-act', 'กลับ'); back.onclick = qtList; body.append(back);
+        const back = mk('button', 'rp-back', '‹ กลับ'); back.onclick = qtList; body.append(back);
         const inp = (id, ph, max) => { const i = mk('input'); i.id = id; i.placeholder = ph; i.maxLength = max; i.style.cssText = 'width:100%;padding:0.55rem;border:1px solid rgba(100,116,139,.35);border-radius:.7rem;background:transparent;color:inherit;margin:0.25rem 0'; return i; };
         body.append(mk('div', 'pf-l', 'ชื่อควิซ'), inp('qtTitle', 'เช่น ทบทวนสมการกำลังสอง', 60), mk('div', 'pf-l', 'วิชา (ไม่บังคับ)'), inp('qtSubject', 'เช่น คณิตศาสตร์', 30));
         body.append(mk('div', 'pf-l', 'ห้องที่เล่นได้'));
-        const chips = mk('div'); chips.id = 'qtChips'; chips.className = 'pf-note'; body.append(chips);
-        const sel = mk('select'); sel.id = 'qtRoomSel'; const o0 = mk('option', null, 'เลือกห้อง…'); o0.value = ''; sel.append(o0);
-        for (const o of document.querySelectorAll('#loginClass option')) if (o.value) { const c = mk('option', null, o.value); c.value = o.value; sel.append(c); }
-        const add = mk('button', null, 'เพิ่มห้อง'); add.type = 'button'; add.style.cssText = 'color:#2563eb;font-weight:700;margin-left:0.5rem'; add.onclick = () => { if (sel.value && !qtRooms.includes(sel.value) && qtRooms.length < 30) qtRooms.push(sel.value); qtChips(); };
-        const row = mk('div'); row.append(sel, add); body.append(row);
-        const lv = mk('div'); lv.style.margin = '0.3rem 0'; for (const L of ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6']) { const b = mk('button', null, 'ทั้ง ' + L); b.type = 'button'; b.style.cssText = 'margin-right:0.6rem;font-size:0.8rem;color:#2563eb'; b.onclick = () => { for (const o of document.querySelectorAll('#loginClass option')) if (o.value.startsWith(L + '/') && !qtRooms.includes(o.value) && qtRooms.length < 30) qtRooms.push(o.value); qtChips(); }; lv.append(b); } body.append(lv);
+        const rp = mk('div'); rp.id = 'qtChips'; body.append(rp); rpMulti(rp, () => qtRooms, (v) => { qtRooms = v; }, 30);
         const per = mk('select'); per.id = 'qtPer'; for (const s of [10, 15, 20, 30, 45, 60]) { const o = mk('option', null, s + ' วินาที/ข้อ'); o.value = s; if (s === 20) o.selected = true; per.append(o); }
         const un = mk('input'); un.type = 'date'; un.id = 'qtUntil'; un.style.cssText = 'padding:0.4rem;border:1px solid rgba(100,116,139,.35);border-radius:.6rem;background:transparent;color:inherit;margin-left:0.5rem';
         const r2 = mk('div'); r2.style.margin = '0.5rem 0'; r2.append(per, mk('span', 'pf-note', ' ปิดรับวันที่ (ไม่บังคับ) '), un); body.append(r2);
@@ -4788,7 +4839,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(mk('div', 'pf-l', 'คำถาม (ติ๊กวงกลมหน้าตัวเลือกที่ถูก)')); const qs = mk('div'); qs.id = 'qtQs'; body.append(qs); qtAddQuestion();
         const addq = mk('button', null, '+ เพิ่มข้อ'); addq.type = 'button'; addq.style.cssText = 'color:#2563eb;font-weight:700;margin:0.4rem 0'; addq.onclick = qtAddQuestion; body.append(addq);
         const go = mk('button', 'fo-act', 'สร้างควิซ'); go.id = 'qtGo'; go.onclick = qtSubmit; body.append(go, mk('p', 'pf-note', 'ควิซส่งถึงนักเรียนที่ล็อกอินอีเมลโรงเรียนในห้องที่เลือกเท่านั้น · ลิงก์ใส่ได้เฉพาะช่อง "ลิงก์แนบ" ในคำถามห้ามมีลิงก์/เบอร์โทร · เฉลยจะเห็นหลังตอบแต่ละข้อ'));
-        qtChips();
       }
       function qtChips() { const c = document.getElementById('qtChips'); if (!c) return; c.replaceChildren(); if (!qtRooms.length) c.append(document.createTextNode('ยังไม่ได้เลือกห้อง')); qtRooms.forEach((r) => { const b = mk('button', null, r + ' ✕'); b.type = 'button'; b.style.cssText = 'margin:0 0.4rem 0.3rem 0;padding:0.15rem 0.6rem;border:1px solid rgba(100,116,139,.35);border-radius:99px;font-size:0.8rem'; b.onclick = () => { qtRooms = qtRooms.filter((x) => x !== r); qtChips(); }; c.append(b); }); }
       async function qtSubmit() {
@@ -5159,7 +5209,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function exClose() { document.getElementById('exSheet').classList.add('hidden'); }
       function exOpen() {
         const g = (id) => document.getElementById(id);
-        if (!g('exRoom').childElementCount) { for (const o of document.querySelectorAll('#loginClass option')) { if (o.value) { const c = mk('option', null, o.value); c.value = o.value; g('exRoom').append(c); } } }
+        rpSingle(g('exRoom'));
         g('exErr').classList.add('hidden'); g('exSheet').classList.remove('hidden'); exLoad(); if (window.lucide) lucide.createIcons();
       }
       async function exLoad() {
@@ -5198,7 +5248,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const g = (id) => document.getElementById(id);
         if (!g('subPeriod').childElementCount) {
           for (const p of periods) { const o = mk('option', null, 'คาบ ' + p.p + ' (' + p.time + ')'); o.value = p.p; g('subPeriod').append(o); }
-          for (const o of document.querySelectorAll('#loginClass option')) { if (o.value) { const c = mk('option', null, o.value); c.value = o.value; g('subRoom').append(c); } }
+          rpSingle(g('subRoom'));
         }
         const t = bkkToday(); g('subDay').value = t; g('subDay').min = t; g('subDay').max = new Date(Date.parse(t + 'T00:00:00Z') + 14 * 86400000).toISOString().slice(0, 10);
         g('subErr').classList.add('hidden'); g('subSheet').classList.remove('hidden'); subBoardLoad(); if (window.lucide) lucide.createIcons();

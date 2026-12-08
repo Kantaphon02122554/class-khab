@@ -139,7 +139,7 @@
       <div class="card" id="tgCard">
         <h2 style="margin:0 0 0.25rem;font-size:1rem">แจ้งเตือนทาง Telegram</h2>
         <p class="mu" id="tgTxt" style="margin:0 0 0.6rem">กำลังโหลด…</p>
-        <div id="tgStep" class="hidden" style="margin-bottom:0.6rem"><a id="tgGo" class="btnlink" href="#" target="_blank" rel="noopener">1. เปิด Telegram แล้วกด Start</a><button id="tgCheck" type="button" style="width:100%;margin-top:0.5rem">2. กดแล้ว ตรวจการเชื่อม</button></div>
+        <div id="tgStep" class="hidden" style="margin-bottom:0.6rem"><a id="tgGo" class="btnlink" href="#" target="_blank" rel="noopener">1. เปิด Telegram แล้วกด Start</a><button id="tgCheck" type="button" style="width:100%;margin-top:0.5rem">2. กดแล้ว ตรวจการเชื่อม</button><p id="tgAlt" class="mu hidden" style="margin:0.5rem 0 0;font-size:0.85rem">ถ้ากด Start แล้วยังเชื่อมไม่ได้ ให้พิมพ์รหัส <b id="tgCode" style="font-family:ui-monospace,monospace;letter-spacing:.05em"></b> ส่งในแชตบอท แล้วกดข้อ 2 อีกครั้ง</p></div>
         <button id="tgLink" class="ghost" type="button" style="width:100%">เชื่อม Telegram</button>
         <button id="tgOff" class="ghost hidden" type="button" style="width:100%;margin-top:0.5rem">เลิกเชื่อม</button>
       </div>
@@ -333,11 +333,13 @@
     const r = await call({ action: 'tg_link' });
     if (!r.ok || !/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[a-z0-9]+$/.test(r.url || '')) { toast('สร้างลิงก์ไม่ได้ ลองใหม่'); return; }
     $('tgGo').href = r.url; $('tgStep').classList.remove('hidden'); $('tgTxt').textContent = 'ทำตามขั้นตอนด้านล่างภายใน 15 นาที (ต้องมีแอป Telegram)';
+    const c = r.url.split('start=')[1] || ''; $('tgCode').textContent = c; $('tgAlt').classList.remove('hidden');
   };
   $('tgCheck').onclick = async () => {
     const r = await call({ action: 'tg_check' });
     if (r.ok) { $('tgStep').classList.add('hidden'); toast('เชื่อม Telegram แล้ว ลองดูข้อความในแชตบอท'); tgLoad(); return; }
-    toast(r.error === 'notyet' ? 'ยังไม่เจอ กด Start ในแชตบอทก่อน แล้วกดตรวจอีกครั้ง' : r.error === 'expired' ? 'ลิงก์หมดอายุ กดเชื่อมใหม่' : r.error === 'max' ? 'เชื่อมได้สูงสุด 5 เครื่อง' : 'ตรวจไม่ได้ ลองใหม่');
+    if (r.error === 'notyet') $('tgAlt').classList.remove('hidden');
+    toast(r.error === 'notyet' ? (r.got ? 'บอทได้ข้อความแล้วแต่ยังไม่มีรหัส ลองพิมพ์รหัสส่งในแชตบอท แล้วกดตรวจอีกครั้ง' : 'ยังไม่เจอ กด Start หรือพิมพ์รหัสส่งในแชตบอท แล้วกดตรวจอีกครั้ง') : r.error === 'expired' ? 'ลิงก์หมดอายุ กดเชื่อมใหม่' : r.error === 'max' ? 'เชื่อมได้สูงสุด 5 เครื่อง' : 'ตรวจไม่ได้ ลองใหม่');
   };
   $('tgOff').onclick = async () => { if (!(await ask('เลิกเชื่อม Telegram?', 'ทุกเครื่องที่เชื่อมไว้จะไม่ได้รับแจ้งเตือนออเดอร์อีก', 'เลิกเชื่อม'))) return; const r = await call({ action: 'tg_unlink' }); toast(r.ok ? 'เลิกเชื่อมแล้ว' : 'ทำไม่ได้ ลองใหม่'); tgLoad(); };
   $('toggle').onclick = async () => { const on = !data.enabled; const r = await call({ action: 'menu', enabled: on }); if (r.ok) toast(on ? 'เปิดรับออเดอร์แล้ว' : 'ปิดรับออเดอร์แล้ว'); await load(false); };
