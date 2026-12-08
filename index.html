@@ -1103,7 +1103,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                     <span id="curLabel" class="text-[11px] font-semibold bg-white/10 px-3 py-1 rounded-full text-blue-300">คาบเรียนปัจจุบัน</span>
                     <span id="curBadge" class="flex items-center space-x-1.5 text-xs text-emerald-400 font-medium bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
                       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <span>กำลังเรียน</span>
+                      <span id="curBadgeText">กำลังเรียน</span>
                     </span>
                   </div>
                   <h3 id="activeSubject" class="text-2xl sm:text-3xl font-semibold mb-2">กำลังคำนวณ...</h3>
@@ -6966,6 +6966,9 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
       }
 
       function updateTimeTracker() {
+        const tw = teacherMode ? 'สอน' : 'เรียน';   // ครูเห็นคำว่า "สอน" นักเรียนเห็น "เรียน"
+        document.getElementById('schedTitle').textContent = 'ตาราง' + tw + 'สัปดาห์นี้';
+        document.getElementById('curBadgeText').textContent = 'กำลัง' + tw;
         const now = new Date();
         document.getElementById('navTimeText').textContent = `เวลา: ${now.toLocaleTimeString('th-TH')}`;
 
@@ -7003,19 +7006,19 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
           document.getElementById('activeCountdown').textContent = `${remainingMinutes} นาที`;
           document.getElementById('progressBar').style.width = `${progressPercent}%`;
         } else {
-          document.getElementById('activeSubject').textContent = 'ไม่อยู่ในช่วงคาบเรียน';
+          document.getElementById('activeSubject').textContent = 'ไม่อยู่ในช่วงคาบ' + tw;
           document.getElementById('activeMeta').textContent = '--:-- | ห้อง -- | ครู --';
           document.getElementById('activeCountdown').textContent = '0 นาที';
           document.getElementById('progressBar').style.width = '0%';
           if (CARDS) {   // โหมดการ์ด: ยังไม่ถึงคาบ = โชว์คาบถัดไปเด่นๆ ในการ์ดดำ แทนบรรทัดว่าง "--:--"
-            document.getElementById('activeSubject').textContent = nextItem ? subjectTitle(nextItem) : 'หมดคาบเรียนวันนี้แล้ว';
+            document.getElementById('activeSubject').textContent = nextItem ? subjectTitle(nextItem) : 'หมดคาบ' + tw + 'วันนี้แล้ว';
             document.getElementById('activeMeta').textContent = nextItem ? metaText(nextItem) : 'พักผ่อนได้เลย';
             document.getElementById('activeCountdown').textContent = nextItem ? `${nextItem.startMin - currentMinutes} นาที` : '';
           }
         }
         if (CARDS) {
           const idle = !activeItem;
-          document.getElementById('curLabel').textContent = idle ? (nextItem ? 'คาบถัดไป' : 'วันนี้') : 'คาบเรียนปัจจุบัน';
+          document.getElementById('curLabel').textContent = idle ? (nextItem ? 'คาบถัดไป' : 'วันนี้') : 'คาบ' + tw + 'ปัจจุบัน';
           document.getElementById('curBadge').style.display = idle ? 'none' : '';
           document.getElementById('curCountLbl').textContent = idle ? (nextItem ? 'เริ่มในอีก' : '') : 'เวลาเหลือในคาบนี้';
           document.getElementById('nextCard').style.display = idle && nextItem ? 'none' : '';   // ซ้ำกับการ์ดดำตอนนี้ จึงซ่อนไว้ชั่วคราว
@@ -7026,8 +7029,8 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
           document.getElementById('nextMeta').textContent = metaText(nextItem);
           document.getElementById('nextCountdown').textContent = `${nextItem.startMin - currentMinutes} นาที`;
         } else {
-          document.getElementById('nextSubject').textContent = 'หมดคาบเรียนวันนี้แล้ว';
-          document.getElementById('nextMeta').textContent = 'ไม่มีคาบเรียนถัดไป';
+          document.getElementById('nextSubject').textContent = 'หมดคาบ' + tw + 'วันนี้แล้ว';
+          document.getElementById('nextMeta').textContent = 'ไม่มีคาบ' + tw + 'ถัดไป';
           document.getElementById('nextCountdown').textContent = 'พักผ่อน';
         }
       }
