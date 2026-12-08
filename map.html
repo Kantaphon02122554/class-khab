@@ -512,11 +512,14 @@ function faceDome(c) {   // ฝั่งของอาคารที่หั�
   return dx * Math.sin(a) + dz * Math.cos(a) >= 0 ? 1 : -1;
 }
 function frontOf1(g0, L, W, n, f) {
-  var g = new THREE.Group(); if (f < 0) g.rotation.y = Math.PI; g0.add(g);   // หันป้าย สวน และเสาธงไปฝั่งโดม   // อาคาร 1: ป้ายดำอักษรเหลืองยาวตลอดหน้าอาคาร + เสาธงและสวนหย่อมด้านหน้า (ฝั่งระเบียง +z)
-  var draw = function (x, w, h) { x.fillStyle = '#16181b'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c230'; x.font = '600 ' + Math.round(h * 0.62) + 'px Anuphan, Tahoma, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('โรงเรียนท่าบ่อ  ๑ อำเภอ ๑ โรงเรียนคุณภาพ', w / 2, h * 0.55); };
-  var t = canvasTex(1536, 40, function (x, w, h) { draw(x, w, h); }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  fontTex.push(function () { draw(t.image.getContext('2d'), 1536, 40); t.needsUpdate = true; });
-  var sign = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.7, L * 0.7 / 38), lam({ map: t })); sign.position.set(0, n * LH - 0.09, W / 2 + 0.012); g.add(sign); decor.push(sign);
+  var g = new THREE.Group(); g.userData.keep = 1; if (f < 0) g.rotation.y = Math.PI; g0.add(g);   // (keep: โมเดล b1.glb ไม่ลบกลุ่มนี้) หันป้าย สวน และเสาธงไปฝั่งโดม   // อาคาร 1: ป้ายดำอักษรเหลืองยาวตลอดหน้าอาคาร + เสาธงและสวนหย่อมด้านหน้า (ฝั่งระเบียง +z)
+  // ป้ายดำอักษรเหลือง 2 แผ่น (ภาพที่ปันถ่าย 8 ธ.ค.): ชื่อโรงเรียนบนผนังกันตกชั้น 2 (ป้ายคติพจน์ชั้น 1 ปันให้เอาออกก่อน) (โมเดล b1 รอบ 2: ผนังกันตกชั้น 1 สูง 3.1–4.1 ม. ชั้น 2 สูง 6.6–7.6 ม.)
+  [['โรงเรียนท่าบ่อ  ๑ อำเภอ ๑ โรงเรียนคุณภาพ', 0.71]].forEach(function (sg) {
+    var draw = function (x, w, h) { x.fillStyle = '#16181b'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c230'; x.font = '600 ' + Math.round(h * 0.62) + 'px Anuphan, Tahoma, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sg[0], w / 2, h * 0.55); };
+    var t = canvasTex(1536, 40, function (x, w, h) { draw(x, w, h); }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    fontTex.push(function () { draw(t.image.getContext('2d'), 1536, 40); t.needsUpdate = true; });
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.3, 0.07), lam({ map: t })); sign.position.set(0, sg[1], W / 2 + 0.012); g.add(sign); decor.push(sign);
+  });
   var fz = W / 2 + 1.1;
   bar(g, 2.2, 0.02, 0.9, 0, 0.012, fz, 0x7fa65a);                                         // สนามหญ้าหน้าอาคาร
   [[-0.32, 0xd6c13c], [0.32, 0x4f8a3e], [-0.18, 0x5c9447], [0.18, 0xc9b737]].forEach(function (r) { bar(g, 2.0, 0.05, 0.08, 0, 0.035, fz + r[0], r[1]); });   // พุ่มตัดแต่งเหลือง/เขียวเป็นแนว
@@ -625,7 +628,7 @@ function initGround() {
   var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   CAMPUS.forEach(function (c) {
     var R = Math.max(c.l, c.w) / 2; x0 = Math.min(x0, c.x - R); x1 = Math.max(x1, c.x + R); z0 = Math.min(z0, c.z - R); z1 = Math.max(z1, c.z + R);
-    if (c.t === 'b' || (KIND[c.id] && ['canopy', 'sala', 'hexes', 'poly9'].indexOf(KIND[c.id]) < 0)) SOLID.push(c);   // ศาลาโล่งเดินลอดได้
+    if (c.t === 'b' || (KIND[c.id] && ['canopy', 'sala', 'hexes'].indexOf(KIND[c.id]) < 0)) SOLID.push(c);   // ศาลาโล่งเดินลอดได้ · ศาลา 9 เหลี่ยมปิดทึบเป็นร้านแล้ว (ภาพ 7 ธ.ค.) เดินชน
   });
   BOUNDS = { x0: (x0 - 20) * S, x1: (x1 + 20) * S, z0: (z0 - 20) * S, z1: (z1 + 20) * S };
   plane = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.x1 - BOUNDS.x0 + 200, BOUNDS.z1 - BOUNDS.z0 + 200), new THREE.MeshLambertMaterial({ color: 0xffffff }));
@@ -759,6 +762,7 @@ function loadModels() {
   // กันต้นไม้ขึ้นบนทางเดิน (ต้องทำก่อน plantTrees ไม่รอโหลดโมเดล)
   for (var d = 0; d <= WALK.n * 24; d += 1) AVOID.push([WALK.x * S, (WALK.z0 + d) * S, 0.4]);
   if (ENTRY) for (var az = ENTRY.z0; az <= ENTRY.zEnd; az += 0.6) ENTRY.avoid(ENTRY.wx, az, 0.35);
+  CAMPUS.forEach(function (c) { if (KIND[c.id] === 'poly9') for (var ax = 5; ax <= 13; ax += 2) AVOID.push([(c.x + ax) * S, c.z * S, 0.45]); });   // เพิงของศาลา 9 เหลี่ยม (ด้านตะวันออก)
   if (!THREE.GLTFLoader) return;
   var ld = new THREE.GLTFLoader();
   ld.load('models/walkway.glb', function (gl) {
@@ -782,7 +786,7 @@ function loadModels() {
   // ศาลาหลังคาแดง (sala.glb โมดูล 6×6 ม.): ใช้แทนศาลาที่สร้างในโค้ด วางต่อกันตามความยาว ยืดให้พอดีขนาดแต่ละหลัง
   ld.load('models/sala.glb', function (gl) {
     CAMPUS.forEach(function (c) {
-      if (['sala', 'poly9'].indexOf(KIND[c.id]) < 0 || c.t !== 's') return;
+      if (KIND[c.id] !== 'sala' || c.t !== 's') return;
       var g = groups[c.k]; if (!g) return;
       g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
       var n = Math.max(1, Math.round(c.l / 6)), sx = c.l * S / n / 6, sz = c.w * S / 6;
@@ -799,7 +803,48 @@ function loadModels() {
     });
     scene.updateMatrixWorld(true); req();
   });
-  // อาคาร 4 (b4.glb รอบ 2 จาก 3 ภาพ: ผนังชมพูแซลมอน เสาระเบียงส้ม กันสาดกระเบื้องแดงรอบตึกทุกชั้น บล็อกช่องลมที่หัวตึก ปีกยื่นแผงอิฐ หลังคาปั้นหยาจั่ว) แทนกล่องที่สร้างในโค้ด
+  // อาคาร 1 (b1.glb รอบ 2 จากภาพที่ปันถ่าย 8 ธ.ค.: ใต้ถุนโล่ง 2.8 ม. + 2 ชั้น เสาครีม มุขบันได 2 จุด เชิงชายขาวหนา · รอบ 1 จากภาพโสตฯ 07: ผนังครีม เสาฟ้าเทา ผนังกันตกครีมราวน้ำตาล แผงกระเบื้องตาหมากรุกชั้นล่าง มุขทางเข้าจั่วเทาเข้ม บันไดหลังคาจั่วที่หัวตึกขวา หลังคาเมทัลชีทจั่วต่ำ)
+  // ชิ้น lvl0..lvl2 + roof เหมือน b4 · ป้าย สวน และเสาธงหน้าอาคาร (frontOf1) เก็บไว้ ไม่ได้อยู่ในโมเดล
+  ld.load('models/b1.glb', function (gl) {
+    var c = CAMPUS_BY.b1, g = c && groups.b1; if (!g) return;
+    g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+    var lv = LEVELS[1], w = gl.scene;
+    w.traverse(function (o) {
+      if (!o.isMesh) return;
+      var p = o, m = null; while (p && !(m = /^(lvl([0-9])|roof)$/.exec(p.name || ''))) p = p.parent;
+      var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
+      var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
+      var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+      o.material = mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: mt }; meshes.push(o);
+    });
+    w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;   // โมเดล: ระเบียงอยู่ฝั่ง +z
+    g.add(w); scene.updateMatrixWorld(true);
+    solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
+    req();
+  });
+  // ศาลา 9 เหลี่ยม (nine.glb จากภาพที่ปันถ่าย 7 ธ.ค.: ร้านเก้าเหลี่ยมผนังขาวกระจกม่านฟ้า หลังคาเมทัลชีทลาดรอบมีป้อมกลาง + เพิงหลังคาจั่วกระเบื้องแดงติดด้านตะวันออก)
+  // หน่วยเมตร ศูนย์กลางเก้าเหลี่ยมอยู่กลางกล่องในผัง · kiosk = ทึบ · annex (เพิง) = เดินลอดได้
+  ld.load('models/nine.glb', function (gl) {
+    CAMPUS.forEach(function (c) {
+      if (KIND[c.id] !== 'poly9' || c.t !== 's') return;
+      var g = groups[c.k]; if (!g) return;
+      g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+      var w = gl.scene.clone(true);
+      w.traverse(function (o) {
+        if (!o.isMesh) return;
+        var p = o; while (p && !/^(kiosk|annex)$/.test(p.name || '')) p = p.parent;
+        var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, side: THREE.DoubleSide });
+        o.material = mt; o.castShadow = true; o.receiveShadow = true;
+        o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; if (p && p.name === 'annex') o.userData.role = 'canopy'; meshes.push(o);
+      });
+      w.scale.setScalar(S); g.add(w);
+    });
+    scene.updateMatrixWorld(true);
+    solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
+    req();
+  });
+  // อาคาร 4 (b4.glb รอบ 3 จากภาพโสตฯ 7 ธ.ค.: ผนังขาวอมชมพู กันสาดแดงที่พื้นชั้น 2–3 ยาวตลอดรวมหน้าปีก บล็อกช่องลมบนผนังห้อง ปีกยื่นแผงอิฐ คานชั้นล่างมีป้ายเรียนดี/กีฬาเก่ง/เคร่งวินัย) แทนกล่องที่สร้างในโค้ด
   // ชิ้นในโมเดลตั้งชื่อ lvl0..lvl3 (ชั้นล่าง..ชั้น 3) และ roof (นับเป็นชั้นบนสุด) เพื่อให้กดเลือก/ไฮไลต์ชั้นได้เหมือนเดิม · ระเบียงหันเข้าโดมตาม faceDome()
   ld.load('models/b4.glb', function (gl) {
     var c = CAMPUS_BY.b4, g = c && groups.b4; if (!g) return;
