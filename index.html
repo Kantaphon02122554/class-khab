@@ -1294,7 +1294,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <div class="v2-group">ในโรงเรียน</div>
               <div class="v2-grid">
-                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
+                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>สั่งล่วงหน้า</small></button>
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
               </div>
@@ -1576,7 +1576,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             </div>
             <div id="foSheet" class="pf-sheet hidden" onclick="if(event.target===this)foodClose()">
               <div class="pf-panel fd" role="dialog" aria-modal="true" aria-labelledby="fdTitle">
-                <div class="pf-ph"><div><b id="fdTitle">สั่งอาหาร</b><div class="fd-shop">ร้าน ก.ไก่ ข.ไข่ · จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน</div></div><button onclick="foodClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="pf-ph"><div><b id="fdTitle">สั่งอาหาร</b><div class="fd-shop" id="foShopName">จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน</div></div><button onclick="foodClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="foShops" class="fd-chips hidden" role="group" aria-label="เลือกร้าน" style="margin-bottom:0.6rem"></div>
                 <div id="foInfo" class="fd-status" aria-live="polite"></div>
                 <p id="foErr" class="pf-err hidden" role="alert"></p>
                 <div id="foMine"></div>
@@ -5106,10 +5107,25 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร' };
       const FO_ST = { new: 'รอร้านทำ (จ่ายแล้ว)', done: 'เสร็จแล้ว มารับได้', rejected: 'ร้านรับไม่ได้', cancelled: 'ยกเลิกแล้ว' };
       let foSel = { item: null, slot: null, qty: 1 }, foData = null, foBusy = false, foTick = 0, foPoll = 0, foLimitNote = false;
+      // หลายร้าน: v:2 = รู้จักหลายร้าน (QR ตามร้านของแต่ละออเดอร์) · จำร้านที่เลือกไว้ในเครื่อง
+      let foShop = 0; try { foShop = Number(localStorage.getItem('classkhab_fo_shop')) || 0; } catch (e) { /* ไม่เป็นไร */ }
+      function foPickShop(id) {
+        if (foBusy || id === foShop) return;
+        foShop = id; try { localStorage.setItem('classkhab_fo_shop', String(id)); } catch (e) { /* ไม่เป็นไร */ }
+        foSel = { item: null, slot: null, qty: 1 }; foData = null; foPeekAt = 0;
+        const g = (x) => document.getElementById(x); delete g('foPrices').dataset.item; delete g('foPriceNum').dataset.item; g('foNoteIn').value = ''; g('foForm').classList.add('hidden'); foNote('');
+        foodLoad();
+      }
+      function foShopsRender(r) {
+        const box = document.getElementById('foShops'), list = r.shops || [];
+        box.classList.toggle('hidden', list.length < 2); box.replaceChildren();
+        for (const x of list) { const b = mk('button', 'fd-chip', x.name); b.type = 'button'; b.setAttribute('aria-pressed', x.id === r.shop ? 'true' : 'false'); if (!x.open) b.append(mk('small', null, x.enabled ? 'หมดเวลา' : 'ปิด')); b.onclick = () => foPickShop(x.id); box.append(b); }
+        document.getElementById('foShopName').textContent = (list.length < 2 && r.name ? r.name + ' · ' : '') + 'จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน';
+      }
       async function foodCall(body) {
         const who = teacherMode ? { ttoken: teacherToken() } : { token: getToken(), sid: getSid() }; if (!(who.ttoken || who.token)) return { ok: false, error: 'auth' };
         try {
-          const res = await fetch(`${SUPABASE_URL}/functions/v1/food`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...who }) });
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/food`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ v: 2, shop: foShop || undefined, ...body, ...who }) });
           const j = await res.json().catch(() => ({})); return { ...j, status: res.status };
         } catch (e) { return { ok: false, error: 'net' }; }
       }
@@ -5178,9 +5194,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function foodCard() {
         const r = window._food; if (!FOOD_OPEN || !r) return null;
         const o = r.mine.filter((x) => x.status === 'new' || x.status === 'done').pop(), q = o ? '#' + (o.id % 1000) + ' · ' + o.item + (o.qty > 1 ? ' × ' + o.qty : '') : '';
-        if (o) { const st = foStage(o); return { title: st === 3 ? 'ข้าวไข่ข้นเสร็จแล้ว มารับได้' : st === 2 ? 'ร้านกำลังทำข้าวไข่ข้น' : 'รอจ่ายเงิน', text: q + ' · แตะเพื่อดูออเดอร์' }; }
+        if (o) { const st = foStage(o); return { title: st === 3 ? 'อาหารเสร็จแล้ว มารับได้' : st === 2 ? 'ร้านกำลังทำอาหาร' : 'รอจ่ายเงิน', text: q + ' · แตะเพื่อดูออเดอร์' }; }
+        const many = (r.shops || []).length > 1;
+        if (many && r.shops.some((x) => x.open) && !r.open) return { title: 'สั่งอาหารวันนี้', text: 'มีร้านเปิดรับอยู่ แตะเพื่อเลือกร้าน' };
         if (!r.enabled || !r.open || !r.items.length) return null;
-        return { title: 'สั่งข้าวไข่ข้นวันนี้', text: r.mode === 'walkup' ? 'สั่งตอนพักได้ · มีคนรออยู่ ' + r.queue + ' จาน' : 'สั่งได้ถึง ' + r.cutoff + ' น. · มารับตอนพักเที่ยง' };
+        return { title: many ? 'สั่งอาหารวันนี้' : 'สั่งอาหาร · ' + (r.name || 'ร้านอาหาร'), text: r.mode === 'walkup' ? 'สั่งตอนพักได้ · มีคนรออยู่ ' + r.queue + ' จาน' : 'สั่งได้ถึง ' + r.cutoff + ' น. · มารับตอนพักเที่ยง' };
       }
       // เวลาที่จองในเครื่องนี้ (ใช้นับถอยหลัง 15 นาทีให้จ่าย) · เก็บแค่เลขออเดอร์กับเวลา ล้างเองเมื่อเกินหนึ่งวัน
       function foBooked(id, at) {
@@ -5213,7 +5231,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function foodLoad() {
         const g = (id) => document.getElementById(id), r = await foodCall({ action: 'info' });
         if (!r.ok) { g('foInfo').replaceChildren(); g('foForm').classList.add('hidden'); g('foMine').replaceChildren(); foNote(FO_ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
-        foData = r; foInfoRender(r); if (foLimitNote) { foNote(''); foLimitNote = false; }
+        if (r.shop) foShop = r.shop;
+        foData = r; foShopsRender(r); foInfoRender(r); if (foLimitNote) { foNote(''); foLimitNote = false; }
         const active = r.mine.filter((o) => o.status === 'new').length;
         const can = r.enabled && r.open && active < (r.max_active || 2);
         g('foForm').classList.toggle('hidden', !can);
@@ -5248,7 +5267,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const st = foStage(o), b = mk('button', 'fd-li'); b.type = 'button'; b.setAttribute('aria-label', 'ดูรายละเอียดออเดอร์ #' + (o.id % 1000));
           const t = mk('div', 't'); t.append(mk('b', null, o.item + (o.qty > 1 ? ' × ' + o.qty : '') + ' · ' + o.total + ' บาท'));
           const s2 = st === 1 ? mk('span', 'w fd-left', 'รอจ่ายเงิน') : st === 2 ? mk('span', null, 'ร้านกำลังทำ') : st === 3 ? mk('span', 'ok', 'เสร็จแล้ว มารับได้') : mk('span', 'bad', st === -1 ? 'ร้านทำให้ไม่ได้' : 'ยกเลิกแล้ว');
-          if (st === 1) s2.dataset.id = o.id; t.append(s2);
+          if (st === 1) s2.dataset.id = o.id; t.append(s2); if ((r.shops || []).length > 1 && o.shop_name) t.append(mk('span', null, o.shop_name));
           const ic = mk('i'); ic.setAttribute('data-lucide', 'chevron-right');
           b.append(mk('span', 'q', '#' + (o.id % 1000)), t, ic); b.onclick = () => foDetOpen(o.id); mine.append(b);
         }
@@ -5285,17 +5304,18 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         // จ่ายเงิน (เฉพาะยังไม่จ่าย)
         if (st === 1) {
-          const pay = mk('div', 'fd-pay'), img = mk('img'); img.alt = 'QR พร้อมเพย์ของร้าน สำหรับจ่ายเงิน'; img.src = 'food-qr.png'; img.onerror = () => img.replaceWith(mk('p', 'fd-msg', 'ยังไม่มี QR ในแอป ขอ QR จ่ายเงินจากร้านโดยตรง'));
-          pay.append(img, mk('div', 'fd-amt', 'โอน ' + o.total + ' บาท'));
+          const pay = mk('div', 'fd-pay'), img = mk('img'); const shopName = o.shop_name || 'ร้าน ก.ไก่ ข.ไข่', qr = o.qr === undefined ? 'food-qr.png' : o.qr;
+          img.alt = 'QR พร้อมเพย์ของ ' + shopName + ' สำหรับจ่ายเงิน'; img.onerror = () => img.replaceWith(mk('p', 'fd-msg', 'ยังไม่มี QR ในแอป ขอ QR จ่ายเงินจากร้านโดยตรง')); if (qr) img.src = qr;
+          pay.append(mk('div', 'fd-val', 'โอนให้ ' + shopName), qr ? img : mk('p', 'fd-msg', 'ยังไม่มี QR ในแอป ขอ QR จ่ายเงินจากร้านโดยตรง'), mk('div', 'fd-amt', 'โอน ' + o.total + ' บาท'));
           const left = mk('div', 'fd-left'); left.dataset.id = o.id; pay.append(left);
-          pay.append(mk('p', 'pf-note', 'บันทึกรูป QR แล้วเปิดในแอปธนาคารได้ · ระบบเช็กสลิปให้อัตโนมัติ ไม่เก็บรูปไว้'));
+          pay.append(mk('p', 'pf-note', 'บันทึกรูป QR แล้วเปิดในแอปธนาคารได้ · รูปสลิปเก็บไว้ให้ร้านดูถึงเที่ยงคืนแล้วลบเอง'));
           const go = mk('button', 'fd-go', 'จ่ายแล้ว ส่งรูปสลิป'); go.type = 'button'; go.onclick = () => foodClaim(o.id); pay.append(go);
           const cx = mk('button', 'fd-link', 'ยกเลิกออเดอร์นี้'); cx.type = 'button'; cx.onclick = () => foodCancel(o.id); pay.append(cx);
           body.append(pay);
         }
         // การ์ดรับอาหาร
         const pick = mk('div', 'fd-card');
-        const r1 = mk('div', 'fd-row'), d1 = foIcon('store'), c1 = mk('div'); c1.append(mk('div', 'fd-lbl', 'รับอาหารที่'), mk('div', 'fd-val', 'ร้าน ก.ไก่ ข.ไข่'), mk('div', 'fd-sub', 'จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน')); r1.append(d1, c1);
+        const r1 = mk('div', 'fd-row'), d1 = foIcon('store'), c1 = mk('div'); c1.append(mk('div', 'fd-lbl', 'รับอาหารที่'), mk('div', 'fd-val', o.shop_name || 'ร้าน ก.ไก่ ข.ไข่'), mk('div', 'fd-sub', 'จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน')); r1.append(d1, c1);
         const r2 = mk('div', 'fd-row'), d2 = foIcon('clock'), c2 = mk('div'); c2.append(mk('div', 'fd-lbl', 'เวลามารับ'), mk('div', 'fd-val', walk ? 'เมื่อได้แจ้งเตือนว่าเสร็จ' : o.slot + ' น. (พักเที่ยง)')); r2.append(d2, c2);
         const r3 = mk('div', 'fd-row'), d3 = foIcon('ticket'), c3 = mk('div'); c3.append(mk('div', 'fd-lbl', 'เลขคิว (บอกร้านตอนรับอาหาร)'), mk('div', 'fd-bigq', q)); r3.append(d3, c3);
         pick.append(r1, r2, r3); body.append(pick);
@@ -5354,7 +5374,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         g('foTotal').textContent = it && !priceBad ? unit * q + ' บาท' : '–';
         const cu = !!(it && it.custom), ni = g('foNoteIn'); ni.maxLength = cu ? 80 : 40;
         g('foNoteLbl').textContent = cu ? 'อยากกินอะไร เขียนบอกร้าน (ต้องใส่)' : 'อยากบอกร้านเพิ่ม (ไม่ใส่ก็ได้)';
-        ni.placeholder = cu ? 'เช่น ข้าวไข่ข้นกุ้ง ไม่เผ็ด' : 'เช่น ไม่ใส่ผัก ไข่สุกมาก';
+        ni.placeholder = cu ? 'เช่น ข้าวผัดกุ้ง ไม่เผ็ด' : 'เช่น ไม่ใส่ผัก ไข่สุกมาก';
         const need = !it ? 'เลือกเมนู' : foData.mode !== 'walkup' && !foSel.slot ? 'เลือกเวลามารับ' : cu && ni.value.trim().length < 2 ? 'เขียนเมนู' : priceBad ? 'ใส่ราคาให้ถูก' : '';
         const go = g('foGo'); go.disabled = foBusy || !!need; go.textContent = foBusy ? 'กำลังสั่ง…' : need || 'สั่งเลย';
       }
