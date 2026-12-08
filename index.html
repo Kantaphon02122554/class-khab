@@ -798,7 +798,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .text-blue-600 { color: #60a5fa !important; }
       html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/60, html.dark .border-slate-200\/80 { border-color: #243152 !important; }
       html.dark .hover\:bg-slate-200:hover, html.dark .hover\:bg-slate-50:hover { background-color: #2d3b5f !important; }
-      html.dark select, html.dark input { color: #f1f5f9; }
+      html.dark select, html.dark input { color: #f1f5f9; } html.dark select option { background: #0b1220; color: #f1f5f9; }
       html.dark .pb-info { background: #172554; border-color: #1e40af; color: #bfdbfe; }
       html.dark .pb-ok { background: #052e22; border-color: #047857; color: #a7f3d0; }
       html.dark .pb-warn { background: #3b2a06; border-color: #b45309; color: #fde68a; }
@@ -3893,7 +3893,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (lbl && lbl.parentElement) { lbl.parentElement.classList.remove('hidden', 'lg:flex', 'lg:ml-16', 'lg:justify-center', 'lg:space-x-10'); lbl.parentElement.classList.add('flex', 'items-center', 'gap-3', 'ml-auto', 'mr-3'); }
         const tm = document.getElementById('navTimeText'); if (tm) tm.classList.add('hidden', 'sm:inline');
         history.replaceState({ v: 'home' }, '');
-        window.addEventListener('popstate', (e) => { const s = e.state; if (soProfPopped()) return; if (s && s.v) setView(s.v, s.r, true); else setView('home', null, true); });
+        window.addEventListener('popstate', (e) => { const s = e.state; if (soProfPopped() || sheetPopped()) return; if (s && s.v) setView(s.v, s.r, true); else setView('home', null, true); });
         if (window.lucide) lucide.createIcons();
       }
       // สลับหน้าจอ: home | room(ann|study|chat) | menu  (แชต/ชีทโหลดเมื่อเปิดแท็บนั้นเท่านั้น — ประหยัดโควตา)
@@ -4480,7 +4480,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student' || !!r.needName); gfRender();
       }
       // ===== ใบงาน (ครูแนบ) + ส่งงาน (นักเรียน) =====
-      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ (รูป, PDF, Word' + ' หรือ PowerPoint/Excel สำหรับใบงาน)', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
+      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
       const GF_ST = { sent: 'ส่งแล้ว รอครูตรวจ', ok: 'ผ่านแล้ว', redo: 'ครูให้แก้' };
       async function gfFileData(file, work) {   // รูป = ย่อเป็น JPEG ด้านยาวไม่เกิน 1600px (ตัดข้อมูลตำแหน่งในรูป) · ไฟล์อื่นส่งตามเดิม ไม่เกิน 5 MB
         if (/^image\//.test(file.type)) {
@@ -4542,15 +4542,18 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const nt = mk('input', 'so-in'); nt.maxLength = 200; nt.placeholder = 'ข้อความถึงครู (ไม่บังคับ) เช่น ส่งงานบทที่ 3'; nt.setAttribute('aria-label', 'ข้อความถึงครู');
         const go = mk('button', 'so-btn so-btn-p', 'ส่งให้ครู'); go.type = 'button'; go.style.minHeight = '2.75rem';
         const msg = mk('p', 'gf-sub'); msg.style.color = '#dc2626';
-        form.append(fi, pick, mk('p', 'gf-sub', 'ถ่ายรูปงาน หรือเลือกไฟล์ PDF/Word ไม่เกิน 5 MB · ครูเจ้าของวิชาเห็นคนเดียว เก็บไว้ 120 วัน'), nt, go, msg);
+        const no = mk('button', 'so-btn', 'ยกเลิก'); no.type = 'button'; no.style.minHeight = '2.75rem';
+        no.onclick = () => { fi.value = ''; nt.value = ''; msg.textContent = ''; pick.textContent = '📷 เลือกไฟล์ / ถ่ายรูปงาน'; form.classList.add('hidden'); btn.classList.remove('hidden'); };
+        const acts = mk('div'); acts.style.cssText = 'display:flex;gap:0.5rem'; go.style.flex = '1'; acts.append(no, go);
+        form.append(fi, pick, mk('p', 'gf-sub', 'ถ่ายรูปงาน หรือเลือกไฟล์ PDF/Word ไม่เกิน 5 MB · ครูเจ้าของวิชาเห็นคนเดียว เก็บไว้ 120 วัน'), nt, acts, msg);
         btn.onclick = () => { form.classList.toggle('hidden'); btn.classList.toggle('hidden'); };
         go.onclick = async () => {
           const file = fi.files[0]; if (!file) { msg.textContent = 'เลือกไฟล์หรือถ่ายรูปงานก่อน'; return; }
           go.disabled = true; go.textContent = 'กำลังส่ง…'; msg.textContent = '';
-          let f; try { f = await gfFileData(file, true); } catch (e) { go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = GF_FERR[e.message] || 'เปิดไฟล์นี้ไม่ได้'; return; }
+          let f; try { f = await gfFileData(file, true); } catch (e) { go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = (e.message === 'file_type' ? GF_FERR.file_type_work : GF_FERR[e.message]) || 'เปิดไฟล์นี้ไม่ได้'; return; }
           const r = await gfCall({ action: 'work_send', id: it.id, note: nt.value.trim(), ...f });
           if (r.ok) { gfLoad(); return; }
-          go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = GF_FERR[r.error] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง';
+          go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = (r.error === 'file_type' ? GF_FERR.file_type_work : GF_FERR[r.error]) || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง';
         };
         wrap.append(btn, form);
       }
@@ -4963,6 +4966,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(mk('div', 'pf-l', 'ห้องที่เล่นได้'));
         const rp = mk('div'); rp.id = 'qtChips'; body.append(rp); rpMulti(rp, () => qtRooms, (v) => { qtRooms = v; }, 30);
         const per = mk('select'); per.id = 'qtPer'; for (const s of [10, 15, 20, 30, 45, 60]) { const o = mk('option', null, s + ' วินาที/ข้อ'); o.value = s; if (s === 20) o.selected = true; per.append(o); }
+        per.setAttribute('aria-label', 'เวลาต่อข้อ'); per.style.cssText = 'min-height:2.5rem;padding:0.4rem;border:1px solid rgba(100,116,139,.35);border-radius:.6rem;background:transparent;color:inherit';
         const un = mk('input'); un.type = 'date'; un.id = 'qtUntil'; un.style.cssText = 'padding:0.4rem;border:1px solid rgba(100,116,139,.35);border-radius:.6rem;background:transparent;color:inherit;margin-left:0.5rem';
         const r2 = mk('div'); r2.style.margin = '0.5rem 0'; r2.append(per, mk('span', 'pf-note', ' ปิดรับวันที่ (ไม่บังคับ) '), un); body.append(r2);
         body.append(mk('div', 'pf-l', 'ลิงก์แนบ (ไม่บังคับ) เช่น ชีทสรุป วิดีโอ'), inp('qtLink', 'https:// (Google Drive/Docs/Forms, YouTube, Canva, Notion, Quizlet, Wordwall)', 300));
@@ -5603,6 +5607,23 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       let soProfData = null, soProfSeq = 0, soBackSkip = false, soMeAfterEdit = false;
       const soNum = (v) => Number(v ?? 0).toLocaleString('th-TH');
       // เปิดแผ่นโปรไฟล์ = เพิ่มประวัติ 1 ขั้น ปุ่มย้อนกลับของมือถือจะปิดแผ่นแทนการออกจากโซเชียล
+      // ปุ่มย้อนกลับของมือถือ: ปิดแผ่นที่เปิดอยู่ (บนสุดก่อน) แทนการเปลี่ยนหน้า · soProf มีระบบของตัวเองด้านล่าง
+      const sheetStack = []; let sheetPopping = false, sheetSkip = 0;
+      function sheetPopped() {
+        if (sheetSkip) { sheetSkip--; return true; }
+        const el = sheetStack[sheetStack.length - 1]; if (!el) return false;
+        sheetPopping = true; el.click();   // แผ่นปิดด้วยการกดพื้นหลัง (event.target === แผ่น)
+        if (!el.classList.contains('hidden')) { sheetPopping = false; history.pushState({ ...(history.state || {}), sheet: el.id }, ''); }
+        return true;
+      }
+      (() => {
+        const obs = new MutationObserver((ms) => { for (const m of ms) {
+          const el = m.target, open = !el.classList.contains('hidden'), i = sheetStack.indexOf(el);
+          if (open && i < 0) { sheetStack.push(el); history.pushState({ ...(history.state || {}), sheet: el.id }, ''); }
+          else if (!open && i >= 0) { sheetStack.splice(i, 1); if (sheetPopping) sheetPopping = false; else { sheetSkip++; history.back(); } }
+        } });
+        document.querySelectorAll('.pf-sheet').forEach((el) => { if (el.id !== 'soProf') obs.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+      })();
       function soProfPush() { if (!(history.state && history.state.sheet === 'prof')) history.pushState({ v: 'social', sheet: 'prof' }, ''); }
       function soProfPopped() {   // เรียกจาก popstate: true = จัดการแล้ว ไม่ต้องสลับหน้า
         if (soBackSkip) { soBackSkip = false; return true; }
