@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f1f5f9">
+<meta name="color-scheme" content="light">
+<title>ผลการแก้ 0 ร มส. · ฝ่ายวิชาการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f1f5f9; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ac: #2563eb; --ok: #166534; --oks: #dcfce7; --er: #dc2626; --wa: #92400e; --was: #fef3c7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Anuphan', system-ui, sans-serif; background: var(--bg); color: var(--tx); font-size: 15px; }
+  main { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  h1 { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+  input, select, button { font: inherit; color: inherit; }
+  input, select { padding: 0.55rem 0.75rem; border: 1px solid var(--bd); border-radius: 0.6rem; background: var(--card); min-height: 2.75rem; }
+  button { cursor: pointer; border: 0; border-radius: 0.6rem; padding: 0.55rem 1rem; background: var(--ac); color: #fff; font-weight: 600; min-height: 2.75rem; }
+  button.ghost { background: transparent; color: var(--tx); border: 1px solid var(--bd); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .mu { color: var(--mu); font-size: 0.85rem; }
+  .err { color: var(--er); font-size: 0.9rem; min-height: 1.2rem; margin: 0.5rem 0 0; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 1rem; padding: 1rem; }
+  #login { max-width: 24rem; margin: 15vh auto 0; }
+  #login input { width: 100%; margin-top: 0.75rem; text-transform: uppercase; }
+  #login button { width: 100%; margin-top: 0.75rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0 0.75rem; }
+  .tools .grow { flex: 1; min-width: 12rem; }
+  .tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--bd); border-radius: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--bd); white-space: nowrap; }
+  th { font-weight: 600; color: var(--mu); font-size: 0.8rem; background: var(--card); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .st { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .st.sent { background: var(--was); color: var(--wa); } .st.recorded { background: var(--oks); color: var(--ok); }
+  td input[type=checkbox] { width: 1.25rem; height: 1.25rem; min-height: 0; }
+  .empty { padding: 2rem; text-align: center; color: var(--mu); }
+</style>
+</head>
+<body>
+<main>
+  <section id="login" class="card">
+    <h1>ผลการแก้ 0 ร มส.</h1>
+    <p class="mu">สำหรับฝ่ายวิชาการ โรงเรียนท่าบ่อ ใส่รหัสวิชาการที่ได้รับ</p>
+    <form id="loginForm"><input id="code" autocomplete="off" autocapitalize="characters" aria-label="รหัสวิชาการ" placeholder="รหัสวิชาการ"><button type="submit">เข้าสู่ระบบ</button></form>
+    <p id="loginErr" class="err" role="alert"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+      <div style="flex:1"><h1>ผลการแก้ 0 ร มส. ที่ครูส่งมา</h1><p class="mu" id="sum"></p></div>
+      <button class="ghost" type="button" id="logout">ออกจากระบบ</button>
+    </div>
+    <div class="tools">
+      <select id="fStatus" aria-label="สถานะ"><option value="sent">ยังไม่ลงระบบ</option><option value="recorded">ลงระบบแล้ว</option><option value="all">ทั้งหมด</option></select>
+      <select id="fGrade" aria-label="ระดับชั้น"><option value="">ทุกชั้น</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option></select>
+      <input id="fQ" class="grow" type="search" placeholder="ค้นหาเลขประจำตัว วิชา หรือครู" aria-label="ค้นหา">
+      <button type="button" id="markSel" disabled>ติ๊กว่าลงระบบแล้ว (0)</button>
+      <button type="button" class="ghost" id="csv">โหลดไฟล์ Excel</button>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="เลือกทั้งหมดที่แสดง"></th><th>เลขประจำตัว</th><th>ห้อง</th><th>รหัสวิชา</th><th>วิชา</th><th>ติด</th><th>เกรดหลังแก้</th><th>ครูผู้สอน</th><th>วันที่ส่ง</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><div id="empty" class="empty hidden">ไม่มีรายการ</div></div>
+    <p id="err" class="err" role="alert"></p>
+    <p class="mu">เกรดทางการต้องลงในระบบของโรงเรียนเอง หน้านี้เป็นใบแจ้งผลจากครู ติ๊ก "ลงระบบแล้ว" เมื่อกรอกในระบบของโรงเรียนเสร็จ นักเรียนจะได้แจ้งเตือน</p>
+  </section>
+</main>
+<script>
+  const URL_ = 'https://apolfnkholadtprbyehh.supabase.co/functions/v1/gradefix', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+  const $ = (id) => document.getElementById(id);
+  const KIND = { '0': '0', 'ร': 'ร', 'มส': 'มส.' };
+  let code = '', items = [], sel = new Set();
+  try { code = sessionStorage.getItem('acode') || ''; } catch (e) {}
+  async function call(body) {
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ ...body, acode: code }) });
+      return await r.json().catch(() => ({ ok: false }));
+    } catch (e) { return { ok: false, error: 'net' }; }
+  }
+  const ERR = { auth: 'รหัสไม่ถูกต้อง', rate: 'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
+  function showLogin(msg) { code = ''; try { sessionStorage.removeItem('acode'); } catch (e) {} $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; }
+  const when = (t) => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const subjName = (x) => (x.subject_code ? x.subject.replace(x.subject_code, '') : x.subject).replace(/\s+/g, ' ').trim() || x.subject;
+  function shown() {
+    const g = $('fGrade').value, q = $('fQ').value.trim().toLowerCase();
+    return items.filter((x) => (!g || (x.class_id || '').startsWith(g + '/')) && (!q || [x.student_id, x.class_id, x.subject, x.teacher_name].join(' ').toLowerCase().includes(q)));
+  }
+  function render() {
+    const list = shown(), tb = $('rows'); tb.replaceChildren();
+    sel = new Set([...sel].filter((id) => list.some((x) => x.id === id && x.status === 'sent')));
+    for (const x of list) {
+      const tr = document.createElement('tr'), td = (t, c) => { const e = document.createElement('td'); e.textContent = t; if (c) e.className = c; tr.append(e); return e; };
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.disabled = x.status !== 'sent'; cb.checked = sel.has(x.id); cb.setAttribute('aria-label', 'เลือก ' + x.student_id);
+      cb.onchange = () => { cb.checked ? sel.add(x.id) : sel.delete(x.id); upd(); };
+      const c0 = document.createElement('td'); c0.append(cb); tr.append(c0);
+      td(x.student_id, 'num'); td(x.class_id || '-'); td(x.subject_code || '-'); td(subjName(x)); td(KIND[x.fail_kind] || x.fail_kind); td(x.grade, 'num'); td(x.teacher_name); td(when(x.created_at), 'num');
+      const s = td(''); const b = document.createElement('span'); b.className = 'st ' + x.status; b.textContent = x.status === 'recorded' ? 'ลงระบบแล้ว' : 'ยังไม่ลง'; s.append(b);
+      const a = td('');
+      if (x.status === 'recorded') { const u = document.createElement('button'); u.className = 'ghost'; u.type = 'button'; u.textContent = 'เอาติ๊กออก'; u.onclick = () => mark([x.id], false); a.append(u); }
+      tb.append(tr);
+    }
+    $('empty').classList.toggle('hidden', list.length > 0);
+    const wait = items.filter((x) => x.status === 'sent').length;
+    $('sum').textContent = 'แสดง ' + list.length + ' รายการ' + ($('fStatus').value !== 'recorded' ? ' · ยังไม่ลงระบบทั้งหมด ' + wait : '');
+    upd();
+  }
+  function upd() { $('markSel').textContent = 'ติ๊กว่าลงระบบแล้ว (' + sel.size + ')'; $('markSel').disabled = !sel.size; const s = shown().filter((x) => x.status === 'sent'); $('all').checked = s.length > 0 && s.every((x) => sel.has(x.id)); }
+  async function load() {
+    $('err').textContent = '';
+    const r = await call({ action: 'ac_list', status: $('fStatus').value });
+    if (!r.ok) { if (r.error === 'auth') return showLogin('รหัสหมดอายุหรือถูกเปลี่ยน เข้าใหม่อีกครั้ง'); $('err').textContent = ERR[r.error] || 'โหลดไม่ได้ ลองใหม่อีกครั้ง'; return; }
+    items = r.items; render();
+  }
+  async function mark(ids, on) {
+    if (on && !confirm('ติ๊กว่าลงระบบของโรงเรียนแล้ว ' + ids.length + ' รายการ?\nนักเรียนจะได้แจ้งเตือนว่าวิชาการลงผลแล้ว')) return;
+    $('markSel').disabled = true;
+    const r = await call({ action: 'ac_mark', ids, recorded: on });
+    if (!r.ok) { $('err').textContent = ERR[r.error] || 'บันทึกไม่สำเร็จ'; upd(); return; }
+    sel.clear(); load();
+  }
+  function csv() {
+    const head = ['เลขประจำตัว', 'ห้อง', 'รหัสวิชา', 'วิชา', 'ติด', 'เกรดหลังแก้', 'ครูผู้สอน', 'วันที่ส่ง', 'สถานะ'];
+    const esc = (v) => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const lines = [head, ...shown().map((x) => [x.student_id, x.class_id || '', x.subject_code || '', subjName(x), KIND[x.fail_kind] || x.fail_kind, x.grade, x.teacher_name, when(x.created_at), x.status === 'recorded' ? 'ลงระบบแล้ว' : 'ยังไม่ลง'])].map((r) => r.map(esc).join(','));
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ผลการแก้-0-ร-มส-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault(); code = $('code').value.trim().toUpperCase(); if (!code) return;
+    const r = await call({ action: 'check' });
+    if (!r.ok) return showLogin(ERR[r.error] || 'เข้าไม่ได้ ลองใหม่อีกครั้ง');
+    try { sessionStorage.setItem('acode', code); } catch (e2) {}
+    $('code').value = ''; $('login').classList.add('hidden'); $('app').classList.remove('hidden'); load();
+  };
+  $('logout').onclick = () => showLogin('');
+  $('fStatus').onchange = load; $('fGrade').onchange = render; $('fQ').oninput = render;
+  $('all').onchange = () => { shown().filter((x) => x.status === 'sent').forEach((x) => ($('all').checked ? sel.add(x.id) : sel.delete(x.id))); render(); };
+  $('markSel').onclick = () => mark([...sel], true);
+  $('csv').onclick = csv;
+  if (code) { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); load(); }
+</script>
+</body>
+</html>

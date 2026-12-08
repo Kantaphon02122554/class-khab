@@ -364,6 +364,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-st { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 999px; background: #eef2f7; color: #475569; } .gf-st.ok { background: #dcfce7; color: #166534; } .gf-st.redo { background: #fef3c7; color: #92400e; }
       .gf-w { border-top: 1px solid #e2e8f0; padding: 0.6rem 0; font-size: 0.88rem; } html.dark .gf-w { border-color: #243152; } .gf-w:first-child { border-top: 0; }
       .gf-w .gf-sub { margin-top: 0.2rem; }
+      .gf-res { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 0.85rem; } html.dark .gf-res { background: #12291d; color: #bbf7d0; }
+      .gf-res-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; margin-top: 0.4rem; } .gf-res-row select { min-height: 2.75rem; padding: 0 0.5rem; }
       .gf-send2 { margin-top: 0.5rem; display: grid; gap: 0.4rem; } .gf-send2 input[type=file] { font-size: 0.85rem; max-width: 100%; }
       /* ปุ่มติดตั้งแอปในหน้าล็อกอิน (ซ่อนเมื่อเปิดจากแอปที่ติดตั้งแล้ว) */
       .au-install { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 2.85rem; margin-top: 0.9rem; border: 1px solid #cbd5e1; border-radius: 12px; background: transparent; color: #0f172a; font-weight: 600; font-size: 0.9rem; }
@@ -4560,7 +4562,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student' || !!r.needName); gfRender();
       }
       // ===== ใบงาน (ครูแนบ) + ส่งงาน (นักเรียน) =====
-      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
+      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', has_result: 'ส่งผลให้วิชาการแล้ว กดยกเลิกผลก่อนจึงจะเปลี่ยนได้', not_ok: 'กดผ่านก่อน จึงจะส่งผลให้วิชาการได้', dup: 'ส่งผลของงานนี้ไปแล้ว', recorded: 'วิชาการลงระบบแล้ว ยกเลิกไม่ได้ ติดต่อฝ่ายวิชาการ', need_name: 'ตั้งชื่อของคุณในหน้านี้ก่อน (ด้านบนสุด) วิชาการจะได้รู้ว่าใครส่ง', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
       const GF_ST = { sent: 'ส่งแล้ว รอครูตรวจ', ok: 'ผ่านแล้ว', redo: 'ครูให้แก้ไข' };
       async function gfFileData(file, work) {   // รูป = ย่อเป็น JPEG ด้านยาวไม่เกิน 1600px (ตัดข้อมูลตำแหน่งในรูป) · ไฟล์อื่นส่งตามเดิม ไม่เกิน 5 MB
         if (/^image\//.test(file.type)) {
@@ -4615,7 +4617,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.append(mk('span', '', '📎 ' + w.name)); const note = mk('div', 'gf-sub'); note.style.color = '#dc2626'; fb.onclick = () => gfOpenFile(w.id, note, w.name);
           top.append(fb, mk('span', 'gf-st ' + w.status, GF_ST[w.status] || w.status));
           if (w.status === 'sent') { const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.title = 'ลบงานนี้'; x.setAttribute('aria-label', 'ลบงาน ' + w.name); x.onclick = async () => { if (!confirm('ลบงานที่ส่ง "' + w.name + '"?')) return; x.disabled = true; const r = await gfCall({ action: 'work_del', fid: w.id }); if (r.ok) gfLoad(); else { x.disabled = false; note.textContent = GF_FERR[r.error] || 'ลบไม่สำเร็จ'; } }; top.append(x); }
-          d.append(top); if (w.tnote) d.append(mk('div', 'gf-sub', 'ครู: ' + w.tnote)); d.append(note); wrap.append(d);
+          d.append(top); if (w.tnote) d.append(mk('div', 'gf-sub', 'ครู: ' + w.tnote));
+          if (w.result) d.append(mk('div', 'gf-res', 'ผลหลังแก้: ' + gfResText(w.result) + ' · ' + (w.result.status === 'recorded' ? 'วิชาการลงผลแล้ว' : 'ครูส่งให้วิชาการแล้ว')));
+          d.append(note); wrap.append(d);
         });
         const btn = mk('button', 'so-btn gf-ask', (it.works || []).length ? 'ส่งงานเพิ่ม' : 'ส่งงาน'); btn.type = 'button';
         if (!gfData.canSend) { btn.disabled = true; wrap.append(btn, mk('p', 'gf-sub', 'ส่งงานได้เมื่อล็อกอินด้วยอีเมลโรงเรียน')); return; }
@@ -4642,6 +4646,30 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         wrap.append(btn, form);
       }
       function gfWorkClose() { document.getElementById('gfWork').classList.add('hidden'); document.getElementById('gfBrowse').classList.remove('hidden'); gfLoad(); }
+      // ผลการแก้ที่ส่งให้วิชาการ (ติดอะไร + เกรดหลังแก้)
+      const GF_KIND = { '0': '0', 'ร': 'ร', 'มส': 'มส.' }, GF_GRADES = ['1', '1.5', '2', '2.5', '3', '3.5', '4'];
+      const gfResText = (x) => 'ติด ' + GF_KIND[x.kind] + ' → เกรด ' + x.grade;
+      function gfResultBox(w, it, note) {   // ครู: ส่ง/ดู/ยกเลิกผลของงานที่ผ่านแล้ว
+        const box = mk('div', 'gf-res');
+        if (w.result) {
+          box.append(mk('div', '', 'ส่งให้วิชาการแล้ว: ' + gfResText(w.result)), mk('div', 'gf-sub', w.result.status === 'recorded' ? 'วิชาการลงระบบแล้ว' : 'รอวิชาการลงระบบ'));
+          if (w.result.status === 'sent') { const c = mk('button', 'so-btn', 'ยกเลิกผลนี้'); c.type = 'button'; c.style.marginTop = '0.4rem'; c.onclick = async () => { if (!confirm('ยกเลิกผลที่ส่งให้วิชาการ? (ส่งใหม่ได้)')) return; c.disabled = true; const x = await gfCall({ action: 'result_cancel', fid: w.id }); if (x.ok) gfWorkOpen(it); else { c.disabled = false; note.textContent = GF_FERR[x.error] || 'ยกเลิกไม่สำเร็จ'; } }; box.append(c); }
+          return box;
+        }
+        box.append(mk('b', '', 'ส่งผลการแก้ให้ฝ่ายวิชาการ'));
+        const row = mk('div', 'gf-res-row');
+        const sel = (label, opts) => { const s = mk('select', 'so-in'); s.setAttribute('aria-label', label); s.append(new Option(label, '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); return s; };
+        const k = sel('ติด', Object.entries(GF_KIND).map(([v, t]) => [v, 'ติด ' + t])), g = sel('เกรดหลังแก้', GF_GRADES.map((v) => [v, 'เกรด ' + v]));
+        const send = mk('button', 'so-btn so-btn-p', 'ส่งผล'); send.type = 'button';
+        send.onclick = async () => {
+          if (!k.value || !g.value) { note.textContent = 'เลือกว่าติดอะไร และเกรดหลังแก้ก่อน'; return; }
+          if (!confirm('ส่งผลของนักเรียน ' + w.student + ' ให้ฝ่ายวิชาการ\n' + it.subject + '\nติด ' + GF_KIND[k.value] + ' → เกรด ' + g.value + '\n\nยกเลิกได้จนกว่าวิชาการจะลงระบบ')) return;
+          send.disabled = true; const x = await gfCall({ action: 'result_send', fid: w.id, kind: k.value, grade: g.value });
+          if (x.ok) gfWorkOpen(it); else { send.disabled = false; note.textContent = GF_FERR[x.error] || 'ส่งไม่สำเร็จ'; }
+        };
+        row.append(k, g, send); box.append(row);
+        return box;
+      }
       async function gfWorkOpen(it) {   // ครู: งานที่นักเรียนส่งมาในวิชานี้
         document.getElementById('gfBrowse').classList.add('hidden'); document.getElementById('gfForm').classList.add('hidden'); document.getElementById('gfWork').classList.remove('hidden');
         document.getElementById('gfWorkTitle').textContent = 'งานที่ส่ง · ' + it.subject;
@@ -4665,7 +4693,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const acts = mk('div', 'gf-acts');
           const mark = (label, st, cls) => { const b = mk('button', 'so-btn' + cls, label); b.type = 'button'; b.onclick = async () => { b.disabled = true; const x = await gfCall({ action: 'work_mark', fid: w.id, status: st, tnote: tn.value.trim() }); if (x.ok) gfWorkOpen(it); else { b.disabled = false; note.textContent = GF_FERR[x.error] || 'บันทึกไม่สำเร็จ'; } }; acts.append(b); };
           mark('ผ่าน', 'ok', ' so-btn-p'); mark('ให้แก้ไข', 'redo', '');
-          d.append(tn, acts, note); box.append(d);
+          d.append(tn, acts); if (w.status === 'ok') d.append(gfResultBox(w, it, note)); d.append(note); box.append(d);
         });
       }
       function gfCard(it, kind) {
