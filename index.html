@@ -477,6 +477,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .qz-ok { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.14) !important; } .qz-bad { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.1) !important; } .pf-of { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.3rem 0 0.5rem; } .pf-oflbl { width: 4.2rem; font-size: 0.8rem; opacity: 0.7; } .pf-of button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid transparent; background-color: #cbd5e1; background-size: cover; background-position: center; font-size: 0.8rem; color: #475569; } .pf-of button.on { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); } .fo-opt { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left; padding: 0.6rem 0.75rem; margin: 0.25rem 0; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.8rem; font-size: 0.9rem; } .fo-opt.on { border-color: #2563eb; background: rgba(37, 99, 235, 0.1); font-weight: 700; } .fo-opt:disabled { opacity: 0.4; } .fo-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.25rem 0; } .fo-slots .fo-opt { display: block; text-align: center; margin: 0; } .fo-slots small { display: block; font-weight: 400; opacity: 0.7; font-size: 0.7rem; } .fo-mine { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.85rem; } .fo-mine b { display: block; } .fo-act { background: #2563eb; color: #fff; font-weight: 700; padding: 0.7rem; border-radius: 0.8rem; width: 100%; margin-top: 0.5rem; } .fo-act:disabled { opacity: 0.5; }
       .sb-row { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; } .sb-row b { font-weight: 700; } .sb-row .sb-s { color: #64748b; font-weight: 500; } .sb-row .sb-a { display: flex; gap: 0.5rem; margin-top: 0.3rem; } .sb-row button { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 0.6rem; background: #2563eb; color: #fff; } .sb-row button.g { background: transparent; color: #be123c; border: 1px solid rgba(190, 18, 60, 0.4); }
       .pf-colors { display: flex; gap: 0.6rem; margin-top: 0.4rem; } .pf-colors button { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid transparent; } .pf-colors button.on { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; } html.dark .pf-colors button.on { border-color: #fff; }
+      .pf-savebar { position: sticky; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); margin: 0 -1.25rem calc(-1.25rem - env(safe-area-inset-bottom)); padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e2e8f0; z-index: 2; } html.dark .pf-savebar { background: #111a2e; border-top-color: #243152; } .pf-savebar .pf-err { margin-bottom: 0.5rem; }
+      .pf-avtab { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border-radius: 999px; background: #f1f5f9; margin: 0.4rem 0 0.2rem; } html.dark .pf-avtab { background: #1a2540; } .pf-avtab button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #64748b; } .pf-avtab button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); } html.dark .pf-avtab button.on { background: #f1f5f9; color: #0f172a; }
+      .pf-avbtn { display: flex; align-items: center; gap: 0.75rem; width: 100%; margin-top: 0.4rem; padding: 0.55rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 14px; text-align: left; color: #0f172a; } html.dark .pf-avbtn { border-color: #243152; color: #f1f5f9; } .pf-avbtn span { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e2e8f0 center / cover; flex: none; } html.dark .pf-avbtn span { background-color: #243152; } .pf-avbtn b { flex: 1; font-weight: 600; font-size: 0.9rem; } .pf-avbtn svg { width: 18px; height: 18px; opacity: 0.5; }
+      #pfAvSheet .pf-presets { margin-top: 0.8rem; }
       .pf-presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-top: 0.4rem; } .pf-presets button { aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent; background-size: cover; background-position: center; } .pf-presets button.on { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; } html.dark .pf-presets button.on { border-color: #fff; }
       .pf-note { font-size: 0.75rem; color: #64748b; margin: -0.4rem 0 0.9rem; line-height: 1.5; } .pf-err { font-size: 0.8rem; color: #be123c; margin: 0 0 0.6rem; } html.dark .pf-err { color: #fda4af; }
       .pf-save { width: 100%; padding: 0.75rem; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 600; } html.dark .pf-save { background: #f1f5f9; color: #0f172a; }
@@ -1699,12 +1703,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div class="pf-photo"><div id="pfPrev" class="pf-av pf-av-lg"></div><div class="pf-photo-b"><label class="pf-btn">เลือกรูป<input id="pfFile" type="file" accept="image/*" hidden onchange="pickProfilePhoto(this)"></label><button class="pf-btn pf-btn-g" onclick="removeProfilePhoto()">ลบรูป</button></div></div>
                 <label class="pf-l">ชื่อเล่น<input id="pfInName" maxlength="20" placeholder="ชื่อเล่น"></label>
                 <label class="pf-l">คำอธิบายตัวเอง<textarea id="pfInBio" maxlength="80" rows="2" placeholder="สั้นๆ ไม่เกิน 80 ตัวอักษร"></textarea></label>
-                <div class="pf-l">อวตารสำเร็จรูป<div id="pfPresets" class="pf-presets"></div></div>
+                <div class="pf-l">อวตารสำเร็จรูป<button type="button" class="pf-avbtn" onclick="pfAvOpen()" aria-haspopup="dialog"><span id="pfAvThumb" aria-hidden="true"></span><b>เลือกอวตาร</b><i data-lucide="chevron-right"></i></button></div>
                 <div class="pf-l">แต่งตัว (ซ้อนบนอวตารหรือรูปของคุณ)<div id="pfOutfit"></div></div>
                 <p id="pfAvaNote" class="pf-note"></p>
                 <div class="pf-l">สีพื้นรูป<div id="pfColors" class="pf-colors"></div></div>
-                <p id="pfErr" class="pf-err hidden"></p>
-                <button class="pf-save" onclick="saveProfile()">บันทึก</button>
+                <div class="pf-savebar"><p id="pfErr" class="pf-err hidden"></p>
+                <button class="pf-save" onclick="saveProfile()">บันทึก</button></div>
+              </div>
+            </div>
+            <div id="pfAvSheet" class="pf-sheet hidden" onclick="if(event.target===this)pfAvClose()">
+              <div class="pf-panel" role="dialog" aria-label="เลือกอวตาร">
+                <div class="pf-ph"><b>เลือกอวตาร</b><button type="button" onclick="pfAvClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="pf-avtab" role="tablist"><button type="button" role="tab" data-k="0" onclick="pfAvTab(0)">คน</button><button type="button" role="tab" data-k="1" onclick="pfAvTab(1)">สัตว์</button></div>
+                <div id="pfPresets" class="pf-presets"></div>
               </div>
             </div>
 
@@ -4008,24 +4019,68 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const PF_KEY = 'classkhab_profile', PF_COLORS = ['#0f172a', '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed'];
       let pfDraft = null, pfOrig = null;
       function readProfile() { try { return JSON.parse(localStorage.getItem(PF_KEY) || '{}') || {}; } catch (e) { return {}; } }
-      // อวตารสำเร็จรูป 36 แบบ = 6 สี x 6 รูปทรง (เลข 0-35 ตรงกับฝั่งเซิร์ฟเวอร์) วาดเป็น SVG ไม่ต้องโหลดไฟล์
-      // หน้าตา 6 แบบ (ยิ้ม · หลับตายิ้ม · แก้มแดง · ตาโต · ขยิบตา · เท่) ตาอยู่ตำแหน่งเดียวกันทุกแบบ (x 17/31, y ~23) ให้แว่นในชุดแต่งตัววางตรงตา
-      const PF_SHAPES = [
-        '<circle cx="17" cy="23" r="2.8" fill="#fff"/><circle cx="31" cy="23" r="2.8" fill="#fff"/><path d="M16.5 30.5Q24 37 31.5 30.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
-        '<path d="M13.5 24Q17 20 20.5 24M27.5 24Q31 20 34.5 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18 30Q24 37 30 30Z" fill="#fff"/>',
-        '<circle cx="17" cy="23" r="2.6" fill="#fff"/><circle cx="31" cy="23" r="2.6" fill="#fff"/><circle cx="12.5" cy="29.5" r="3.2" fill="#fda4af" opacity=".8"/><circle cx="35.5" cy="29.5" r="3.2" fill="#fda4af" opacity=".8"/><circle cx="24" cy="31.5" r="2.5" fill="#fff"/>',
-        '<circle cx="17" cy="23" r="5" fill="#fff"/><circle cx="31" cy="23" r="5" fill="#fff"/><circle cx="18" cy="24" r="2.3" fill="#0f172a"/><circle cx="32" cy="24" r="2.3" fill="#0f172a"/><path d="M20 32.5H28" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
-        '<circle cx="17" cy="23" r="2.8" fill="#fff"/><path d="M27.5 23.5H34.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M24.5 32.2Q24.5 37.5 27.4 37.5Q30 37.5 29.6 31.4Z" fill="#fb7185"/><path d="M17 30Q24 35 31 30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
-        '<path d="M13.5 18.5 20.5 19.6M27.5 19.6 34.5 18.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="23.5" r="2.6" fill="#fff"/><circle cx="31" cy="23.5" r="2.6" fill="#fff"/><path d="M19 31.5Q25 33.5 30 29.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
-        // สัตว์ 6 แบบ (แมว · หมา · หมี · กระต่าย · แพนด้า · จิ้งจอก) = เลข 36-71 ตาอยู่ตำแหน่งเดียวกับหน้าตาคน
-        '<path d="M8 19 11 5 21 12Z" fill="#fff"/><path d="M40 19 37 5 27 12Z" fill="#fff"/><path d="M11.5 15 12.6 9.5 16.5 12.3Z" fill="#fda4af"/><path d="M36.5 15 35.4 9.5 31.5 12.3Z" fill="#fda4af"/><circle cx="17" cy="24" r="2.6" fill="#fff"/><circle cx="31" cy="24" r="2.6" fill="#fff"/><path d="M22 29h4l-2 2.4Z" fill="#fda4af"/><path d="M24 31.4q-1.6 2.6-3.8 1.4M24 31.4q1.6 2.6 3.8 1.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M6 29h8M6.5 33.5 14 31.5M42 29h-8M41.5 33.5 34 31.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>',
-        '<path d="M9 9Q2 22 9 32Q14 26 16 14Z" fill="#fff" opacity=".9"/><path d="M39 9Q46 22 39 32Q34 26 32 14Z" fill="#fff" opacity=".9"/><circle cx="17" cy="23" r="2.6" fill="#fff"/><circle cx="31" cy="23" r="2.6" fill="#fff"/><ellipse cx="24" cy="32" rx="7" ry="5.5" fill="#fff"/><ellipse cx="24" cy="29.6" rx="2.7" ry="1.9" fill="#0f172a"/><path d="M24 31.5v2.3M24 33.8q-2 1.6-3.6.4M24 33.8q2 1.6 3.6.4" fill="none" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>',
-        '<circle cx="10.5" cy="11" r="5.5" fill="#fff" opacity=".9"/><circle cx="37.5" cy="11" r="5.5" fill="#fff" opacity=".9"/><circle cx="17" cy="23" r="2.6" fill="#fff"/><circle cx="31" cy="23" r="2.6" fill="#fff"/><ellipse cx="24" cy="32" rx="7.5" ry="6" fill="#fff"/><ellipse cx="24" cy="29.8" rx="2.8" ry="2" fill="#0f172a"/><path d="M24 31.8q-2 2.6-4 1.2M24 31.8q2 2.6 4 1.2" fill="none" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>',
-        '<rect x="13.5" y="-3" width="7" height="17" rx="3.5" fill="#fff"/><rect x="27.5" y="-3" width="7" height="17" rx="3.5" fill="#fff"/><rect x="15.8" y="0" width="2.4" height="11" rx="1.2" fill="#fda4af"/><rect x="29.8" y="0" width="2.4" height="11" rx="1.2" fill="#fda4af"/><circle cx="17" cy="24" r="2.6" fill="#fff"/><circle cx="31" cy="24" r="2.6" fill="#fff"/><ellipse cx="24" cy="29.5" rx="2" ry="1.5" fill="#fda4af"/><path d="M24 31v1.6M24 32.6q-2 1.6-3.6.2M24 32.6q2 1.6 3.6.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="22.6" y="33.4" width="2.8" height="3" rx=".6" fill="#fff"/>',
-        '<circle cx="10.5" cy="11.5" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="1.5"/><circle cx="37.5" cy="11.5" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="1.5"/><circle cx="24" cy="26" r="16.5" fill="#fff"/><ellipse cx="17" cy="24" rx="4.2" ry="5.4" fill="#1e293b" transform="rotate(-25 17 24)"/><ellipse cx="31" cy="24" rx="4.2" ry="5.4" fill="#1e293b" transform="rotate(25 31 24)"/><circle cx="17.6" cy="23.4" r="1.6" fill="#fff"/><circle cx="30.4" cy="23.4" r="1.6" fill="#fff"/><ellipse cx="24" cy="31" rx="2.6" ry="1.8" fill="#1e293b"/><path d="M24 32.8q-1.8 2-3.6.8M24 32.8q1.8 2 3.6.8" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>',
-        '<path d="M7 20 10 4 21 13Z" fill="#fff" opacity=".9"/><path d="M41 20 38 4 27 13Z" fill="#fff" opacity=".9"/><path d="M6 26Q12 40 24 40Q36 40 42 26Q33 31.5 24 31.5Q15 31.5 6 26Z" fill="#fff"/><circle cx="17" cy="23.5" r="2.6" fill="#fff"/><circle cx="31" cy="23.5" r="2.6" fill="#fff"/><circle cx="24" cy="31" r="2" fill="#0f172a"/>',
-      ];
-      const presetUri = (n) => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + PF_COLORS[n % 6] + '"/>' + PF_SHAPES[Math.floor(n / 6) % PF_SHAPES.length] + '</svg>');
+      // อวตารสำเร็จรูป 72 แบบ (เลข 0-71 ตรงกับฝั่งเซิร์ฟเวอร์): สีพื้น = PF_COLORS[n % 6], แบบ = floor(n / 6)
+      // แบบ 0-5 = คน (ทรงผมและสีหน้าต่างกัน) · 6-11 = สัตว์ (แมว หมา หมี กระต่าย แพนด้า จิ้งจอก) ตาอยู่ที่ x 17/31 y ~23 ให้แว่นในชุดแต่งตัววางตรงตา
+      const AV_SKIN = ['#f8d5b8', '#efc19b', '#dfa47a', '#c68654', '#9c6640', '#f3c6a5'];
+      const AV_HAIR = ['#1f2937', '#4a2c1d', '#7c4a24', '#c08a4f', '#111827', '#5b3a29'];
+      const AV_D = '#1e293b';
+      const avEye = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="2.3" fill="' + AV_D + '"/><circle cx="' + (x + 0.8) + '" cy="' + (y - 0.8) + '" r="0.8" fill="#fff"/>';
+      const avLine = (d, c, w) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+      function avHuman(s, c) {
+        const sk = AV_SKIN[c], hr = AV_HAIR[(c * 2 + s) % 6];
+        const back = s === 2 ? '<path d="M9 22Q8 8 24 8Q40 8 39 22V43H9Z" fill="' + hr + '"/>' : s === 1 ? '<path d="M9.5 31Q7.5 8 24 8Q40.5 8 38.5 31Z" fill="' + hr + '"/>' : '';
+        const front = [
+          '<path d="M11.4 24Q10 9.5 24 9.5Q38 9.5 36.6 24Q35.5 17 30 15.5Q24 19 13.5 18Q12 20 11.4 24Z" fill="' + hr + '"/>',
+          '<path d="M11 27Q10 10 24 10Q38 10 37 27Q36 19 32 15.5Q26 20 16 18.5Q12.5 21 11 27Z" fill="' + hr + '"/>',
+          '<path d="M11.5 22Q11 10 24 10Q37 10 36.5 22Q33 15.5 24 15.5Q15 15.5 11.5 22Z" fill="' + hr + '"/>',
+          '<circle cx="13" cy="18" r="4.5" fill="' + hr + '"/><circle cx="17" cy="13" r="5" fill="' + hr + '"/><circle cx="24" cy="11" r="5.5" fill="' + hr + '"/><circle cx="31" cy="13" r="5" fill="' + hr + '"/><circle cx="35" cy="18" r="4.5" fill="' + hr + '"/>',
+          '<path d="M11.5 22 12 13 15.5 15 16.5 8.5 20.5 12.5 24 6.5 27.5 12.5 31.5 8.5 32.5 15 36 13 36.5 22Q33 16.5 24 16.5Q15 16.5 11.5 22Z" fill="' + hr + '"/>',
+          '<path d="M11.4 23Q10.5 10 23 9Q31 7 35 11.5Q38 15 36.6 23Q35 17 31 16Q22 16.5 18 13.5Q15 18 11.4 23Z" fill="' + hr + '"/>' + avLine('M18 13.5Q21 9.5 26 9', '#fff', 1.2).replace('/>', ' opacity=".3"/>'),
+        ][s];
+        const brow = avLine('M14.5 19.3Q17 18 19.5 19.3M28.5 19.3Q31 18 33.5 19.3', hr, 1.4);
+        const cheek = (o) => '<ellipse cx="14" cy="29" rx="2.5" ry="1.6" fill="#fb7185" opacity="' + o + '"/><ellipse cx="34" cy="29" rx="2.5" ry="1.6" fill="#fb7185" opacity="' + o + '"/>';
+        const face = [
+          brow + avEye(17, 23) + avEye(31, 23) + cheek(0.3) + '<path d="M19.5 30.8Q24 36.5 28.5 30.8Z" fill="#9f1239"/><path d="M20.4 31.2H27.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
+          avLine('M14 23.5Q17 20.5 20 23.5M28 23.5Q31 20.5 34 23.5', AV_D, 1.8) + cheek(0.35) + '<path d="M19 30.5Q24 37.5 29 30.5Z" fill="#9f1239"/><path d="M21.3 33.6Q24 32 26.7 33.6Q24 36.2 21.3 33.6Z" fill="#fb7185"/>',
+          brow + avEye(17, 23) + avEye(31, 23) + cheek(0.65) + avLine('M21.5 31.5Q24 33.8 26.5 31.5', AV_D, 1.6),
+          '<circle cx="17" cy="23" r="4" fill="#fff" stroke="' + AV_D + '" stroke-opacity=".25" stroke-width=".8"/><circle cx="31" cy="23" r="4" fill="#fff" stroke="' + AV_D + '" stroke-opacity=".25" stroke-width=".8"/><circle cx="17.6" cy="23.6" r="2.4" fill="' + AV_D + '"/><circle cx="31.6" cy="23.6" r="2.4" fill="' + AV_D + '"/><circle cx="18.4" cy="22.6" r=".9" fill="#fff"/><circle cx="32.4" cy="22.6" r=".9" fill="#fff"/>' + cheek(0.3) + '<ellipse cx="24" cy="32" rx="1.8" ry="2.2" fill="#9f1239"/>',
+          brow + avEye(17, 23) + avLine('M28 23.5Q31 21.5 34 23.5', AV_D, 1.8) + cheek(0.3) + avLine('M19 30.5Q24 35 29 30.5', AV_D, 1.7) + '<path d="M24.6 32.4Q24.8 36.6 27.3 36.4Q29.3 36 28.6 31.6Z" fill="#fb7185"/>',
+          avLine('M13.5 19 20 19.8M28 19.8 34.5 19', hr, 1.9) + avEye(17, 23.5) + avEye(31, 23.5) + avLine('M20 31.5Q25 33.5 29 30', AV_D, 1.7),
+        ][s];
+        return back
+          + '<path d="M7 49Q8 39.5 24 39.5Q40 39.5 41 49Z" fill="#fff" opacity=".92"/><rect x="20" y="33" width="8" height="8" rx="3" fill="' + sk + '"/><path d="M20 39.6 24 44 28 39.6Z" fill="' + sk + '"/><rect x="20" y="33" width="8" height="3.5" fill="#7c2d12" opacity=".15"/>'
+          + '<circle cx="11.6" cy="26" r="2.8" fill="' + sk + '"/><circle cx="36.4" cy="26" r="2.8" fill="' + sk + '"/><ellipse cx="24" cy="25" rx="12.6" ry="13.4" fill="' + sk + '"/>'
+          + front + face + avLine('M23 27.6Q24 28.8 25 27.6', '#7c2d12', 1.2).replace('/>', ' opacity=".4"/>');
+      }
+      function avAnimal(k) {
+        const body = (f) => '<path d="M8 49Q9 39 24 39Q39 39 40 49Z" fill="' + f + '"/>';
+        const eyes = (y) => avEye(17, y) + avEye(31, y);
+        const mouth = (y) => avLine('M24 ' + y + 'q-1.4 2.3-3.2 1.2M24 ' + y + 'q1.4 2.3 3.2 1.2', AV_D, 1.1);
+        return [
+          body('#f59e0b') + '<path d="M9 20 10.5 5 21 12.5Z" fill="#f59e0b"/><path d="M39 20 37.5 5 27 12.5Z" fill="#f59e0b"/><path d="M11.5 16 12.3 9 17.5 12.8Z" fill="#fda4af"/><path d="M36.5 16 35.7 9 30.5 12.8Z" fill="#fda4af"/><ellipse cx="24" cy="26" rx="15" ry="13" fill="#f59e0b"/>'
+            + avLine('M24 13.3V18M20 13.9 21 17.5M28 13.9 27 17.5', '#d97706', 1.8) + '<ellipse cx="21" cy="31.5" rx="4" ry="3.2" fill="#fff7ed"/><ellipse cx="27" cy="31.5" rx="4" ry="3.2" fill="#fff7ed"/>'
+            + eyes(24) + '<path d="M22.3 28.6h3.4L24 30.6Z" fill="#f472b6"/>' + mouth(30.6) + avLine('M4.5 28.5h7M5 32.5 11.5 31M43.5 28.5h-7M43 32.5 36.5 31', '#78350f', 0.9).replace('/>', ' opacity=".6"/>'),
+          body('#c08a4f') + '<ellipse cx="24" cy="26" rx="13.5" ry="13" fill="#c08a4f"/><ellipse cx="31" cy="23" rx="4.6" ry="4.2" fill="#7c4a24" opacity=".55"/>'
+            + '<path d="M12 14Q4 16 5.5 30Q7 35 11 33Q12 24 14.5 17Z" fill="#7c4a24"/><path d="M36 14Q44 16 42.5 30Q41 35 37 33Q36 24 33.5 17Z" fill="#7c4a24"/>'
+            + '<ellipse cx="24" cy="32" rx="7" ry="5.3" fill="#fdf2e3"/>' + eyes(23) + '<ellipse cx="24" cy="29.4" rx="2.8" ry="2" fill="' + AV_D + '"/><circle cx="23.2" cy="28.9" r=".6" fill="#fff"/>' + mouth(31.4) + '<path d="M22.5 33.6h3v2a1.5 1.5 0 0 1-3 0Z" fill="#fb7185"/>',
+          body('#8b5a2b') + '<circle cx="11" cy="12" r="5.5" fill="#8b5a2b"/><circle cx="37" cy="12" r="5.5" fill="#8b5a2b"/><circle cx="11" cy="12" r="3" fill="#d6a77a"/><circle cx="37" cy="12" r="3" fill="#d6a77a"/><ellipse cx="24" cy="26" rx="14" ry="13" fill="#8b5a2b"/>'
+            + '<ellipse cx="24" cy="31.5" rx="7" ry="5.5" fill="#e8c9a1"/>' + eyes(23) + '<ellipse cx="24" cy="29.3" rx="2.8" ry="2" fill="' + AV_D + '"/><circle cx="23.2" cy="28.8" r=".6" fill="#fff"/>' + mouth(31.3),
+          body('#f8fafc') + '<rect x="13.5" y="-2" width="7.5" height="19" rx="3.75" fill="#f8fafc"/><rect x="27" y="-2" width="7.5" height="19" rx="3.75" fill="#f8fafc"/><rect x="15.8" y="1" width="2.9" height="12" rx="1.45" fill="#fda4af"/><rect x="29.3" y="1" width="2.9" height="12" rx="1.45" fill="#fda4af"/>'
+            + '<ellipse cx="24" cy="27" rx="13.5" ry="12.5" fill="#f8fafc"/><ellipse cx="24" cy="33" rx="9" ry="5" fill="#e2e8f0" opacity=".7"/>' + eyes(24) + '<ellipse cx="14" cy="29.5" rx="2.5" ry="1.6" fill="#fb7185" opacity=".55"/><ellipse cx="34" cy="29.5" rx="2.5" ry="1.6" fill="#fb7185" opacity=".55"/>'
+            + '<ellipse cx="24" cy="29.5" rx="2" ry="1.5" fill="#f472b6"/>' + mouth(31) + '<rect x="22.6" y="33" width="2.8" height="3" rx=".6" fill="#fff" stroke="#cbd5e1" stroke-width=".5"/>',
+          body('#1e293b') + '<circle cx="11" cy="12" r="5.5" fill="#1e293b"/><circle cx="37" cy="12" r="5.5" fill="#1e293b"/><ellipse cx="24" cy="26" rx="15" ry="13.5" fill="#f8fafc"/>'
+            + '<ellipse cx="17" cy="24" rx="4.3" ry="5.4" fill="#1e293b" transform="rotate(-25 17 24)"/><ellipse cx="31" cy="24" rx="4.3" ry="5.4" fill="#1e293b" transform="rotate(25 31 24)"/><circle cx="17.4" cy="23.6" r="1.8" fill="#fff"/><circle cx="30.6" cy="23.6" r="1.8" fill="#fff"/><circle cx="17.7" cy="23.9" r=".9" fill="#1e293b"/><circle cx="30.3" cy="23.9" r=".9" fill="#1e293b"/>'
+            + '<ellipse cx="14" cy="31" rx="2.3" ry="1.5" fill="#fb7185" opacity=".45"/><ellipse cx="34" cy="31" rx="2.3" ry="1.5" fill="#fb7185" opacity=".45"/><ellipse cx="24" cy="30.5" rx="2.6" ry="1.8" fill="#1e293b"/>' + mouth(32.2),
+          body('#f97316') + '<path d="M8 21 9.5 4 21 13Z" fill="#f97316"/><path d="M40 21 38.5 4 27 13Z" fill="#f97316"/><path d="M9.2 9 9.5 4 13.5 7.2Z" fill="#1e293b"/><path d="M38.8 9 38.5 4 34.5 7.2Z" fill="#1e293b"/><path d="M11.5 16 12.2 10 16.5 13.2Z" fill="#fed7aa"/><path d="M36.5 16 35.8 10 31.5 13.2Z" fill="#fed7aa"/>'
+            + '<path d="M8.5 20Q9 11 24 11Q39 11 39.5 20Q40 30 24 39.5Q8 30 8.5 20Z" fill="#f97316"/><path d="M9 23.5Q14 31 24 31.5Q34 31 39 23.5Q37 33 24 39.5Q11 33 9 23.5Z" fill="#fff"/>'
+            + eyes(23) + '<ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="' + AV_D + '"/><circle cx="23.3" cy="32.5" r=".55" fill="#fff"/>',
+        ][k];
+      }
+      const presetSvg = (n) => {
+        const c = n % 6, s = Math.floor(n / 6) % 12;
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + PF_COLORS[c] + '"/><circle cx="10" cy="6" r="26" fill="#fff" opacity=".13"/>' + (s < 6 ? avHuman(s, c) : avAnimal(s - 6)) + '</svg>';
+      };
+      const presetUri = (n) => 'data:image/svg+xml;utf8,' + encodeURIComponent(presetSvg(n));
 
       // ===== อวตารแต่งตัว: หมวก/แว่น/กรอบ/เอฟเฟกต์ วาดเป็น SVG ซ้อนทับอวตาร รูปถ่าย หรือตัวอักษรชื่อ =====
       // รหัสชุด "หมวก:แว่น:กรอบ:เอฟเฟกต์" ตัวเลข 0 = ไม่ใส่ (ตัวเลขสูงสุดต้องตรงกับ OUTFIT_MAX ในฟังก์ชัน avatar) · เพิ่มของใหม่ = ต่อท้ายรายการแล้วเพิ่มเลขสูงสุดฝั่งเซิร์ฟเวอร์
@@ -4148,6 +4203,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         document.getElementById('pfName').textContent = p.name || 'ตั้งชื่อเล่น';
         document.getElementById('pfBio').textContent = p.bio || '';
       }
+      // แท็บ คน/สัตว์ ของอวตารสำเร็จรูป: แสดงทีละ 36 แบบ ไม่ต้องเลื่อนยาว
+      function pfAvTab(k) {
+        document.querySelectorAll('.pf-avtab button').forEach((b) => { const on = Number(b.dataset.k) === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+        [...document.getElementById('pfPresets').children].forEach((b) => { b.hidden = (Number(b.dataset.n) >= 36 ? 1 : 0) !== k; });
+      }
+      function pfAvThumb() { document.getElementById('pfAvThumb').style.backgroundImage = pfDraft && !pfDraft.img && Number.isInteger(pfDraft.preset) ? 'url("' + presetUri(pfDraft.preset) + '")' : ''; }
+      function pfAvOpen() { pfAvTab(pfDraft && Number.isInteger(pfDraft.preset) && pfDraft.preset >= 36 ? 1 : 0); document.getElementById('pfAvSheet').classList.remove('hidden'); }
+      function pfAvClose() { document.getElementById('pfAvSheet').classList.add('hidden'); }
       function openProfileEdit() {
         pfDraft = { ...readProfile() }; pfOrig = { img: pfDraft.img || '', preset: Number.isInteger(pfDraft.preset) ? pfDraft.preset : null, outfit: pfDraft.outfit || '' };
         const err0 = document.getElementById('pfErr'); err0.classList.add('hidden');
@@ -4155,15 +4218,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         note.textContent = avaCanSync() ? 'เพื่อนในห้องและเพื่อนทั้งโรงเรียนจะเห็นรูปนี้ที่ชื่อคุณ รูปถ่ายผ่านการตรวจโดย AI และแอดมินซ่อนได้ ไม่ควรใช้รูปที่มีคนอื่นหรือข้อมูลส่วนตัว' : 'ล็อกอินด้วยอีเมลโรงเรียนก่อน เพื่อนถึงจะเห็นรูปนี้ ตอนนี้เก็บไว้ในเครื่องนี้เท่านั้น';
         const pbox = document.getElementById('pfPresets'); pbox.textContent = '';
         for (let n = 0; n < 72; n++) {
-          if (n === 36) { const lb = mk('div', null, 'สัตว์'); lb.style.cssText = 'grid-column:1/-1;font-size:0.8rem;opacity:0.7;margin-top:0.25rem'; pbox.append(lb); }
           const b = mk('button'); b.type = 'button'; b.dataset.n = n; b.style.backgroundImage = 'url("' + presetUri(n) + '")'; b.setAttribute('aria-label', 'อวตาร ' + (n + 1)); b.className = pfDraft.preset === n && !pfDraft.img ? 'on' : '';
-          b.onclick = () => { pfDraft.preset = n; pfDraft.img = ''; pfDraft.imgNew = false; [...pbox.children].forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === n)); paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value }); };
+          b.onclick = () => { pfDraft.preset = n; pfDraft.img = ''; pfDraft.imgNew = false; [...pbox.children].forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === n)); paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value }); pfAvThumb(); pfAvClose(); };
           pbox.append(b);
         }
+        pfAvThumb();
         if (avaCanSync() && !pfDraft.img && !Number.isInteger(pfDraft.preset)) avaCall({ action: 'mine' }).then((r) => {   // เครื่องใหม่: ดึงรูปที่เคยตั้งไว้มาแสดง
           if (!r.ok || !r.ava || !pfDraft || pfDraft.img || Number.isInteger(pfDraft.preset)) return;
           if (r.ava.o && !pfDraft.outfit) { pfDraft.outfit = r.ava.o; pfOrig.outfit = r.ava.o; pfOutfitBuild(); }
-          if (r.ava.k === 'p') { pfDraft.preset = r.ava.n; pfOrig.preset = r.ava.n; [...pbox.children].forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === r.ava.n)); }
+          if (r.ava.k === 'p') { pfDraft.preset = r.ava.n; pfOrig.preset = r.ava.n; [...pbox.children].forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === r.ava.n)); pfAvThumb(); }
           else { pfDraft.img = r.ava.u; pfOrig.img = r.ava.u; }
           paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value });
         });
@@ -6661,13 +6724,13 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
           const c = document.createElement('canvas'), n = 192, m = Math.min(img.width, img.height); c.width = c.height = n;
           c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, n, n);
           pfDraft.img = c.toDataURL('image/jpeg', 0.82); pfDraft.imgNew = true; URL.revokeObjectURL(url); inp.value = '';
-          [...document.getElementById('pfPresets').children].forEach((x) => x.classList.remove('on'));
+          [...document.getElementById('pfPresets').children].forEach((x) => x.classList.remove('on')); pfAvThumb();
           paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value });
         };
         img.onerror = () => { URL.revokeObjectURL(url); alert('เปิดรูปนี้ไม่ได้ ลองรูปอื่น'); };
         img.src = url;
       }
-      function removeProfilePhoto() { pfDraft.img = ''; pfDraft.imgNew = false; paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value }); }
+      function removeProfilePhoto() { pfDraft.img = ''; pfDraft.imgNew = false; pfAvThumb(); paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value }); }
       async function saveProfile() {
         const p = { name: document.getElementById('pfInName').value.trim().slice(0, 20), bio: document.getElementById('pfInBio').value.trim().slice(0, 80), color: pfDraft.color || PF_COLORS[0], outfit: pfDraft.outfit || '', img: (pfDraft.img || '').startsWith('data:') ? pfDraft.img : '', preset: Number.isInteger(pfDraft.preset) ? pfDraft.preset : null };
         // ส่งรูปให้เซิร์ฟเวอร์ (เพื่อนถึงจะเห็น) ก่อนบันทึกในเครื่อง ถ้ารูปไม่ผ่านการตรวจจะไม่ปิดหน้านี้
