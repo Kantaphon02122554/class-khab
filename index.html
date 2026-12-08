@@ -3723,7 +3723,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             document.getElementById('otpSentTo').textContent = otpEmail;
             document.getElementById('otpStep1').classList.add('hidden'); document.getElementById('otpStep2').classList.remove('hidden');
             document.getElementById('otpCode').value = ''; document.getElementById('otpCode').focus(); otpCooldown(60);
-          } else if (r.status === 429) otpErr('ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่');
+          } else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว เข้าด้วยรหัสห้องไปก่อน แล้วพรุ่งนี้ค่อยล็อกอินอีเมล');
+          else if (r.status === 429) otpErr('ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่');
           else if (r.error === 'mail') otpErr('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง หรือเข้าด้วยรหัสห้องแทน');
           else otpErr('ขอรหัสไม่สำเร็จ ตรวจเลขประจำตัวหรืออีเมลแล้วลองใหม่');
         } catch (e) { otpErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); }
