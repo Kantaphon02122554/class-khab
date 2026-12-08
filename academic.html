@@ -61,7 +61,7 @@
       <select id="fGrade" aria-label="ระดับชั้น"><option value="">ทุกชั้น</option><option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option></select>
       <input id="fQ" class="grow" type="search" placeholder="ค้นหาเลขประจำตัว วิชา หรือครู" aria-label="ค้นหา">
       <button type="button" id="markSel" disabled>ติ๊กว่าลงระบบแล้ว (0)</button>
-      <button type="button" class="ghost" id="csv">โหลดไฟล์ Excel</button>
+      <button type="button" class="ghost" id="csv">โหลดรายชื่อคนที่แก้แล้ว (Excel)</button>
     </div>
     <div class="tbl"><table>
       <thead><tr><th><input type="checkbox" id="all" aria-label="เลือกทั้งหมดที่แสดง"></th><th>เลขประจำตัว</th><th>ห้อง</th><th>รหัสวิชา</th><th>วิชา</th><th>ติด</th><th>เกรดหลังแก้</th><th>ครูผู้สอน</th><th>วันที่ส่ง</th><th>สถานะ</th><th></th></tr></thead>
@@ -87,9 +87,9 @@
   function showLogin(msg) { code = ''; try { sessionStorage.removeItem('acode'); } catch (e) {} $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; }
   const when = (t) => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
   const subjName = (x) => (x.subject_code ? x.subject.replace(x.subject_code, '') : x.subject).replace(/\s+/g, ' ').trim() || x.subject;
-  function shown() {
+  function shown(list = items) {
     const g = $('fGrade').value, q = $('fQ').value.trim().toLowerCase();
-    return items.filter((x) => (!g || (x.class_id || '').startsWith(g + '/')) && (!q || [x.student_id, x.class_id, x.subject, x.teacher_name].join(' ').toLowerCase().includes(q)));
+    return list.filter((x) => (!g || (x.class_id || '').startsWith(g + '/')) && (!q || [x.student_id, x.class_id, x.subject, x.teacher_name].join(' ').toLowerCase().includes(q)));
   }
   function render() {
     const list = shown(), tb = $('rows'); tb.replaceChildren();
@@ -124,12 +124,19 @@
     if (!r.ok) { $('err').textContent = ERR[r.error] || 'บันทึกไม่สำเร็จ'; upd(); return; }
     sel.clear(); load();
   }
-  function csv() {
-    const head = ['เลขประจำตัว', 'ห้อง', 'รหัสวิชา', 'วิชา', 'ติด', 'เกรดหลังแก้', 'ครูผู้สอน', 'วันที่ส่ง', 'สถานะ'];
+  // ไฟล์ = รายชื่อทุกคนที่ครูส่งผลว่าแก้แล้ว (ทั้งที่ลงระบบแล้วและยังไม่ลง) เรียงตามห้องและเลขประจำตัว · ใช้ตัวกรองชั้นและช่องค้นหาด้วย
+  async function csv() {
+    $('err').textContent = ''; $('csv').disabled = true;
+    const r = await call({ action: 'ac_list', status: 'all' });
+    $('csv').disabled = false;
+    if (!r.ok) { if (r.error === 'auth') return showLogin('รหัสหมดอายุหรือถูกเปลี่ยน เข้าใหม่อีกครั้ง'); $('err').textContent = ERR[r.error] || 'โหลดไม่ได้ ลองใหม่อีกครั้ง'; return; }
+    const list = shown(r.items).sort((x, y) => (x.class_id || '').localeCompare(y.class_id || '', 'th', { numeric: true }) || x.student_id.localeCompare(y.student_id, 'en', { numeric: true }));
+    if (!list.length) { $('err').textContent = 'ยังไม่มีนักเรียนที่แก้แล้วตามตัวกรองนี้'; return; }
+    const head = ['ลำดับ', 'เลขประจำตัว', 'ห้อง', 'รหัสวิชา', 'วิชา', 'ติด', 'เกรดหลังแก้', 'ครูผู้สอน', 'วันที่ส่ง', 'สถานะ'];
     const esc = (v) => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const lines = [head, ...shown().map((x) => [x.student_id, x.class_id || '', x.subject_code || '', subjName(x), KIND[x.fail_kind] || x.fail_kind, x.grade, x.teacher_name, when(x.created_at), x.status === 'recorded' ? 'ลงระบบแล้ว' : 'ยังไม่ลง'])].map((r) => r.map(esc).join(','));
+    const lines = [head, ...list.map((x, i) => [i + 1, x.student_id, x.class_id || '', x.subject_code || '', subjName(x), KIND[x.fail_kind] || x.fail_kind, x.grade, x.teacher_name, when(x.created_at), x.status === 'recorded' ? 'ลงระบบแล้ว' : 'ยังไม่ลง'])].map((r2) => r2.map(esc).join(','));
     const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ผลการแก้-0-ร-มส-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'รายชื่อแก้แล้ว-0-ร-มส-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   $('loginForm').onsubmit = async (e) => {
     e.preventDefault(); code = $('code').value.trim().toUpperCase(); if (!code) return;
