@@ -776,6 +776,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .v2-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left; padding: 0.85rem 1rem; font-weight: 600; border-bottom: 1px solid #f1f5f9; } html.dark .v2-item { border-bottom-color: #1a2540; }
       .v2-item:last-child { border-bottom: 0; } .v2-item svg { width: 20px; height: 20px; flex: none; color: #64748b; } .v2-item small { color: #94a3b8; font-weight: 400; }
       .v2-item .grow { flex: 1; min-width: 0; } .v2-item.danger { color: #be123c; } .v2-item.danger svg { color: #be123c; }
+      /* เมนูโปรไฟล์แบบตารางไอคอน: สั้นลง เห็นครบในจอเดียว (ใช้ปุ่มเดิม ซ่อนคำอธิบายย่อย) */
+      .v2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+      .v2-grid .v2-item { position: relative; flex-direction: column; justify-content: center; gap: 0.4rem; min-height: 5rem; padding: 0.65rem 0.3rem; text-align: center; font-size: 0.78rem; line-height: 1.3; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; } html.dark .v2-grid .v2-item { background: #111a2e; border-color: #243152; }
+      .v2-grid .v2-item > svg { width: 24px; height: 24px; } .v2-grid .v2-item > svg ~ svg, .v2-grid .v2-item small { display: none; } .v2-grid .v2-item .grow { flex: none; max-width: 100%; }
+      .v2-grid #menuAdminDot { position: absolute; top: 0.5rem; right: 0.5rem; }
       .v2-switch { width: 2.6rem; height: 1.5rem; border-radius: 99px; background: #cbd5e1; position: relative; flex: none; } .v2-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.15s; }
       html.dark .v2-switch { background: #3b82f6; } html.dark .v2-switch::after { left: 23px; }
       /* ตราโรงเรียน: พื้นดำมุมมน เส้นสีขาว (ในไฟล์ SVG) โหมดมืดเพิ่มขอบบางให้เห็นขอบพื้นดำ */
@@ -1276,26 +1281,31 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <button class="pf-edit" onclick="openProfileEdit()">แก้ไขโปรไฟล์</button>
               <div class="pf-note"><span id="menuWho2">เพื่อนเห็นแค่ชื่อเล่น</span> · โปรไฟล์เก็บในเครื่องนี้เท่านั้น</div>
-              <div class="v2-group">การใช้งาน</div>
-              <div class="v2-list">
+              <div class="v2-group">เรียน</div>
+              <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
-                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
-                <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
-                <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
-                <button class="v2-item" onclick="toggleTheme()"><i data-lucide="moon"></i><span class="grow">โหมดมืด</span><span class="v2-switch"></span></button>
-                <button class="v2-item" onclick="teacherMode ? toggleTeacherPush() : togglePush()"><i data-lucide="bell"></i><span class="grow">แจ้งเตือนก่อนคาบ</span><small class="pushLabel">เปิดแจ้งเตือน</small></button>
-                
                 <a id="sgsLinkMenu" href="#" target="_blank" rel="noopener" class="hidden v2-item"><i data-lucide="graduation-cap"></i><span class="grow">ดูเกรด (SGS)</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
               </div>
+              <div class="v2-group">ในโรงเรียน</div>
+              <div class="v2-grid">
+                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>ข้าวไข่ข้น</small></button>
+                <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
+                <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
+              </div>
               <div class="v2-group">ช่วยเหลือ</div>
-              <div class="v2-list">
+              <div class="v2-grid">
                 <button class="v2-item student-only" onclick="openContact()"><i data-lucide="message-circle"></i><span class="grow">ติดต่อ <small>(แอดมิน แจ้งตารางผิด ขอความช่วยเหลือ)</small></span><span id="menuAdminDot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500"></span></button>
                 <button class="v2-item student-only" onclick="setView('home'); toggleReportMode(true)"><i data-lucide="flag"></i><span class="grow">แจ้งตารางผิด</span></button>
                 <a href="help.html" class="v2-item"><i data-lucide="circle-help"></i><span class="grow">วิธีใช้</span></a>
+              </div>
+              <div class="v2-group">ตั้งค่า</div>
+              <div class="v2-list">
+                <button class="v2-item" onclick="toggleTheme()"><i data-lucide="moon"></i><span class="grow">โหมดมืด</span><span class="v2-switch"></span></button>
+                <button class="v2-item" onclick="teacherMode ? toggleTeacherPush() : togglePush()"><i data-lucide="bell"></i><span class="grow">แจ้งเตือนก่อนคาบ</span><small class="pushLabel">เปิดแจ้งเตือน</small></button>
               </div>
               <div class="v2-group">บัญชี</div>
               <div class="v2-list">
