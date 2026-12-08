@@ -365,6 +365,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-w { border-top: 1px solid #e2e8f0; padding: 0.6rem 0; font-size: 0.88rem; } html.dark .gf-w { border-color: #243152; } .gf-w:first-child { border-top: 0; }
       .gf-w .gf-sub { margin-top: 0.2rem; }
       .gf-send2 { margin-top: 0.5rem; display: grid; gap: 0.4rem; } .gf-send2 input[type=file] { font-size: 0.85rem; max-width: 100%; }
+      /* ปุ่มติดตั้งแอปในหน้าล็อกอิน (ซ่อนเมื่อเปิดจากแอปที่ติดตั้งแล้ว) */
+      .au-install { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 2.85rem; margin-top: 0.9rem; border: 1px solid #cbd5e1; border-radius: 12px; background: transparent; color: #0f172a; font-weight: 600; font-size: 0.9rem; }
+      .au-install svg { width: 1.1rem; height: 1.1rem; } html.dark .au-install { color: #e2e8f0; border-color: #334155; }
+      @media (display-mode: standalone) { .au-install { display: none; } }
+      #instSheet { z-index: 80; }
       .gf-h { font-weight: 600; margin-top: 1rem; } .gf-empty { text-align: center; color: #94a3b8; padding: 2rem 0; font-size: 0.9rem; }
       /* ปุ่มด่วนบนสุดของหน้าแรก: เปิดแจ้งเตือน / ติดตั้งแอป (ซ่อนบนจอใหญ่ที่หัวเว็บมีปุ่มอยู่แล้ว) */
       #topActions { margin-bottom: 0.75rem; }
@@ -976,6 +981,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
+        <button type="button" id="authInstall" onclick="authInstallTap()" class="au-install"><i data-lucide="download"></i><span>ติดตั้งแอป ClassKhab</span></button>
         <p class="mt-4 text-center text-xs text-slate-500"><a href="help.html" class="font-semibold text-blue-600 hover:underline">วิธีใช้ / เปิดแจ้งเตือนบน iPhone</a></p>
         </div>
       </div>
@@ -2788,6 +2794,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           ['settings', 'เลือก "การอนุญาต" หรือ "การตั้งค่าเว็บไซต์"', 'ชื่อเมนูต่างกันตามเบราว์เซอร์'],
           ['bell-ring', 'เปลี่ยน "การแจ้งเตือน" เป็น "อนุญาต"', 'แล้วกลับมาโหลดหน้านี้ใหม่']] },
       };
+      function authInstallTap() {   // กดได้ทั้งก่อนล็อกอิน: เครื่องที่ติดตั้งได้เลยขึ้นหน้าต่างติดตั้ง ที่เหลือบอกขั้นตอน
+        if (deferredInstall) { installApp(); return; }
+        openGuide(iosNeedsInstall() ? 'ios' : 'android');
+      }
+      if (window.navigator.standalone) addEventListener('DOMContentLoaded', () => { const b = document.getElementById('authInstall'); if (b) b.classList.add('hidden'); });
       function openGuide(kind) {
         const g = GUIDES[kind] || GUIDES.android, old = document.getElementById('instSheet'); if (old) old.remove();
         const sh = mk('div', 'pf-sheet'); sh.id = 'instSheet'; sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
