@@ -1707,6 +1707,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
               </div>
             </div>
+            <div id="gfView" class="pf-sheet hidden" onclick="if(event.target===this)gfViewClose()">
+              <div class="pf-panel" role="dialog" aria-label="ดูรูปงาน" style="max-width:34rem">
+                <div class="pf-ph"><b>ดูรูป</b><button type="button" onclick="gfViewClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <img id="gfViewImg" alt="" style="display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px">
+                <a id="gfViewSave" class="so-btn" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:0.8rem">เปิดรูปเต็มจอ</a>
+              </div>
+            </div>
             <div id="pfSheet" class="pf-sheet hidden" onclick="if(event.target===this)closeProfileEdit()">
               <div class="pf-panel" role="dialog" aria-label="แก้ไขโปรไฟล์">
                 <div class="pf-ph"><b>แก้ไขโปรไฟล์</b><button onclick="closeProfileEdit()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
@@ -4554,7 +4561,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ===== ใบงาน (ครูแนบ) + ส่งงาน (นักเรียน) =====
       const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
-      const GF_ST = { sent: 'ส่งแล้ว รอครูตรวจ', ok: 'ผ่านแล้ว', redo: 'ครูให้แก้' };
+      const GF_ST = { sent: 'ส่งแล้ว รอครูตรวจ', ok: 'ผ่านแล้ว', redo: 'ครูให้แก้ไข' };
       async function gfFileData(file, work) {   // รูป = ย่อเป็น JPEG ด้านยาวไม่เกิน 1600px (ตัดข้อมูลตำแหน่งในรูป) · ไฟล์อื่นส่งตามเดิม ไม่เกิน 5 MB
         if (/^image\//.test(file.type)) {
           const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height));
@@ -4569,9 +4576,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(file); });
         return { mime, data, name: file.name };
       }
-      async function gfOpenFile(fid, note) {   // เปิดหน้าต่างไว้ก่อน (iPhone บล็อกหน้าต่างที่เปิดหลังรอเน็ต)
-        const w = window.open('about:blank', '_blank');
+      function gfViewShow(url, name) { document.getElementById('gfViewImg').src = url; document.getElementById('gfViewImg').alt = name; document.getElementById('gfViewSave').href = url; document.getElementById('gfView').classList.remove('hidden'); }
+      function gfViewClose() { document.getElementById('gfView').classList.add('hidden'); document.getElementById('gfViewImg').removeAttribute('src'); }
+      async function gfOpenFile(fid, note, name) {   // เปิดหน้าต่างไว้ก่อน (iPhone บล็อกหน้าต่างที่เปิดหลังรอเน็ต)
+        const img = /\.(jpe?g|png)$/i.test(name || '');
+        const w = img ? null : window.open('about:blank', '_blank');
         const r = await gfCall({ action: 'open', fid });
+        if (r.ok && r.url && img) { gfViewShow(r.url, name); return; }
         if (r.ok && r.url) { if (w) w.location.href = r.url; else location.href = r.url; return; }
         if (w) w.close(); if (note) note.textContent = GF_FERR[r.error] || 'เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง';
       }
@@ -4581,7 +4592,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const row = mk('div', 'gf-row'); row.append(mk('b', '', 'ใบงาน')); const box = mk('div'); row.append(box); c.appendChild(row);
         const files = mk('div', 'gf-files'), note = mk('div', 'gf-sub'); note.style.color = '#dc2626'; box.append(files);
         sheets.forEach((f) => {
-          const b = mk('button', 'gf-file'); b.type = 'button'; b.append(mk('span', '', '📄 ' + f.name)); b.onclick = () => gfOpenFile(f.id, note); files.append(b);
+          const b = mk('button', 'gf-file'); b.type = 'button'; b.append(mk('span', '', '📄 ' + f.name)); b.onclick = () => gfOpenFile(f.id, note, f.name); files.append(b);
           if (it.mine) { const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.title = 'ลบใบงานนี้'; x.setAttribute('aria-label', 'ลบใบงาน ' + f.name); x.onclick = async () => { if (!confirm('ลบใบงาน "' + f.name + '"?')) return; x.disabled = true; const r = await gfCall({ action: 'sheet_del', fid: f.id }); if (r.ok) gfLoad(); else { x.disabled = false; note.textContent = GF_FERR[r.error] || 'ลบไม่สำเร็จ'; } }; files.append(x); }
         });
         if (it.mine && sheets.length < 5) {
@@ -4601,7 +4612,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wrap = mk('div'); wrap.style.marginTop = '0.6rem'; c.appendChild(wrap);
         (it.works || []).forEach((w) => {
           const d = mk('div', 'gf-w'), top = mk('div'); top.style.cssText = 'display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap';
-          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.append(mk('span', '', '📎 ' + w.name)); const note = mk('div', 'gf-sub'); note.style.color = '#dc2626'; fb.onclick = () => gfOpenFile(w.id, note);
+          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.append(mk('span', '', '📎 ' + w.name)); const note = mk('div', 'gf-sub'); note.style.color = '#dc2626'; fb.onclick = () => gfOpenFile(w.id, note, w.name);
           top.append(fb, mk('span', 'gf-st ' + w.status, GF_ST[w.status] || w.status));
           if (w.status === 'sent') { const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.title = 'ลบงานนี้'; x.setAttribute('aria-label', 'ลบงาน ' + w.name); x.onclick = async () => { if (!confirm('ลบงานที่ส่ง "' + w.name + '"?')) return; x.disabled = true; const r = await gfCall({ action: 'work_del', fid: w.id }); if (r.ok) gfLoad(); else { x.disabled = false; note.textContent = GF_FERR[r.error] || 'ลบไม่สำเร็จ'; } }; top.append(x); }
           d.append(top); if (w.tnote) d.append(mk('div', 'gf-sub', 'ครู: ' + w.tnote)); d.append(note); wrap.append(d);
@@ -4648,12 +4659,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           head.append(mk('b', '', 'นักเรียน ' + w.student + (w.room ? ' · ' + w.room : '')), mk('span', 'gf-st ' + w.status, GF_ST[w.status] || w.status));
           d.append(head, mk('div', 'gf-sub', when));
           const note = mk('div', 'gf-sub'); note.style.color = '#dc2626';
-          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.style.marginTop = '0.35rem'; fb.append(mk('span', '', '📎 ' + w.name)); fb.onclick = () => gfOpenFile(w.id, note); d.append(fb);
+          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.style.marginTop = '0.35rem'; fb.append(mk('span', '', '📎 ' + w.name)); fb.onclick = () => gfOpenFile(w.id, note, w.name); d.append(fb);
           if (w.note) d.append(mk('div', 'gf-sub', 'นักเรียน: ' + w.note));
           const tn = mk('input', 'so-in'); tn.maxLength = 200; tn.placeholder = 'ข้อความถึงนักเรียน (ไม่บังคับ)'; tn.value = w.tnote || ''; tn.style.cssText = 'width:100%;margin-top:0.4rem'; tn.setAttribute('aria-label', 'ข้อความถึงนักเรียน');
           const acts = mk('div', 'gf-acts');
           const mark = (label, st, cls) => { const b = mk('button', 'so-btn' + cls, label); b.type = 'button'; b.onclick = async () => { b.disabled = true; const x = await gfCall({ action: 'work_mark', fid: w.id, status: st, tnote: tn.value.trim() }); if (x.ok) gfWorkOpen(it); else { b.disabled = false; note.textContent = GF_FERR[x.error] || 'บันทึกไม่สำเร็จ'; } }; acts.append(b); };
-          mark('ผ่าน', 'ok', ' so-btn-p'); mark('ให้แก้', 'redo', '');
+          mark('ผ่าน', 'ok', ' so-btn-p'); mark('ให้แก้ไข', 'redo', '');
           d.append(tn, acts, note); box.append(d);
         });
       }
