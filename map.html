@@ -112,6 +112,7 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>if (/[?&]hq=1/.test(location.search)) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
 (function () {
 'use strict';
@@ -312,6 +313,14 @@ function facade(kind, sp, night, ground) {
 }
 function rep(t, rx) { var c = t.clone(); c.needsUpdate = true; c.repeat.set(Math.max(1, Math.round(rx)), 1); return c; }
 function lam(o) { return new THREE.MeshLambertMaterial(o); }
+// โหมดคุณภาพสูง (?hq=1 · ต้นแบบ 9 ธ.ค.): โมเดลรายละเอียดเพิ่มใน models/hq/ + ภาพแสงเงาที่อบไว้ (uv ชุดที่ 2) คูณทั้งแสงแดดและแสงรอบข้าง
+var HQ = /[?&]hq=1/.test(location.search), HQ_TEX = {};
+function hqBake(mt, url) {
+  var t = HQ_TEX[url]; if (!t) { t = HQ_TEX[url] = new THREE.TextureLoader().load(url, function () { req(); }); t.flipY = false; }
+  mt.aoMap = t; mt.aoMapIntensity = 1;
+  mt.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, 0.85);'); };
+  mt.needsUpdate = true;
+}
 function courtTex(spec, L, W) {   // พื้นสนามวาดตามสัดส่วนจริง
   var px = 8, w = Math.max(32, Math.min(1024, Math.round(L * px))), h = Math.max(32, Math.min(1024, Math.round(W * px)));
   return canvasTex(w, h, function (x) {
@@ -345,7 +354,7 @@ function grassTex(col) {
 function init3d() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, HQ ? 2 : 1.5));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   } catch (e) { return false; }
   scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 1e4, 2e4);
@@ -423,7 +432,7 @@ function init3d() {
   var half = Math.max(maxx - minx, maxz - minz) / 2 * S + 4, sc = sun.shadow.camera;
   sun.position.set(cx - 25, 45, cz + 18); sun.target.position.set(cx, 0, cz);
   sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.near = 1; sc.far = 140; sc.updateProjectionMatrix();
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+  sun.shadow.mapSize.set(HQ ? 4096 : 2048, HQ ? 4096 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontTex.forEach(function (f) { f(); }); req(); });
   return true;
 }
@@ -591,7 +600,7 @@ function resize() { if (!gl) return; renderer.setSize(stage.clientWidth, stage.c
 var view = 'map', pcam = null, plane = null, loopOn = false, tv = null, rc2 = null, solidMeshes = [], CAMPUS_BY = {};
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 var SOLID = [], BOUNDS = null;     // ตึกที่เดินทะลุไม่ได้ (สนาม ลาน และใต้โดมเดินได้)
-var walk = { x: 0, z: 0, h: 0, fwd: 0, turn: 0, key: { f: 0, t: 0 }, dist: 0.75, eye: false, body: null, beacon: null, tgt: null, bob: 0, snap: true, txt: '' };
+var walk = { y: 0, yv: 0, eyeLast: false, x: 0, z: 0, h: 0, fwd: 0, turn: 0, key: { f: 0, t: 0 }, dist: 0.75, eye: false, body: null, beacon: null, tgt: null, bob: 0, snap: true, txt: '' };
 var tour = { i: 0, t: 0, play: true, ang: -0.55, fromP: null, fromL: null, look: null };
 var V3 = function (x, y, z) { return new THREE.Vector3(x, y, z); };
 CAMPUS.forEach(function (c) { CAMPUS_BY[c.k] = c; });
@@ -766,6 +775,7 @@ function loadModels() {
   CAMPUS.forEach(function (c) { if (KIND[c.id] === 'poly9') for (var ax = 5; ax <= 13; ax += 2) AVOID.push([(c.x + ax) * S, c.z * S, 0.45]); });   // เพิงของศาลา 9 เหลี่ยม (ด้านตะวันออก)
   if (!THREE.GLTFLoader) return;
   var ld = new THREE.GLTFLoader();
+  if (HQ && THREE.DRACOLoader) { var dl = new THREE.DRACOLoader(); dl.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/'); ld.setDRACOLoader(dl); }   // โมเดลคุณภาพสูงบีบอัด Draco
   ld.load('models/walkway.glb', function (gl) {
     for (var k = 0; k < WALK.n; k++) {
       var w = gl.scene.clone(true);
@@ -806,7 +816,7 @@ function loadModels() {
   });
   // อาคาร 1 (b1.glb รอบ 2 จากภาพที่ปันถ่าย 8 ธ.ค.: ใต้ถุนโล่ง 2.8 ม. + 2 ชั้น เสาครีม มุขบันได 2 จุด เชิงชายขาวหนา · รอบ 1 จากภาพโสตฯ 07: ผนังครีม เสาฟ้าเทา ผนังกันตกครีมราวน้ำตาล แผงกระเบื้องตาหมากรุกชั้นล่าง มุขทางเข้าจั่วเทาเข้ม บันไดหลังคาจั่วที่หัวตึกขวา หลังคาเมทัลชีทจั่วต่ำ)
   // ชิ้น lvl0..lvl2 + roof เหมือน b4 · ป้าย สวน และเสาธงหน้าอาคาร (frontOf1) เก็บไว้ ไม่ได้อยู่ในโมเดล
-  ld.load('models/b1.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/b1.glb' : 'models/b1.glb', function (gl) {
     var c = CAMPUS_BY.b1, g = c && groups.b1; if (!g) return;
     g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[1], w = gl.scene;
@@ -816,18 +826,20 @@ function loadModels() {
       var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg');
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: mt }; meshes.push(o);
     });
     w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;   // โมเดล: ระเบียงอยู่ฝั่ง +z
     g.add(w); scene.updateMatrixWorld(true);
+    if (HQ) { SOLID = SOLID.filter(function (s1) { return s1.k !== 'b1'; }); BW.b1 = true; }   // โหมดคุณภาพสูง: เดินใต้ถุน/ขึ้นมุขบันได/เดินทางเดินชั้น 1 ได้ (กติกาใน b1Probe)
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
     req();
   });
   // อาคาร 2 และ 3 (b2.glb / b3.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แบบเดียวกับอาคาร 1 · อาคาร 2 ใต้ถุนโล่ง มุขบันไดจุดเดียว · อาคาร 3 ชั้นล่างเป็นห้อง เสาฟ้าเทา)
   // ชิ้น lvl0..lvl2 + roof เหมือน b1 · โมเดลยาว 79 × ลึก 18 ม. ระเบียงฝั่ง +z หันเข้าหาโดม
   [2, 3].forEach(function (bid) {
-    ld.load('models/b' + bid + '.glb', function (gl) {
+    ld.load((HQ ? 'models/hq/b' : 'models/b') + bid + '.glb', function (gl) {
       var c = CAMPUS_BY['b' + bid], g = c && groups['b' + bid]; if (!g) return;
       g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
       var lv = LEVELS[bid], w = gl.scene;
@@ -837,25 +849,29 @@ function loadModels() {
         var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
         var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
         var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+        if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b' + bid + '_' + m[1] + '.jpg');
         o.material = mt; o.castShadow = true; o.receiveShadow = true;
         o.userData = { type: 'b', id: bid, level: level, key: 'b' + bid, has: !!(ROOMS[bid] && ROOMS[bid][level] && ROOMS[bid][level].length), day: mt, night: mt }; meshes.push(o);
       });
       w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;
       g.add(w); scene.updateMatrixWorld(true);
+      if (HQ) { SOLID = SOLID.filter(function (s1) { return s1.k !== 'b' + bid; }); BW['b' + bid] = true; }   // เดินเข้าได้ในโหมดคุณภาพสูง
       solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
       req();
     });
   });
   // ลานหน้าเสาธงหน้าอาคาร 1 (flag.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แปลงสวนยกพื้น พุ่มตัดแต่ง ดอกเข็มแดง เสาธง 3 ต้น ต้นไม้ดัด อโศกอินเดีย ลานกระเบื้อง ขั้นบันได)
   // โมเดลหน่วยเมตร แนวเสาหน้าอาคารอยู่ที่ z = 0 ลานยื่นไปทาง +z · แทนสวนแบบง่ายใน frontOf1 (ป้ายชื่อโรงเรียนยังอยู่)
-  ld.load('models/flag.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/flag.glb' : 'models/flag.glb', function (gl) {
     var g0 = groups.b1, c = CAMPUS_BY.b1; if (!g0 || !c || !g0.userData.front) return;
     var gd = g0.userData.garden, fr = g0.userData.front;
     if (gd) { gd.traverse(function (o) { var i = decor.indexOf(o); if (i >= 0) decor.splice(i, 1); }); fr.remove(gd); g0.userData.garden = null; }
     var w = gl.scene;
     w.traverse(function (o) {
       if (!o.isMesh) return;
-      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, side: THREE.DoubleSide });
+      var mp = o.material.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
+      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, side: THREE.DoubleSide });
+      if (HQ && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/flag_court.jpg');
       o.material = mt; o.castShadow = true; o.receiveShadow = true; decor.push(o);
     });
     w.scale.set(S, S, S); w.position.set(0, 0, c.w * S / 2); fr.add(w); scene.updateMatrixWorld(true);
@@ -899,7 +915,7 @@ function loadModels() {
   });
   // อาคาร 4 (b4.glb รอบ 3 จากภาพโสตฯ 7 ธ.ค.: ผนังขาวอมชมพู กันสาดแดงที่พื้นชั้น 2–3 ยาวตลอดรวมหน้าปีก บล็อกช่องลมบนผนังห้อง ปีกยื่นแผงอิฐ คานชั้นล่างมีป้ายเรียนดี/กีฬาเก่ง/เคร่งวินัย) แทนกล่องที่สร้างในโค้ด
   // ชิ้นในโมเดลตั้งชื่อ lvl0..lvl3 (ชั้นล่าง..ชั้น 3) และ roof (นับเป็นชั้นบนสุด) เพื่อให้กดเลือก/ไฮไลต์ชั้นได้เหมือนเดิม · ระเบียงหันเข้าโดมตาม faceDome()
-  ld.load('models/b4.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/b4.glb' : 'models/b4.glb', function (gl) {   // ?hq=1: รายละเอียดเพิ่ม + เงาที่อบไว้ (สีชมพูอ่อนของอาคาร 4 เอง)
     var c = CAMPUS_BY.b4, g = c && groups.b4; if (!g) return;
     g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[4], w = gl.scene;
@@ -910,11 +926,13 @@ function loadModels() {
       // สีในโมเดลเก็บเป็นค่าเชิงเส้น แปลงกลับเป็น sRGB ให้ตรงกับสีที่เลือกไว้ (แผนที่ไม่ได้แปลงสีตอนแสดงผล) · ลายบล็อกช่องลมใช้ภาพในโมเดล
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b4_' + m[1] + '.jpg');
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 4, level: level, key: 'b4', has: !!(ROOMS[4] && ROOMS[4][level] && ROOMS[4][level].length), day: mt, night: mt }; meshes.push(o);
     });
     w.scale.set(c.l / 80 * S, S, c.w / 23 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;   // โมเดล: ระเบียงอยู่ฝั่ง +z
     g.add(w); scene.updateMatrixWorld(true);
+    if (HQ) { SOLID = SOLID.filter(function (s1) { return s1.k !== 'b4'; }); BW.b4 = true; }   // เดินชั้นล่างได้ (กติกาใน b4Probe)
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
     req();
   });
@@ -986,8 +1004,64 @@ function plantTrees() {   // ต้นไม้ตามช่องว่าง
   crown.count = round.length; cone.count = pine.length;
   crown.castShadow = cone.castShadow = trunk.castShadow = true; scene.add(trunk); scene.add(crown); scene.add(cone); trees = { crown: crown, cone: cone, trunk: trunk };
 }
+// ===== เดินในอาคาร 1, 2, 3 (เฉพาะ ?hq=1 · ต้นแบบ 9–10 ธ.ค.) =====
+// สามอาคารโครงเดียวกัน (b2/b3 สร้างจาก b1) พิกัดโมเดล (เมตร): bx ตามความยาว −39.5..39.5 · by ความลึก −9 = แนวเสาหน้า/ระเบียง ... +9 = ผนังหลัง · ระเบียงอยู่ฝั่ง by ลบ
+// ใต้ถุน พื้น 0 (ชนเสา 3 แถว ผนังหลัง ผนังหัวท้าย + ของเฉพาะอาคาร) · ชั้น 1 พื้น 3.1 ม. เดินได้เฉพาะทางเดินหน้าห้อง
+// ขึ้นชั้น 1 ทางมุขบันได 2 จุด (bx = ±30) บันไดยาว 4.8 ม. สูง 3.1 ม. ต่อชานแล้วผ่านช่องในราวเข้าทางเดิน · ชั้น 2 ไม่มีบันไดให้ขึ้น (ปันให้คงแบบเดิม)
+var BW = {}, B1P = 0;   // BW[key] = true เมื่อโมเดลคุณภาพสูงของอาคารนั้นโหลดแล้ว (ถึงเดินเข้าได้)
+if (/[?&]dbg=1/.test(location.search)) window.ckDebug = function () { return { walk: walk, CAMPUS_BY: CAMPUS_BY, groups: groups, S: S, faceDome: faceDome, THREE: THREE, bProbe: bProbe, b4Probe: b4Probe, pcam: pcam, scene: scene, meshes: meshes }; };   // ใช้ทดสอบเท่านั้น
+var B_PORCH = [-30, 30], B_ROWS = [-8.75, 0, 8.6], B_KEYS = ['b1', 'b2', 'b3'];
+function bProbe(key, x, z) {   // → undefined = นอกพื้นที่อาคารนี้ (ใช้กติกาปกติ) · null = ชน · เลข = ความสูงพื้น (ม.) ที่ยืนได้
+  var c = CAMPUS_BY[key], g = groups[key]; if (!c || !g) return undefined;
+  tv.set(x, 0, z); g.worldToLocal(tv);
+  var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
+  var bx = lx / (c.l / 79 * S), by = -lz / (c.w / 18 * S), cur = walk.y;
+  if (Math.abs(bx) > 41 || by < -16.6 || by > 9.5) return undefined;
+  var k, near = null;
+  for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 2.45) near = B_PORCH[k];
+  if (near !== null && by < -9 && by > -16.2) {        // มุขบันได: ทางลาดกว้าง 4.4 ม. (ผนังข้างทั้งสองด้านชน)
+    if (Math.abs(bx - near) > 2.2) return null;
+    var h = Math.max(0, Math.min(3.1, 3.1 * (by + 16.2) / 4.8));
+    return Math.abs(cur - h) < 0.8 ? h : null;          // เข้าได้เฉพาะจากปลายล่างหรือจากทางเดินชั้นบน (ไม่เดินทะลุข้าม)
+  }
+  if (cur >= 2.5) {                                      // อยู่ชั้น 1: ทางเดิน + ช่องผ่านราวที่มุข
+    if (Math.abs(bx) > 39.0) return null;
+    if (by >= -8.1 && by <= -6.8) return 3.1;           // เว้น 0.7 ม. จากผนังห้อง (ระยะตัดภาพใกล้ของกล้อง)
+    for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 1.3 && by > -9.1 && by < -8.1) return 3.1;
+    return null;
+  }
+  if (Math.abs(bx) < 39.6 && by > -9.2 && by < 9.2) {    // ใต้ถุน
+    if (Math.abs(bx) > 39.0 || by > 8.0) return null;
+    if (near !== null && by < -8.9) return null;         // ฐานมุขตัน
+    if (key === 'b1' && bx > -22.4 && bx < 6.4 && by > -8.2 && by < -7.4) return null;                          // ผนังกระเบื้อง (อาคาร 1)
+    if (key === 'b2' && ((bx > -37.4 && bx < -21.6) || (bx > 21.6 && bx < 37.4)) && by > 1.5) return null;        // ห้องทึบหัว/ท้ายตึก (อาคาร 2)
+    if (key === 'b3' && by > -6.4) return null;                                                                   // ชั้นล่างเป็นห้องเรียนทั้งแถว (อาคาร 3)
+    var d = (bx + 39.5) / 3.95;
+    if (Math.abs(d - Math.round(d)) * 3.95 < 0.55) for (k = 0; k < 3; k++) if (Math.abs(by - B_ROWS[k]) < 0.55) return null;   // เสา
+  }
+  return 0;
+}
+// อาคาร 4 (เฉพาะ ?hq=1 · 10 ธ.ค.): เดินได้เฉพาะชั้นล่าง (ทางเดินหน้าห้อง + ใต้ปีกยื่นสองข้าง) · ชั้นบนยังไม่มีบันไดให้ขึ้น (รอรูปเพิ่มจากปัน)
+// พิกัดโมเดล b4.py (เมตร): ยาว 80 × ลึก 23 · แนวเสาระเบียง by = −11.5 · ผนังห้อง by = −8.5 · ปีกยื่น |bx| 17..29 หน้าปีก by = −14
+var B4_COLX = (function () { var a = []; for (var i = 0; i < 8; i++) a.push(-17 + i * 34 / 7); [29, 34.5, 39.75].forEach(function (x) { a.push(x, -x); }); return a; })();
+function b4Probe(x, z) {
+  var c = CAMPUS_BY.b4, g = groups.b4; if (!c || !g) return undefined;
+  tv.set(x, 0, z); g.worldToLocal(tv);
+  var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
+  var bx = lx / (c.l / 80 * S), by = -lz / (c.w / 23 * S), ax = Math.abs(bx), wing = ax > 16.75 && ax < 29.25, k;
+  if (ax > 40.6 || by < (wing ? -14.6 : -12.1) || by > 12.1) return undefined;
+  if (ax > 39.5 || by > -8.8) return null;                                    // ห้องชั้นล่าง (กระจก/ผนัง) และผนังหัวตึก
+  for (k = 0; k < B4_COLX.length; k++) if (Math.abs(bx - B4_COLX[k]) < 0.6 && Math.abs(by + 11.5) < 0.6) return null;   // เสาระเบียง
+  if (wing) {
+    if ((Math.abs(ax - 17) < 0.6 || Math.abs(ax - 29) < 0.6) && Math.abs(by + 13.75) < 0.6) return null;          // เสาหน้าปีก
+    if (Math.abs(ax - 23) < 1.5 && by > -11.3) return null;                                                         // ขั้นบันไดในโถงใต้ปีก
+  }
+  return 0;
+}
 function blocked(x, z) {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return true;
+  for (var bi = 0; bi < 4; bi++) { var kk = bi < 3 ? B_KEYS[bi] : 'b4'; if (!BW[kk]) continue; var r1 = bi < 3 ? bProbe(kk, x, z) : b4Probe(x, z); if (r1 !== undefined) { B1P = r1; return r1 === null; } }
+  B1P = 0;
   for (var i = 0; i < SOLID.length; i++) {
     var c = SOLID[i]; tv.set(x, 0, z); groups[c.k].worldToLocal(tv);
     if (Math.abs(tv.x) < c.l * S / 2 + 0.04 && Math.abs(tv.z) < c.w * S / 2 + 0.04) return true;
@@ -999,20 +1073,24 @@ function stepWalk(dt) {
   walk.h -= t * 1.9 * dt;
   if (f) {
     var sp = (f > 0 ? 0.5 : 0.3) * f * dt, nx = walk.x + Math.sin(walk.h) * sp, nz = walk.z + Math.cos(walk.h) * sp;   // ~5 ม./วินาที (เร็วกว่าเดินจริง ให้ทั่วโรงเรียนไม่นาน)
-    if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; } else if (!blocked(nx, walk.z)) walk.x = nx; else if (!blocked(walk.x, nz)) walk.z = nz;
+    if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; walk.y = B1P; } else if (!blocked(nx, walk.z)) { walk.x = nx; walk.y = B1P; } else if (!blocked(walk.x, nz)) { walk.z = nz; walk.y = B1P; }
     walk.bob += dt * 11;
   }
-  var b = walk.body; b.position.set(walk.x, f && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0, walk.z); b.rotation.y = walk.h;
+  walk.yv += (walk.y - walk.yv) * (1 - Math.exp(-12 * dt));   // พื้นสูงขึ้น/ต่ำลงตามบันได (หน่วย: เมตร)
+  var gy = walk.yv * S, inB = walk.y > 2.5;            // ชั้น 1 เดินในทางเดินแคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
+  var nr = inB ? 0.006 : 0.02; if (pcam.near !== nr) { pcam.near = nr; pcam.updateProjectionMatrix(); }   // ในทางเดินแคบ ลดระยะตัดภาพใกล้
+  var eyeM = walk.eye || inB; if (eyeM !== walk.eyeLast) { walk.snap = true; walk.eyeLast = eyeM; }
+  var b = walk.body; b.position.set(walk.x, gy + (f && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
   var fx = Math.sin(walk.h), fz = Math.cos(walk.h);
-  if (walk.eye) {
-    b.visible = false; pcam.position.set(walk.x + fx * 0.03, 0.16, walk.z + fz * 0.03); pcam.lookAt(walk.x + fx * 5, 0.16, walk.z + fz * 5);
+  if (eyeM) {
+    b.visible = false; var fo = inB ? 0 : 0.03; pcam.position.set(walk.x + fx * fo, gy + 0.16, walk.z + fz * fo); pcam.lookAt(walk.x + fx * 5, gy + 0.16, walk.z + fz * 5);
   } else {
     b.visible = true;
-    var head = V3(walk.x, 0.16, walk.z), want = V3(walk.x - fx * walk.dist, 0.14 + walk.dist * 0.4, walk.z - fz * walk.dist);
+    var head = V3(walk.x, gy + 0.16, walk.z), want = V3(walk.x - fx * walk.dist, gy + 0.14 + walk.dist * 0.4, walk.z - fz * walk.dist);
     var dir = want.clone().sub(head), len = dir.length(); dir.normalize(); rc2.set(head, dir); rc2.far = len;
     var hit = rc2.intersectObjects(solidMeshes, false)[0]; if (hit) want = head.clone().addScaledVector(dir, Math.max(0.08, hit.distance - 0.05));   // ตึกบังกล้อง ดึงกล้องเข้ามา
     if (walk.snap) { pcam.position.copy(want); walk.snap = false; } else pcam.position.lerp(want, 1 - Math.exp(-10 * dt));
-    pcam.lookAt(walk.x, 0.13, walk.z);
+    pcam.lookAt(walk.x, gy + 0.13, walk.z);
   }
   updTarget();
 }
