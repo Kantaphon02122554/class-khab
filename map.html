@@ -521,16 +521,17 @@ function frontOf1(g0, L, W, n, f) {
     var sign = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.3, 0.07), lam({ map: t })); sign.position.set(0, sg[1], W / 2 + 0.012); g.add(sign); decor.push(sign);
   });
   var fz = W / 2 + 1.1;
-  bar(g, 2.2, 0.02, 0.9, 0, 0.012, fz, 0x7fa65a);                                         // สนามหญ้าหน้าอาคาร
-  [[-0.32, 0xd6c13c], [0.32, 0x4f8a3e], [-0.18, 0x5c9447], [0.18, 0xc9b737]].forEach(function (r) { bar(g, 2.0, 0.05, 0.08, 0, 0.035, fz + r[0], r[1]); });   // พุ่มตัดแต่งเหลือง/เขียวเป็นแนว
-  [-0.8, 0.8].forEach(function (x) { post(g, x, fz, 0.1, 0.012, 0x5a4330); var b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), lam({ color: 0x4d7f3a })); b.scale.set(1.3, 0.6, 1.3); b.position.set(x, 0.14, fz); b.castShadow = true; g.add(b); decor.push(b); });   // ต้นไม้ดัดทรงร่ม
+  var gd = new THREE.Group(); g.add(gd); g0.userData.garden = gd; g0.userData.front = g;   // สวน/เสาธงแบบง่าย ใช้จนกว่า flag.glb (ลานหน้าเสาธง) จะโหลดเสร็จ
+  bar(gd, 2.2, 0.02, 0.9, 0, 0.012, fz, 0x7fa65a);                                         // สนามหญ้าหน้าอาคาร
+  [[-0.32, 0xd6c13c], [0.32, 0x4f8a3e], [-0.18, 0x5c9447], [0.18, 0xc9b737]].forEach(function (r) { bar(gd, 2.0, 0.05, 0.08, 0, 0.035, fz + r[0], r[1]); });   // พุ่มตัดแต่งเหลือง/เขียวเป็นแนว
+  [-0.8, 0.8].forEach(function (x) { post(gd, x, fz, 0.1, 0.012, 0x5a4330); var b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), lam({ color: 0x4d7f3a })); b.scale.set(1.3, 0.6, 1.3); b.position.set(x, 0.14, fz); b.castShadow = true; gd.add(b); decor.push(b); });   // ต้นไม้ดัดทรงร่ม
   [[-0.35, '#f2c230'], [0.35, '#f7f7f2']].forEach(function (f2) {                             // ธงเหลือง/ขาวสองข้าง
-    post(g, f2[0], fz, 0.72, 0.008, 0xffffff);
-    var fl = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.085), lam({ color: f2[1], side: THREE.DoubleSide })); fl.position.set(f2[0] + 0.065, 0.66, fz); g.add(fl); decor.push(fl);
+    post(gd, f2[0], fz, 0.72, 0.008, 0xffffff);
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.085), lam({ color: f2[1], side: THREE.DoubleSide })); fl.position.set(f2[0] + 0.065, 0.66, fz); gd.add(fl); decor.push(fl);
   });
-  post(g, 0, fz, 1.0, 0.01, 0xffffff);
+  post(gd, 0, fz, 1.0, 0.01, 0xffffff);
   var flag = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.12), lam({ side: THREE.DoubleSide, map: canvasTex(30, 20, function (x) { [['#a51931', 0], ['#f4f5f8', 3], ['#2d2a4a', 7], ['#f4f5f8', 13], ['#a51931', 17]].forEach(function (s, i, a) { x.fillStyle = s[0]; x.fillRect(0, s[1], 30, (a[i + 1] ? a[i + 1][1] : 20) - s[1]); }); }) }));
-  flag.position.set(0.09, 0.92, fz); g.add(flag); decor.push(flag);
+  flag.position.set(0.09, 0.92, fz); gd.add(flag); decor.push(flag);
 }
 function lab(c, y) { var e = el('div', 'lab', c.t === 'b' ? String(c.id) : c.n); labsEl.appendChild(e); labels.push({ e: e, c: c, y: y }); }
 function selected(m) { return sel && sel.keys.indexOf(m.userData.key) >= 0 && (sel.level == null || m.userData.type !== 'b' || m.userData.level === sel.level); }
@@ -820,6 +821,58 @@ function loadModels() {
     });
     w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;   // โมเดล: ระเบียงอยู่ฝั่ง +z
     g.add(w); scene.updateMatrixWorld(true);
+    solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
+    req();
+  });
+  // อาคาร 2 และ 3 (b2.glb / b3.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แบบเดียวกับอาคาร 1 · อาคาร 2 ใต้ถุนโล่ง มุขบันไดจุดเดียว · อาคาร 3 ชั้นล่างเป็นห้อง เสาฟ้าเทา)
+  // ชิ้น lvl0..lvl2 + roof เหมือน b1 · โมเดลยาว 79 × ลึก 18 ม. ระเบียงฝั่ง +z หันเข้าหาโดม
+  [2, 3].forEach(function (bid) {
+    ld.load('models/b' + bid + '.glb', function (gl) {
+      var c = CAMPUS_BY['b' + bid], g = c && groups['b' + bid]; if (!g) return;
+      g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+      var lv = LEVELS[bid], w = gl.scene;
+      w.traverse(function (o) {
+        if (!o.isMesh) return;
+        var p = o, m = null; while (p && !(m = /^(lvl([0-9])|roof)$/.exec(p.name || ''))) p = p.parent;
+        var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
+        var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
+        var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+        o.material = mt; o.castShadow = true; o.receiveShadow = true;
+        o.userData = { type: 'b', id: bid, level: level, key: 'b' + bid, has: !!(ROOMS[bid] && ROOMS[bid][level] && ROOMS[bid][level].length), day: mt, night: mt }; meshes.push(o);
+      });
+      w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;
+      g.add(w); scene.updateMatrixWorld(true);
+      solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
+      req();
+    });
+  });
+  // ลานหน้าเสาธงหน้าอาคาร 1 (flag.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แปลงสวนยกพื้น พุ่มตัดแต่ง ดอกเข็มแดง เสาธง 3 ต้น ต้นไม้ดัด อโศกอินเดีย ลานกระเบื้อง ขั้นบันได)
+  // โมเดลหน่วยเมตร แนวเสาหน้าอาคารอยู่ที่ z = 0 ลานยื่นไปทาง +z · แทนสวนแบบง่ายใน frontOf1 (ป้ายชื่อโรงเรียนยังอยู่)
+  ld.load('models/flag.glb', function (gl) {
+    var g0 = groups.b1, c = CAMPUS_BY.b1; if (!g0 || !c || !g0.userData.front) return;
+    var gd = g0.userData.garden, fr = g0.userData.front;
+    if (gd) { gd.traverse(function (o) { var i = decor.indexOf(o); if (i >= 0) decor.splice(i, 1); }); fr.remove(gd); g0.userData.garden = null; }
+    var w = gl.scene;
+    w.traverse(function (o) {
+      if (!o.isMesh) return;
+      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, side: THREE.DoubleSide });
+      o.material = mt; o.castShadow = true; o.receiveShadow = true; decor.push(o);
+    });
+    w.scale.set(S, S, S); w.position.set(0, 0, c.w * S / 2); fr.add(w); scene.updateMatrixWorld(true);
+    req();
+  });
+  // เรือนพยาบาล (nurse.glb จากภาพที่ปันถ่าย 9 ธ.ค.: ชั้นเดียว ผนังขาว หลังคาจั่วกระเบื้องลอนเทา หน้าร้านกระจกกรอบน้ำตาล ม่านฟ้า) โมเดล 14.7 × 12.4 ม. หน้าอาคารฝั่ง +z
+  ld.load('models/nurse.glb', function (gl) {
+    var c = CAMPUS_BY.snurse, g = c && groups.snurse; if (!g) return;
+    g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+    var w = gl.scene;
+    w.traverse(function (o) {
+      if (!o.isMesh) return;
+      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff });
+      o.material = mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; meshes.push(o);
+    });
+    w.scale.set(c.l / 14.7 * S, S, c.w / 12.4 * S); g.add(w); scene.updateMatrixWorld(true);
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
     req();
   });
