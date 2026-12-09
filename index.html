@@ -364,6 +364,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-st { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 999px; background: #eef2f7; color: #475569; } .gf-st.ok { background: #dcfce7; color: #166534; } .gf-st.redo { background: #fef3c7; color: #92400e; }
       .gf-w { border-top: 1px solid #e2e8f0; padding: 0.6rem 0; font-size: 0.88rem; } html.dark .gf-w { border-color: #243152; } .gf-w:first-child { border-top: 0; }
       .gf-w .gf-sub { margin-top: 0.2rem; }
+      .gf-stu { display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; padding: 0.7rem 0.8rem; margin-top: 0.5rem; border: 1px solid #e2e8f0; border-radius: 14px; font-size: 0.9rem; } html.dark .gf-stu { border-color: #243152; } .gf-stu-t { flex: 1; min-width: 0; } .gf-stu-t b { display: block; font-weight: 600; } .gf-stu-t small { display: block; font-size: 0.75rem; opacity: 0.65; } .gf-stu-go { font-size: 1.2rem; opacity: 0.4; }
       .gf-res { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 0.85rem; } html.dark .gf-res { background: #12291d; color: #bbf7d0; }
       .gf-res-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; margin-top: 0.4rem; } .gf-res-row select { min-height: 2.75rem; padding: 0 0.5rem; }
       .gf-send2 { margin-top: 0.5rem; display: grid; gap: 0.4rem; } .gf-send2 input[type=file] { font-size: 0.85rem; max-width: 100%; }
@@ -4563,7 +4564,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         gfData = r; document.getElementById('gfAdd').classList.toggle('hidden', r.role === 'student' || !!r.needName); gfRender();
       }
       // ===== ใบงาน (ครูแนบ) + ส่งงาน (นักเรียน) =====
-      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', has_result: 'ส่งผลให้วิชาการแล้ว กดยกเลิกผลก่อนจึงจะเปลี่ยนได้', not_ok: 'กดผ่านก่อน จึงจะส่งผลให้วิชาการได้', dup: 'ส่งผลของงานนี้ไปแล้ว', recorded: 'วิชาการลงระบบแล้ว ยกเลิกไม่ได้ ติดต่อฝ่ายวิชาการ', need_name: 'ตั้งชื่อของคุณในหน้านี้ก่อน (ด้านบนสุด) วิชาการจะได้รู้ว่าใครส่ง', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
+      const GF_FERR = { file_type: 'ไฟล์ชนิดนี้ใช้ไม่ได้ ใบงานแนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', file_big: 'ไฟล์ใหญ่เกิน 5 MB', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่อวิชา', max_works: 'ส่งได้สูงสุด 5 ไฟล์ต่อวิชา ลบไฟล์ที่ยังไม่ตรวจก่อน', rate: 'ส่งวันนี้ครบจำนวนแล้ว ลองพรุ่งนี้', email: 'ล็อกอินด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความหรือชื่อไฟล์', checked: 'ครูตรวจงานนี้แล้ว ลบไม่ได้', has_result: 'ส่งผลให้วิชาการแล้ว กดยกเลิกผลก่อนจึงจะเปลี่ยนได้', not_ok: 'กดผ่านก่อน จึงจะส่งผลให้วิชาการได้', dup: 'ส่งผลของนักเรียนคนนี้ในวิชานี้ไปแล้ว', recorded: 'วิชาการลงระบบแล้ว ยกเลิกไม่ได้ ติดต่อฝ่ายวิชาการ', need_name: 'ตั้งชื่อของคุณในหน้านี้ก่อน (ด้านบนสุด) วิชาการจะได้รู้ว่าใครส่ง', gone: 'ไม่พบข้อมูลนี้แล้ว', role: 'ทำรายการนี้ไม่ได้', net: 'เน็ตมีปัญหา ลองใหม่อีกครั้ง' };
       const GF_ST = { sent: 'ส่งแล้ว รอครูตรวจ', ok: 'ผ่านแล้ว', redo: 'ครูให้แก้ไข' };
       async function gfFileData(file, work) {   // รูป = ย่อเป็น JPEG ด้านยาวไม่เกิน 1600px (ตัดข้อมูลตำแหน่งในรูป) · ไฟล์อื่นส่งตามเดิม ไม่เกิน 5 MB
         if (/^image\//.test(file.type)) {
@@ -4646,7 +4647,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         };
         wrap.append(btn, form);
       }
-      function gfWorkClose() { document.getElementById('gfWork').classList.add('hidden'); document.getElementById('gfBrowse').classList.remove('hidden'); gfLoad(); }
+      function gfWorkClose() { if (gfWorkSid) { gfWorkSid = null; gfWorkOpen(gfWorkIt); return; } document.getElementById('gfWork').classList.add('hidden'); document.getElementById('gfBrowse').classList.remove('hidden'); gfLoad(); }
       // ผลการแก้ที่ส่งให้วิชาการ (ติดอะไร + เกรดหลังแก้)
       const GF_KIND = { '0': '0', 'ร': 'ร', 'มส': 'มส.' }, GF_GRADES = ['1', '1.5', '2', '2.5', '3', '3.5', '4'];
       const gfResText = (x) => 'ติด ' + GF_KIND[x.kind] + ' → เกรด ' + x.grade;
@@ -4671,31 +4672,59 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         row.append(k, g, send); box.append(row);
         return box;
       }
-      async function gfWorkOpen(it) {   // ครู: งานที่นักเรียนส่งมาในวิชานี้
+      // ครู: งานที่ส่งมา แยกเป็นรายนักเรียน · แตะคนไหนค่อยเห็นไฟล์ของคนนั้น ตรวจ และส่งผลให้วิชาการในหน้าเดียว (1 คน 1 ผลต่อวิชา)
+      let gfWorkSid = null, gfWorkIt = null;
+      const gfWhen = (t) => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      async function gfWorkOpen(it) {
+        gfWorkIt = it;
         document.getElementById('gfBrowse').classList.add('hidden'); document.getElementById('gfForm').classList.add('hidden'); document.getElementById('gfWork').classList.remove('hidden');
-        document.getElementById('gfWorkTitle').textContent = 'งานที่ส่ง · ' + it.subject;
-        const box = document.getElementById('gfWorkList'); box.replaceChildren(mk('p', 'gf-empty', 'กำลังโหลด…'));
+        const title = document.getElementById('gfWorkTitle'), box = document.getElementById('gfWorkList');
+        title.textContent = 'งานที่ส่ง · ' + it.subject; box.replaceChildren(mk('p', 'gf-empty', 'กำลังโหลด…'));
         const r = await gfCall({ action: 'work_list', id: it.id });
         box.replaceChildren();
         if (!r.ok) { box.append(mk('p', 'gf-empty', GF_FERR[r.error] || 'โหลดไม่ได้ ลองใหม่อีกครั้ง')); return; }
-        if (!r.works.length) { box.append(mk('p', 'gf-empty', 'ยังไม่มีนักเรียนส่งงานวิชานี้')); return; }
-        const waiting = r.works.filter((w) => w.status === 'sent').length;
-        box.append(mk('p', 'gf-sub', 'ทั้งหมด ' + r.works.length + ' ไฟล์ · รอตรวจ ' + waiting));
-        r.works.forEach((w) => {
+        if (!r.works.length) { gfWorkSid = null; box.append(mk('p', 'gf-empty', 'ยังไม่มีนักเรียนส่งงานวิชานี้')); return; }
+        const people = new Map();
+        r.works.forEach((w) => { if (!people.has(w.student)) people.set(w.student, []); people.get(w.student).push(w); });
+        if (gfWorkSid && people.has(gfWorkSid)) return gfWorkStudent(it, gfWorkSid, people.get(gfWorkSid));
+        gfWorkSid = null;
+        const waiting = (list) => list.filter((w) => w.status === 'sent').length;
+        const rows = [...people.entries()].sort((x, y) => (waiting(y[1]) > 0) - (waiting(x[1]) > 0) || String(x[1][0].room || '').localeCompare(String(y[1][0].room || ''), 'th', { numeric: true }) || x[0].localeCompare(y[0], 'en', { numeric: true }));
+        box.append(mk('p', 'gf-sub', 'นักเรียน ' + rows.length + ' คน · รอตรวจ ' + rows.filter((x) => waiting(x[1])).length + ' คน'));
+        rows.forEach(([sid, list]) => {
+          const res = (list.find((w) => w.result) || {}).result, n = waiting(list);
+          const chip = res ? ['ok', res.status === 'recorded' ? 'วิชาการลงแล้ว' : 'ส่งวิชาการแล้ว'] : n ? ['', 'รอตรวจ ' + n] : list.some((w) => w.status === 'ok') ? ['redo', 'ผ่าน รอส่งผล'] : ['redo', 'ให้แก้ไขแล้ว'];
+          const b = mk('button', 'gf-stu'); b.type = 'button';
+          const t = mk('span', 'gf-stu-t'); t.append(mk('b', '', 'นักเรียน ' + sid + (list[0].room ? ' · ' + list[0].room : '')), mk('small', '', list.length + ' ไฟล์ · ล่าสุด ' + gfWhen(list[0].at)));
+          b.append(t, mk('span', 'gf-st ' + chip[0], chip[1]), mk('span', 'gf-stu-go', '›'));
+          b.onclick = () => { gfWorkSid = sid; gfWorkStudent(it, sid, list); };
+          box.append(b);
+        });
+      }
+      function gfWorkStudent(it, sid, list) {
+        const box = document.getElementById('gfWorkList'); box.replaceChildren();
+        document.getElementById('gfWorkTitle').textContent = 'นักเรียน ' + sid + (list[0].room ? ' · ' + list[0].room : '');
+        box.append(mk('p', 'gf-sub', it.subject + ' · ' + list.length + ' ไฟล์'));
+        list.forEach((w) => {
           const d = mk('div', 'gf-w');
-          const when = new Date(w.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
           const head = mk('div'); head.style.cssText = 'display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap';
-          head.append(mk('b', '', 'นักเรียน ' + w.student + (w.room ? ' · ' + w.room : '')), mk('span', 'gf-st ' + w.status, GF_ST[w.status] || w.status));
-          d.append(head, mk('div', 'gf-sub', when));
           const note = mk('div', 'gf-sub'); note.style.color = '#dc2626';
-          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.style.marginTop = '0.35rem'; fb.append(mk('span', '', '📎 ' + w.name)); fb.onclick = () => gfOpenFile(w.id, note, w.name); d.append(fb);
+          const fb = mk('button', 'gf-file'); fb.type = 'button'; fb.append(mk('span', '', '📎 ' + w.name)); fb.onclick = () => gfOpenFile(w.id, note, w.name);
+          head.append(fb, mk('span', 'gf-st ' + w.status, GF_ST[w.status] || w.status));
+          d.append(head, mk('div', 'gf-sub', gfWhen(w.at)));
           if (w.note) d.append(mk('div', 'gf-sub', 'นักเรียน: ' + w.note));
           const tn = mk('input', 'so-in'); tn.maxLength = 200; tn.placeholder = 'ข้อความถึงนักเรียน (ไม่บังคับ)'; tn.value = w.tnote || ''; tn.style.cssText = 'width:100%;margin-top:0.4rem'; tn.setAttribute('aria-label', 'ข้อความถึงนักเรียน');
           const acts = mk('div', 'gf-acts');
           const mark = (label, st, cls) => { const b = mk('button', 'so-btn' + cls, label); b.type = 'button'; b.onclick = async () => { b.disabled = true; const x = await gfCall({ action: 'work_mark', fid: w.id, status: st, tnote: tn.value.trim() }); if (x.ok) gfWorkOpen(it); else { b.disabled = false; note.textContent = GF_FERR[x.error] || 'บันทึกไม่สำเร็จ'; } }; acts.append(b); };
           mark('ผ่าน', 'ok', ' so-btn-p'); mark('ให้แก้ไข', 'redo', '');
-          d.append(tn, acts); if (w.status === 'ok') d.append(gfResultBox(w, it, note)); d.append(note); box.append(d);
+          d.append(tn, acts, note); box.append(d);
         });
+        // ส่งผลให้วิชาการ: ที่เดียวต่อคน (ใช้ไฟล์ที่ส่งผลไว้แล้ว หรือไฟล์ที่กดผ่านล่าสุด)
+        const target = list.find((w) => w.result) || list.find((w) => w.status === 'ok');
+        const sec = mk('div', 'gf-w'), msg = mk('div', 'gf-sub'); msg.style.color = '#dc2626';
+        if (target) sec.append(gfResultBox(target, it, msg), msg);
+        else sec.append(mk('div', 'gf-sub', 'กด "ผ่าน" อย่างน้อย 1 ไฟล์ แล้วจะส่งผลให้ฝ่ายวิชาการได้ตรงนี้'));
+        box.append(sec);
       }
       function gfCard(it, kind) {
         const c = mk('div', 'gf-card'); c.appendChild(mk('h4', '', kind === 'inside' ? it.subject : it.teacher)); if (kind !== 'inside') c.appendChild(mk('div', 'gf-sub', it.subject));
@@ -4704,7 +4733,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (kind !== 'pending') gfSheets(it, c);
         if (kind !== 'pending') c.appendChild(mk('span', 'gf-by' + (it.byTeacher ? '' : ' other'), it.byTeacher ? 'ครูกรอกเอง' : 'ครูอนุมัติแล้ว'));
         if (kind === 'inside' && gfData && gfData.role !== 'teacher') gfWorksBox(it, c);
-        if (kind !== 'pending' && it.mine) { const wb = mk('button', 'so-btn so-btn-p gf-ask', 'งานที่นักเรียนส่งมา' + (it.workNew ? ' · ใหม่ ' + it.workNew : '')); wb.type = 'button'; wb.onclick = () => gfWorkOpen(it); c.appendChild(wb); }
+        if (kind !== 'pending' && it.mine) { const wb = mk('button', 'so-btn so-btn-p gf-ask', 'งานที่นักเรียนส่งมา' + (it.workNew ? ' · ใหม่ ' + it.workNew : '')); wb.type = 'button'; wb.onclick = () => { gfWorkSid = null; gfWorkOpen(it); }; c.appendChild(wb); }
         if (kind === 'pending' || it.mine) {
           const a = mk('div', 'gf-acts');
           const btn = (label, cls, fn) => { const b = mk('button', 'so-btn' + cls, label); b.type = 'button'; b.onclick = () => fn(b); a.appendChild(b); };
