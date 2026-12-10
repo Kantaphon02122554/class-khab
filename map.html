@@ -112,7 +112,8 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>if (/[?&]hq=1/.test(location.search)) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
+<script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
+if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
 (function () {
 'use strict';
@@ -314,7 +315,7 @@ function facade(kind, sp, night, ground) {
 function rep(t, rx) { var c = t.clone(); c.needsUpdate = true; c.repeat.set(Math.max(1, Math.round(rx)), 1); return c; }
 function lam(o) { return new THREE.MeshLambertMaterial(o); }
 // โหมดคุณภาพสูง (?hq=1 · ต้นแบบ 9 ธ.ค.): โมเดลรายละเอียดเพิ่มใน models/hq/ + ภาพแสงเงาที่อบไว้ (uv ชุดที่ 2) คูณทั้งแสงแดดและแสงรอบข้าง
-var HQ = /[?&]hq=1/.test(location.search), HQ_TEX = {};
+var HQ = HQ_ON, HQ_TEX = {};
 function hqBake(mt, url) {
   var t = HQ_TEX[url]; if (!t) { t = HQ_TEX[url] = new THREE.TextureLoader().load(url, function () { req(); }); t.flipY = false; }
   mt.aoMap = t; mt.aoMapIntensity = 1;
