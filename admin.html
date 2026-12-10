@@ -257,6 +257,7 @@
     <label class="f">ข้อความ (ไม่บังคับ)</label>
     <textarea id="mBody" maxlength="200" placeholder="รายละเอียด" oninput="preview()"></textarea>
     <div class="cnt"><span id="cB">0</span>/200</div>
+    <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="mTeachers" checked style="width:auto" /> ส่งถึงครูที่เปิดแจ้งเตือนด้วย (ไม่ผูกกับห้องที่เลือก)</label>
     <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="mBanner" style="width:auto" /> ขึ้นแถบประกาศบนเว็บด้วย (สำหรับคนที่ไม่ได้เปิดแจ้งเตือน) นาน
       <select id="mHours" style="width:auto"><option value="6">6 ชม.</option><option value="24" selected>24 ชม.</option><option value="72">3 วัน</option><option value="168">7 วัน</option></select></label>
     <div class="preview"><div class="ap">🔔</div><div><b id="pvT">📢 หัวข้อ</b><span id="pvB">ข้อความจะแสดงตรงนี้</span><br><small>ClassKhab · ตอนนี้</small></div></div>
@@ -858,17 +859,17 @@
     } catch (e) { /* ล็อกเอาต์ */ }
   }
   async function sendMsg() {
-    const title = $('mTitle').value.trim(), body = $('mBody').value.trim(), banner = $('mBanner').checked, hours = Number($('mHours').value);
+    const title = $('mTitle').value.trim(), body = $('mBody').value.trim(), banner = $('mBanner').checked, hours = Number($('mHours').value), teachers = $('mTeachers').checked;
     const msg = $('mMsg'); const show = (t, err) => { msg.className = 'msg' + (err ? ' err' : ''); msg.textContent = t; };
     if (!title) return show('ใส่หัวข้อก่อน', true);
     const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'กำลังตรวจ…';
     try {
-      const base = { action: 'broadcast', title, body, classes: AUD, banner, banner_hours: hours };
+      const base = { action: 'broadcast', title, body, classes: AUD, teachers, banner, banner_hours: hours };
       const dry = await api({ ...base, dry: true });
       if (!dry.body.ok) return show('ข้อมูลไม่ถูกต้อง (' + (dry.body.error || dry.status) + ')', true);
       const n = dry.body.recipients;
       if (n === 0 && !banner) return show(`ห้อง ${dry.body.audience} ยังไม่มีเครื่องไหนเปิดแจ้งเตือน (ติ๊ก "ขึ้นแถบประกาศ" เพื่อให้ขึ้นบนเว็บแทน)`, true);
-      const ok = confirm(`ส่งข้อความนี้ถึง ${n} เครื่อง (${dry.body.audience})\n\n📢 ${title}\n${body}\n\n${banner ? `+ ขึ้นแถบประกาศบนเว็บ ${hours} ชม. (ทุกคนที่เปิดเว็บเห็น)\n\n` : ''}ส่งแล้วเรียกคืนไม่ได้ ยืนยันส่ง?`);
+      const ok = confirm(`ส่งข้อความนี้ถึง ${n} เครื่อง (นักเรียน ${dry.body.students} + ครู ${dry.body.teachers}) (${dry.body.audience})\n\n📢 ${title}\n${body}\n\n${banner ? `+ ขึ้นแถบประกาศบนเว็บ ${hours} ชม. (ทุกคนที่เปิดเว็บเห็น)\n\n` : ''}ส่งแล้วเรียกคืนไม่ได้ ยืนยันส่ง?`);
       if (!ok) return show('ยกเลิกแล้ว ยังไม่ได้ส่ง', true);
       btn.textContent = 'กำลังส่ง…';
       const r = await api({ ...base });
