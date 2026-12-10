@@ -675,6 +675,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-k { position: relative; touch-action: manipulation; } .so-ln { font-size: 0.95rem; }
       .so-ps { display: grid; gap: 0.25rem; margin-top: 0.55rem; border-radius: 10px; overflow: hidden; grid-template-columns: 1fr 1fr; } .so-ps.n1 { grid-template-columns: 1fr; } .so-ps button { padding: 0; border: 0; background: #e2e8f0; cursor: zoom-in; display: block; aspect-ratio: 1 / 1; } .so-ps.n1 button { aspect-ratio: 4 / 3; } .so-ps.n3 button:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; } .so-ps img { width: 100%; height: 100%; object-fit: cover; display: block; } html.dark .so-ps button { background: #243152; }
       .so-pick { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; } .so-pick .so-th { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; } .so-pick .so-th img { width: 100%; height: 100%; object-fit: cover; display: block; } .so-pick .so-th button { position: absolute; top: 0; right: 0; width: 36px; height: 36px; border: 0; background: transparent; color: #fff; font-size: 0.9rem; line-height: 1; display: flex; align-items: flex-start; justify-content: flex-end; padding: 4px; } .so-pick .so-th button::before { content: '×'; width: 22px; height: 22px; border-radius: 11px; background: rgba(15, 23, 42, 0.78); display: flex; align-items: center; justify-content: center; font-size: 1rem; } .so-pick small { font-size: 0.75rem; color: #64748b; }
+      .so-vid { display: block; width: 100%; max-height: 60vh; margin-top: 0.55rem; border-radius: 10px; background: #000; }
       .ig-c.ph { color: #fff; justify-content: flex-end; background-size: cover; background-position: center; } .ig-c.ph small { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); } html.dark .ig-c.ph small { color: #fff; }
       .so-burst { position: absolute; left: 50%; top: 45%; width: 84px; height: 84px; margin: -42px 0 0 -42px; color: #e11d48; pointer-events: none; animation: soBurst .7s var(--e-out) forwards; } .so-burst svg { width: 100%; height: 100%; fill: currentColor; stroke: none; }
       @keyframes soBurst { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.15); opacity: 0.95; } 100% { transform: scale(1); opacity: 0; } }
@@ -1364,6 +1365,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                       <div id="soPickRow" class="so-pick hidden">
                         <input id="soPhotoIn" type="file" accept="image/*" multiple hidden onchange="soPhotoPick(this)">
                         <button id="soPhotoBtn" type="button" class="so-btn" onclick="document.getElementById('soPhotoIn').click()">เพิ่มรูป</button>
+                        <input id="soVideoIn" type="file" accept="video/*" hidden onchange="soVideoPick(this)">
+                        <button id="soVideoBtn" type="button" class="so-btn" onclick="document.getElementById('soVideoIn').click()">เพิ่มวิดีโอ</button>
                         <div id="soThumbs" class="so-pick"></div>
                       </div>
                     </div>
@@ -5625,14 +5628,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         filter_contact: 'ห้ามใส่เบอร์ อีเมล หรือไอดีติดต่อ ลบออกแล้วลองใหม่', filter_link: 'ห้ามใส่ลิงก์ ลบออกแล้วลองใหม่', filter_word: 'ข้อความมีคำที่ไม่อนุญาต ปรับถ้อยคำแล้วลองใหม่',
         ai_bullying: 'ข้อความนี้อาจทำให้เพื่อนไม่สบายใจ ลองเขียนใหม่', ai_private: 'ดูเหมือนมีข้อมูลส่วนตัวของใครบางคน ลบออกแล้วลองใหม่',
         ai_sexual: 'ข้อความนี้ไม่เหมาะกับพื้นที่นี้ ลองเขียนใหม่', ai_other: 'ข้อความนี้ใช้ไม่ได้ที่นี่ (ไม่ขายของ ไม่ใส่ราคา ไม่ชวนคุยนอกแอป) ลองเขียนใหม่',
-        poll_options: 'ต้องมีตัวเลือก 2–5 ข้อ และห้ามซ้ำกัน', poll_closed: 'โหวตนี้หมดเวลาแล้ว', poll_voted: 'คุณโหวตข้อนี้ไปแล้ว เปลี่ยนไม่ได้',
+        poll_options: 'ต้องมีตัวเลือก 2–5 ข้อ และห้ามซ้ำกัน', video: 'วิดีโอนี้ใช้ไม่ได้ ลองเลือกคลิปใหม่ (ไม่เกิน 15 วินาที)', videos_off: 'ตอนนี้แอดมินปิดการแนบวิดีโอชั่วคราว โพสต์เป็นข้อความหรือรูปได้ตามปกติ', rate_video: 'วันนี้ขอส่งวิดีโอครบ 2 ครั้งแล้ว พรุ่งนี้ส่งต่อได้', poll_closed: 'โหวตนี้หมดเวลาแล้ว', poll_voted: 'คุณโหวตข้อนี้ไปแล้ว เปลี่ยนไม่ได้',
         review_unavailable: 'ตอนนี้ตรวจข้อความไม่ได้ ลองใหม่ภายหลัง', nick_taken: 'ชื่อเล่นนี้มีคนใช้แล้วในห้อง', nick_length: 'ชื่อเล่นต้องยาว 2–16 ตัวอักษร',
         nick_chars: 'ใช้ได้เฉพาะตัวอักษรไทย อังกฤษ ตัวเลข และเว้นวรรค', nick_reserved: 'ชื่อนี้สงวนไว้ เลือกชื่ออื่น', nick_word: 'ชื่อนี้ไม่อนุญาต เลือกชื่ออื่น',
         img: 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปใหม่ (แนบได้ไม่เกิน 4 รูป)', rate_photo_try: 'วันนี้ส่งรูปให้ตรวจครบจำนวนแล้ว พรุ่งนี้ลองใหม่ หรือโพสต์เป็นข้อความได้ตามปกติ', photos_off: 'ตอนนี้แอดมินปิดการแนบรูปชั่วคราว โพสต์เป็นข้อความได้ตามปกติ', rate_photo: 'วันนี้โพสต์แนบรูปครบ 3 ครั้งแล้ว พรุ่งนี้ส่งต่อได้',
         aiimg_sexual: 'รูปนี้ไม่เหมาะกับพื้นที่นี้ เลือกรูปอื่น', aiimg_violence: 'รูปนี้มีความรุนแรงหรือภาพที่น่ากลัว เลือกรูปอื่น', aiimg_private: 'รูปมีข้อมูลส่วนตัว (เช่น บัตร เอกสาร หน้าจอแชต ป้ายทะเบียน) ครอบหรือเปลี่ยนรูปแล้วลองใหม่',
         aiimg_bullying: 'รูปนี้อาจทำให้เพื่อนอับอายหรือไม่สบายใจ เลือกรูปอื่น', aiimg_other: 'รูปนี้ใช้ไม่ได้ที่นี่ (ไม่โฆษณา ไม่ขายของ ไม่มีของต้องห้าม ไม่มี QR/ลิงก์) เลือกรูปอื่น',
       };
-      let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soNick = null, soCanPost = false, soPhotosOn = false, soPics = [];
+      let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soNick = null, soCanPost = false, soPhotosOn = false, soVideosOn = false, soPics = [], soVid = null;
       var soTeacherRoom = '';
       const soCall = async (body) => {
         const tt = teacherMode ? teacherToken() : null, token = getToken(); if (!token && !tt) return { ok: false, error: 'auth' };   // ครูใช้โทเค็นครู + ห้องที่เลือก
@@ -5688,6 +5691,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           it.photos.slice(0, 4).forEach((u, i) => { const b = mk('button'); b.type = 'button'; b.setAttribute('aria-label', 'ขยายรูปที่ ' + (i + 1)); const im = mk('img'); im.src = u; im.alt = 'รูปที่ ' + (i + 1) + ' ในโพสต์ของ ' + it.nick; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; b.appendChild(im); b.onclick = () => soZoom(u, im.alt); ps.appendChild(b); });
           card.appendChild(ps);
         }
+        if (it.video && /^https:\/\//.test(it.video)) { const vd = mk('video', 'so-vid'); vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; vd.src = it.video + '#t=0.1'; vd.setAttribute('aria-label', 'วิดีโอในโพสต์ของ ' + it.nick); card.appendChild(vd); }
         if (it.kind === 'poll' && it.poll) card.appendChild(soPollBox(it));
         const ac = mk('div', 'so-ac');
         const lk = mk('button', 'so-act'); lk.type = 'button'; lk.innerHTML = SO_HEART; lk.setAttribute('aria-pressed', String(!!it.liked));
@@ -5836,7 +5840,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           (r.posts || []).forEach((p) => {
             const c = mk('button', 'ig-c'); c.type = 'button'; c.setAttribute('aria-expanded', 'false');
             if (p.photo && /^https:\/\//.test(p.photo)) { c.classList.add('ph'); c.style.backgroundImage = 'url("' + p.photo.replace(/["\\()\s]/g, encodeURIComponent) + '")'; }
-            c.appendChild(mk('small', '', (p.kind === 'kudos' ? 'ขอบคุณ' : p.kind === 'poll' ? 'โหวต' : 'โพสต์') + (p.photo_n > 1 ? ' · ' + p.photo_n + ' รูป' : '') + (p.created_at ? ' · ' + soAgo(p.created_at) : '')));
+            c.appendChild(mk('small', '', (p.kind === 'kudos' ? 'ขอบคุณ' : p.kind === 'poll' ? 'โหวต' : 'โพสต์') + (p.photo_n > 1 ? ' · ' + p.photo_n + ' รูป' : '') + (p.has_video ? ' · วิดีโอ' : '') + (p.created_at ? ' · ' + soAgo(p.created_at) : '')));
             c.appendChild(mk('span', '', p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' · ' + (p.line || '') : (p.line || ''))));
             c.onclick = () => soProfPost(p, c); g.appendChild(c);
           });
@@ -6003,7 +6007,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         const v = document.getElementById('soBody').value;
         document.getElementById('soCnt').textContent = [...v].length + '/280';
-        document.getElementById('soSend').disabled = (!v.trim() && !soPics.length) || soBusy;
+        document.getElementById('soSend').disabled = (!v.trim() && !soPics.length && !soVid) || soBusy;
       }
       // ---- รูปในโพสต์: ย่อในเครื่อง (ด้านยาว ≤1024px) วาดใหม่เป็น JPEG → ข้อมูลตำแหน่ง/กล้องในรูปไม่ติดไป ----
       async function soShrink(file) {
@@ -6022,15 +6026,69 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         z.onclick = close; x.onclick = (e) => { e.stopPropagation(); close(); }; document.addEventListener('keydown', onKey);
         z.append(im, x); document.body.appendChild(z); x.focus();
       }
+      // ---- วิดีโอสั้น ≤15 วินาที: บีบอัดในเครื่อง (ย่อเหลือด้านยาว ≤640px ~0.7 Mbps) ด้วยการอัดซ้ำผ่าน canvas → ไฟล์เล็กและไม่มีข้อมูลตำแหน่ง/กล้อง ----
+      const SO_VID_MAX = 15.5;
+      async function soVideoPrep(file, prog) {
+        const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+        const url = URL.createObjectURL(file); v.src = url;
+        const cleanup = () => { try { v.pause(); } catch (e) { /* ไม่เป็นไร */ } URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); };
+        try {
+          await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('open')); });
+          const dur = v.duration; if (!isFinite(dur) || dur < 0.5) throw new Error('open'); if (dur > SO_VID_MAX) throw new Error('long');
+          const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), w = Math.max(2, Math.round(v.videoWidth * k / 2) * 2), h = Math.max(2, Math.round(v.videoHeight * k / 2) * 2);
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
+          // เฟรมตัวอย่างให้ AI ตรวจ 4 เฟรมกระจายทั้งคลิป
+          const frames = [], fk = Math.min(1, 512 / Math.max(v.videoWidth, v.videoHeight)), fc = document.createElement('canvas'); fc.width = Math.round(v.videoWidth * fk); fc.height = Math.round(v.videoHeight * fk);
+          for (const t of [0.1, dur * 0.33, dur * 0.66, Math.max(0.1, dur - 0.3)]) {
+            await new Promise((ok) => { v.onseeked = ok; v.currentTime = Math.min(t, dur - 0.05); }); fc.getContext('2d').drawImage(v, 0, 0, fc.width, fc.height); frames.push(fc.toDataURL('image/jpeg', 0.7));
+          }
+          v.currentTime = 0; await new Promise((ok) => { v.onseeked = ok; if (v.currentTime === 0) ok(); });
+          if (typeof MediaRecorder === 'undefined' || !cv.captureStream) throw new Error('unsupported');
+          const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported(m)); if (!mime) throw new Error('unsupported');
+          const stream = cv.captureStream(24); let ac = null;
+          try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr)); } catch (e) { ac = null; }   // ไม่ต่อเข้าลำโพง เสียงเข้าไฟล์อย่างเดียว ตั้งค่าเสียงไม่ได้ = ไม่มีเสียง
+          const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 700000, audioBitsPerSecond: 64000 }), chunks = [];
+          rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+          const done = new Promise((ok) => { rec.onstop = ok; });
+          rec.start(500);
+          const timer = setInterval(() => { cx.drawImage(v, 0, 0, w, h); if (prog) prog(Math.min(99, Math.round(v.currentTime / dur * 100))); }, 1000 / 24);
+          const guard = setTimeout(() => { try { rec.stop(); } catch (e) { /* หยุดแล้ว */ } }, dur * 1000 + 8000);
+          v.onended = () => { try { rec.stop(); } catch (e) { /* หยุดแล้ว */ } };
+          if (ac && ac.state === 'suspended') await ac.resume().catch(() => {});
+          await v.play(); await done; clearInterval(timer); clearTimeout(guard); if (ac) ac.close().catch(() => {});
+          const type = mime.startsWith('video/mp4') ? 'video/mp4' : 'video/webm', blob = new Blob(chunks, { type });
+          if (blob.size < 2000 || blob.size > 6500000) throw new Error('size');
+          return { blob, type, frames, dur };
+        } finally { cleanup(); }
+      }
+      async function soVideoPick(inp) {
+        const f = inp.files[0]; inp.value = ''; if (!f || soBusy) return;
+        soPics = []; soVid = null; soBusy = true; soPhotoPaint(); soCount();
+        try { soVid = await soVideoPrep(f, (n) => soMsg('กำลังบีบอัดวิดีโอ… ' + n + '% (อย่าปิดหน้านี้)', 'ok')); soMsg('', ''); }
+        catch (e) { soMsg(e.message === 'long' ? 'วิดีโอยาวเกิน 15 วินาที ตัดคลิปให้สั้นลงแล้วลองใหม่' : e.message === 'unsupported' ? 'เบราว์เซอร์นี้ยังบีบอัดวิดีโอไม่ได้ ลองใช้ Chrome หรือส่งเป็นรูปแทน' : 'เปิดหรือบีบอัดวิดีโอนี้ไม่ได้ ลองคลิปอื่น', ''); soVid = null; }
+        soBusy = false; soPhotoPaint(); soCount();
+      }
+      async function soVideoSend(line) {   // ขอช่องอัป → อัปตรงเข้า bucket → ส่งโพสต์พร้อมเฟรมตัวอย่างให้ AI ตรวจ
+        const slot = await soCall({ action: 'video_slot', ext: soVid.type === 'video/mp4' ? 'mp4' : 'webm' }); if (!slot.ok) return slot;
+        soMsg('กำลังอัปโหลดวิดีโอ…', 'ok');
+        try {
+          const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', new Blob([soVid.blob], { type: soVid.type }));
+          const up = await fetch(slot.url, { method: 'PUT', headers: { apikey: SUPABASE_ANON_KEY }, body: fd }); if (!up.ok) return { ok: false, error: 'video' };
+        } catch (e) { return { ok: false, error: 'net' }; }
+        soMsg('กำลังตรวจวิดีโอ อาจใช้เวลาสักครู่…', 'ok');
+        return soCall({ action: 'post', kind: 'post', line, av: soMyAv(), video: slot.path, vframes: soVid.frames });
+      }
       function soPhotoPaint() {
         const row = document.getElementById('soPickRow'), box = document.getElementById('soThumbs');
-        row.classList.toggle('hidden', !soPhotosOn); box.textContent = '';
+        row.classList.toggle('hidden', !soPhotosOn && !soVideosOn); box.textContent = '';
+        if (soVid) { const t = mk('div', 'so-th'), im = mk('img'); im.src = soVid.frames[0]; im.alt = 'ภาพตัวอย่างวิดีโอ'; const x = mk('button'); x.type = 'button'; x.setAttribute('aria-label', 'เอาวิดีโอออก'); x.onclick = () => { soVid = null; soPhotoPaint(); soCount(); }; t.append(im, x); box.append(t, mk('small', '', 'วิดีโอ ' + Math.round(soVid.dur) + ' วินาที · ' + (soVid.blob.size / 1048576).toFixed(1) + ' MB')); }
         soPics.forEach((u, i) => { const t = mk('div', 'so-th'), im = mk('img'); im.src = u; im.alt = 'รูปที่เลือก ' + (i + 1); const x = mk('button'); x.type = 'button'; x.setAttribute('aria-label', 'เอารูปที่ ' + (i + 1) + ' ออก'); x.onclick = () => { soPics.splice(i, 1); soPhotoPaint(); soCount(); }; t.append(im, x); box.appendChild(t); });
         if (soPics.length) box.appendChild(mk('small', '', soPics.length + '/4 รูป'));
-        document.getElementById('soPhotoBtn').classList.toggle('hidden', soPics.length >= 4);
+        document.getElementById('soPhotoBtn').classList.toggle('hidden', !soPhotosOn || soPics.length >= 4 || !!soVid);
+        document.getElementById('soVideoBtn').classList.toggle('hidden', !soVideosOn || soPics.length > 0 || !!soVid);
       }
       async function soPhotoPick(inp) {
-        const all = [...inp.files], files = all.slice(0, 4 - soPics.length); inp.value = '';
+        soVid = null; const all = [...inp.files], files = all.slice(0, 4 - soPics.length); inp.value = '';
         if (!files.length) return;
         soMsg('กำลังเตรียมรูป…', 'ok'); let bad = 0;
         for (const f of files) {
@@ -6228,7 +6286,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
         if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
-        soNick = r.nick || null; soItems = r.items || []; soPhotosOn = r.photos !== false;
+        soNick = r.nick || null; soItems = r.items || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
         document.getElementById('soNickBox').classList.toggle('hidden', !!soNick || r.banned);
         document.getElementById('soReadonly').classList.toggle('hidden', r.posting !== false);
         soCanPost = !!soNick && r.posting !== false && !r.banned; soPaintNew(); soRender();
@@ -6283,13 +6341,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function soPost() {
         if (soBusy) return;
         const isPoll = soComposeMode === 'poll';
-        const line = document.getElementById('soBody').value.replace(/\s+/g, ' ').trim(); if (!isPoll && !line && !soPics.length) return;
+        const line = document.getElementById('soBody').value.replace(/\s+/g, ' ').trim(); if (!isPoll && !line && !soPics.length && !soVid) return;
         const question = document.getElementById('soPQ').value.replace(/\s+/g, ' ').trim(), options = soPollVals();
         if (isPoll && (!question || options.length < 2)) return;
         soBusy = true; soCount(); soMsg(!isPoll && soPics.length ? 'กำลังตรวจข้อความและรูป อาจใช้เวลาสักครู่…' : 'กำลังตรวจข้อความ…', 'ok');
-        const r = await soCall(isPoll ? { action: 'post', kind: 'poll', question, options, hours: Number(document.getElementById('soPHrs').value), av: soMyAv() } : { action: 'post', kind: 'post', line, av: soMyAv(), images: soPics.length ? soPics : undefined });
+        const r = soVid && !isPoll ? await soVideoSend(line) : await soCall(isPoll ? { action: 'post', kind: 'poll', question, options, hours: Number(document.getElementById('soPHrs').value), av: soMyAv() } : { action: 'post', kind: 'post', line, av: soMyAv(), images: soPics.length ? soPics : undefined });
         soBusy = false; soCount();
-        if (r.ok) { soPics = []; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote('โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
+        if (r.ok) { soPics = []; soVid = null; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote('โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
         if (r.error === 'care') { soMsg('ข้อความนี้ยังไม่ขึ้น แต่เราห่วงคุณ ถ้าไม่สบายใจหรืออยากคุยกับใคร โทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชม. หรือบอกครูที่ไว้ใจ ดูช่องทางอื่นที่หน้า "ติดต่อ"', 'care'); return; }
         if (r.error === 'banned') { soMsg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
         if (r.error === 'filter_word' && r.left != null) { soMsg(SO_ERR.filter_word + ' (เหลืออีก ' + r.left + ' ครั้งก่อนถูกระงับชั่วคราว)', ''); return; }
