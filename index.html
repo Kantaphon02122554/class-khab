@@ -4579,7 +4579,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const SS_P = { pending: 'รอพิจารณา', approved: 'อนุมัติ', rejected: 'ไม่อนุมัติ', cancelled: 'ยกเลิกแล้ว' };
       const SS_ERR = {
         auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', email: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียน (เลขประจำตัว) ก่อน จึงจะส่งคำขอถึงฝ่ายวิชาการได้',
-        off: 'ระบบส่งคำขอถึงฝ่ายวิชาการยังไม่เปิดใช้', upstream: 'ส่งถึงระบบของฝ่ายวิชาการไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง', ss_auth: 'ระบบเชื่อมกับฝ่ายวิชาการยังตั้งค่าไม่เสร็จ แจ้งแอดมินหรือครูฝ่ายวิชาการ', not_found: 'ไม่พบเลขประจำตัวนี้ในระบบของโรงเรียน ติดต่อห้องวิชาการ',
+        off: 'ระบบส่งคำขอถึงฝ่ายวิชาการยังไม่เปิดใช้', ss_auth: 'ระบบเชื่อมกับฝ่ายวิชาการยังตั้งค่าไม่เสร็จ แจ้งแอดมินหรือครูฝ่ายวิชาการ', upstream: 'ส่งถึงระบบของฝ่ายวิชาการไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง', not_found: 'ไม่พบเลขประจำตัวนี้ในระบบของโรงเรียน ติดต่อห้องวิชาการ',
         rate: 'วันนี้ส่งครบจำนวนแล้ว ลองใหม่พรุ่งนี้', words: 'มีคำที่ไม่อนุญาต ลองแก้ข้อความ', form: 'กรอกข้อมูลให้ครบ', purpose_note: 'ระบุว่าใช้ ปพ.1 ทำอะไร', state: 'รายการนี้ยกเลิกไม่ได้แล้ว', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', server: 'ระบบขัดข้อง ลองใหม่อีกครั้ง',
       };
       async function ssCall(body) {
@@ -4590,7 +4590,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         } catch (e) { return { ok: false, error: 'net' }; }
       }
       function ssSay(text, anchor) { const m = document.getElementById('ssMsg'); m.textContent = text || ''; if (anchor && text) { anchor.after(m); m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
-      const ssErr = (r) => (r.error === 'invalid' && r.message) ? r.message : (SS_ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง');
+      const ssErr = (r) => (r.error === 'invalid' && r.message) ? r.message : (SS_ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง') + (r.error === 'ss_auth' && r.http ? ` (รหัส ${Number(r.http) || ''}${typeof r.code === 'string' ? ' ' + r.code.slice(0, 40) : ''})` : '');
       const ssDate = (d) => d ? new Date(String(d).slice(0, 10) + 'T00:00:00+07:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
       function ssOpen(view) {
         document.getElementById('ssSheet').classList.remove('hidden'); document.getElementById('ssMsg').textContent = '';
