@@ -347,6 +347,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .rp-sum { font-size: 0.82rem; color: #64748b; margin-top: 0.2rem; } html.dark .rp-sum { color: #94a3b8; }
       .rp-gsel { margin-right: 0.4rem; }
       .rp-back { min-height: 2.5rem; padding: 0 0.2rem; color: #2563eb; font-weight: 600; font-size: 0.95rem; background: none; border: 0; }
+      /* ขอ ปพ.1 + คำร้องแก้ 0 ร มส. (ฝ่ายวิชาการ / Smart School) */
+      #ssSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #ssSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .ss-tabs { display: flex; gap: 0.4rem; margin-bottom: 0.4rem; } .ss-tabs button { flex: 1; min-height: 2.75rem; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 0.9rem; } .ss-tabs button.on { background: #0f172a; border-color: #0f172a; color: #fff; } html.dark .ss-tabs button { border-color: #334155; } html.dark .ss-tabs button.on { background: #f1f5f9; border-color: #f1f5f9; color: #0f172a; }
+      .ss-wide { width: 100%; min-height: 2.75rem; margin-top: 0.8rem; }
+      .ss-q { font-size: 3.6rem; font-weight: 800; line-height: 1.1; letter-spacing: 0.02em; margin: 0.2rem 0; color: #1450f5; } html.dark .ss-q { color: #a9c4ff; }
+      .ss-note { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 12px; background: #fef9c3; color: #713f12; font-size: 0.9rem; line-height: 1.55; } html.dark .ss-note { background: #3a3210; color: #fde68a; }
+      .ss-steps { display: flex; gap: 0.3rem; margin-top: 0.75rem; list-style: none; padding: 0; } .ss-steps li { flex: 1; text-align: center; font-size: 0.75rem; font-weight: 600; padding: 0.45rem 0.2rem; border-radius: 10px; background: #eef2f7; color: #64748b; } .ss-steps li.on { background: #dcfce7; color: #166534; } html.dark .ss-steps li { background: #1a2338; color: #94a3b8; } html.dark .ss-steps li.on { background: #12291d; color: #bbf7d0; }
+      .ss-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .ss-seg { display: flex; gap: 0.4rem; margin-top: 0.3rem; } .ss-seg button { flex: 1; min-height: 2.75rem; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: 700; } .ss-seg button.on { background: #1450f5; border-color: #1450f5; color: #fff; } html.dark .ss-seg button { border-color: #334155; }
+      #ssPForm .so-in, #ssTForm .so-in { width: 100%; margin-top: 0.25rem; } #ssReason { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; }
+      .gf-st.no { background: #fee2e2; color: #991b1b; } html.dark .gf-st.no { background: #3b1212; color: #fecaca; }
       /* ของหายได้คืน */
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
@@ -1293,6 +1304,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
+                <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1 · คำร้องแก้ 0 ร มส.</span><small>ส่งถึงฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
                 <a id="sgsLinkMenu" href="#" target="_blank" rel="noopener" class="hidden v2-item"><i data-lucide="graduation-cap"></i><span class="grow">ดูเกรด (SGS)</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
@@ -1673,6 +1685,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <button id="gfAdd" type="button" class="so-btn so-btn-p hidden" style="width:100%;margin-top:0.7rem;min-height:2.75rem" onclick="gfFormOpen()">เพิ่มข้อมูลการแก้</button>
                   <div id="gfPending"></div>
                   <div id="gfList" aria-live="polite"></div>
+                  <button type="button" class="so-btn student-only" style="width:100%;margin-top:1rem;min-height:2.75rem" onclick="gfClose(); ssOpen('p')">แก้เสร็จแล้ว? ยื่นคำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ</button>
                   <p class="gf-sub" style="text-align:center;margin-top:1rem">ดูได้โดยไม่มีใครรู้ว่าคุณติดวิชาไหน ระบบไม่เก็บข้อมูลนั้น</p>
                 </div>
                 <div id="gfChat" class="hidden">
@@ -1699,6 +1712,46 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div class="gf-acts"><button type="button" class="so-btn" onclick="gfFormClose()">ยกเลิก</button><button id="gfSave" type="button" class="so-btn so-btn-p" style="flex:1" onclick="gfSave()">บันทึก</button></div>
                   <p id="gfMsg" class="gf-sub" role="status" style="margin-top:0.5rem;color:#dc2626"></p>
                 </div>
+              </div>
+            </div>
+            <!-- ขอ ปพ.1 + คำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ (ส่งไป Smart School ของโรงเรียน) -->
+            <div id="ssSheet" class="pf-sheet hidden" onclick="if(event.target===this)ssClose()">
+              <div class="pf-panel" role="dialog" aria-label="คำขอถึงฝ่ายวิชาการ">
+                <div class="pf-ph"><b>ฝ่ายวิชาการ</b><button type="button" onclick="ssClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="ss-tabs" role="tablist"><button type="button" id="ssTabT" role="tab" onclick="ssTab('t')">ขอ ปพ.1</button><button type="button" id="ssTabP" role="tab" onclick="ssTab('p')">คำร้องแก้ 0 ร มส.</button></div>
+                <p id="ssGate" class="gf-empty hidden"></p>
+                <div id="ssT" class="hidden">
+                  <div id="ssTNow" aria-live="polite"></div>
+                  <div id="ssTForm" class="hidden">
+                    <h4 class="gf-h">ขอ ปพ.1 (ระเบียนแสดงผลการเรียน)</h4>
+                    <label class="gf-lb">ใช้ทำอะไร<select id="ssPurpose" class="so-in" onchange="ssPurposeChange()"><option value="FURTHER_STUDY">ศึกษาต่อ</option><option value="JOB">สมัครงาน</option><option value="SCHOLARSHIP">ขอทุนการศึกษา</option><option value="OTHER">อื่น ๆ</option></select></label>
+                    <label class="gf-lb hidden" id="ssPurposeNoteWrap">ระบุว่าใช้ทำอะไร<input id="ssPurposeNote" class="so-in" maxlength="200" autocomplete="off" placeholder="เช่น ยื่นสมัครค่ายวิชาการ"></label>
+                    <label class="gf-lb">จำนวนฉบับ<select id="ssCopies" class="so-in"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+                    <p class="gf-sub" style="margin-top:0.6rem">ส่งแล้วจะได้เลขคิว เขียนเลขคิวไว้หลังรูปถ่าย แล้วนำรูปไปยื่นที่ห้องวิชาการ</p>
+                    <button id="ssTSend" type="button" class="so-btn so-btn-p ss-wide" onclick="ssTSubmit()">ส่งคำขอ</button>
+                  </div>
+                  <div id="ssTList"></div>
+                </div>
+                <div id="ssP" class="hidden">
+                  <button id="ssPAdd" type="button" class="so-btn so-btn-p ss-wide" onclick="ssPFormOpen()">ยื่นคำร้องใหม่</button>
+                  <div id="ssPForm" class="hidden">
+                    <h4 class="gf-h">คำร้องแก้ 0 / ร / มส.</h4>
+                    <label class="gf-lb" id="ssSubjWrap">เลือกวิชาจากตารางของห้อง<select id="ssSubj" class="so-in" onchange="ssSubjPick()"></select></label>
+                    <label class="gf-lb">รหัสวิชา<input id="ssCode" class="so-in" maxlength="20" autocomplete="off" placeholder="เช่น ค23101"></label>
+                    <label class="gf-lb">ชื่อวิชา<input id="ssName" class="so-in" maxlength="120" autocomplete="off" placeholder="เช่น คณิตศาสตร์พื้นฐาน"></label>
+                    <label class="gf-lb">ครูผู้สอน<input id="ssTeacher" class="so-in" maxlength="120" autocomplete="off" placeholder="เช่น ครูวาสนา"></label>
+                    <div class="ss-2">
+                      <label class="gf-lb">ปีการศึกษา<input id="ssYear" class="so-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2569"></label>
+                      <label class="gf-lb">ภาคเรียน<select id="ssTerm" class="so-in"><option value="1">1</option><option value="2">2</option><option value="3">ฤดูร้อน</option></select></label>
+                    </div>
+                    <div class="gf-lb">ผลเดิม<div class="ss-seg" role="radiogroup" aria-label="ผลเดิม"><button type="button" role="radio" data-g="0" onclick="ssGrade('0')">0</button><button type="button" role="radio" data-g="ร" onclick="ssGrade('ร')">ร</button><button type="button" role="radio" data-g="มส" onclick="ssGrade('มส')">มส.</button></div></div>
+                    <label class="gf-lb">เหตุผล / สิ่งที่ทำแล้ว (ไม่บังคับ)<textarea id="ssReason" class="so-in" maxlength="500" rows="3" placeholder="เช่น ส่งงานค้างครบแล้ว ครูตรวจผ่านแล้ว"></textarea></label>
+                    <div class="gf-acts"><button type="button" class="so-btn" onclick="ssPFormClose()">ยกเลิก</button><button id="ssPSend" type="button" class="so-btn so-btn-p" style="flex:1" onclick="ssPSubmit()">ส่งคำร้อง</button></div>
+                  </div>
+                  <div id="ssPList"></div>
+                </div>
+                <p id="ssMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
+                <p class="gf-sub" style="text-align:center;margin-top:1rem">คำขอและคำร้องถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
               </div>
             </div>
             <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
@@ -4520,6 +4573,144 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.ok) { lfFormClose(); lfLoad(); return; }
         msg.textContent = { words: 'มีคำที่ไม่เหมาะสม ลองแก้ข้อความ', rate: 'ลงประกาศวันนี้ครบจำนวนแล้ว', img: 'รูปใหญ่เกินไป ลองรูปอื่น', form: 'ตรวจข้อมูลอีกครั้ง วันที่ต้องไม่เกินวันนี้', role: 'ลงประกาศได้เฉพาะครูและสภานักเรียน' }[r.error] || 'ลงประกาศไม่สำเร็จ ลองใหม่';
       }
+      // ===== ขอ ปพ.1 + คำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ (Edge Function smartschool-requests → Smart School) =====
+      // ต้องล็อกอินด้วยอีเมลโรงเรียน (มี sid) · เลขคิว/สถานะมาจาก Smart School และอัปเดตเองผ่าน webhook (ได้แจ้งเตือนถ้าเปิดไว้)
+      let ssData = null, ssView = 't', ssG = '';
+      const SS_PURPOSE = { FURTHER_STUDY: 'ศึกษาต่อ', JOB: 'สมัครงาน', SCHOLARSHIP: 'ขอทุนการศึกษา', OTHER: 'อื่น ๆ' };
+      const SS_T = { waiting: 'รอรับรูป', received: 'รับรูปแล้ว', ready: 'เสร็จ มารับได้', cancelled: 'ยกเลิกแล้ว' };
+      const SS_P = { pending: 'รอพิจารณา', approved: 'อนุมัติ', rejected: 'ไม่อนุมัติ', cancelled: 'ยกเลิกแล้ว' };
+      const SS_ERR = {
+        auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', email: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียน (เลขประจำตัว) ก่อน จึงจะส่งคำขอถึงฝ่ายวิชาการได้',
+        off: 'ระบบส่งคำขอถึงฝ่ายวิชาการยังไม่เปิดใช้', upstream: 'ส่งถึงระบบของฝ่ายวิชาการไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง', not_found: 'ไม่พบเลขประจำตัวนี้ในระบบของโรงเรียน ติดต่อห้องวิชาการ',
+        rate: 'วันนี้ส่งครบจำนวนแล้ว ลองใหม่พรุ่งนี้', words: 'มีคำที่ไม่อนุญาต ลองแก้ข้อความ', form: 'กรอกข้อมูลให้ครบ', purpose_note: 'ระบุว่าใช้ ปพ.1 ทำอะไร', state: 'รายการนี้ยกเลิกไม่ได้แล้ว', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', server: 'ระบบขัดข้อง ลองใหม่อีกครั้ง',
+      };
+      async function ssCall(body) {
+        const token = getToken(); if (!token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/smartschool-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, token, sid: getSid() }) });
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      function ssSay(text, anchor) { const m = document.getElementById('ssMsg'); m.textContent = text || ''; if (anchor && text) { anchor.after(m); m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+      const ssErr = (r) => (r.error === 'invalid' && r.message) ? r.message : (SS_ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง');
+      const ssDate = (d) => d ? new Date(String(d).slice(0, 10) + 'T00:00:00+07:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
+      function ssOpen(view) {
+        document.getElementById('ssSheet').classList.remove('hidden'); document.getElementById('ssMsg').textContent = '';
+        ssTab(view === 'p' ? 'p' : 't'); ssLoad();
+      }
+      function ssClose() { document.getElementById('ssSheet').classList.add('hidden'); }
+      function ssTab(v) {
+        ssView = v;
+        document.getElementById('ssTabT').classList.toggle('on', v === 't'); document.getElementById('ssTabT').setAttribute('aria-selected', String(v === 't'));
+        document.getElementById('ssTabP').classList.toggle('on', v === 'p'); document.getElementById('ssTabP').setAttribute('aria-selected', String(v === 'p'));
+        document.getElementById('ssMsg').textContent = ''; ssRender();
+      }
+      async function ssLoad() {
+        const gate = document.getElementById('ssGate');
+        if (!getSid()) { ssData = null; gate.textContent = SS_ERR.email; gate.classList.remove('hidden'); ssRender(); return; }
+        if (!ssData) { gate.textContent = 'กำลังโหลด…'; gate.classList.remove('hidden'); }
+        const r = await ssCall({ action: 'list' });
+        if (!r.ok) { if (!ssData) gate.textContent = ssErr(r); else ssSay(ssErr(r), document.querySelector('#ssSheet .ss-tabs')); return; }
+        ssData = r; gate.classList.add('hidden');
+        if (!r.enabled) { gate.textContent = SS_ERR.off; gate.classList.remove('hidden'); }
+        ssRender();
+      }
+      function ssRender() {
+        const on = !!ssData && !!ssData.enabled;
+        document.getElementById('ssT').classList.toggle('hidden', !ssData || ssView !== 't');
+        document.getElementById('ssP').classList.toggle('hidden', !ssData || ssView !== 'p');
+        if (!ssData) return;
+        // ---- ปพ.1 ----
+        const ts = ssData.transcripts || [], now = document.getElementById('ssTNow'); now.textContent = '';
+        const act = ts.find((t) => t.status === 'waiting' || t.status === 'received' || (t.status === 'ready' && Date.now() - Date.parse(t.created_at) < 30 * 864e5));
+        if (act) {
+          const c = mk('div', 'gf-card');
+          c.append(mk('div', 'gf-sub', 'เลขคิว ปพ.1 · ' + ssDate(act.request_date)), mk('div', 'ss-q', act.queue_no != null ? String(act.queue_no) : '—'));
+          if (act.status === 'waiting') c.append(mk('div', 'ss-note', 'เขียนหลังรูปถ่าย: ' + (act.photo_note || ('ปพ.1 ลำดับที่ ' + act.queue_no + ' วันที่ ' + ssDate(act.request_date))) + ' แล้วนำรูปไปยื่นที่ห้องวิชาการ'));
+          if (act.status === 'ready') c.append(mk('div', 'ss-note', 'ปพ.1 เสร็จแล้ว มารับเอกสารได้ที่ห้องวิชาการ'));
+          const st = mk('ol', 'ss-steps'); const lv = { waiting: 0, received: 1, ready: 2 }[act.status];
+          ['รอรับรูป', 'รับรูปแล้ว', 'เสร็จ มารับได้'].forEach((x, i) => { const li = mk('li', i <= lv ? 'on' : '', x); if (i === lv) li.setAttribute('aria-current', 'step'); st.append(li); }); c.append(st);
+          c.append(mk('div', 'gf-sub', SS_PURPOSE[act.purpose] + (act.purpose_note ? ' (' + act.purpose_note + ')' : '') + ' · ' + act.copies + ' ฉบับ'));
+          if (act.note) c.append(mk('div', 'gf-sub', 'หมายเหตุจากวิชาการ: ' + act.note));
+          if (act.status === 'waiting') { const x = mk('button', 'so-btn', 'ยกเลิกคำขอ'); x.type = 'button'; x.style.cssText = 'margin-top:0.6rem;min-height:2.5rem'; x.onclick = () => ssCancel('transcript-cancel', act.id, x); c.append(x); }
+          now.append(c);
+        }
+        document.getElementById('ssTForm').classList.toggle('hidden', !on || !!(act && act.status !== 'ready'));
+        const tl = document.getElementById('ssTList'); tl.textContent = '';
+        const old = ts.filter((t) => t !== act);
+        if (old.length) {
+          tl.append(mk('h4', 'gf-h', 'คำขอที่ผ่านมา'));
+          old.forEach((t) => { const w = mk('div', 'gf-w'); w.append(mk('span', 'gf-st' + (t.status === 'ready' ? ' ok' : ''), SS_T[t.status] || t.status_label || t.status), document.createTextNode(' ' + ssDate(t.request_date || t.created_at) + (t.queue_no != null ? ' · คิว ' + t.queue_no : '') + ' · ' + (SS_PURPOSE[t.purpose] || ''))); tl.append(w); });
+        } else if (!act && !on) tl.append(mk('p', 'gf-empty', 'ยังไม่มีคำขอ'));
+        // ---- คำร้อง ----
+        document.getElementById('ssPAdd').classList.toggle('hidden', !on || !document.getElementById('ssPForm').classList.contains('hidden'));
+        const pl = document.getElementById('ssPList'); pl.textContent = '';
+        const ps = ssData.petitions || [];
+        if (!ps.length) pl.append(mk('p', 'gf-empty', 'ยังไม่มีคำร้อง'));
+        ps.forEach((p) => {
+          const c = mk('div', 'gf-card');
+          const h = mk('h4', '', p.subject_code + (p.subject_name ? ' ' + p.subject_name : '')); c.append(h);
+          c.append(mk('div', 'gf-sub', 'ผลเดิม ' + (p.grade === 'มส' ? 'มส.' : p.grade) + ' · ปีการศึกษา ' + p.academic_year + ' ภาค ' + (p.term === 3 ? 'ฤดูร้อน' : p.term) + (p.teacher_name ? ' · ' + p.teacher_name : '')));
+          const st = mk('span', 'gf-st' + (p.status === 'approved' ? ' ok' : p.status === 'rejected' ? ' no' : ''), SS_P[p.status] || p.status_label || p.status); st.style.marginTop = '0.5rem'; c.append(st);
+          if (p.note) c.append(mk('div', 'gf-sub', 'เหตุผลจากวิชาการ: ' + p.note));
+          c.append(mk('div', 'gf-sub', 'ยื่นเมื่อ ' + ssDate(new Date(Date.parse(p.created_at) + 7 * 3600e3).toISOString())));
+          if (p.status === 'pending') { const x = mk('button', 'so-btn', 'ยกเลิกคำร้อง'); x.type = 'button'; x.style.cssText = 'margin-top:0.6rem;min-height:2.5rem'; x.onclick = () => ssCancel('petition-cancel', p.id, x); c.append(x); }
+          pl.append(c);
+        });
+      }
+      function ssPurposeChange() { document.getElementById('ssPurposeNoteWrap').classList.toggle('hidden', document.getElementById('ssPurpose').value !== 'OTHER'); }
+      async function ssTSubmit() {
+        const btn = document.getElementById('ssTSend'), msg = document.getElementById('ssMsg'), purpose = document.getElementById('ssPurpose').value, note = document.getElementById('ssPurposeNote').value.trim();
+        if (purpose === 'OTHER' && note.length < 2) { ssSay(SS_ERR.purpose_note, btn); return; }
+        btn.disabled = true; msg.textContent = '';
+        const r = await ssCall({ action: 'transcript-submit', purpose, purpose_note: note, copies: Number(document.getElementById('ssCopies').value) });
+        btn.disabled = false;
+        if (!r.ok) { ssSay(ssErr(r), btn); return; }
+        if (r.existing) ssSay('วันนี้คุณมีคิว ปพ.1 อยู่แล้ว ใช้เลขคิวเดิม', document.getElementById('ssTNow'));
+        document.getElementById('ssPurposeNote').value = ''; ssLoad();
+      }
+      async function ssCancel(action, id, btn) {
+        if (!confirm(action === 'transcript-cancel' ? 'ยกเลิกคำขอ ปพ.1 นี้?' : 'ยกเลิกคำร้องนี้?')) return;
+        btn.disabled = true; const r = await ssCall({ action, id }); btn.disabled = false;
+        if (!r.ok) { ssSay(ssErr(r), btn); return; }
+        ssLoad();
+      }
+      function ssTermDefault() {   // ค่าเริ่มต้น = ภาคเรียนที่เพิ่งจบ (ปีการศึกษาไทยเริ่ม พ.ค.)
+        const d = new Date(Date.now() + 7 * 3600e3), m = d.getUTCMonth() + 1, be = d.getUTCFullYear() + 543;
+        return m >= 11 || m <= 4 ? { year: m >= 11 ? be : be - 1, term: 1 } : { year: be - 1, term: 2 };
+      }
+      function ssPFormOpen() {
+        const sel = document.getElementById('ssSubj'); sel.textContent = '';
+        const subj = (ssData && ssData.subjects) || [];
+        sel.append(new Option('— พิมพ์เอง —', ''));
+        subj.forEach((s, i) => sel.append(new Option(s.code + (s.name ? ' ' + s.name : '') + (s.teacher ? ' · ' + s.teacher : ''), String(i))));
+        document.getElementById('ssSubjWrap').classList.toggle('hidden', !subj.length);
+        ['ssCode', 'ssName', 'ssTeacher', 'ssReason'].forEach((k) => { document.getElementById(k).value = ''; });
+        const t = ssTermDefault(); document.getElementById('ssYear').value = String(t.year); document.getElementById('ssTerm').value = String(t.term);
+        ssGrade(''); document.getElementById('ssMsg').textContent = '';
+        document.getElementById('ssPForm').classList.remove('hidden'); document.getElementById('ssPAdd').classList.add('hidden');
+      }
+      function ssPFormClose() { document.getElementById('ssPForm').classList.add('hidden'); ssRender(); }
+      function ssSubjPick() {
+        const s = ((ssData && ssData.subjects) || [])[Number(document.getElementById('ssSubj').value)];
+        document.getElementById('ssCode').value = s ? s.code : ''; document.getElementById('ssName').value = s && s.name ? s.name : ''; document.getElementById('ssTeacher').value = s && s.teacher ? s.teacher : '';
+      }
+      function ssGrade(g) { ssG = g; document.querySelectorAll('#ssPForm .ss-seg button').forEach((b) => { const on = b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
+      async function ssPSubmit() {
+        const v = (k) => document.getElementById(k).value.trim(), msg = document.getElementById('ssMsg'), btn = document.getElementById('ssPSend');
+        const at = btn.parentNode;
+        if (!v('ssCode')) { ssSay('ใส่รหัสวิชา', at); return; }
+        if (!/^25\d\d$/.test(v('ssYear'))) { ssSay('ปีการศึกษาเป็น พ.ศ. 4 หลัก เช่น 2569', at); return; }
+        if (!ssG) { ssSay('เลือกผลเดิม (0 / ร / มส.)', at); return; }
+        btn.disabled = true; msg.textContent = '';
+        const r = await ssCall({ action: 'petition-submit', subject_code: v('ssCode'), subject_name: v('ssName'), teacher_name: v('ssTeacher'), academic_year: v('ssYear'), term: Number(v('ssTerm')), grade: ssG, reason: v('ssReason') });
+        btn.disabled = false;
+        if (!r.ok) { ssSay(ssErr(r), at); return; }
+        if (r.existing) ssSay('มีคำร้องวิชานี้ภาคนี้ที่รอพิจารณาอยู่แล้ว ใช้คำร้องเดิม', document.getElementById('ssPAdd'));
+        document.getElementById('ssPForm').classList.add('hidden'); ssLoad();
+      }
+      // เปิดจากลิงก์แจ้งเตือน (?ss=1)
+      if (/[?&]ss=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (typeof setView === 'function' && getToken()) { setView('menu'); ssOpen(ssData ? ssView : 't'); } }, 1200));
       // ===== แก้ 0 ร มส.: คู่มือรายครู (ครูกรอกของตัวเอง ขึ้นเลย · ครูอื่น/สภากรอก รอครูเจ้าของอนุมัติ) =====
       let gfData = null, gfEditId = null; const gfShown = new Set();
       async function gfCall(body) {

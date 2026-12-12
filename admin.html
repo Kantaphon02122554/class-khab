@@ -128,7 +128,7 @@
     <button class="tile" onclick="jumpTo('sec-sub')"><b id="ts-sub">—</b><span>คำขอสอนแทนที่รอคนรับ</span></button>
   </div>
   <nav class="jump" id="jump" aria-label="ไปยังส่วนต่างๆ">
-    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
+    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
   </nav>
 
   <div class="grid">
@@ -212,6 +212,10 @@
       <details class="card fold" id="sec-quiz"><summary>ควิซจากครู (ล่าสุด 60 รายการ)<span class="bd" id="bd-quiz"></span></summary>
         <p class="sub">ครูสร้างควิซปรนัยให้ห้องที่เลือก นักเรียนเล่นจับเวลา · แอดมินปิดควิซที่ไม่เหมาะสมได้</p>
         <div id="quizBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="card fold" id="sec-ss"><summary>Smart School (ส่งตาราง/ครู · คำขอ ปพ.1 · คำร้อง 0 ร มส.)<span class="bd" id="bd-ss"></span></summary>
+        <p class="sub">ClassKhab เป็นต้นฉบับตาราง: ส่งครู (รหัส ชื่อ hash อีเมล) + ตารางเรียนไป Smart School ทางเดียว ไม่ดึงกลับมาทับ · ครั้งแรกให้กด "ตรวจก่อนส่ง" แล้วดูว่าครูจับคู่ถูก ค่อยกด "ส่งจริง" · ปุ่ม "ส่งอัตโนมัติทุกคืน" เปิดหลังตรวจแล้ว</p>
+        <div id="ssBox" class="muted">เปิดกล่องนี้เพื่อโหลด</div>
       </details>
       <details class="card fold" id="sec-ava"><summary>รูปถ่ายโปรไฟล์ล่าสุด<span class="bd" id="bd-ava"></span></summary>
         <div id="avaBox" class="muted">กำลังโหลด…</div>
@@ -386,7 +390,7 @@
     $('contentNote').textContent = (h.content.events_upcoming + h.content.holidays_upcoming === 0) ? 'ยังไม่มีกิจกรรม/วันหยุดในปฏิทิน (เพิ่มด้วย scripts/add-event.mjs และ add-holiday.mjs)' : '';
     $('stamp').textContent = 'อัปเดต ' + fmt(d.generatedAt).split(' ').slice(-1)[0] + ' น.';
     document.title = (red ? '🔴 ' : yel ? '🟡 ' : '🟢 ') + 'ClassKhab · แอดมิน';
-    loadStats(); loadOpen();
+    loadStats(); loadOpen(); if ($('sec-ss') && $('sec-ss').open && !ssBusy) loadSS();
   }
 
   // ---------- กราฟผู้ใช้ต่อวัน (ดึงทุก 5 นาทีพอ ไม่ต้องทุกครั้งที่รีเฟรช) ----------
@@ -996,6 +1000,78 @@
       ab.append(wrap); if (!r.body.items.length) ab.textContent = 'ยังไม่มีรูปถ่าย';
     } catch (e) { if (e.message !== 'auth') ab.textContent = 'เชื่อมต่อไม่ได้'; }
   }
+
+  // ---------- Smart School: สถานะ + ส่งครู/ตาราง (ผ่าน admin-status → smartschool-push) ----------
+  let ssBusy = false;
+  const SS_ST = { waiting: 'รอรับรูป', received: 'รับรูปแล้ว', ready: 'เสร็จ', cancelled: 'ยกเลิก', pending: 'รอพิจารณา', approved: 'อนุมัติ', rejected: 'ไม่อนุมัติ', sending: 'กำลังส่ง' };
+  function ssSummaryLines(kind, s) {
+    const L = [];
+    const loc = s.local || {};
+    if (kind === 'teachers') {
+      L.push('ครู: จับคู่ ' + (s.matched ?? '—') + ' · แก้ข้อมูล ' + (s.updated ?? '—') + ' · สร้างใหม่ ' + ((s.created || []).length) + ' · ใน Smart School แต่ไม่มีใน ClassKhab ' + (s.not_in_classkhab ?? '—'));
+      if (s.matched_by) L.push('จับคู่ด้วย: ' + Object.entries(s.matched_by).map(([k, v]) => k + ' ' + v).join(' · '));
+      if (loc.teachers_total != null) L.push('ฝั่ง ClassKhab: ครู ' + loc.teachers_total + ' คน ส่ง ' + loc.teachers_sent + ' (มี hash อีเมล ' + loc.teachers_with_hash + ') · ข้ามเพราะยังไม่มีชื่อ ' + loc.teachers_skipped_no_name);
+      if ((s.not_matched_by_code_or_hash || []).length) L.push('⚠ จับคู่ด้วยชื่อ/สร้างใหม่ (ควรตรวจ): ' + s.not_matched_by_code_or_hash.map((x) => x.name + ' [' + x.matched_by + ']').join(', '));
+    } else if (kind === 'timetable') {
+      const sl = s.slots || {};
+      L.push('ตาราง: ' + (Array.isArray(s.classes) ? s.classes.length : s.classes ?? '—') + ' ห้อง · คาบ เพิ่ม ' + (sl.added ?? '—') + ' แก้ ' + (sl.updated ?? '—') + ' ลบ ' + (sl.removed ?? '—') + ' เหมือนเดิม ' + (sl.unchanged ?? '—'));
+      if ((s.created_classes || []).length) L.push('สร้างห้องใหม่: ' + s.created_classes.join(', '));
+      if ((s.created_subjects || []).length) L.push('สร้างวิชาใหม่ ' + s.created_subjects.length + ' วิชา');
+      if ((s.unknown_teachers || []).length) L.push('⚠ ครูที่จับคู่ไม่ได้: ' + s.unknown_teachers.map((x) => typeof x === 'string' ? x : (x.name || x.teacher || JSON.stringify(x))).join(', '));
+      if ((s.warnings || []).length) L.push('⚠ ' + s.warnings.slice(0, 20).map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' · '));
+      if (loc.classes_sent != null) L.push('ฝั่ง ClassKhab: ส่ง ' + loc.classes_sent + ' ห้อง ' + loc.slots_sent + ' คาบ · คาบที่หารหัสครูไม่เจอ (ส่งแค่ชื่อ) ' + loc.slots_without_teacher_code);
+      if ((loc.skipped_classes || []).length) L.push('ไม่ได้ส่ง: ' + loc.skipped_classes.map((x) => x.class + ' (' + x.why + ')').join(', '));
+    } else if (kind === 'test') L.push(s.message ? 'ข้อความ: ' + s.message : '');
+    if (s.message && kind !== 'test') L.push('ข้อความจาก Smart School: ' + s.message);
+    if (s.errors) L.push('ข้อผิดพลาด: ' + JSON.stringify(s.errors).slice(0, 400));
+    return L.filter(Boolean);
+  }
+  async function loadSS() {
+    const box = $('ssBox'); if (!box) return;
+    try {
+      const r = await api({ action: 'ss_status' }); const d = r.body;
+      if (!d.ok) { box.textContent = 'โหลดไม่สำเร็จ (deploy ฟังก์ชัน smartschool-push แล้วหรือยัง?)'; return; }
+      box.textContent = '';
+      const cfg = d.configured || {}, ready = cfg.url && cfg.token;
+      setBd('ss', ready ? (d.auto_push ? 'เชื่อมแล้ว · ส่งอัตโนมัติ' : 'เชื่อมแล้ว') : 'ยังไม่ได้ตั้งค่า');
+      const row = (k, v) => { const e = mk('div', 'row'); e.append(mk('span', null, k), mk('b', null, v)); box.append(e); };
+      row('SMARTSCHOOL_URL / TOKEN', (cfg.url ? 'ตั้งแล้ว' : 'ยังไม่ตั้ง') + ' / ' + (cfg.token ? 'ตั้งแล้ว' : 'ยังไม่ตั้ง'));
+      row('กุญแจ webhook', cfg.webhook_secret ? 'ตั้งแล้ว' : 'ยังไม่ตั้ง');
+      const wu = mk('div', 'row'); wu.append(mk('span', null, 'Webhook URL (ใส่ในแอดมิน Smart School)')); const code = mk('code', null, d.webhook_url); code.style.cssText = 'user-select:all;word-break:break-all;font-size:12px'; wu.append(code); box.append(wu);
+      row('ห้องแยกกลุ่มภาษา', d.group_rooms === 'separate' ? 'ส่งเป็นห้องแยก' : 'ไม่ส่ง (ม.x/9(JAP) ฯลฯ)');
+      const cnt = (o) => Object.entries(o || {}).map(([k, v]) => (SS_ST[k] || k) + ' ' + v).join(' · ') || 'ยังไม่มี';
+      row('คำขอ ปพ.1 (120 วัน)', cnt(d.transcripts));
+      row('คำร้องแก้ 0 ร มส. (120 วัน)', cnt(d.petitions));
+      const bar = mk('div'); bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';
+      const out = mk('div'); out.style.cssText = 'white-space:pre-wrap;font-size:12px;line-height:1.6';
+      const btn = (t, fn, pri) => { const b = mk('button', pri ? 'pri' : null, t); b.disabled = !ready; b.onclick = async () => { if (ssBusy) return; ssBusy = true; bar.querySelectorAll('button').forEach((x) => x.disabled = true); out.textContent = 'กำลังทำงาน… (ส่งทั้งโรงเรียนอาจใช้เวลาเกือบนาที)'; try { await fn(); } catch (e) { out.textContent = 'เชื่อมต่อไม่ได้'; } ssBusy = false; bar.querySelectorAll('button').forEach((x) => x.disabled = !ready); }; bar.append(b); return b; };
+      const ssShow = (res) => {
+        const L = [];
+        if (res.error === 'not_configured') L.push('ยังไม่ได้ตั้ง SMARTSCHOOL_URL / SMARTSCHOOL_TOKEN');
+        if (res.teachers) L.push('[ครู · HTTP ' + res.teachers.http + ']', ...ssSummaryLines('teachers', res.teachers));
+        if (res.timetable) L.push('[ตาราง · HTTP ' + res.timetable.http + ']', ...ssSummaryLines('timetable', res.timetable));
+        if (res.error === 'no_classes') L.push('ไม่มีห้องที่ส่งได้');
+        L.unshift(res.ok ? (res.dry_run ? '✓ ตรวจแล้ว (ยังไม่บันทึกใน Smart School)' : '✓ ส่งแล้ว') : '✗ ไม่สำเร็จ');
+        out.textContent = L.join('\n');
+      };
+      btn('ทดสอบการเชื่อมต่อ', async () => { const x = (await api({ action: 'ss_test' })).body; out.textContent = x.ok ? '✓ เชื่อมได้: ' + (x.school?.name || '') + (x.school?.academic_year ? ' · ปีการศึกษา ' + x.school.academic_year : '') : '✗ เชื่อมไม่ได้ (HTTP ' + (x.http ?? '?') + ') ตรวจ URL/Token และสิทธิ์ของแอป classkhab'; });
+      btn('ตรวจก่อนส่ง (dry run)', async () => ssShow((await api({ action: 'ss_push', dry_run: true })).body));
+      btn('ส่งจริง', async () => { if (!confirm('ส่งครูและตารางเรียนทุกห้องไป Smart School จริง?\nห้องที่ส่งไปจะถูกแทนที่ทั้งห้องใน Smart School และครูที่จับคู่ไม่ได้จะถูกสร้างบัญชีใหม่')) return; ssShow((await api({ action: 'ss_push', dry_run: false })).body); setTimeout(loadSS, 1500); }, true);
+      const au = btn(d.auto_push ? 'ปิดส่งอัตโนมัติทุกคืน' : 'เปิดส่งอัตโนมัติทุกคืน (02:30)', async () => { if (!d.auto_push && !confirm('เปิดส่งครู+ตารางไป Smart School อัตโนมัติทุกคืน 02:30 น.? (ควรกดส่งจริงและตรวจผลแล้วก่อน)')) return; await api({ action: 'ss_auto', on: !d.auto_push }); loadSS(); });
+      au.title = 'ทำงานด้วย pg_cron smartschool-push-nightly';
+      box.append(bar, out);
+      const logs = d.logs || [];
+      if (logs.length) {
+        box.append(mk('h4', null, 'ผลล่าสุด'));
+        for (const l of logs) {
+          const e = mk('div', 'muted'); e.style.cssText = 'border-top:1px solid rgba(128,128,128,.2);padding:6px 0;white-space:pre-wrap;font-size:12px';
+          e.textContent = fmt(l.created_at) + ' · ' + ({ teachers: 'ครู', timetable: 'ตาราง', test: 'ทดสอบ' }[l.kind] || l.kind) + (l.dry_run ? ' (ตรวจก่อนส่ง)' : '') + ' · ' + (l.ok ? 'สำเร็จ' : 'ไม่สำเร็จ') + ' HTTP ' + l.http + '\n' + ssSummaryLines(l.kind, l.summary || {}).join('\n');
+          box.append(e);
+        }
+      }
+    } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
+  }
+  if ($('sec-ss')) $('sec-ss').addEventListener('toggle', () => { if ($('sec-ss').open && !ssBusy && store.get()) loadSS(); });
 
   if (store.get()) { show(); refresh(); }
   setInterval(() => { if ($('auto').checked && !document.hidden) refresh(); }, 30000);
