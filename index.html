@@ -1304,7 +1304,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
-                <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1 · คำร้องแก้ 0 ร มส.</span><small>ส่งถึงฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
+                <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1</span><small>รับเลขคิวจากฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
                 <a id="sgsLinkMenu" href="#" target="_blank" rel="noopener" class="hidden v2-item"><i data-lucide="graduation-cap"></i><span class="grow">ดูเกรด (SGS)</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
@@ -1685,7 +1685,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <button id="gfAdd" type="button" class="so-btn so-btn-p hidden" style="width:100%;margin-top:0.7rem;min-height:2.75rem" onclick="gfFormOpen()">เพิ่มข้อมูลการแก้</button>
                   <div id="gfPending"></div>
                   <div id="gfList" aria-live="polite"></div>
-                  <button type="button" class="so-btn student-only" style="width:100%;margin-top:1rem;min-height:2.75rem" onclick="gfClose(); ssOpen('p')">แก้เสร็จแล้ว? ยื่นคำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ</button>
                   <p class="gf-sub" style="text-align:center;margin-top:1rem">ดูได้โดยไม่มีใครรู้ว่าคุณติดวิชาไหน ระบบไม่เก็บข้อมูลนั้น</p>
                 </div>
                 <div id="gfChat" class="hidden">
@@ -1716,9 +1715,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             </div>
             <!-- ขอ ปพ.1 + คำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ (ส่งไป Smart School ของโรงเรียน) -->
             <div id="ssSheet" class="pf-sheet hidden" onclick="if(event.target===this)ssClose()">
-              <div class="pf-panel" role="dialog" aria-label="คำขอถึงฝ่ายวิชาการ">
-                <div class="pf-ph"><b>ฝ่ายวิชาการ</b><button type="button" onclick="ssClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                <div class="ss-tabs" role="tablist"><button type="button" id="ssTabT" role="tab" onclick="ssTab('t')">ขอ ปพ.1</button><button type="button" id="ssTabP" role="tab" onclick="ssTab('p')">คำร้องแก้ 0 ร มส.</button></div>
+              <div class="pf-panel" role="dialog" aria-label="ขอ ปพ.1">
+                <div class="pf-ph"><b>ขอ ปพ.1</b><button type="button" onclick="ssClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="ss-tabs hidden" role="tablist"><button type="button" id="ssTabT" role="tab" onclick="ssTab('t')">ขอ ปพ.1</button><button type="button" id="ssTabP" role="tab" onclick="ssTab('p')">คำร้องแก้ 0 ร มส.</button></div>
                 <p id="ssGate" class="gf-empty hidden"></p>
                 <div id="ssT" class="hidden">
                   <div id="ssTNow" aria-live="polite"></div>
@@ -1751,7 +1750,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div id="ssPList"></div>
                 </div>
                 <p id="ssMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
-                <p class="gf-sub" style="text-align:center;margin-top:1rem">คำขอและคำร้องถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
+                <p class="gf-sub" style="text-align:center;margin-top:1rem">คำขอถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
               </div>
             </div>
             <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
@@ -4596,7 +4595,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const ssDate = (d) => d ? new Date(String(d).slice(0, 10) + 'T00:00:00+07:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
       function ssOpen(view) {
         document.getElementById('ssSheet').classList.remove('hidden'); document.getElementById('ssMsg').textContent = '';
-        ssTab(view === 'p' ? 'p' : 't'); ssLoad();
+        ssTab('t'); ssLoad();   // คำร้องแก้ 0 ร มส. ให้ครูส่งถึงวิชาการเอง (ปันสั่ง 12 ธ.ค.) นักเรียนเห็นแค่ ปพ.1
       }
       function ssClose() { document.getElementById('ssSheet').classList.add('hidden'); }
       function ssTab(v) {
