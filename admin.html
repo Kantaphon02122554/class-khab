@@ -1033,6 +1033,11 @@
     const L = { read: 'อ่านข้อมูล', leave_submit: 'ส่งใบลา', timetable_push: 'ส่งตาราง/ครู', requests: 'คำขอ ปพ.1', notifications: 'แจ้งเตือนแทน Telegram' };
     const lines = p ? Object.keys(L).filter((k) => k in p).map((k) => (p[k] ? '✓ ' : '✗ ') + L[k]) : [];
     if (w) lines.push((w.url_set && w.secret_set ? '✓ ' : '✗ ') + 'Webhook' + (!w.url_set ? ' (ยังไม่ใส่ URL)' : !w.secret_set ? ' (ยังไม่ออกกุญแจ ให้กด "ออกกุญแจ Webhook ใหม่" แล้วใส่ใน Supabase secret)' : ''));
+    const hd = x.hook_diag || {};
+    if (hd.last_delivered && hd.last_delivered.type) lines.push('webhook ส่งสำเร็จล่าสุด: ' + hd.last_delivered.type + ' #' + (hd.last_delivered.event_id || '?') + ' · ' + (hd.last_delivered.at || ''));
+    if (hd.last_failure && hd.last_failure.error) lines.push('✗ webhook ส่งไม่สำเร็จล่าสุด: ' + hd.last_failure.error + ' (' + (hd.last_failure.type || '') + ' #' + (hd.last_failure.event_id || '?') + ', ลอง ' + (hd.last_failure.attempts || '?') + ' ครั้ง · ' + (hd.last_failure.at || '') + ')');
+    if (hd.pending && hd.pending !== '0') lines.push('webhook ค้างส่ง ' + hd.pending + ' รายการ');
+    if (x.poll) lines.push('ดึงสถานะล่าสุดจาก Smart School: ' + (x.poll.ok ? 'อัปเดต ' + x.poll.done + ' · ข้าม ' + x.poll.skipped + ' · แจ้งเตือน ' + x.poll.notices + ' · ถึงเหตุการณ์ #' + (x.poll.last_id ?? 0) : 'ไม่สำเร็จ (HTTP ' + (x.poll.http ?? '?') + ')'));
     if (Array.isArray(x.probes)) lines.push('ตรวจไฟร์วอลล์ (เลขนักเรียนปลอม): ' + x.probes.map((q) => q.name + ' ' + (q.json ? q.http : q.http + ' ถูกบล็อก')).join(' · '));
     return '\n' + lines.join('\n') + (x.version ? '\nSmart School ' + x.version : '');
   }

@@ -4594,9 +4594,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const ssDate = (d) => d ? new Date(String(d).slice(0, 10) + 'T00:00:00+07:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
       function ssOpen(view) {
         document.getElementById('ssSheet').classList.remove('hidden'); document.getElementById('ssMsg').textContent = '';
-        ssTab('t'); ssLoad();   // คำร้องแก้ 0 ร มส. ให้ครูส่งถึงวิชาการเอง (ปันสั่ง 12 ธ.ค.) นักเรียนเห็นแค่ ปพ.1
+        ssTab('t'); ssLoad(); ssAutoRefresh();   // คำร้องแก้ 0 ร มส. ให้ครูส่งถึงวิชาการเอง (ปันสั่ง 12 ธ.ค.) นักเรียนเห็นแค่ ปพ.1
       }
-      function ssClose() { document.getElementById('ssSheet').classList.add('hidden'); }
+      function ssClose() { document.getElementById('ssSheet').classList.add('hidden'); clearInterval(ssTimer); ssTimer = 0; }
+      // เปิดหน้า ปพ.1 ค้างไว้: ถ้ามีคำขอที่รอวิชาการอยู่ ดึงสถานะใหม่ทุก 60 วินาที และตอนกลับมาที่แอป
+      let ssTimer = 0;
+      const ssPending = () => !!ssData && (ssData.transcripts || []).some((t) => t.status === 'waiting' || t.status === 'received');
+      const ssOpenNow = () => !document.getElementById('ssSheet').classList.contains('hidden');
+      function ssAutoRefresh() { clearInterval(ssTimer); ssTimer = setInterval(() => { if (ssOpenNow() && !document.hidden && ssPending()) ssLoad(); }, 60000); }
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && ssOpenNow() && ssPending()) ssLoad(); });
       function ssTab(v) {
         ssView = v;
         document.getElementById('ssTabT').classList.toggle('on', v === 't'); document.getElementById('ssTabT').setAttribute('aria-selected', String(v === 't'));
