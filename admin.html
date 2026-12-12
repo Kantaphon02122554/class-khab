@@ -1026,6 +1026,16 @@
     if (s.errors) L.push('ข้อผิดพลาด: ' + JSON.stringify(s.errors).slice(0, 400));
     return L.filter(Boolean);
   }
+  // ผล GET /school: ชื่อ + ปีการศึกษา (ปีอาจมาเป็นข้อความหรือเป็นออบเจกต์ เช่น {year, term} หรือ {name})
+  function ssSchoolText(sc) {
+    if (!sc) return '';
+    const v = (o) => o == null ? '' : typeof o !== 'object' ? String(o) : String(o.name ?? o.year ?? o.label ?? o.title ?? o.academic_year ?? '') + ((o.term ?? o.semester) != null ? ' ภาค ' + (o.term ?? o.semester) : '');
+    const parts = [];
+    if (sc.name) parts.push(v(sc.name));
+    const ay = v(sc.academic_year); if (ay) parts.push('ปีการศึกษา ' + ay + (sc.term != null && typeof sc.academic_year !== 'object' ? ' ภาค ' + v(sc.term) : ''));
+    if (sc.today) parts.push('วันนี้ ' + v(typeof sc.today === 'object' ? (sc.today.date ?? '') : sc.today));
+    return parts.length ? ': ' + parts.join(' · ') : ' (HTTP 200)';
+  }
   async function loadSS() {
     const box = $('ssBox'); if (!box) return;
     try {
@@ -1054,7 +1064,7 @@
         L.unshift(res.ok ? (res.dry_run ? '✓ ตรวจแล้ว (ยังไม่บันทึกใน Smart School)' : '✓ ส่งแล้ว') : '✗ ไม่สำเร็จ');
         out.textContent = L.join('\n');
       };
-      btn('ทดสอบการเชื่อมต่อ', async () => { const x = (await api({ action: 'ss_test' })).body; out.textContent = x.ok ? '✓ เชื่อมได้: ' + (x.school?.name || '') + (x.school?.academic_year ? ' · ปีการศึกษา ' + x.school.academic_year : '') : '✗ เชื่อมไม่ได้ (HTTP ' + (x.http ?? '?') + ') ตรวจ URL/Token และสิทธิ์ของแอป classkhab'; });
+      btn('ทดสอบการเชื่อมต่อ', async () => { const x = (await api({ action: 'ss_test' })).body; out.textContent = x.ok ? '✓ เชื่อมได้' + ssSchoolText(x.school) : '✗ เชื่อมไม่ได้ (HTTP ' + (x.http ?? '?') + ') ตรวจ URL/Token และสิทธิ์ของแอป classkhab'; });
       btn('ตรวจก่อนส่ง (dry run)', async () => ssShow((await api({ action: 'ss_push', dry_run: true })).body));
       btn('ส่งจริง', async () => { if (!confirm('ส่งครูและตารางเรียนทุกห้องไป Smart School จริง?\nห้องที่ส่งไปจะถูกแทนที่ทั้งห้องใน Smart School และครูที่จับคู่ไม่ได้จะถูกสร้างบัญชีใหม่')) return; ssShow((await api({ action: 'ss_push', dry_run: false })).body); setTimeout(loadSS, 1500); }, true);
       const au = btn(d.auto_push ? 'ปิดส่งอัตโนมัติทุกคืน' : 'เปิดส่งอัตโนมัติทุกคืน (02:30)', async () => { if (!d.auto_push && !confirm('เปิดส่งครู+ตารางไป Smart School อัตโนมัติทุกคืน 02:30 น.? (ควรกดส่งจริงและตรวจผลแล้วก่อน)')) return; await api({ action: 'ss_auto', on: !d.auto_push }); loadSS(); });
