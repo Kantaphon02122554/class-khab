@@ -1716,17 +1716,16 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <!-- ขอ ปพ.1 + คำร้องแก้ 0 ร มส. ถึงฝ่ายวิชาการ (ส่งไป Smart School ของโรงเรียน) -->
             <div id="ssSheet" class="pf-sheet hidden" onclick="if(event.target===this)ssClose()">
               <div class="pf-panel" role="dialog" aria-label="ขอ ปพ.1">
-                <div class="pf-ph"><b>ขอ ปพ.1</b><button type="button" onclick="ssClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="pf-ph"><b>ขอ ปพ.1 (ระเบียนแสดงผลการเรียน)</b><button type="button" onclick="ssClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
                 <div class="ss-tabs hidden" role="tablist"><button type="button" id="ssTabT" role="tab" onclick="ssTab('t')">ขอ ปพ.1</button><button type="button" id="ssTabP" role="tab" onclick="ssTab('p')">คำร้องแก้ 0 ร มส.</button></div>
                 <p id="ssGate" class="gf-empty hidden"></p>
                 <div id="ssT" class="hidden">
                   <div id="ssTNow" aria-live="polite"></div>
                   <div id="ssTForm" class="hidden">
-                    <h4 class="gf-h">ขอ ปพ.1 (ระเบียนแสดงผลการเรียน)</h4>
                     <label class="gf-lb">ใช้ทำอะไร<select id="ssPurpose" class="so-in" onchange="ssPurposeChange()"><option value="FURTHER_STUDY">ศึกษาต่อ</option><option value="JOB">สมัครงาน</option><option value="SCHOLARSHIP">ขอทุนการศึกษา</option><option value="OTHER">อื่น ๆ</option></select></label>
                     <label class="gf-lb hidden" id="ssPurposeNoteWrap">ระบุว่าใช้ทำอะไร<input id="ssPurposeNote" class="so-in" maxlength="200" autocomplete="off" placeholder="เช่น ยื่นสมัครค่ายวิชาการ"></label>
                     <label class="gf-lb">จำนวนฉบับ<select id="ssCopies" class="so-in"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-                    <p class="gf-sub" style="margin-top:0.6rem">ส่งแล้วจะได้เลขคิว เขียนเลขคิวไว้หลังรูปถ่าย แล้วนำรูปไปยื่นที่ห้องวิชาการ</p>
+                    <p class="gf-sub" style="margin-top:0.6rem">ส่งแล้วจะได้เลขคิว เขียนเลขคิวไว้หลังรูปถ่าย แล้วนำรูปไปยื่นที่ห้องวิชาการ · ใช้รูปถ่ายชุดนักเรียน ขนาดตามที่ห้องวิชาการกำหนด</p>
                     <button id="ssTSend" type="button" class="so-btn so-btn-p ss-wide" onclick="ssTSubmit()">ส่งคำขอ</button>
                   </div>
                   <div id="ssTList"></div>
@@ -1750,7 +1749,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div id="ssPList"></div>
                 </div>
                 <p id="ssMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
-                <p class="gf-sub" style="text-align:center;margin-top:1rem">คำขอถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
+                <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">คำขอถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
               </div>
             </div>
             <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
