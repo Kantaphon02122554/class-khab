@@ -1033,6 +1033,7 @@
     const L = { read: 'อ่านข้อมูล', leave_submit: 'ส่งใบลา', timetable_push: 'ส่งตาราง/ครู', requests: 'คำขอ ปพ.1', notifications: 'แจ้งเตือนแทน Telegram' };
     const lines = p ? Object.keys(L).filter((k) => k in p).map((k) => (p[k] ? '✓ ' : '✗ ') + L[k]) : [];
     if (w) lines.push((w.url_set && w.secret_set ? '✓ ' : '✗ ') + 'Webhook' + (!w.url_set ? ' (ยังไม่ใส่ URL)' : !w.secret_set ? ' (ยังไม่ออกกุญแจ ให้กด "ออกกุญแจ Webhook ใหม่" แล้วใส่ใน Supabase secret)' : ''));
+    if (Array.isArray(x.probes)) lines.push('ตรวจไฟร์วอลล์ (เลขนักเรียนปลอม): ' + x.probes.map((q) => q.name + ' ' + (q.json ? q.http : q.http + ' ถูกบล็อก')).join(' · '));
     return '\n' + lines.join('\n') + (x.version ? '\nSmart School ' + x.version : '');
   }
   function ssSchoolText(sc) {
