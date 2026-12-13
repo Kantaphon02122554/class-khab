@@ -491,6 +491,28 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       #soWTitle { width: 100%; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: transparent; color: inherit; } html.dark #soWTitle { border-color: #334155; }
       .so-pk-w { background: #dbeafe; color: #1e3a8a; } html.dark .so-pk-w { background: #172554; color: #bfdbfe; }
       @media (prefers-reduced-motion: reduce) { .igp-w { transition: none; } }
+      /* ลิงก์แบบ Linktree + รูปวงกลมซ้อนกัน "+N" (13 ธ.ค. 2569) */
+      .igp-links { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.9rem; } .igp-links:empty { display: none; }
+      .igp-lk { display: flex; align-items: center; gap: 0.7rem; min-height: 3.25rem; padding: 0.4rem 1rem 0.4rem 0.4rem; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); transition: transform .15s ease; }
+      .igp-lk:active { transform: scale(0.98); } html.dark .igp-lk { background: #16203a; border-color: #243152; }
+      .igp-lk-i { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.95rem; }
+      .igp-lk-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .igp-lk-t b { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .igp-lk-t small { font-size: 0.7rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .igp-lk svg { flex: none; width: 18px; height: 18px; color: #94a3b8; }
+      .igp-lk-ed { align-self: center; min-height: 2.5rem; padding: 0 1.1rem; border-radius: 999px; border: 1px dashed #cbd5e1; font-size: 0.82rem; font-weight: 600; color: #475569; background: transparent; } html.dark .igp-lk-ed { border-color: #334155; color: #cbd5e1; }
+      .igp-lhint { font-size: 0.78rem; color: #64748b; line-height: 1.55; margin: 0 0 0.75rem; } html.dark .igp-lhint { color: #94a3b8; }
+      .igp-lrows { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
+      .igp-lr { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem; padding: 0.6rem; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; } html.dark .igp-lr { background: rgba(255, 255, 255, 0.04); border-color: #243152; }
+      .igp-lr input { grid-column: 1; min-height: 2.6rem; padding: 0 0.85rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: inherit; font-size: 0.9rem; width: 100%; } html.dark .igp-lr input { background: #0b1220; border-color: #334155; }
+      .igp-lr button { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 0; background: transparent; color: #94a3b8; font-size: 1.2rem; }
+      .igp-ladd { width: 100%; min-height: 2.75rem; border-radius: 999px; border: 1px dashed #cbd5e1; background: transparent; font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 0.6rem; } html.dark .igp-ladd { border-color: #334155; color: #cbd5e1; } .igp-ladd.hidden { display: none; }
+      .so-stk { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0 0.85rem 0.7rem; border: 0; background: transparent; text-align: left; font-size: 0.8rem; color: #475569; cursor: pointer; } html.dark .so-stk { color: #cbd5e1; }
+      .so-stk-a { display: flex; align-items: center; flex: none; }
+      .so-stk-a > span { width: 26px; height: 26px; border-radius: 50%; margin-left: -9px; box-shadow: 0 0 0 2px #fff; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 700; color: #fff; background-size: cover; background-position: center; overflow: hidden; }
+      .so-stk-a > span:first-child { margin-left: 0; } html.dark .so-stk-a > span { box-shadow: 0 0 0 2px #111a2e; }
+      .so-stk-a > .so-stk-more { background: #e2e8f0; color: #334155; } html.dark .so-stk-a > .so-stk-more { background: #334155; color: #e2e8f0; }
+      .igp-wb .so-stk { padding: 0.2rem 0 0; font-size: 0.68rem; cursor: inherit; } .igp-wb .so-stk-a > span { width: 22px; height: 22px; margin-left: -7px; } .igp-wb .so-stk-a > span:first-child { margin-left: 0; }
+      html.dark .igp-wb .so-stk-a > span { box-shadow: 0 0 0 2px #16203a; }
+      @media (prefers-reduced-motion: reduce) { .igp-lk { transition: none; } }
       .pf-info { min-width: 0; } .pf-name { font-size: 1.25rem; font-weight: 600; word-break: break-word; } .pf-sub { font-size: 0.85rem; color: #64748b; } .pf-bio { font-size: 0.875rem; margin-top: 0.25rem; word-break: break-word; }
       .pf-edit { width: 100%; padding: 0.6rem; border-radius: 12px; background: #f1f5f9; font-weight: 600; font-size: 0.875rem; } html.dark .pf-edit { background: rgba(255, 255, 255, 0.1); }
       .pf-note { font-size: 0.75rem; color: #94a3b8; margin: 0.5rem 0.25rem 0; }
@@ -1569,12 +1591,23 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                     <div id="soCvAct" class="so-ac"></div>
                   </div>
                 </div>
+                <div id="soLinks" class="pf-sheet hidden" onclick="if(event.target===this)soLinksClose()">
+                  <div class="pf-panel" role="dialog" aria-label="ลิงก์ผลงาน">
+                    <div class="pf-ph"><b>ลิงก์ผลงาน</b><button type="button" onclick="soLinksClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <p class="igp-lhint">ใส่ได้ 5 ลิงก์ เฉพาะเว็บโชว์ผลงาน เช่น YouTube, Canva, GitHub, Google Drive/Sites, Behance, Scratch · ไม่รับ IG, TikTok, Facebook, Line เพื่อความปลอดภัย</p>
+                    <div id="soLinkRows" class="igp-lrows"></div>
+                    <button id="soLinkAdd" type="button" class="igp-ladd" onclick="soLinkRow()">+ เพิ่มลิงก์</button>
+                    <p id="soLinkMsg" class="so-msg hidden" role="status" aria-live="polite"></p>
+                    <div class="so-row so-row-end"><button id="soLinkSave" type="button" class="so-btn so-btn-p" onclick="soLinksSave()">บันทึก</button></div>
+                  </div>
+                </div>
                 <div id="soProf" class="pf-sheet hidden" onclick="if(event.target===this)soProfClose()">
                   <div id="soProfDlg" class="pf-panel" role="dialog" aria-label="โปรไฟล์เพื่อน">
                     <div class="pf-ph"><b id="soProfLb">โปรไฟล์</b><button type="button" onclick="soProfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
                     <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div>
                     <b id="soProfNick" class="ig-nk"></b><p id="soProfBio" class="ig-bio"></p>
                     <div class="igp-btns"><button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button><button id="soProfStory" type="button" class="ig-ed hidden" onclick="soProfClose(); soCompOpen('story')">เพิ่มสตอรี่</button></div>
+                    <div id="soProfLinks" class="igp-links"></div>
                     <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>โพสต์</button><button id="soProfTC" type="button" role="tab" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reels</button><button id="soProfTW" type="button" role="tab" aria-selected="false" onclick="soProfTab('works')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>ผลงาน</button></div>
                     <div id="soProfPosts" class="ig-grid"></div>
                   </div>
@@ -6474,7 +6507,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const SO_TAGS = { helped: 'ช่วยเพื่อน', explained: 'อธิบายเก่ง', funny: 'ทำให้ขำ', teamwork: 'ทำงานกลุ่มดี', kind: 'ใจดี' };
       const SO_KINDS = { kudos: 'ขอบคุณ', work: 'ผลงาน', offer: 'บริการฟรี' };
       const SO_SKILLS = { art: 'วาดรูป/ออกแบบ', tutor: 'ติว/สอนการบ้าน', music: 'ดนตรี/ร้องเพลง', photo: 'ถ่ายรูป', video: 'ตัดต่อวิดีโอ', code: 'คอม/เขียนโค้ด', craft: 'งานฝีมือ', sport: 'กีฬา', lang: 'ภาษา', other: 'อื่นๆ' };   // หมวดทักษะของผลงาน (ตรงกับ SKILLS ฝั่งเซิร์ฟเวอร์)
+      // เว็บที่ใส่ลิงก์ได้ (ตรงกับ LINK_HOSTS ฝั่งเซิร์ฟเวอร์) + ชื่อ/สีวงกลมหน้าปุ่ม
+      const SO_LINK_HOSTS = ['youtube.com', 'youtu.be', 'canva.com', 'canva.site', 'github.com', 'github.io', 'gitlab.com', 'docs.google.com', 'drive.google.com', 'sites.google.com', 'behance.net', 'dribbble.com', 'artstation.com', 'deviantart.com', 'pixiv.net', 'scratch.mit.edu', 'soundcloud.com', 'notion.site', 'figma.com', 'codepen.io', 'replit.com', 'kaggle.com', 'padlet.com'];
+      const SO_LINK_SITES = [['youtu', 'YouTube', '#dc2626'], ['github', 'GitHub', '#0f172a'], ['gitlab', 'GitLab', '#ea580c'], ['canva', 'Canva', '#7c3aed'], ['google.com', 'Google', '#2563eb'], ['behance', 'Behance', '#1d4ed8'], ['dribbble', 'Dribbble', '#db2777'], ['artstation', 'ArtStation', '#0284c7'], ['deviantart', 'DeviantArt', '#059669'], ['pixiv', 'pixiv', '#0096fa'], ['scratch', 'Scratch', '#f59e0b'], ['soundcloud', 'SoundCloud', '#ea580c'], ['notion', 'Notion', '#334155'], ['figma', 'Figma', '#a21caf'], ['codepen', 'CodePen', '#111827'], ['replit', 'Replit', '#f26207'], ['kaggle', 'Kaggle', '#0284c7'], ['padlet', 'Padlet', '#be185d']];
+      const soLinkHost = (v) => { try { const u = new URL(v); if (u.protocol !== 'https:' || u.username || u.password || u.port) return ''; const h = u.hostname.toLowerCase().replace(/^www\.|^m\./, ''); return SO_LINK_HOSTS.some((d) => h === d || h.endsWith('.' + d)) ? h : ''; } catch (e) { return ''; } };
       const SO_ERR = {
+        link_host: 'ใส่ได้เฉพาะลิงก์เว็บโชว์ผลงาน เช่น YouTube, Canva, GitHub, Google Drive ไม่รับ IG, TikTok, Facebook, Line', links: 'ใส่ลิงก์ได้ไม่เกิน 5 อัน',
         auth: 'ต้องเข้าสู่ระบบห้องใหม่หนึ่งครั้งก่อนใช้งาน', closed: 'ห้องนี้ยังไม่เปิดโซเชียล', banned: 'คุณถูกระงับชั่วคราว โพสต์ไม่ได้ในตอนนี้', readonly: 'ตอนนี้ดูได้อย่างเดียว แอดมินปิดการโพสต์ชั่วคราว',
         slow: 'ช้าลงนิดหนึ่ง รอสักครู่แล้วส่งใหม่', rate: 'วันนี้ส่งครบจำนวนแล้ว พรุ่งนี้ส่งต่อได้', net: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', empty: 'พิมพ์ข้อความก่อนส่ง',
         filter_contact: 'ห้ามใส่เบอร์ อีเมล หรือไอดีติดต่อ ลบออกแล้วลองใหม่', filter_link: 'ห้ามใส่ลิงก์ ลบออกแล้วลองใหม่', filter_word: 'ข้อความมีคำที่ไม่อนุญาต ปรับถ้อยคำแล้วลองใหม่',
@@ -6584,6 +6622,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           menu.appendChild(rp);
         } else menu.appendChild(mk('span', 'so-act', 'รายงานแล้ว'));
         card.appendChild(ac);
+        if (it.cm_who && it.cm_who.length) {   // รูปวงกลมซ้อนกันของคนที่คอมเมนต์ + "+N" (กดแล้วเปิดความเห็น)
+          const st = mk('button', 'so-stk'); st.type = 'button'; const n = Math.max(it.comments || 0, it.cm_who.length);
+          st.append(soStack(it.cm_who, n), mk('span', '', 'ความเห็นจาก ' + it.cm_who[0].nick + (n > 1 ? ' และอีก ' + (n - 1) : '')));
+          st.onclick = () => cm.click(); card.appendChild(st);
+        }
         if (media && it.line) { const cap = mk('div', 'ig-cap'); cap.appendChild(mk('b', '', it.nick + ' ')); const tx = soText(it.line); cap.appendChild(tx); card.appendChild(cap); }
         return card;
       }
@@ -6687,7 +6730,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         document.getElementById('soProfNick').textContent = nick; document.getElementById('soProfBio').textContent = '';
         ['soProfNP', 'soProfNC', 'soProfNL'].forEach((i) => { document.getElementById(i).textContent = '–'; });
         soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
-        soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); document.getElementById('soProfStory').classList.add('hidden');
+        soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); soProfLinksPaint(null); document.getElementById('soProfStory').classList.add('hidden');
         document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
         sh.querySelector('button[aria-label="ปิด"]').focus();
       }
@@ -6706,7 +6749,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soProfData = r; const c = r.counts || {};
         document.getElementById('soProfNP').textContent = soNum(c.posts); document.getElementById('soProfNC').textContent = soNum(c.clips); document.getElementById('soProfNL').textContent = soNum(c.likes);
         document.getElementById('soProfBio').textContent = r.bio || (r.own ? 'ยังไม่มีคำอธิบาย กดแก้ไขโปรไฟล์เพื่อเพิ่ม' : '');
-        document.getElementById('soProfEdit').classList.toggle('hidden', !r.own || teacherMode);
+        document.getElementById('soProfEdit').classList.toggle('hidden', !r.own || teacherMode); soProfLinksPaint(r);
         document.getElementById('soProfStory').classList.toggle('hidden', !r.own || teacherMode || !soCanPost);
         if (r.own && soProfWho) { soProfWho.own = true; soProfRingSet(); }
         soProfTab(document.getElementById('soProfTC').getAttribute('aria-selected') === 'true' ? 'clips' : document.getElementById('soProfTW').getAttribute('aria-selected') === 'true' ? 'works' : 'posts');
@@ -6743,6 +6786,62 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้งานต่อได้ */ }
         }
       }
+      // รูปวงกลมซ้อนกัน (สูงสุด 3 รูป) + วง "+N" สำหรับคนที่เหลือ
+      function soStack(who, n) {
+        const w = mk('span', 'so-stk-a'); w.setAttribute('aria-hidden', 'true');
+        who.slice(0, 3).forEach((x) => { const a = mk('span'); soAvatar(a, { ...x, own: false }); w.appendChild(a); });
+        if (n > Math.min(3, who.length)) w.appendChild(mk('span', 'so-stk-more', '+' + Math.min(99, n - Math.min(3, who.length))));
+        return w;
+      }
+      // ลิงก์แบบ Linktree ใต้คำอธิบายโปรไฟล์ (เปิดแท็บใหม่ ไม่ส่งข้อมูลอ้างอิงไปเว็บปลายทาง)
+      function soProfLinksPaint(r) {
+        const box = document.getElementById('soProfLinks'); box.textContent = ''; if (!r) return;
+        const links = (r.links || []).filter((l) => l && l.t && soLinkHost(l.u));
+        links.forEach((l) => {
+          const h = soLinkHost(l.u), site = SO_LINK_SITES.find(([k]) => h.includes(k));
+          const a = mk('a', 'igp-lk'); a.href = l.u; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+          const ic = mk('span', 'igp-lk-i', (site ? site[1] : h).charAt(0).toUpperCase()); ic.style.background = site ? site[2] : '#475569'; ic.setAttribute('aria-hidden', 'true');
+          const tx = mk('span', 'igp-lk-t'); tx.append(mk('b', '', l.t), mk('small', '', site ? site[1] + ' · ' + h : h));
+          a.append(ic, tx); a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>');
+          box.appendChild(a);
+        });
+        if (r.own && !teacherMode) { const e = mk('button', 'igp-lk-ed', links.length ? 'แก้ไขลิงก์' : '+ เพิ่มลิงก์ผลงาน'); e.type = 'button'; e.onclick = () => soLinksOpen(links); box.appendChild(e); }
+      }
+      let soLinksBack = false;
+      function soLinkRow(l) {
+        const rows = document.getElementById('soLinkRows'); if (rows.children.length >= 5) return;
+        const r = mk('div', 'igp-lr'), t = mk('input'), u = mk('input'), x = mk('button', '', '×');
+        t.maxLength = 30; t.placeholder = 'ชื่อปุ่ม เช่น ผลงานวาดรูปของฉัน'; t.autocomplete = 'off'; t.setAttribute('aria-label', 'ชื่อปุ่มลิงก์'); t.value = (l && l.t) || '';
+        u.type = 'url'; u.inputMode = 'url'; u.maxLength = 300; u.placeholder = 'https://www.canva.com/…'; u.autocomplete = 'off'; u.setAttribute('aria-label', 'ลิงก์'); u.value = (l && l.u) || '';
+        x.type = 'button'; x.setAttribute('aria-label', 'ลบลิงก์นี้'); x.onclick = () => { r.remove(); soLinkAddBtn(); };
+        r.append(t, x, u); rows.appendChild(r); soLinkAddBtn(); if (!l) t.focus();
+      }
+      function soLinkAddBtn() { document.getElementById('soLinkAdd').classList.toggle('hidden', document.getElementById('soLinkRows').children.length >= 5); }
+      function soLinksOpen(links) {
+        soProfClose(); soLinksBack = true; soSay('soLinkMsg', '', '');
+        document.getElementById('soLinkRows').textContent = ''; (links || []).forEach((l) => soLinkRow(l)); if (!(links || []).length) soLinkRow();
+        document.getElementById('soLinks').classList.remove('hidden'); try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้งานต่อได้ */ }
+      }
+      function soLinksClose() {
+        const sh = document.getElementById('soLinks'); if (sh.classList.contains('hidden')) return; sh.classList.add('hidden');
+        if (soLinksBack) { soLinksBack = false; if (document.documentElement.dataset.view === 'social') { soNavMark('me'); soMeOpen(); } }
+      }
+      async function soLinksSave() {
+        const btn = document.getElementById('soLinkSave'); if (btn.disabled) return;
+        const links = [];
+        for (const r of document.querySelectorAll('#soLinkRows .igp-lr')) {
+          const [t, u] = r.querySelectorAll('input'); const tv = t.value.replace(/\s+/g, ' ').trim(); let uv = u.value.trim();
+          if (!tv && !uv) continue;
+          if (uv && !/^[a-z]+:\/\//i.test(uv)) { uv = 'https://' + uv; u.value = uv; }
+          if (!tv) { soSay('soLinkMsg', 'ใส่ชื่อปุ่มให้ครบทุกลิงก์', ''); t.focus(); return; }
+          if (!soLinkHost(uv)) { soSay('soLinkMsg', SO_ERR.link_host, ''); u.focus(); return; }
+          links.push({ t: tv, u: uv });
+        }
+        btn.disabled = true; soSay('soLinkMsg', 'กำลังตรวจชื่อปุ่ม…', 'ok');
+        const r = await soCall({ action: 'links_set', links }); btn.disabled = false;
+        if (r.ok) { soSay('soLinkMsg', '', ''); soLinksClose(); return; }
+        soSay('soLinkMsg', SO_ERR[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', '');
+      }
       // แท็บผลงาน (แบบ Fastwork): การ์ดปก + ชนิด + ชื่อ + รายละเอียด + หมวด · ของเรามีการ์ด + เพิ่มผลงาน · เซิร์ฟเวอร์เก่าที่ยังไม่มี works ใช้โพสต์ชนิด work/offer แทน
       function soProfWorks(g, r) {
         const works = r.works || (r.posts || []).filter((p) => p.kind === 'work' || p.kind === 'offer');
@@ -6759,6 +6858,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (w.photo_n > 1) cov.insertAdjacentHTML('beforeend', '<svg class="igp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4H5a1 1 0 0 0-1 1v11"/></svg>');
           const bd = mk('div', 'igp-wb');
           bd.append(mk('span', 'igp-wk' + (w.kind === 'offer' ? ' offer' : ''), w.kind === 'offer' ? 'ช่วยฟรี' : 'ผลงาน'), mk('b', '', w.title || ''), mk('p', '', w.line || ''), mk('small', '', (SO_SKILLS[w.tag] || 'อื่นๆ') + (w.created_at ? ' · ' + soAgo(w.created_at) : '')));
+          if (w.cm && w.cm.who && w.cm.who.length) { const st = mk('span', 'so-stk'); st.append(soStack(w.cm.who, w.cm.n), mk('span', '', w.cm.n + ' คนคอมเมนต์')); bd.appendChild(st); }
           c.append(cov, bd); c.onclick = () => soProfPost(w, c); g.appendChild(c);
         });
         if (!works.length) g.appendChild(mk('p', 'ig-empty', r.own ? 'ยังไม่มีผลงาน ลองโชว์ทักษะ เช่น วาดรูป ดนตรี หรือรับติวการบ้านให้เพื่อน' : 'ยังไม่มีผลงาน'));
