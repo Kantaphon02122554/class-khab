@@ -1015,12 +1015,11 @@
       const r = await api({ action: 'sub_list' });
       if (!r.body.ok) { sb.textContent = 'โหลดไม่สำเร็จ'; } else {
         sb.textContent = '';
-        { const td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), wait = r.body.items.filter((a) => a.kind !== 'swap' && !a.cancelled && !a.taker_id && a.day >= td).length; setTile('sub', wait); setBd('sub', 'รอคนรับ ' + wait + ' · ทั้งหมด ' + r.body.items.length); }
+        { const td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), wait = r.body.items.filter((a) => !a.cancelled && !a.taker_id && a.day >= td).length; setTile('sub', wait); setBd('sub', 'รอคนรับ ' + wait + ' · ทั้งหมด ' + r.body.items.length); }
         for (const a of r.body.items) {
           const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(128,128,128,.2)' + (a.cancelled ? ';opacity:.5' : '');
-          if (a.kind === 'swap') row.append(mk('span', null, 'สลับคาบ · ' + a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ' + a.requester_name + ' (รหัส ' + a.requester_id + ') ⇄ ' + (a.swap_teacher_name || '') + ' (รหัส ' + a.swap_teacher + ') · ' + ({ pending: 'รอตอบ', accepted: 'ยอมรับแล้ว', rejected: 'ปฏิเสธ' }[a.status] || '') + (a.ss_status ? ' · Smart School: ' + a.ss_status : '') + (a.cancelled && a.status !== 'rejected' ? ' · ยกเลิกแล้ว' : '')));
-          else row.append(mk('span', null, a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ขอโดย ' + a.requester_name + ' (รหัส ' + a.requester_id + ') · ' + (a.taker_name ? 'รับโดย ' + a.taker_name + ' (รหัส ' + a.taker_id + ')' : 'ยังไม่มีคนรับ') + (a.note ? ' · ' + a.note : '') + (a.cancelled ? ' · ยกเลิกแล้ว' : '')));
-          if (!a.cancelled) { const cn = mk('button', null, 'ยกเลิก'); cn.onclick = async () => { if (confirm(a.kind === 'swap' ? 'ยกเลิกการสลับคาบนี้ (ทั้งสองคาบ)? ครูและนักเรียนจะไม่ได้รับแจ้งเตือน' : 'ยกเลิกรายการสอนแทนนี้?')) { await api({ action: 'sub_cancel', id: a.id }); loadOpen(); } }; row.append(cn); }
+          row.append(mk('span', null, a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ขอโดย ' + a.requester_name + ' (รหัส ' + a.requester_id + ') · ' + (a.taker_name ? 'รับโดย ' + a.taker_name + ' (รหัส ' + a.taker_id + ')' : 'ยังไม่มีคนรับ') + (a.note ? ' · ' + a.note : '') + (a.cancelled ? ' · ยกเลิกแล้ว' : '')));
+          if (!a.cancelled) { const cn = mk('button', null, 'ยกเลิก'); cn.onclick = async () => { if (confirm('ยกเลิกรายการสอนแทนนี้?')) { await api({ action: 'sub_cancel', id: a.id }); loadOpen(); } }; row.append(cn); }
           sb.append(row);
         }
         if (!r.body.items.length) sb.textContent = 'ยังไม่มีรายการสอนแทน';

@@ -131,7 +131,7 @@
       html.ui2 #nowNextGrid { grid-template-columns: 1fr; }
       html.ui2 #nowNextGrid > div:first-child { grid-column: auto; padding: 1.1rem 1.25rem; }
       html.ui2:not([data-view="home"]) .v-home, html.ui2:not([data-view="room"]) .v-room, html.ui2:not([data-view="menu"]) .v-menu, html.ui2:not([data-view="portfolio"]) .v-portfolio,
-      html.ui2:not([data-view="room"][data-room="ann"]) .v-room-ann, html.ui2:not([data-view="room"][data-room="study"]) .v-room-study, html.ui2:not([data-view="msg"][data-room="chat"]):not([data-view="msg"][data-room="admin"]) .v-room-chat, html.ui2:not([data-view="msg"][data-room="open"]) .v-room-open, html.ui2:not([data-view="msg"][data-room="teach"]) .v-room-teach, html.ui2:not([data-view="msg"]) .v-msg, html.ui2:not([data-view="msg"][data-room="inbox"]) .v-msg-inbox { display: none !important; }
+      html.ui2:not([data-view="room"][data-room="ann"]) .v-room-ann, html.ui2:not([data-view="room"][data-room="study"]) .v-room-study, html.ui2:not([data-view="room"][data-room="work"]) .v-room-work, html.ui2:not([data-view="msg"][data-room="chat"]):not([data-view="msg"][data-room="admin"]) .v-room-chat, html.ui2:not([data-view="msg"][data-room="open"]) .v-room-open, html.ui2:not([data-view="msg"][data-room="teach"]) .v-room-teach, html.ui2:not([data-view="msg"]) .v-msg, html.ui2:not([data-view="msg"][data-room="inbox"]) .v-msg-inbox { display: none !important; }
       html.ui2 #chatTabs { display: none; }
       body:not(.teacher-mode) #soTeacherBar { display: none !important; }
       .so-tbar { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; } .so-tbar label { font-size: 0.8rem; font-weight: 600; color: #64748b; } .so-tbar select { flex: 1; padding: 0.5rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #0f172a; font-weight: 600; } html.dark .so-tbar select { background: #0b1220; border-color: #243152; color: #f1f5f9; }
@@ -480,6 +480,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .hw-dl { display: grid; grid-template-columns: 7rem 1fr; gap: 0.45rem 0.75rem; font-size: 0.9rem; margin: 0.25rem 0 0.75rem; } .hw-dl dt { color: #64748b; font-weight: 600; } .hw-dl dd { margin: 0; font-weight: 500; word-break: break-word; } html.dark .hw-dl dt { color: #94a3b8; }
       .hw-desc { white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.6; padding: 0.75rem; border-radius: 0.75rem; background: rgba(100, 116, 139, 0.08); margin-bottom: 0.75rem; }
       .hw-me { padding: 0.75rem 1rem; border-radius: 0.75rem; font-weight: 600; margin-bottom: 0.5rem; background: rgba(100, 116, 139, 0.08); } .hw-me.ok { background: rgba(22, 163, 74, 0.1); color: #15803d; } .hw-me.no { background: rgba(220, 38, 38, 0.08); color: #b91c1c; } html.dark .hw-me.ok { color: #4ade80; } html.dark .hw-me.no { color: #f87171; }
+      .wk-st { font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; background: rgba(100, 116, 139, 0.12); color: #475569; } .wk-st.ok { background: rgba(22, 163, 74, 0.12); color: #15803d; } .wk-st.late { background: rgba(217, 119, 6, 0.14); color: #b45309; } .wk-st.no { background: rgba(220, 38, 38, 0.1); color: #b91c1c; } html.dark .wk-st { color: #cbd5e1; } html.dark .wk-st.ok { color: #4ade80; } html.dark .wk-st.late { color: #fbbf24; } html.dark .wk-st.no { color: #f87171; }
+      .hw-sub { width: 100%; min-height: 6rem; padding: 0.6rem 0.75rem; border: 1px solid rgba(100, 116, 139, .35); border-radius: 12px; background: transparent; color: inherit; font-size: 1rem; margin-bottom: 0.5rem; }
+      .hw-subview { margin: 0.25rem 0 0.5rem; padding: 0.6rem 0.75rem; border-radius: 0.75rem; background: rgba(100, 116, 139, 0.08); font-size: 0.85rem; } .hw-subview p { white-space: pre-wrap; word-break: break-word; margin: 0 0 0.35rem; }
       .hw-meta { font-size: 0.75rem; color: #64748b; margin-top: 0.25rem; } html.dark .hw-meta { color: #94a3b8; }
       .hw-more { font-size: 0.75rem; font-weight: 600; color: #2563eb; margin-top: 0.4rem; } html.dark .hw-more { color: #60a5fa; }
       .hw-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid rgba(100, 116, 139, 0.15); font-size: 0.85rem; } .hw-row > span { flex: 1; font-variant-numeric: tabular-nums; }
@@ -504,7 +507,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @media (prefers-reduced-motion: reduce) { .qz-pcol, .qz-pcol.r1 .qz-pav { animation: none; opacity: 1; transform: none; } }
       .qz-ok { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.14) !important; } .qz-bad { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.1) !important; } .pf-of { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.3rem 0 0.5rem; } .pf-oflbl { width: 4.2rem; font-size: 0.8rem; opacity: 0.7; } .pf-of button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid transparent; background-color: #cbd5e1; background-size: cover; background-position: center; font-size: 0.8rem; color: #475569; } .pf-of button.on { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); } .fo-opt { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left; padding: 0.6rem 0.75rem; margin: 0.25rem 0; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.8rem; font-size: 0.9rem; } .fo-opt.on { border-color: #2563eb; background: rgba(37, 99, 235, 0.1); font-weight: 700; } .fo-opt:disabled { opacity: 0.4; } .fo-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.25rem 0; } .fo-slots .fo-opt { display: block; text-align: center; margin: 0; } .fo-slots small { display: block; font-weight: 400; opacity: 0.7; font-size: 0.7rem; } .fo-mine { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.85rem; } .fo-mine b { display: block; } .fo-act { background: #2563eb; color: #fff; font-weight: 700; padding: 0.7rem; border-radius: 0.8rem; width: 100%; margin-top: 0.5rem; } .fo-act:disabled { opacity: 0.5; }
       .sb-row { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; } .sb-row b { font-weight: 700; } .sb-row .sb-s { color: #64748b; font-weight: 500; } .sb-row .sb-a { display: flex; gap: 0.5rem; margin-top: 0.3rem; } .sb-row button { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 0.6rem; background: #2563eb; color: #fff; } .sb-row button.g { background: transparent; color: #be123c; border: 1px solid rgba(190, 18, 60, 0.4); }
-      .sw-opt { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; cursor: pointer; } .sw-opt input { margin-top: 0.2rem; width: auto !important; flex: none; min-height: 0 !important; padding: 0 !important; } .sw-opt > span { flex: 1; text-align: left; font-weight: 500; } .sw-opt .sb-s { color: #64748b; } .sw-opt.off { opacity: 0.55; cursor: default; } .sw-tag { color: #b45309; font-weight: 600; }
       .pf-colors { display: flex; gap: 0.6rem; margin-top: 0.4rem; } .pf-colors button { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid transparent; } .pf-colors button.on { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; } html.dark .pf-colors button.on { border-color: #fff; }
       .pf-savebar { position: sticky; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); margin: 0 -1.25rem calc(-1.25rem - env(safe-area-inset-bottom)); padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e2e8f0; z-index: 2; } html.dark .pf-savebar { background: #111a2e; border-top-color: #243152; } .pf-savebar .pf-err { margin-bottom: 0.5rem; }
       .pf-avtab { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border-radius: 999px; background: #f1f5f9; margin: 0.4rem 0 0.2rem; } html.dark .pf-avtab { background: #1a2540; } .pf-avtab button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #64748b; } .pf-avtab button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); } html.dark .pf-avtab button.on { background: #f1f5f9; color: #0f172a; }
@@ -1204,6 +1206,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <p id="roomSub" class="text-xs text-slate-500 mb-2">เห็นเฉพาะคนในห้อง</p>
               <div class="v2-tabs">
                 <button id="rtAnn" onclick="setView('room','ann')" class="on">ประกาศ/การบ้าน</button>
+                <button id="rtWork" onclick="setView('room','work')">งานจากครู</button>
                 <button id="rtStudy" onclick="setView('room','study')" class="hidden">ชีท</button>
                 <button id="rtChat" class="hidden" aria-hidden="true" tabindex="-1">แชต</button>
                 <button id="rtOpen" class="hidden" aria-hidden="true" tabindex="-1">ทั้งโรงเรียน</button>
@@ -1720,22 +1723,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button id="subSend" class="pf-save" onclick="subSubmit()">ขอคนสอนแทน</button>
               </div>
             </div>
-            <!-- สลับคาบ (ครู): ขอสลับคาบของตัวเองกับคาบของครูท่านอื่นในห้องเดียวกัน ครูท่านนั้นกดยอมรับ/ปฏิเสธ -->
-            <div id="swapSheet" class="pf-sheet hidden" onclick="if(event.target===this)swClose()">
-              <div class="pf-panel" role="dialog" aria-label="สลับคาบ">
-                <div class="pf-ph"><b>สลับคาบ</b><button onclick="swClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                <div class="pf-l">คำขอสลับคาบ<div id="swList"></div></div>
-                <b style="display:block;margin-top:1rem;font-size:.85rem">ขอสลับคาบ</b>
-                <label class="pf-l">วันของคาบที่จะสลับ<input id="swD1" type="date" onchange="swD1Change()"></label>
-                <label class="pf-l">คาบของฉัน<select id="swP1" onchange="swSlots()"></select></label>
-                <label class="pf-l">สลับกับคาบของวัน<input id="swD2" type="date" onchange="swSlots()"></label>
-                <div class="pf-l">เลือกคาบของห้องเดียวกันที่จะสลับ<div id="swSlots" role="radiogroup" aria-label="คาบที่จะสลับ"></div></div>
-                <label class="pf-l">หมายเหตุ (ไม่บังคับ)<input id="swNote" maxlength="80" autocomplete="off" placeholder="เช่น ติดประชุมช่วงเช้า"></label>
-                <p class="pf-note">ครูเจ้าของคาบต้องกดยอมรับก่อน แล้วตารางของครูทั้งสองท่านและห้องนั้นจะเปลี่ยนเฉพาะวันนั้น นักเรียนห้องนั้นได้รับแจ้งเตือน และส่งไป Smart School ให้อัตโนมัติ</p>
-                <p id="swErr" class="pf-err hidden"></p>
-                <button id="swSend" class="pf-save" onclick="swSubmit()">ส่งคำขอสลับคาบ</button>
-              </div>
-            </div>
             <!-- แก้ไขโปรไฟล์ -->
             <div id="gfSheet" class="pf-sheet hidden" onclick="if(event.target===this)gfClose()">
               <div class="pf-panel" role="dialog" aria-label="แก้ 0 ร มส.">
@@ -1986,6 +1973,16 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <p id="aiOutHint" class="pt-help"></p>
                 </aside>
               </div>
+            </div>
+
+            <!-- งานจากครู (ห้องเรา v2): การบ้านที่ครูสั่ง + สถานะของฉัน · แตะเพื่อเปิดงานแล้วส่งในแอป -->
+            <div id="workSection" class="v2-only">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 gap-2">
+                <h3 class="font-semibold text-slate-800 text-base">งานจากครู <span id="workGrade"></span></h3>
+                <button type="button" onclick="workLoad()" class="flex-none text-xs font-semibold text-slate-600 px-2 py-1.5">รีเฟรช</button>
+              </div>
+              <p id="workHint" class="text-xs text-slate-500 mb-3 hidden"></p>
+              <div id="workList" class="space-y-2"><p class="text-sm text-slate-500">กำลังโหลด…</p></div>
             </div>
 
             <!-- ประกาศ / การบ้านของห้อง -->            <div id="annSection">
@@ -4047,7 +4044,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!UI2 || v2Inited) return; v2Inited = true;
         const add = (id, cls) => { const e = document.getElementById(id); if (e) e.classList.add(cls); };
         ['topActions', 'noticeBanner', 'holidayBanner', 'periodBanner', 'offlineBar', 'pushBanner', 'homeCards', 'nowNextGrid', 'scheduleBlock', 'eventsSection'].forEach((i) => add(i, 'v-home'));
-        add('roomTabs', 'v-room'); add('annSection', 'v-room-ann'); add('studySection', 'v-room-study'); add('chatSection', 'v-room-chat'); add('openSection', 'v-room-open'); add('menuV2', 'v-menu'); add('portfolioV2', 'v-portfolio');
+        add('roomTabs', 'v-room'); add('annSection', 'v-room-ann'); add('studySection', 'v-room-study'); add('workSection', 'v-room-work'); add('chatSection', 'v-room-chat'); add('openSection', 'v-room-open'); add('menuV2', 'v-menu'); add('portfolioV2', 'v-portfolio');
         const hero = document.getElementById('heroText'); if (hero && hero.closest('section')) hero.closest('section').classList.add('v2-hero');
         const lbl = document.getElementById('navGradeLabel');
         if (lbl && lbl.parentElement) { lbl.parentElement.classList.remove('hidden', 'lg:flex', 'lg:ml-16', 'lg:justify-center', 'lg:space-x-10'); lbl.parentElement.classList.add('flex', 'items-center', 'gap-3', 'ml-auto', 'mr-3'); }
@@ -4075,7 +4072,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const prevView = de.dataset.view;
         // อัปเดตแถบล่างและวัดตำแหน่งตัวชี้ก่อนสลับเนื้อหาทั้งหน้า (วัดตอนเลย์เอาต์ยังไม่เปลี่ยน = ไม่บังคับคำนวณหน้าใหม่ซ้ำ)
         const navView = view === 'msg' ? 'social' : view; ['Home:home', 'Social:social', 'Room:room', 'Portfolio:portfolio', 'Menu:menu'].forEach((x) => { const [n, v] = x.split(':'); const b = document.getElementById('nav' + n); b.classList.toggle('on', v === navView); if (v === navView) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-        [['rtAnn', 'ann'], ['rtStudy', 'study']].forEach(([id, r]) => { const b = document.getElementById(id), on = view === 'room' && room === r; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        [['rtAnn', 'ann'], ['rtWork', 'work'], ['rtStudy', 'study']].forEach(([id, r]) => { const b = document.getElementById(id), on = view === 'room' && room === r; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
         moveNavInd();
         window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0;   // พื้นที่เลื่อนจริงคือ #mainDashboard
         de.dataset.view = view; if (view === 'room' || view === 'msg') de.dataset.room = room;
@@ -4090,6 +4087,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wantOpen = view === 'msg' && room === 'open';
         if (wantOpen !== openOn) { if (wantOpen) openEnter(); else openStop(); }
         if (view === 'room' && room === 'study' && !studyOpen) toggleStudy(true);
+        if (view === 'room' && room === 'work') workLoad();
         if (view === 'home') { updateTimeTracker(); renderSchedule(); }
         if (view === 'portfolio') portfolioEnter();
         if (view === 'social') { soNavMark('feed'); soEnter(); } else soStop();
@@ -5149,9 +5147,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const b3 = mk('button', 'ap-h'); const ic3 = document.createElement('i'); ic3.setAttribute('data-lucide', 'book-open-check'); b3.append(ic3, mk('span', null, 'แนวข้อสอบ / ชีท')); b3.onclick = exOpen;
           const b4 = mk('button', 'ap-h'); const ic4 = document.createElement('i'); ic4.setAttribute('data-lucide', 'trophy'); b4.append(ic4, mk('span', null, 'ควิซ')); b4.onclick = quizTOpen;
           const b5 = mk('button', 'ap-h'); const ic5 = document.createElement('i'); ic5.setAttribute('data-lucide', 'notebook-pen'); b5.append(ic5, mk('span', null, 'การบ้าน')); b5.onclick = hwtOpen;
-          const swN = (window._swaps || []).filter((x) => x.canRespond).length;
-          const b6 = mk('button', 'ap-h'); const ic6 = document.createElement('i'); ic6.setAttribute('data-lucide', 'arrow-left-right'); b6.append(ic6, mk('span', null, 'สลับคาบ'), mk('small', null, swN ? 'รอตอบ ' + swN : '')); b6.onclick = swOpen;
-          hd.append(b1, b2, b6, b3, b4, b5);
+          hd.append(b1, b2, b3, b4, b5);
           box.append(hd);
           for (const a of list) { const row = mk('div', 'ap-row'); row.append(mk('span', null, apptWhen(a.at) + ' · ' + (a.student_id ? 'เลข ' + a.student_id : 'ห้อง ' + a.class_id) + ' · ' + a.place)); row.onclick = apptOpen; box.append(row); }
           // สอนแทนที่เกี่ยวกับฉัน: ที่ฉันรับสอนแทน และคำขอของฉัน (วันนี้–พรุ่งนี้)
@@ -5458,7 +5454,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         qtList();
       }
       // ===== การบ้านจากครู: ครูสั่งงาน (หลายห้อง) · นักเรียนดูรายละเอียด/สถานะ/คะแนนของตัวเอง · เซิร์ฟเวอร์ = ฟังก์ชัน announcements =====
-      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทน/สลับคาบไว้', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่องาน', file_type: 'ไฟล์ชนิดนี้แนบไม่ได้ แนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_big: 'ไฟล์ใหญ่เกิน 5 MB', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
+      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทนไว้', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่องาน', file_type: 'ไฟล์ชนิดนี้แนบไม่ได้ แนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_big: 'ไฟล์ใหญ่เกิน 5 MB', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', login: 'เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', empty: 'พิมพ์คำตอบ หรือแนบไฟล์อย่างน้อย 1 ไฟล์ก่อนส่ง', graded: 'ครูแจ้งผลตรวจงานนี้แล้ว แก้ไขไม่ได้', no_submit: 'งานนี้ไม่ได้เปิดให้ส่งในแอป', max_files: 'แนบได้สูงสุด 3 ไฟล์ ลบไฟล์เดิมก่อน', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล' };
       const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
@@ -5499,10 +5495,104 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             body.append(mk('div', 'hw-me ' + (ok ? 'ok' : 'no'), t));
           }
         }
+        if (it.submit_app) hwSubBox(body, it, r);
         // "ทำแล้ว" ของเดิม (จำในเครื่องนี้) ใช้คีย์เดียวกับรายการประกาศ
         const done = getDone().has(it.id), tb = mk('button', 'fo-act', done ? 'ยกเลิก "ทำแล้ว"' : 'ทำแล้ว (จำในเครื่องนี้)');
         tb.onclick = () => { setDone(it.id, !done); if (typeof loadAnnouncements === 'function' && !teacherMode) loadAnnouncements(); hwOpen(it.id); };
-        body.append(tb);
+        if (!(it.submit_app && r.login)) body.append(tb);   // ส่งในแอปได้ = สถานะจริงแทนปุ่มทำแล้ว
+      }
+      // ===== ส่งงานในแอป (นักเรียน) · ข้อความ + ไฟล์ (รูป PDF Word) ไม่เกิน 3 ไฟล์ · แก้ได้จนครูแจ้งผลตรวจ =====
+      const SUB_ACCEPT = '.pdf,.docx,image/*', SUB_FMAX = 3;
+      function hwSubBox(body, it, r) {
+        body.append(mk('div', 'pf-l', 'งานที่ฉันส่ง'));
+        if (!r.login) { body.append(mk('div', 'hw-me', 'เข้าสู่ระบบด้วยอีเมลโรงเรียน (ไม่ใช่รหัสห้อง) จึงจะส่งงานในแอปได้ ครูจะได้รู้ว่าใครส่ง')); return; }
+        const sb = r.sub || { sent: false, body: '', files: [] }, locked = !!it.graded;
+        if (sb.sent) body.append(mk('div', 'hw-me ' + (sb.late ? 'no' : 'ok'), (sb.late ? 'ส่งช้า' : 'ส่งแล้ว') + ' · ' + hwWhen(sb.updated_at || sb.submitted_at) + (locked ? '' : ' (แก้ไขแล้วกดส่งใหม่ได้จนครูแจ้งผลตรวจ)')));
+        else if (it.due_at && new Date(it.due_at) < new Date()) body.append(mk('div', 'hw-me no', 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่จะนับเป็นส่งช้า'));
+        const note = mk('div', 'pf-note'); note.style.color = '#dc2626';
+        if (locked) {
+          if (sb.body) body.append(mk('div', 'hw-desc', sb.body));
+          if (sb.files.length) body.append(hwSubFiles(sb.files, note, false, it.id));
+          if (!sb.sent) body.append(mk('div', 'hw-me', 'ครูแจ้งผลตรวจงานนี้แล้ว ส่งในแอปไม่ได้แล้ว'));
+          body.append(note); return;
+        }
+        const ta = mk('textarea', 'hw-sub'); ta.maxLength = 1000; ta.placeholder = 'พิมพ์คำตอบ/ข้อความถึงครู (ไม่บังคับถ้าแนบไฟล์)'; ta.value = sb.body || ''; ta.setAttribute('aria-label', 'คำตอบ');
+        body.append(ta, hwSubFiles(sb.files, note, true, it.id), note);
+        const send = mk('button', 'fo-act', sb.sent ? 'ส่งงานที่แก้ไข' : 'ส่งงาน');
+        send.onclick = async () => {
+          send.disabled = true; note.textContent = '';
+          const r2 = await annCall({ action: 'hw_submit', id: it.id, body: ta.value });
+          send.disabled = false;
+          if (!r2.ok) { note.textContent = HW_ERR[r2.error] || (String(r2.error || '').startsWith('filter_') ? HW_ERR.filter_word : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
+          await hwOpen(it.id); hwNote('hwErr', ''); workLoadSoon();
+        };
+        body.append(send);
+      }
+      function hwSubFiles(files, note, edit, aid) {
+        const list = mk('div', 'gf-files'); list.style.marginBottom = '0.5rem';
+        for (const f of files) {
+          const b = mk('button', 'gf-file'); b.type = 'button'; b.append(mk('span', '', '📎 ' + f.name)); b.title = f.name;
+          b.onclick = () => gfOpenFile(f.id, note, f.name, (fid) => annCall({ action: 'hw_sub_file', fid })); list.append(b);
+          if (edit) { const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.title = 'ลบไฟล์นี้'; x.setAttribute('aria-label', 'ลบไฟล์ ' + f.name); x.onclick = async () => { if (!confirm('ลบไฟล์ "' + f.name + '"?')) return; x.disabled = true; const r = await annCall({ action: 'hw_sub_file_del', fid: f.id }); if (r.ok) hwOpen(aid); else { x.disabled = false; note.textContent = HW_ERR[r.error] || 'ลบไม่สำเร็จ'; } }; list.append(x); }
+        }
+        if (edit && files.length < SUB_FMAX) {
+          const add = mk('button', 'gf-file', '+ แนบไฟล์งาน'); add.type = 'button'; add.style.color = 'inherit';
+          add.onclick = () => gfPick(SUB_ACCEPT, async (file) => {
+            add.disabled = true; add.textContent = 'กำลังอัปโหลด…'; note.textContent = '';
+            let f; try { f = await gfFileData(file, true); } catch (e) { add.disabled = false; add.textContent = '+ แนบไฟล์งาน'; note.textContent = e.message === 'file_type' ? HW_ERR.file_type_work : HW_ERR[e.message] || 'เปิดไฟล์นี้ไม่ได้'; return; }
+            const ta = document.querySelector('#hwBody .hw-sub'), keep = ta ? ta.value : null;
+            const r = await annCall({ action: 'hw_sub_file_add', id: aid, ...f });
+            if (!r.ok) { add.disabled = false; add.textContent = '+ แนบไฟล์งาน'; note.textContent = r.error === 'file_type' ? HW_ERR.file_type_work : HW_ERR[r.error] || 'อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง'; return; }
+            await hwOpen(aid);
+            const ta2 = document.querySelector('#hwBody .hw-sub'); if (ta2 && keep !== null) ta2.value = keep;   // ข้อความที่พิมพ์ค้างไว้ไม่หาย
+            const n2 = document.querySelector('#hwBody .hw-sub ~ .pf-note'); if (n2) { n2.style.color = ''; n2.textContent = 'แนบไฟล์แล้ว กด "ส่งงาน" เพื่อส่งให้ครู'; }
+          });
+          list.append(add);
+        }
+        if (edit) { const h = mk('span', 'pf-note', 'รูป PDF หรือ Word ไม่เกิน 5 MB สูงสุด 3 ไฟล์'); h.style.margin = '0 0.25rem'; h.style.alignSelf = 'center'; list.append(h); }
+        return list;
+      }
+      // ===== หน้าห้องเรา: แท็บ "งานจากครู" =====
+      let workBusy = false, workT = 0;
+      function workLoadSoon() { clearTimeout(workT); workT = setTimeout(() => { if (document.documentElement.dataset.room === 'work') workLoad(); }, 300); }
+      async function workLoad() {
+        if (workBusy || teacherMode) return; workBusy = true;
+        const list = document.getElementById('workList'), hint = document.getElementById('workHint');
+        document.getElementById('workGrade').textContent = currentGrade || '';
+        const msg = (t) => list.replaceChildren(mk('p', 'text-sm text-slate-500', t));
+        try {
+          if (!getToken()) return msg('เข้าสู่ระบบก่อนเพื่อดูงานจากครู');
+          const r = await annCall({ action: 'work_list' });
+          if (!r.ok) return msg(r.error === 'auth' ? 'ต้องเข้าสู่ระบบใหม่' : 'โหลดไม่สำเร็จ ลองกดรีเฟรช');
+          hint.textContent = r.login ? 'แตะงานเพื่อดูรายละเอียดและส่งงานในแอป' : 'เข้าสู่ระบบด้วยอีเมลโรงเรียนเพื่อส่งงานในแอปและดูสถานะของคุณ';
+          hint.classList.remove('hidden');
+          if (!r.items.length) return msg('ยังไม่มีงานจากครูใน 120 วันนี้');
+          const now = Date.now(), open = (x) => !x.graded && (!x.due_at || Date.parse(x.due_at) > now);
+          // ค้างส่งที่ยังไม่เลยกำหนด (ใกล้ส่งก่อน) → ที่เหลือใหม่สุดก่อน
+          const items = [...r.items].sort((a, b) => {
+            const pa = open(a) && !a.sent && a.status !== 'submitted' && a.status !== 'late' ? 0 : 1, pb = open(b) && !b.sent && b.status !== 'submitted' && b.status !== 'late' ? 0 : 1;
+            return pa - pb || (pa === 0 ? String(a.due_at || '9').localeCompare(String(b.due_at || '9')) : b.id - a.id);
+          });
+          list.replaceChildren();
+          for (const it of items) {
+            const card = mk('button', 'w-full text-left bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3'); card.type = 'button'; card.onclick = () => hwOpen(it.id);
+            const head = mk('div', 'flex items-center gap-2 flex-wrap');
+            head.append(mk('span', 'text-sm font-semibold text-slate-800 flex-1 min-w-[9rem] break-words', it.title));
+            const done = it.sent || it.status === 'submitted' || it.status === 'late';
+            let st = null, cls = '';
+            if (r.login) {
+              if (it.graded && it.score !== null) { st = `ได้ ${it.score}/${it.max_score}`; cls = 'ok'; }
+              else if (done) { st = it.status === 'late' || (it.sent && it.late) ? 'ส่งช้า' : 'ส่งแล้ว'; cls = st === 'ส่งช้า' ? 'late' : 'ok'; }
+              else if (it.due_at && Date.parse(it.due_at) < now) { st = 'ยังไม่ส่ง · เลยกำหนด'; cls = 'no'; }
+              else st = it.submit_app ? 'ยังไม่ส่ง' : null;
+            }
+            if (st) head.append(mk('span', 'wk-st ' + cls, st));
+            card.append(head);
+            card.append(mk('p', 'hw-meta', [it.subject, it.teacher_name].filter(Boolean).join(' · ') + (it.due_at ? ' · ส่ง ' + hwWhen(it.due_at) : '')));
+            card.append(mk('p', 'hw-more', it.submit_app ? (done ? 'ดู/แก้งานที่ส่ง ›' : 'เปิดงานและส่งในแอป ›') : (it.submit_method ? 'ส่งทาง: ' + it.submit_method + ' ›' : 'ดูรายละเอียด ›')));
+            list.append(card);
+          }
+        } finally { workBusy = false; }
       }
       // ---- ครู ----
       let hwtRooms = [], hwtState = null, hwtFiles = [];
@@ -5556,7 +5646,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function hwtForm() {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', ''); hwtRooms = [];
         const back = mk('button', 'rp-back', '‹ กลับ'); back.onclick = hwtList; body.append(back);
-        // ห้องที่สั่งได้: ห้องในตารางสอน + ห้องที่รับสอนแทน/สลับคาบไว้ (เซิร์ฟเวอร์ตรวจซ้ำตอนสั่ง)
+        // ห้องที่สั่งได้: ห้องในตารางสอน + ห้องที่รับสอนแทนไว้ (เซิร์ฟเวอร์ตรวจซ้ำตอนสั่ง)
         const load = mk('p', 'pf-note', 'กำลังโหลดห้องที่คุณสอน…'); body.append(load);
         const rr = await apptCall({ action: 'hw_rooms' }, 'announcements'); load.remove();
         if (!rr.ok) return hwNote('hwtErr', HW_ERR[rr.error] || 'โหลดห้องไม่สำเร็จ ลองใหม่อีกครั้ง');
@@ -5571,7 +5661,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(dlS, dlM);
         body.append(mk('div', 'pf-l', 'หัวข้อ'), inp('hwtTitle', 'เช่น ข้อสอบย่อยบทที่ 1', 80));
         const subj = inp('hwtSubject', 'เช่น ค31101 คณิตศาสตร์พื้นฐาน', 60); subj.setAttribute('list', 'hwtSubjList'); body.append(mk('div', 'pf-l', 'วิชา'), subj);
-        body.append(mk('div', 'pf-l', 'ห้อง'), mk('p', 'pf-note', 'แสดงเฉพาะห้องที่คุณสอน' + (rr.extra.length ? ' และห้องที่รับสอนแทน/สลับคาบไว้ (' + rr.extra.join(', ') + ')' : '')));
+        body.append(mk('div', 'pf-l', 'ห้อง'), mk('p', 'pf-note', 'แสดงเฉพาะห้องที่คุณสอน' + (rr.extra.length ? ' และห้องที่รับสอนแทนไว้ (' + rr.extra.join(', ') + ')' : '')));
         const rp = mk('div'); body.append(rp); rpMulti(rp, () => hwtRooms, (v) => { hwtRooms = v; }, 15, rr.rooms);
         const ta = mk('textarea', 'hw-in'); ta.id = 'hwtBodyIn'; ta.rows = 4; ta.maxLength = 1000; ta.placeholder = 'รายละเอียด เช่น ทำแบบฝึกหัดหน้า 12–14 ข้อ 1–10 (ไม่บังคับ)';
         body.append(mk('div', 'pf-l', 'รายละเอียด'), ta);
@@ -5653,8 +5743,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (rm.students.length) { const rw = mk('div', 'rp-row'); rw.append(all); body.append(rw); }
         const sentN = rm.students.filter((s) => s.status !== 'missing').length;
         body.append(mk('div', 'pf-note', `ส่งแล้ว ${sentN} / ${rm.students.length} คน (เลขประจำตัว)`));
+        const subN = rm.students.filter((s) => s.sub).length;
+        if (subN) body.append(mk('div', 'pf-note', `ส่งในแอป ${subN} คน · กด "ดูงาน" เพื่อเปิดอ่าน`));
         for (const s of rm.students) {
           const row = mk('div', 'hw-row'); row.append(mk('span', null, s.sid));
+          if (s.sub) {
+            const vb = mk('button', 'rp-b sm', s.sub.late ? 'ดูงาน (ช้า)' : 'ดูงาน'); vb.type = 'button'; vb.title = 'ส่ง ' + hwWhen(s.sub.at) + (s.sub.files ? ' · ' + s.sub.files + ' ไฟล์' : '');
+            vb.onclick = () => hwtSubView(row, rm.id, s.sid, vb); row.append(vb);
+          }
           const sel = mk('select'); sel.setAttribute('aria-label', 'สถานะ ' + s.sid);
           for (const [k, t] of Object.entries(HW_STATUS)) { const o = mk('option', null, t); o.value = k; if (k === s.status) o.selected = true; sel.append(o); }
           sel.onchange = () => { s.status = sel.value; hwtState.dirty.set(rm.id + '|' + s.sid, { aid: rm.id, sid: s.sid }); };
@@ -5679,6 +5775,27 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         };
         body.append(pub);
         if (window.lucide) lucide.createIcons();
+      }
+      async function hwtSubView(row, aid, sid, btn) {   // เปิด/ปิดงานที่นักเรียนส่งในแอป (ใต้แถวนั้น ไม่เสียค่าที่กรอกค้างไว้)
+        const nx = row.nextElementSibling;
+        if (nx && nx.classList.contains('hw-subview')) { nx.remove(); return; }
+        btn.disabled = true;
+        const r = await apptCall({ action: 'hw_sub_get', id: hwtState.id, aid, sid }, 'announcements');
+        btn.disabled = false;
+        const box = mk('div', 'hw-subview'), note = mk('div', 'pf-note'); note.style.color = '#dc2626';
+        if (!r.ok) box.append(mk('p', null, HW_ERR[r.error] || 'โหลดไม่สำเร็จ'));
+        else {
+          const sb = r.sub;
+          box.append(mk('p', 'hw-meta', (sb.late ? 'ส่งช้า · ' : 'ส่ง ') + hwWhen(sb.submitted_at) + (sb.updated_at && sb.updated_at !== sb.submitted_at ? ' · แก้ล่าสุด ' + hwWhen(sb.updated_at) : '')));
+          if (sb.body) box.append(mk('p', null, sb.body));
+          if (sb.files.length) {
+            const fl = mk('div', 'gf-files');
+            for (const f of sb.files) { const b = mk('button', 'gf-file'); b.type = 'button'; b.append(mk('span', '', '📎 ' + f.name)); b.title = f.name; b.onclick = () => gfOpenFile(f.id, note, f.name, (fid) => apptCall({ action: 'hw_sub_file_open', id: hwtState.id, fid }, 'announcements')); fl.append(b); }
+            box.append(fl);
+          }
+          if (!sb.body && !sb.files.length) box.append(mk('p', null, '(ไม่มีข้อความ)'));
+        }
+        box.append(note); row.after(box);
       }
       async function hwtSave() {
         const st = hwtState; if (!st.dirty.size) { hwNote('hwtErr', 'ไม่มีอะไรเปลี่ยน'); return true; }
@@ -6141,11 +6258,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         auth: 'ออกจากระบบแล้วเข้าใหม่ด้วยอีเมลหรือรหัสครู แล้วลองอีกครั้ง', day: 'เลือกวันจันทร์–ศุกร์ ตั้งแต่วันนี้ถึง 14 วันข้างหน้า', period: 'คาบนั้นจบไปแล้วหรือไม่ถูกต้อง', room: 'เลือกห้องจากรายการ', dup: 'ห้องนี้คาบนี้มีคนขอไว้แล้ว',
         rate: 'วันนี้ทำรายการครบจำนวนที่กำหนดแล้ว', taken: 'มีครูท่านอื่นรับไปแล้ว', gone: 'รายการนี้ถูกยกเลิกแล้ว', own: 'รับคำขอของตัวเองไม่ได้', busy: 'คาบนี้คุณมีสอนหรือรับสอนแทนไว้แล้ว',
         filter_link: 'ห้ามมีลิงก์', filter_contact: 'ห้ามมีเบอร์ ไอดี หรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
-        swap_not_yours: 'คาบนี้ไม่ใช่คาบสอนของคุณในตารางสอน', swap_slot_busy: 'คาบของคุณมีคำขอสอนแทนหรือสลับคาบอยู่แล้ว', swap_busy_slot: 'คาบนั้นมีคำขอสอนแทนหรือสลับคาบอยู่แล้ว',
-        swap_you_busy: 'คุณมีสอนในคาบนั้นแล้ว', swap_they_busy: 'ครูท่านนั้นไม่ว่างในคาบของคุณ', swap_own: 'คาบนั้นเป็นคาบของคุณเอง', swap_over: 'คาบนั้นเลยเวลาแล้ว', swap_same: 'เลือกคาบอื่น', swap_no_teacher: 'ยังไม่รู้ว่าครูท่านไหนสอนคาบนั้น',
       };
       window._subBoard = [];
-      window._swaps = [];
       const subCall = (body) => apptCall(body, 'substitutes');
       function subDayLabel(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }); }
       function subClose() { document.getElementById('subSheet').classList.add('hidden'); }
@@ -6160,7 +6274,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function subBoardLoad(quiet) {
         const r = await subCall({ action: 'board' });
-        if (r.ok) { window._subBoard = r.items || []; window._swaps = r.swaps || []; swRender(); schedRefresh(); }
+        if (r.ok) window._subBoard = r.items || [];
         apptStripRender();
         const box = document.getElementById('subBoard'); if (!box || quiet) return;
         box.textContent = '';
@@ -6187,113 +6301,27 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!r.ok) { err.textContent = SUB_ERR[r.error] || 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'; err.classList.remove('hidden'); return; }
         g('subSubject').value = ''; g('subNote').value = ''; err.textContent = 'ส่งคำขอแล้ว ครูท่านอื่นจะเห็นในกระดาน'; err.classList.remove('hidden'); subBoardLoad();
       }
-      // ===== สลับคาบ (ครู) ใช้ฟังก์ชัน substitutes เดิม =====
-      const SW_WHY = { same: 'คาบเดียวกัน', over: 'เลยเวลาแล้ว', no_teacher: 'ไม่พบครูในระบบ', own: 'คาบของคุณ', busy_slot: 'มีคำขอสอนแทน/สลับอยู่แล้ว', you_busy: 'คุณมีสอนคาบนี้', they_busy: 'ครูท่านนี้มีสอนตอนคาบของคุณ' };
-      const SW_ST = { pending: 'รอตอบ', accepted: 'สลับแล้ว', rejected: 'ถูกปฏิเสธ' };
-      const swSubj = (x) => (x && (subjectNameFn(x.subject) || x.subject_name || x.subject)) || '';
-      function swNote(t) { const e = document.getElementById('swErr'); e.textContent = t || ''; e.classList.toggle('hidden', !t); }
-      function swClose() { document.getElementById('swapSheet').classList.add('hidden'); }
-      function swOpen() {
-        const g = (id) => document.getElementById(id), t = bkkToday(), max = new Date(Date.parse(t + 'T00:00:00Z') + 14 * 86400000).toISOString().slice(0, 10);
-        for (const id of ['swD1', 'swD2']) { g(id).min = t; g(id).max = max; }
-        if (!g('swD1').value || g('swD1').value < t) g('swD1').value = t;
-        swNote(''); g('swapSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
-        swD1Change(); swRender(); subBoardLoad(true);
+      // นักเรียน: คาบสอนแทนของห้อง (วันนี้–พรุ่งนี้ขึ้นเป็นการ์ด) เรียกตอนเปิดแอปครั้งเดียว
+      window._subs = [];
+      // นักเรียน: คาบที่มีครูรับสอนแทนแล้ว แสดงชื่อครูที่มาสอนแทนเฉพาะวันนั้น (ตารางสัปดาห์นี้ + การ์ดคาบตอนนี้/ถัดไป)
+      function withSubs(list, date) {
+        if (teacherMode) return list;
+        const sb = (window._subs || []).filter((x) => x.day === date && x.teacher);
+        if (!sb.length) return list;
+        return list.map((i) => { const x = sb.find((y) => y.period === i.period); return x ? { ...i, teacher: x.teacher + ' (สอนแทน)', subbed: date } : i; });
       }
-      // คาบของฉันในวันที่เลือก (จากตารางสอนในเครื่อง เฉพาะคาบที่มีชั้นเรียน)
-      function swD1Change() {
-        const g = (id) => document.getElementById(id), d1 = g('swD1').value, sel = g('swP1');
-        g('swD2').value = d1; sel.textContent = '';
-        const dn = d1 ? DAY_NAMES[new Date(d1 + 'T00:00:00Z').getUTCDay()] : null;
-        const mine = dn ? (scheduleData[currentGrade] || []).filter((x) => x.day === dn && x.teacher && x.teacher.startsWith('ชั้น ')) : [];
-        for (const x of mine) { const o = mk('option', null, 'คาบ ' + x.period + ' · ' + subjectTitle(x) + ' · ' + x.teacher); o.value = x.period; sel.append(o); }
-        if (!mine.length) { const o = mk('option', null, dn ? 'วันนี้ไม่มีคาบสอนของคุณ' : 'เลือกวันจันทร์–ศุกร์'); o.value = ''; sel.append(o); }
-        swSlots();
-      }
-      async function swSlots() {
-        const g = (id) => document.getElementById(id), box = g('swSlots'), p1 = Number(g('swP1').value);
-        box.textContent = ''; swNote('');
-        if (!p1 || !g('swD1').value || !g('swD2').value) return;
-        box.append(mk('p', 'pf-note', 'กำลังโหลด…'));
-        const r = await subCall({ action: 'swap_slots', d1: g('swD1').value, p1, d2: g('swD2').value });
-        box.textContent = '';
-        if (!r.ok) { swNote(SUB_ERR[r.error] || 'โหลดคาบไม่สำเร็จ'); return; }
-        box.append(mk('p', 'pf-note', 'ห้อง ' + r.room + ' · คาบของคุณ: ' + swSubj(r)));
-        for (const x of r.slots || []) {
-          const lb = mk('label', 'sw-opt' + (x.ok ? '' : ' off')), rd = document.createElement('input');
-          rd.type = 'radio'; rd.name = 'swP2'; rd.value = x.period; rd.disabled = !x.ok;
-          const tx = mk('span'); tx.append(mk('b', null, 'คาบ ' + x.period + ' ' + swSubj(x)), mk('span', 'sb-s', ' · ' + (x.teacher || '-') + (x.ok ? '' : ' · ' + (SW_WHY[x.why] || 'สลับไม่ได้'))));
-          lb.append(rd, tx); box.append(lb);
-        }
-        if (!(r.slots || []).length) box.append(mk('p', 'pf-note', 'วันนั้นห้องนี้ไม่มีคาบเรียน'));
-      }
-      async function swSubmit() {
-        const g = (id) => document.getElementById(id), pick = document.querySelector('input[name="swP2"]:checked');
-        if (!pick) { swNote('เลือกคาบที่จะสลับก่อน'); return; }
-        g('swSend').disabled = true;
-        const r = await subCall({ action: 'swap_request', d1: g('swD1').value, p1: Number(g('swP1').value), d2: g('swD2').value, p2: Number(pick.value), note: g('swNote').value });
-        g('swSend').disabled = false;
-        if (!r.ok) { swNote(SUB_ERR[r.error] || 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
-        g('swNote').value = ''; subBoardLoad(true); await swSlots(); swNote('ส่งคำขอแล้ว รอครูเจ้าของคาบกดยอมรับ');
-      }
-      function swRender() {
-        const box = document.getElementById('swList'); if (!box) return;
-        box.textContent = '';
-        const act = async (body, ask) => { if (ask && !confirm(ask)) return; const x = await subCall(body); swNote(x.ok ? '' : (SUB_ERR[x.error] || 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง')); subBoardLoad(true); };
-        for (const s of window._swaps || []) {
-          const row = mk('div', 'sb-row'), head = mk('div');
-          head.append(mk('b', null, (s.mine ? 'คุณขอสลับกับ ' + s.to : s.from + ' ขอสลับกับคุณ') + ' · ' + s.room), mk('span', 'sb-s', ' · ' + (SW_ST[s.status] || '')));
-          row.append(head, mk('div', 'sb-s', subDayLabel(s.a.day) + ' คาบ ' + s.a.period + ' ' + swSubj(s.a) + ' ⇄ ' + subDayLabel(s.b.day) + ' คาบ ' + s.b.period + ' ' + swSubj(s.b)));
-          if (s.note) row.append(mk('div', 'sb-s', s.note));
-          const a = mk('div', 'sb-a');
-          if (s.canRespond) {
-            const y = mk('button', null, 'ยอมรับ'); y.onclick = () => act({ action: 'swap_respond', id: s.id, accept: true }, 'ยอมรับสลับคาบ? ตารางของห้อง ' + s.room + ' จะเปลี่ยนเฉพาะวันนั้นและนักเรียนจะได้รับแจ้งเตือน');
-            const n = mk('button', 'g', 'ปฏิเสธ'); n.onclick = () => act({ action: 'swap_respond', id: s.id, accept: false }, 'ปฏิเสธคำขอนี้?');
-            a.append(y, n);
-          }
-          if (s.canCancel) { const c = mk('button', 'g', 'ยกเลิก'); c.onclick = () => act({ action: 'swap_cancel', id: s.id }, s.status === 'accepted' ? 'ยกเลิกการสลับ? ตารางจะกลับเป็นเหมือนเดิมและนักเรียนจะได้รับแจ้งเตือน' : 'ยกเลิกคำขอนี้?'); a.append(c); }
-          if (a.childElementCount) row.append(a);
-          box.append(row);
-        }
-        if (!(window._swaps || []).length) box.append(mk('p', 'pf-note', 'ยังไม่มีคำขอสลับคาบ'));
-      }
-      // ตารางเปลี่ยนเฉพาะวันจากการสลับคาบที่ยอมรับแล้ว: [{date, period, gone?} | {date, period, subject, room, teacher}]
-      function swapOverlay() {
-        const out = [];
-        if (teacherMode) {
-          for (const s of window._swaps || []) {
-            if (s.status !== 'accepted') continue;
-            const [give, get, subj] = s.mine ? [s.a, s.b, s.a] : [s.b, s.a, s.b];
-            out.push({ date: give.day, period: give.period, gone: true });
-            out.push({ date: get.day, period: get.period, subject: subj.subject, room: subj.room || '-', teacher: 'ชั้น ' + s.room });
-          }
-        } else {
-          for (const x of window._subs || []) if (x.kind === 'swap' && x.subject) out.push({ date: x.day, period: x.period, subject: x.subject, room: x.room || '-', teacher: x.teacher || '-' });
-        }
-        return out;
-      }
-      function withSwaps(list, date, dayName) {
-        const ov = swapOverlay().filter((o) => o.date === date); if (!ov.length) return list;
-        const out = list.filter((i) => !ov.some((o) => o.period === i.period));
-        for (const o of ov) if (!o.gone && periods[o.period - 1]) out.push({ day: dayName, period: o.period, subject: o.subject, room: o.room, teacher: o.teacher, swapped: date });
-        return out.sort((a, b) => a.period - b.period);
-      }
-      // วันที่ของวันในสัปดาห์นี้ (เสาร์–อาทิตย์ = สัปดาห์หน้า) ใช้ทับตารางรายสัปดาห์
+      // วันที่ของวันในสัปดาห์นี้ (เสาร์–อาทิตย์ = สัปดาห์หน้า)
       function weekDateOf(dayName) {
         const t = bkkToday(), dow = new Date(t + 'T00:00:00Z').getUTCDay(), want = Number(Object.keys(DAY_NAMES).find((k) => DAY_NAMES[k] === dayName));
         const mon = Date.parse(t + 'T00:00:00Z') + (dow === 0 ? 1 : dow === 6 ? 2 : 1 - dow) * 86400000;
         return new Date(mon + (want - 1) * 86400000).toISOString().slice(0, 10);
       }
-      function schedRefresh() { try { renderSchedule(); updateTimeTracker(); } catch (e) { /* ตารางยังไม่พร้อม */ } }
-      { const swq = new URLSearchParams(location.search).get('swap'); if (swq === '1') addEventListener('load', () => setTimeout(() => { if (teacherMode) swOpen(); }, 1200)); }
-      // นักเรียน: คาบสอนแทนของห้อง (วันนี้–พรุ่งนี้ขึ้นเป็นการ์ด) เรียกตอนเปิดแอปครั้งเดียว
-      window._subs = [];
       async function loadSubs() {
         const token = getToken(); if (!token || teacherMode || !SUPABASE_URL) return;
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/substitutes`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ action: 'list', token }) });
           const j = await res.json().catch(() => ({}));
-          if (res.ok && j.ok) { window._subs = j.items || []; renderHomeCards(); schedRefresh(); }
+          if (res.ok && j.ok) { window._subs = j.items || []; renderHomeCards(); try { renderSchedule(); updateTimeTracker(); } catch (e) { /* ตารางยังไม่พร้อม */ } }
         } catch (e) { /* ไม่มีการ์ดสอนแทนก็ใช้งานต่อได้ */ }
       }
       window._appts = [];
@@ -7785,11 +7813,8 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         const apNow = s.nowMs || Date.now(), ap = (s.appts || []).filter((a) => Date.parse(a.at) > apNow - 2 * 3600000).sort((p, q) => p.at.localeCompare(q.at));
         if (ap.length) cards.push({ key: 'appt:' + ap[0].id, prio: 2, tone: 'warn', icon: 'calendar-clock', title: ap[0].teacher + ' นัด' + (ap[0].mine ? 'คุณ' : 'ห้องเรา') + (ap.length > 1 ? ' (+' + (ap.length - 1) + ' นัด)' : ''), text: ap[0].place + ' · ' + (s.apptWhen ? s.apptWhen(ap[0].at) : ap[0].at) + (ap[0].note ? ' · ' + ap[0].note : ''), dismiss: 'day' });
         // 2.6) ครูสอนแทน: คาบของห้องที่วันนี้–พรุ่งนี้ มีครูรับสอนแทนแล้ว หรือยังหาคนไม่ได้ (เอาที่ใกล้สุดใบเดียว) ปิดได้รายวัน
-        const sbs = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return x.kind !== 'swap' && d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
+        const sbs = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
         if (sbs.length) { const x = sbs[0]; cards.push({ key: 'sub:' + x.id, prio: 2, tone: 'warn', icon: 'user-check', title: x.teacher ? x.teacher + ' สอนแทน คาบ ' + x.period : 'คาบ ' + x.period + ' ยังไม่มีครูสอน กำลังหาคนสอนแทน', text: when(cardDayDiff(today, x.day)) + (x.subject ? ' · ' + x.subject : '') + (sbs.length > 1 ? ' (+' + (sbs.length - 1) + ' คาบ)' : ''), dismiss: 'day' }); }
-        // 2.7) สลับคาบ (ครูสองท่านสลับกันแล้ว): วันนี้–พรุ่งนี้ ใบเดียวรวมทุกคาบ ปิดได้รายวัน
-        const sws = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return x.kind === 'swap' && d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
-        if (sws.length) cards.push({ key: 'swap:' + sws.map((x) => x.id).join('-'), prio: 2, tone: 'warn', icon: 'arrow-left-right', title: 'สลับคาบ ' + when(cardDayDiff(today, sws[0].day)), text: sws.slice(0, 3).map((x) => (sws.some((y) => y.day !== sws[0].day) ? when(cardDayDiff(today, x.day)) + ' ' : '') + 'คาบ ' + x.period + ' เป็น ' + (x.subject_name || x.subject) + (x.teacher ? ' (' + x.teacher + ')' : '')).join(' · '), dismiss: 'day' });
         // 3) สอบใกล้ถึง (ภายใน 7 วัน เอาที่ใกล้สุดใบเดียว)
         const ex = [...(s.exams || []).map((e) => ({ title: e.title, date: e.date })), ...ann.filter((x) => x.kind === 'exam' && x.due_date && !done.has(x.id)).map((x) => ({ title: x.title, date: x.due_date }))]
           .map((e) => ({ e, d: cardDayDiff(today, e.date) })).filter((o) => o.d >= 0 && o.d <= 7).sort((a, b) => a.d - b.d);
@@ -7919,7 +7944,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         const displayDays = selectedDayFilter === 'all' ? days : [selectedDayFilter];
 
         displayDays.forEach((day) => {
-          const dayItems = withSwaps(data.filter((item) => item.day === day), weekDateOf(day), day);
+          const dayItems = withSubs(data.filter((item) => item.day === day), weekDateOf(day));
           if (dayItems.length === 0) return;
 
           const dayCard = document.createElement('div');
@@ -7931,7 +7956,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
             const timeStr = periods[item.period - 1].time;
             html += `
               <div class="bg-white p-3 rounded-xl border text-xs ${reportMode ? 'border-rose-300 ring-1 ring-rose-200 cursor-pointer' : 'border-slate-200/80'}" onclick="cardTap('${day}', ${item.period})">
-                <div class="font-bold text-slate-800">${subjectTitle(item)} <span class="font-normal text-slate-400">(คาบ ${item.period})</span>${item.swapped ? ' <span class="sw-tag">· สลับคาบ ' + subDayLabel(item.swapped) + '</span>' : ''}</div>
+                <div class="font-bold text-slate-800">${subjectTitle(item)} <span class="font-normal text-slate-400">(คาบ ${item.period})</span></div>
                 <div class="text-slate-500 text-[11px] mt-0.5">${timeStr}${codeSuffix(item)}${item.room !== '-' ? ' • ห้อง ' + item.room : ''}${item.teacher !== '-' ? ' • ' + item.teacher : ''}</div>
               </div>
             `;
@@ -7956,7 +7981,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
 
         const data = scheduleData[currentGrade] || scheduleData['ม.3/1'];
         // วันหยุดตามตาราง holidays: ไม่ถือว่ามีคาบเรียน
-        const todayItems = todayHoliday !== null ? [] : withSwaps(data.filter((i) => i.day === todayName), bkkToday(), todayName);
+        const todayItems = todayHoliday !== null ? [] : withSubs(data.filter((i) => i.day === todayName), bkkToday());
 
         let activeItem = null;
         let nextItem = null;
