@@ -875,6 +875,15 @@
       box.append(mk('p', 'sub', 'งานส่งวันนี้ (' + od.length + ')'));
       for (const o of od) box.append(line(mk('span', null, '#' + (o.id % 1000) + ' · ' + (o.drop_point || '') + ' · ' + (o.dl_status ? ST[o.dl_status] || o.dl_status : 'รอผู้สั่งจ่ายค่าอาหาร') + ' · ผู้สั่ง ' + o.student_id + (o.courier_id ? ' · คนส่ง ' + o.courier_id : '') + (o.dl_fee_got ? ' · คนส่งได้ค่าส่งแล้ว' : ''))));
       if (!od.length) box.append(mk('div', 'muted', 'วันนี้ยังไม่มีงานส่ง'));
+      // แชทคนสั่ง–คนส่ง (migration 0079): ข้อความที่ถูกรายงาน + คนที่ถูกระงับแชท
+      const rp = r.body.chat_reports || [], cb = r.body.chat_bans || [];
+      box.append(mk('p', 'sub', 'แชทส่งอาหารที่ถูกรายงาน (' + rp.length + ')'));
+      for (const m of rp) box.append(line(mk('span', null, '#' + (m.order_id % 1000) + ' · ' + (m.role === 'c' ? 'คนส่ง ' : 'คนสั่ง ') + m.sender + ' · ' + new Date(m.created_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) + ' · “' + m.body + '”'),
+        btn('ซ่อนข้อความ', () => act({ action: 'dl_chat_mod', id: m.id, op: 'hide' })),
+        btn('ไม่ผิด', () => act({ action: 'dl_chat_mod', id: m.id, op: 'ok' })),
+        btn('ระงับแชท 7 วัน', () => act({ action: 'dl_chat_ban', student_id: m.sender, hours: 168 }, 'ระงับแชทส่งอาหารของ ' + m.sender + ' 7 วัน?'))));
+      if (!rp.length) box.append(mk('div', 'muted', 'ไม่มีรายงาน'));
+      for (const x of cb) box.append(line(mk('span', null, 'ระงับแชท ' + x.sid + ' ถึง ' + new Date(x.banned_until).toLocaleString('th-TH')), btn('ยกเลิกระงับแชท', () => act({ action: 'dl_chat_ban', student_id: x.sid, hours: 0 }))));
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
   async function openChat(preset) {

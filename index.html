@@ -358,6 +358,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ss-seg { display: flex; gap: 0.4rem; margin-top: 0.3rem; } .ss-seg button { flex: 1; min-height: 2.75rem; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: 700; } .ss-seg button.on { background: #1450f5; border-color: #1450f5; color: #fff; } html.dark .ss-seg button { border-color: #334155; }
       #ssPForm .so-in, #ssTForm .so-in { width: 100%; margin-top: 0.25rem; } #ssReason { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; }
       .gf-st.no { background: #fee2e2; color: #991b1b; } html.dark .gf-st.no { background: #3b1212; color: #fecaca; }
+      /* การมาเรียน + ใบลา (ดึงสดจาก Smart School ผ่าน smartschool-student) */
+      #atSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #atSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .at-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; margin-top: 0.6rem; }
+      .at-tile { border-radius: 14px; padding: 0.6rem 0.3rem; text-align: center; background: #f1f5f9; } .at-tile b { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.15; } .at-tile span { font-size: 0.75rem; font-weight: 600; color: #475569; }
+      .at-tile.ok { background: #dcfce7; color: #166534; } .at-tile.late { background: #fef3c7; color: #92400e; } .at-tile.no { background: #fee2e2; color: #991b1b; } .at-tile.lv { background: #e0e7ff; color: #3730a3; }
+      html.dark .at-tile { background: #1a2338; } html.dark .at-tile span { color: #cbd5e1; } html.dark .at-tile.ok { background: #12291d; color: #bbf7d0; } html.dark .at-tile.late { background: #3a3210; color: #fde68a; } html.dark .at-tile.no { background: #3b1212; color: #fecaca; } html.dark .at-tile.lv { background: #1e1b4b; color: #c7d2fe; }
+      .at-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+      .at-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; } .at-row .grow { flex: 1; min-width: 6rem; }
+      .gf-st.late { background: #fef3c7; color: #92400e; } .gf-st.lv { background: #e0e7ff; color: #3730a3; } html.dark .gf-st.late { background: #3a3210; color: #fde68a; } html.dark .gf-st.lv { background: #1e1b4b; color: #c7d2fe; }
+      #atForm .so-in { width: 100%; margin-top: 0.25rem; } #atReason { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; }
+      .at-ok { margin-top: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600; } html.dark .at-ok { background: #12291d; color: #bbf7d0; }
       /* ของหายได้คืน */
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
@@ -1492,6 +1503,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1</span><small>รับเลขคิวจากฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
+                <button class="v2-item student-only" onclick="atOpen('a')"><i data-lucide="calendar-check"></i><span class="grow">การมาเรียน & ใบลา</span><small>ดูวันมา สาย ขาด · ยื่นใบลา</small><i data-lucide="chevron-right"></i></button>
                 <a id="sgsLinkMenu" href="#" target="_blank" rel="noopener" class="hidden v2-item"><i data-lucide="graduation-cap"></i><span class="grow">ดูเกรด (SGS)</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
@@ -2007,6 +2019,42 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <p id="ssMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
                 <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">คำขอถูกส่งไปที่ระบบ Smart School ของโรงเรียนเพื่อให้ฝ่ายวิชาการดำเนินการ (ส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม) ผลจะแจ้งกลับมาที่นี่</p>
+              </div>
+            </div>
+            <!-- การมาเรียน + ใบลา (ดึงสดจาก Smart School ของโรงเรียน ไม่เก็บในแอป) -->
+            <div id="atSheet" class="pf-sheet hidden" onclick="if(event.target===this)atClose()">
+              <div class="pf-panel" role="dialog" aria-label="การมาเรียนและใบลา">
+                <div class="pf-ph"><b>การมาเรียน & ใบลา</b><button type="button" onclick="atClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="ss-tabs" role="tablist"><button type="button" id="atTabA" role="tab" onclick="atTab('a')">การมาเรียน</button><button type="button" id="atTabL" role="tab" onclick="atTab('l')">ใบลา</button></div>
+                <p id="atGate" class="gf-empty hidden"></p>
+                <div id="atA" class="hidden">
+                  <label class="gf-lb">ช่วงเวลา<select id="atDays" class="so-in" style="width:100%;margin-top:0.25rem" onchange="atLoadA(true)"><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="60">60 วันล่าสุด</option><option value="120">120 วันล่าสุด</option></select></label>
+                  <div id="atSum" aria-live="polite"></div>
+                  <div id="atDaily"></div>
+                  <div id="atPeriods"></div>
+                </div>
+                <div id="atL" class="hidden">
+                  <button id="atAdd" type="button" class="so-btn so-btn-p ss-wide" onclick="atFormOpen()">ยื่นใบลาใหม่</button>
+                  <div id="atDone" class="at-ok hidden" role="status"></div>
+                  <div id="atForm" class="hidden">
+                    <h4 class="gf-h">ยื่นใบลา</h4>
+                    <div class="gf-lb">ประเภท<div class="ss-seg" role="radiogroup" aria-label="ประเภทใบลา"><button type="button" role="radio" data-t="SICK_LEAVE" onclick="atType('SICK_LEAVE')">ลาป่วย</button><button type="button" role="radio" data-t="PERSONAL_LEAVE" onclick="atType('PERSONAL_LEAVE')">ลากิจ</button><button type="button" role="radio" data-t="EARLY_LEAVE" onclick="atType('EARLY_LEAVE')">ออกก่อนเวลา</button></div></div>
+                    <div class="ss-2">
+                      <label class="gf-lb"><span id="atStartLb">วันที่เริ่ม</span><input id="atStart" class="so-in" type="date" onchange="atDateSync()"></label>
+                      <label class="gf-lb" id="atEndWrap">ถึงวันที่<input id="atEnd" class="so-in" type="date"></label>
+                    </div>
+                    <div id="atEarly" class="ss-2 hidden">
+                      <label class="gf-lb">เวลาที่ออก<input id="atTime" class="so-in" type="time" step="300"></label>
+                      <label class="gf-lb">ผู้มารับ<input id="atPickup" class="so-in" maxlength="150" autocomplete="off" placeholder="เช่น แม่ (นางสมใจ)"></label>
+                    </div>
+                    <label class="gf-lb">เหตุผล<textarea id="atReason" class="so-in" maxlength="500" rows="3" placeholder="เช่น มีไข้ ไปหาหมอ"></textarea></label>
+                    <p class="gf-sub" style="margin-top:0.4rem">ยื่นย้อนหลังได้ 14 วัน ล่วงหน้าได้ 90 วัน · ครูที่ปรึกษาจะได้รับแจ้งและอนุมัติใน Smart School</p>
+                    <div class="gf-acts"><button type="button" class="so-btn" onclick="atFormClose()">ยกเลิก</button><button id="atSend" type="button" class="so-btn so-btn-p" style="flex:1" onclick="atSubmit()">ส่งใบลา</button></div>
+                  </div>
+                  <div id="atList"></div>
+                </div>
+                <p id="atMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
+                <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">ข้อมูลการมาเรียนและใบลาดึงสดจากระบบ Smart School ของโรงเรียน แอปไม่ได้เก็บไว้ · ใบลาส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม</p>
               </div>
             </div>
             <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
@@ -4987,6 +5035,137 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // เปิดจากลิงก์แจ้งเตือน (?ss=1)
       if (/[?&]ss=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (typeof setView === 'function' && getToken()) { setView('menu'); ssOpen(ssData ? ssView : 't'); } }, 1200));
+      // ===== การมาเรียน + ใบลา (Edge Function smartschool-student → Smart School, ดึงสดทุกครั้ง ไม่เก็บในแอป) =====
+      // ต้องล็อกอินด้วยอีเมลโรงเรียน (มี sid) · ใบลาไปที่ครูที่ปรึกษาใน Smart School · ยกเลิกได้เฉพาะใบที่ยื่นผ่านแอปและยังรออนุมัติ
+      let atView = 'a', atAtt = null, atLeaves = null, atT = '';
+      const AT_ERR = { ...SS_ERR,
+        email: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียน (เลขประจำตัว) ก่อน จึงจะดูการมาเรียนและยื่นใบลาได้',
+        off: 'ระบบเชื่อมกับ Smart School ยังไม่เปิดใช้', ss_auth: 'ระบบเชื่อมกับ Smart School ยังตั้งค่าไม่เสร็จ แจ้งแอดมิน', upstream: 'เชื่อมต่อ Smart School ไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง',
+        not_live: 'Smart School ของโรงเรียนยังไม่เปิดส่วนนี้ แจ้งแอดมิน', not_found: 'ไม่พบเลขประจำตัวนี้ใน Smart School ติดต่อครูที่ปรึกษา', busy: 'ระบบโรงเรียนไม่ว่าง ลองใหม่อีกครั้งในอีกสักครู่',
+        rate: 'วันนี้ยื่นใบลาครบจำนวนแล้ว ติดต่อครูที่ปรึกษาโดยตรง', range: 'ยื่นย้อนหลังได้ 14 วัน และล่วงหน้าได้ไม่เกิน 90 วัน', early: 'ขอออกก่อนเวลา ใส่เวลาที่ออก และเลือกได้วันเดียว', form: 'กรอกประเภท วันที่ และเหตุผลให้ครบ',
+      };
+      async function atCall(body) {
+        const token = getToken(); if (!token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/smartschool-student`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, token, sid: getSid() }) });
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      const atErr = (r) => ((r.error === 'invalid' && r.message) ? r.message : (AT_ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่อีกครั้ง') + (r.error === 'ss_auth' && r.http ? ` (รหัส ${Number(r.http) || ''}${typeof r.code === 'string' ? ' ' + r.code.slice(0, 40) : ''})` : ''));
+      function atSay(text, anchor) { const m = document.getElementById('atMsg'); m.textContent = text || ''; if (anchor && text) { anchor.after(m); m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+      const atToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const atAdd = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+      const atTime = (s) => { const m = /(\d{2}):(\d{2})/.exec(String(s || '').slice(10)); return m ? m[1] + ':' + m[2] : ''; };
+      const atRange = (l) => ssDate(l.start_date) + (l.end_date && l.end_date !== l.start_date ? ' – ' + ssDate(l.end_date) : '') + (l.early_time ? ' · ออก ' + l.early_time + ' น.' : '');
+      const AT_CLS = { PRESENT: 'ok', IN_CAMPUS: 'ok', LEFT_CAMPUS: 'ok', LATE: 'late', ABSENT: 'no', SICK_LEAVE: 'lv', PERSONAL_LEAVE: 'lv', SCHOOL_ACTIVITY: 'lv', EXCUSED: 'lv' };
+      const AT_P = { PRESENT: 'มา', LATE: 'สาย', ABSENT: 'ขาด', SICK_LEAVE: 'ลาป่วย', PERSONAL_LEAVE: 'ลากิจ', SCHOOL_ACTIVITY: 'กิจกรรม', EXCUSED: 'อนุญาต' };
+      function atOpen(v) {
+        document.getElementById('atSheet').classList.remove('hidden'); document.getElementById('atMsg').textContent = '';
+        atAtt = null; atLeaves = null; document.getElementById('atDone').classList.add('hidden'); atFormClose(); atTab(v || 'a');
+      }
+      function atClose() { document.getElementById('atSheet').classList.add('hidden'); }
+      function atTab(v) {
+        atView = v;
+        [['atTabA', 'a'], ['atTabL', 'l']].forEach(([id, k]) => { const b = document.getElementById(id); b.classList.toggle('on', v === k); b.setAttribute('aria-selected', String(v === k)); });
+        document.getElementById('atA').classList.toggle('hidden', v !== 'a'); document.getElementById('atL').classList.toggle('hidden', v !== 'l');
+        document.getElementById('atMsg').textContent = '';
+        const gate = document.getElementById('atGate');
+        if (!getSid()) { gate.textContent = AT_ERR.email; gate.classList.remove('hidden'); document.getElementById('atA').classList.add('hidden'); document.getElementById('atL').classList.add('hidden'); return; }
+        gate.classList.add('hidden');
+        if (v === 'a') { if (atAtt) atRenderA(); else atLoadA(); } else { if (atLeaves) atRenderL(); else atLoadL(); }
+      }
+      async function atLoadA(force) {
+        const sum = document.getElementById('atSum'); if (force || !atAtt) { atAtt = null; sum.textContent = ''; sum.append(mk('p', 'gf-empty', 'กำลังโหลด…')); document.getElementById('atDaily').textContent = ''; document.getElementById('atPeriods').textContent = ''; }
+        const r = await atCall({ action: 'attendance', days: Number(document.getElementById('atDays').value) || 30 });
+        if (!r.ok) { sum.textContent = ''; sum.append(mk('p', 'gf-empty', atErr(r))); return; }
+        atAtt = r; atRenderA();
+      }
+      function atRenderA() {
+        const r = atAtt, s = r.summary || {}, sum = document.getElementById('atSum'); sum.textContent = '';
+        const tiles = mk('div', 'at-tiles');
+        [['ok', s.days_present, 'วันที่มา'], ['late', s.days_late, 'วันที่สาย'], ['no', s.days_absent, 'วันที่ขาด'], ['lv', s.days_leave, 'วันที่ลา']].forEach(([c, n, t]) => { const d = mk('div', 'at-tile ' + c); d.append(mk('b', '', String(n || 0)), mk('span', '', t)); tiles.append(d); });
+        sum.append(tiles, mk('div', 'gf-sub', 'ตั้งแต่ ' + ssDate(r.from) + ' · วันที่สายนับรวมอยู่ในวันที่มา'));
+        const pc = s.periods || {}, keys = Object.keys(pc);
+        if (keys.length) {
+          sum.append(mk('h4', 'gf-h', 'รายคาบ (จำนวนคาบ)'));
+          const ch = mk('div', 'at-chips'); keys.sort((a, b) => pc[b] - pc[a]).forEach((k) => ch.append(mk('span', 'gf-st ' + (AT_CLS[k] || ''), (AT_P[k] || k) + ' ' + pc[k]))); sum.append(ch);
+        }
+        const dl = document.getElementById('atDaily'); dl.textContent = '';
+        const days = r.daily || [];
+        dl.append(mk('h4', 'gf-h', 'รายวันล่าสุด'));
+        if (!days.length) dl.append(mk('p', 'gf-empty', 'ยังไม่มีข้อมูลการเข้าโรงเรียนในช่วงนี้'));
+        else { const c = mk('div', 'gf-card'); days.slice(0, 30).forEach((d) => {
+          const w = mk('div', 'gf-w at-row'); const t = atTime(d.first_in), o = atTime(d.last_out);
+          w.append(mk('span', 'grow', ssDate(d.date) + (t ? ' · เข้า ' + t : '') + (o ? ' ออก ' + o : '')), mk('span', 'gf-st ' + (AT_CLS[d.status] || ''), d.status_label || d.status));
+          if (d.is_late) w.append(mk('span', 'gf-st late', 'สาย' + (d.late_minutes ? ' ' + d.late_minutes + ' นาที' : '')));
+          if (d.left_early) w.append(mk('span', 'gf-st', 'ออกก่อนเวลา'));
+          c.append(w); }); dl.append(c); }
+        const pl = document.getElementById('atPeriods'); pl.textContent = '';
+        const ps = (r.periods || []).filter((p) => p.status && p.status !== 'UNMARKED');
+        if (ps.length) {
+          const det = mk('details', 'gf-card'); det.append(mk('summary', 'gf-h', 'สถานะรายคาบ (' + ps.length + ' คาบ)')); det.firstChild.style.cssText = 'margin:0;cursor:pointer';
+          ps.slice(0, 150).forEach((p) => { const w = mk('div', 'gf-w at-row'); w.append(mk('span', 'grow', ssDate(p.date) + ' · คาบ ' + p.period + ' · ' + (p.subject_name || p.subject || '')), mk('span', 'gf-st ' + (AT_CLS[p.status] || ''), p.status_label || p.status)); det.append(w); });
+          pl.append(det);
+        }
+      }
+      async function atLoadL() {
+        const list = document.getElementById('atList'); if (!atLeaves) { list.textContent = ''; list.append(mk('p', 'gf-empty', 'กำลังโหลด…')); }
+        const r = await atCall({ action: 'leaves' });
+        if (!r.ok) { list.textContent = ''; list.append(mk('p', 'gf-empty', atErr(r))); document.getElementById('atAdd').classList.add('hidden'); return; }
+        atLeaves = r.items || []; atRenderL();
+      }
+      function atRenderL() {
+        document.getElementById('atAdd').classList.toggle('hidden', !document.getElementById('atForm').classList.contains('hidden'));
+        const list = document.getElementById('atList'); list.textContent = '';
+        if (!atLeaves.length) { list.append(mk('p', 'gf-empty', 'ยังไม่มีใบลา')); return; }
+        list.append(mk('h4', 'gf-h', 'ใบลาของฉัน'));
+        atLeaves.forEach((l) => {
+          const c = mk('div', 'gf-card');
+          const h = mk('div', 'at-row'); h.append(mk('b', 'grow', l.type_label || l.type), mk('span', 'gf-st' + (l.status === 'approved' ? ' ok' : l.status === 'rejected' ? ' no' : l.status === 'pending' ? ' late' : ''), l.status_label || l.status)); c.append(h);
+          c.append(mk('div', 'gf-sub', atRange(l) + (l.pickup_by ? ' · ผู้มารับ ' + l.pickup_by : '')));
+          if (l.reason) c.append(mk('div', 'gf-sub', 'เหตุผล: ' + l.reason));
+          if (l.review_note) c.append(mk('div', 'gf-sub', 'ครูที่ปรึกษา: ' + l.review_note));
+          if (l.status === 'pending' && l.via_app) { const x = mk('button', 'so-btn', 'ยกเลิกใบลา'); x.type = 'button'; x.style.cssText = 'margin-top:0.6rem;min-height:2.5rem'; x.onclick = () => atCancel(l.id, x); c.append(x); }
+          list.append(c);
+        });
+      }
+      function atType(t) {
+        atT = t; document.querySelectorAll('#atForm .ss-seg button').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+        const early = t === 'EARLY_LEAVE';
+        document.getElementById('atEarly').classList.toggle('hidden', !early); document.getElementById('atEndWrap').classList.toggle('hidden', early);
+        document.getElementById('atStartLb').textContent = early ? 'วันที่' : 'วันที่เริ่ม';
+      }
+      function atDateSync() { const s = document.getElementById('atStart').value, e = document.getElementById('atEnd'); if (s && (!e.value || e.value < s)) e.value = s; e.min = s || ''; }
+      function atFormOpen() {
+        const t = atToday(), s = document.getElementById('atStart'), e = document.getElementById('atEnd');
+        s.min = atAdd(t, -14); s.max = atAdd(t, 90); e.max = atAdd(t, 90); s.value = t; e.value = t; e.min = t;
+        ['atTime', 'atPickup', 'atReason'].forEach((k) => { document.getElementById(k).value = ''; });
+        atType('SICK_LEAVE'); document.getElementById('atMsg').textContent = ''; document.getElementById('atDone').classList.add('hidden');
+        document.getElementById('atForm').classList.remove('hidden'); document.getElementById('atAdd').classList.add('hidden');
+      }
+      function atFormClose() { document.getElementById('atForm').classList.add('hidden'); if (atLeaves) atRenderL(); }
+      async function atSubmit() {
+        const btn = document.getElementById('atSend'), start = document.getElementById('atStart').value, early = atT === 'EARLY_LEAVE';
+        const end = early ? start : (document.getElementById('atEnd').value || start), time = document.getElementById('atTime').value.slice(0, 5), reason = document.getElementById('atReason').value.trim();
+        if (!atT || !start || reason.length < 2) { atSay(AT_ERR.form, btn); return; }
+        if (end < start) { atSay('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม', btn); return; }
+        if (early && !time) { atSay(AT_ERR.early, btn); return; }
+        btn.disabled = true; document.getElementById('atMsg').textContent = '';
+        const r = await atCall({ action: 'leave-submit', type: atT, start_date: start, end_date: end, early_time: early ? time : undefined, pickup_by: early ? document.getElementById('atPickup').value.trim() : undefined, reason });
+        btn.disabled = false;
+        if (!r.ok) { atSay(atErr(r), btn); return; }
+        document.getElementById('atForm').classList.add('hidden');
+        const done = document.getElementById('atDone'); done.textContent = 'ส่งใบลาแล้ว รอครูที่ปรึกษาอนุมัติ'; done.classList.remove('hidden');
+        if (r.item && r.item.id) atLeaves = [r.item, ...(atLeaves || []).filter((x) => x.id !== r.item.id)];
+        atRenderL(); atLoadL();
+      }
+      async function atCancel(id, btn) {
+        if (!confirm('ยกเลิกใบลานี้?')) return;
+        btn.disabled = true; const r = await atCall({ action: 'leave-cancel', id }); btn.disabled = false;
+        if (!r.ok) { atSay(atErr(r), btn); return; }
+        document.getElementById('atDone').classList.add('hidden'); atLoadL();
+      }
+
       // ===== แก้ 0 ร มส.: คู่มือรายครู (ครูกรอกของตัวเอง ขึ้นเลย · ครูอื่น/สภากรอก รอครูเจ้าของอนุมัติ) =====
       let gfData = null, gfEditId = null; const gfShown = new Set();
       async function gfCall(body) {
@@ -6017,7 +6196,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ลิงก์จากแจ้งเตือน ./?hw=ID เปิดรายละเอียดงานทันที
       { const qzq = new URLSearchParams(location.search).get('quiz'); if (/^\d+$/.test(qzq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) quizOpen(Number(qzq)); }, 1200)); }
-      { if (new URLSearchParams(location.search).get('food') === '1') addEventListener('load', () => setTimeout(() => { if (getToken() || teacherMode) foodOpen(); }, 1200)); }
+      { const qs = new URLSearchParams(location.search), dc = Number(qs.get('dlchat')) || 0; if (qs.get('food') === '1') addEventListener('load', () => setTimeout(async () => { if (getToken() || teacherMode) { await foodOpen(); if (dc) foDlChat(dc); } }, 1200)); }   // ?food=1&dlchat=ID จากแจ้งเตือนแชทคนส่ง
       { const hwq = new URLSearchParams(location.search).get('hw'); if (/^\d+$/.test(hwq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) hwOpen(Number(hwq)); }, 1200)); }
       // ===== จองไข่ข้น (ร้าน ก.ไก่ ข.ไข่) · จองคิวรับเท่านั้น ไม่แตะเงิน =====
       const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
@@ -6269,6 +6448,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const row = (icon, lbl, val, sub) => { const r = mk('div', 'fd-row'), c = mk('div'); c.append(mk('div', 'fd-lbl', lbl), mk('div', 'fd-val', val)); if (sub) c.append(mk('div', 'fd-sub', sub)); r.append(foIcon(icon), c); r.style.marginTop = '0.75rem'; return r; };
         card.append(row('map-pin', 'ส่งที่', d.drop || '–', 'บอกเลขคิว #' + (o.id % 1000) + ' ตอนรับอาหารจากคนส่ง'));
         if (d.courier) card.append(row('bike', 'คนส่ง', d.courier));
+        if (d.courier && ['taken', 'going'].includes(d.st)) {   // แชทกับคนส่ง (ปิดเองเมื่อส่งถึงแล้ว)
+          const ch = mk('button', 'fd-go', DLC.unread(o.id, d.chat) ? 'แชทกับคนส่ง • ข้อความใหม่' : 'แชทกับคนส่ง'); ch.type = 'button'; ch.style.cssText = 'width:100%;margin-top:0.75rem'; ch.onclick = () => foDlChat(o.id); card.append(ch);
+        }
         if (d.st === 'wait') {
           const left = d.deadline ? Math.max(0, Math.ceil((Date.parse(d.deadline) - Date.now()) / 60000)) : null;
           card.append(mk('p', 'fd-msg', 'กำลังรอนักเรียนกดรับงาน' + (left != null ? ' ถ้าไม่มีคนรับภายใน ' + left + ' นาที จะเปลี่ยนเป็นไปรับเองที่ร้าน' : '') + ' · QR ค่าส่งจะขึ้นหลังมีคนรับงาน'));
@@ -6284,6 +6466,126 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         return card;
       }
+      function foDlChat(id) { DLC.open(id, { call: foodCall, url: SUPABASE_URL, key: SUPABASE_ANON_KEY, onClose: () => foodLoad() }); }
+      // ===== แชทคนสั่ง–คนส่ง (ใช้ร่วมกันใน index.html และ delivery.html) · เซิร์ฟเวอร์ food/dlchat.ts =====
+      // เปิดได้เฉพาะตอนงานยังเดินอยู่ (มีคนรับแล้ว/กำลังไปส่ง) · ส่งถึงแล้วแชทปิดและหายไป · ห้ามเบอร์โทร/ไอดีไลน์/ลิงก์ (เซิร์ฟเวอร์กรอง)
+      const DLC = (() => {
+        const ERR = { filter_word: 'มีคำที่ไม่สุภาพ ข้อความไม่ถูกส่ง', filter_contact: 'ห้ามส่งเบอร์โทร อีเมล หรือไอดีไลน์ในแชทนี้', filter_link: 'ห้ามส่งลิงก์ในแชทนี้', filter_empty: 'พิมพ์ข้อความก่อน', slow: 'ส่งเร็วเกินไป รอสักครู่', rate: 'ส่งข้อความเยอะเกินไป รอสักครู่', chat_banned: 'คุณถูกระงับแชทชั่วคราวเพราะใช้คำไม่สุภาพ', chat_closed: 'แชทปิดแล้ว', gone: 'แชทนี้ปิดแล้ว', net: 'เชื่อมต่อไม่ได้ ลองใหม่' };
+        const QUICK = { c: ['ถึงจุดรับแล้ว', 'อีก 5 นาทีถึง', 'ร้านยังทำไม่เสร็จ รอแป๊บนะ', 'ตอนนี้อยู่ตรงไหน'], o: ['รออยู่ที่จุดรับแล้ว', 'ใกล้ถึงหรือยัง', 'โอนค่าส่งแล้ว', 'ขอบคุณนะ'] };
+        let call = null, cur = 0, last = 0, el = null, timer = 0, ws = null, wsHb = 0, sending = false, onClose = null;
+        const $c = (cls) => el.querySelector('.' + cls);
+        const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+        const seenKey = (id) => 'dlc_seen_' + id;
+        const seen = (id) => { try { return Number(localStorage.getItem(seenKey(id)) || 0); } catch (e) { return 0; } };
+        const setSeen = (id, n) => { try { localStorage.setItem(seenKey(id), String(n)); } catch (e) { /* */ } };
+        let otherCount = 0;
+        function css() {
+          if (document.getElementById('dlcCss')) return;
+          const s = document.createElement('style'); s.id = 'dlcCss';
+          s.textContent = `.dlc{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;justify-content:center;align-items:flex-end}
+    .dlc>div{--c-bg:#fff;--c-tx:#0f172a;--c-mu:#64748b;--c-bd:#e2e8f0;--c-soft:#f1f5f9;--c-me:#0f172a;--c-meTx:#fff;--c-er:#be123c;background:var(--c-bg);color:var(--c-tx);width:100%;max-width:32rem;height:min(100%,44rem);border-radius:20px 20px 0 0;display:flex;flex-direction:column;font-family:inherit;padding-bottom:env(safe-area-inset-bottom)}
+    html.dark .dlc>div{--c-bg:#111a2e;--c-tx:#e5ecf6;--c-mu:#93a1ba;--c-bd:#243152;--c-soft:#172036;--c-me:#e5ecf6;--c-meTx:#0b1220;--c-er:#fda4af}
+    .dlc-hd{display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid var(--c-bd)}.dlc-hd>div{flex:1;min-width:0}.dlc-hd b{display:block;font-size:1.05rem}.dlc-hd small{color:var(--c-mu);font-size:.8rem}
+    .dlc button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:2.75rem;padding:0 1rem;font-weight:600;background:var(--c-me);color:var(--c-meTx)}.dlc button:disabled{opacity:.4;cursor:default}
+    .dlc .dlc-x{background:transparent;color:var(--c-tx);border:1px solid var(--c-bd);min-width:2.75rem;padding:0}
+    .dlc-rule{font-size:.78rem;color:var(--c-mu);padding:.5rem 1rem 0;margin:0}
+    .dlc-list{flex:1;overflow-y:auto;padding:.75rem 1rem;display:flex;flex-direction:column;gap:.4rem}
+    .dlc-m{max-width:80%;padding:.5rem .75rem;border-radius:16px;background:var(--c-soft);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.45}
+    .dlc-m.me{align-self:flex-end;background:var(--c-me);color:var(--c-meTx)}.dlc-m small{display:block;font-size:.7rem;opacity:.7;margin-top:.15rem}
+    .dlc-m .dlc-rp{background:transparent;color:inherit;min-height:1.5rem;padding:0;font-size:.72rem;font-weight:500;text-decoration:underline;opacity:.75;margin-left:.5rem}
+    .dlc-empty{margin:auto;text-align:center;color:var(--c-mu);font-size:.9rem;padding:1rem}
+    .dlc-qk{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 1rem 0}.dlc-qk button{flex:none;min-height:2.25rem;font-size:.85rem;font-weight:500;background:transparent;color:var(--c-tx);border:1px solid var(--c-bd);border-radius:999px}
+    .dlc-err{color:var(--c-er);font-size:.85rem;margin:.4rem 1rem 0}.dlc-err:empty{display:none}
+    .dlc-in{display:flex;gap:.5rem;padding:.6rem 1rem .8rem}.dlc-in input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:.65rem .8rem;border:1px solid var(--c-bd);border-radius:12px;background:var(--c-bg);color:var(--c-tx)}`;
+          document.head.append(s);
+        }
+        function err(t) { if (el) $c('dlc-err').textContent = t || ''; }
+        function closed(text) {
+          const l = $c('dlc-list'); if (!l.querySelector('.dlc-m')) l.replaceChildren();
+          l.append(mk('div', 'dlc-empty', text || 'แชทปิดแล้ว (ส่งถึงแล้วหรือยกเลิกงาน)'));
+          const i = $c('dlc-in'); if (i) i.remove(); const q = $c('dlc-qk'); if (q) q.remove(); stopLive();
+        }
+        function add(m) {
+          const l = $c('dlc-list'), e = l.querySelector('.dlc-empty'); if (e) e.remove();
+          const b = mk('div', 'dlc-m' + (m.mine ? ' me' : ''), m.body), meta = mk('small', null, new Date(m.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+          if (!m.mine) {
+            if (m.reported) meta.append(document.createTextNode(' · รายงานแล้ว'));
+            else { const r = mk('button', 'dlc-rp', 'รายงาน'); r.type = 'button'; r.onclick = () => report(m.id, r); meta.append(r); }
+            otherCount++;
+          }
+          b.append(meta); l.append(b);
+        }
+        async function load() {
+          if (!cur) return;
+          const id = cur, r = await call({ action: 'dl_chat', id, after: last });
+          if (id !== cur || !el) return;
+          if (!r.ok) { if (r.error === 'gone') closed('แชทนี้ปิดแล้ว'); else err(ERR[r.error] || ERR.net); return; }
+          if (!r.open) { closed(); return; }
+          err(r.banned ? ERR.chat_banned + ' ถึง ' + new Date(r.banned).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '');
+          $c('dlc-t').textContent = 'แชทกับ' + (r.role === 'o' ? 'คนส่ง ' + r.other : 'คนสั่ง');
+          $c('dlc-s').textContent = 'ออเดอร์ ' + r.q + ' · ' + r.shop;
+          const qk = $c('dlc-qk'); if (qk && !qk.childNodes.length) for (const t of QUICK[r.role] || []) { const b = mk('button', null, t); b.type = 'button'; b.onclick = () => send(t); qk.append(b); }
+          const l = $c('dlc-list'), atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+          for (const m of r.items) { add(m); last = Math.max(last, m.id); }
+          if (!l.querySelector('.dlc-m') && !l.querySelector('.dlc-empty')) l.append(mk('div', 'dlc-empty', 'ยังไม่มีข้อความ ทักกันเรื่องจุดรับหรือเวลาได้เลย'));
+          if (r.items.length && (atEnd || last === r.items[r.items.length - 1].id)) l.scrollTop = l.scrollHeight;
+          setSeen(id, otherCount);
+        }
+        async function send(text) {
+          const inp = $c('dlc-in') && el.querySelector('.dlc-in input'); if (sending || !inp) return;
+          const body = (text != null ? text : inp.value).replace(/\s+/g, ' ').trim(); if (!body) return;
+          sending = true; err('');
+          const r = await call({ action: 'dl_chat_send', id: cur, body });
+          sending = false;
+          if (!r.ok) {
+            let m = ERR[r.error] || ERR.net;
+            if (r.error === 'filter_word' && r.left) m += ' (ถ้าพิมพ์อีก ' + r.left + ' ครั้งจะถูกระงับแชท)';
+            if (r.error === 'chat_closed') { closed(); return; }
+            err(m); return;
+          }
+          if (text == null) inp.value = '';
+          await load();
+        }
+        async function report(mid, btn) {
+          if (!confirm('รายงานข้อความนี้ให้แอดมินตรวจ? (ใช้เมื่อไม่สุภาพ คุกคาม หรือขอข้อมูลส่วนตัว)')) return;
+          btn.disabled = true;
+          const r = await call({ action: 'dl_chat_report', id: cur, mid });
+          if (r.ok) btn.replaceWith(document.createTextNode(' · รายงานแล้ว')); else { btn.disabled = false; err(ERR[r.error] || ERR.net); }
+        }
+        // สัญญาณ Realtime 'chat' {id} (ไม่มีเนื้อหา) → โหลดข้อความใหม่ · สำรองด้วยการโหลดทุก 15 วิ
+        function live(url, key) {
+          stopLive();
+          timer = setInterval(() => { if (!document.hidden) load(); }, 15000);
+          if (!url || !('WebSocket' in window)) return;
+          try { ws = new WebSocket(url.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + key + '&vsn=1.0.0'); } catch (e) { ws = null; return; }
+          let ref = 0; const sendWs = (topic, event, payload) => { try { ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); } catch (e) { /* */ } };
+          ws.onopen = () => { sendWs('realtime:delivery', 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false }, access_token: key }); wsHb = setInterval(() => sendWs('phoenix', 'heartbeat', {}), 25000); };
+          ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event === 'broadcast' && m.payload && m.payload.event === 'chat' && m.payload.payload && m.payload.payload.id === cur) load(); };
+          ws.onclose = () => { clearInterval(wsHb); };
+        }
+        function stopLive() { clearInterval(timer); timer = 0; clearInterval(wsHb); if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch (e) { /* */ } } }
+        function close() { stopLive(); if (el) el.remove(); el = null; const id = cur; cur = 0; document.removeEventListener('keydown', esc); if (onClose) onClose(id); }
+        function esc(e) { if (e.key === 'Escape') close(); }
+        function open(id, opts) {
+          if (el) close();
+          call = opts.call; onClose = opts.onClose || null; cur = id; last = 0; otherCount = 0; css();
+          el = mk('div', 'dlc'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'แชทเรื่องออเดอร์');
+          el.onclick = (e) => { if (e.target === el) close(); };
+          const box = mk('div'), hd = mk('div', 'dlc-hd'), t = mk('div'), x = mk('button', 'dlc-x', '✕');
+          x.type = 'button'; x.setAttribute('aria-label', 'ปิดแชท'); x.onclick = close;
+          t.append(mk('b', 'dlc-t', 'แชท'), mk('small', 'dlc-s', 'กำลังโหลด…')); hd.append(t, x);
+          const list = mk('div', 'dlc-list'); list.setAttribute('aria-live', 'polite');
+          const inp = mk('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'พิมพ์ข้อความ'; inp.setAttribute('aria-label', 'ข้อความ'); inp.enterKeyHint = 'send';
+          inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
+          const go = mk('button', null, 'ส่ง'); go.type = 'button'; go.onclick = () => send();
+          const row = mk('div', 'dlc-in'); row.append(inp, go);
+          box.append(hd, mk('p', 'dlc-rule', 'คุยเรื่องการส่งเท่านั้น · ห้ามขอ/ให้เบอร์โทร ไลน์ ไอจี · ข้อความไม่สุภาพกด "รายงาน" ได้ · แชทปิดเองเมื่อส่งถึงแล้ว'), list, mk('div', 'dlc-qk'), mk('p', 'dlc-err'), row);
+          el.append(box); document.body.append(el); document.addEventListener('keydown', esc);
+          live(opts.url, opts.key); load();
+        }
+        const unread = (id, count) => (count || 0) > seen(id);
+        return { open, close, unread, isOpen: (id) => cur === id };
+      })();
       async function foDlQrLoad(id, box) {
         const c = foDlQr[id]; let r = c && c.exp > Date.now() ? c : null;
         if (!r) { const x = await foodCall({ action: 'dl_qr', id }); if (x.ok) { r = { url: x.url, name: x.name, exp: Date.now() + 240000 }; foDlQr[id] = r; } else { box.replaceChildren(mk('p', 'fd-msg', FO_ERR[x.error] || 'โหลด QR ไม่ได้ ลองเปิดใหม่อีกครั้ง')); return; } }

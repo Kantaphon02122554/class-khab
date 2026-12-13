@@ -136,6 +136,7 @@
         <li>ใครกดรับก่อนได้งาน ถ้ามีคนรับไปแล้วการ์ดจะหายเอง</li>
         <li>"พร้อมรับงาน" ปิดเองเมื่อข้ามวัน ต้องกดเปิดใหม่ทุกวัน</li>
         <li>รับงานค้างพร้อมกันได้ไม่เกิน 2 งาน</li>
+        <li><b>แชทกับคนสั่ง:</b> เปิดได้หลังรับงานจนส่งถึง คุยเรื่องจุดรับ/เวลาเท่านั้น ห้ามขอเบอร์โทรหรือไลน์ ข้อความไม่สุภาพถูกบล็อกและรายงานได้</li>
       </ul>
     </details>
   </section>
@@ -284,11 +285,15 @@
       const a = mk('div', 'acts');
       if (o.st === 'taken') { const b = mk('button', null, 'ได้ของแล้ว กำลังไปส่ง'); b.onclick = () => step('dl_going', o.id); const x = mk('button', 'sec', 'ยกเลิกงาน'); x.onclick = () => release(o.id); a.append(b, x); }
       if (o.st === 'going') { const b = mk('button', null, 'ส่งถึงแล้ว'); b.onclick = () => step('dl_done', o.id); a.append(b); }
+      if (['taken', 'going'].includes(o.st)) { const ch = mk('button', 'sec', DLC.unread(o.id, o.chat) ? 'แชทกับคนสั่ง • ข้อความใหม่' : 'แชทกับคนสั่ง'); ch.onclick = () => chatOpen(o.id); a.append(ch); }
       if (['taken', 'going', 'delivered'].includes(o.st)) { const f = mk('button', 'sec', o.fee_got ? 'ได้ค่าส่งแล้ว ✓' : 'ได้รับค่าส่งแล้ว'); f.setAttribute('aria-pressed', o.fee_got ? 'true' : 'false'); f.onclick = () => feeGot(o.id, !o.fee_got); a.append(f); }
       if (a.childNodes.length) c.append(a);
       mi.append(c);
     }
     tick();
+    // เปิดแชทจากแจ้งเตือน (?chat=ID)
+    const dc = Number(new URLSearchParams(location.search).get('chat')) || 0;
+    if (dc) { history.replaceState(null, '', location.pathname); if (mine.some((o) => o.id === dc && ['taken', 'going'].includes(o.st))) chatOpen(dc); }
     // การ์ดเด้ง: งานใหม่ที่ยังไม่เคยเห็น (รับได้ตอนนี้ และเปิดพร้อมรับงานอยู่)
     const deep = Number(new URLSearchParams(location.search).get('job')) || 0;
     if (!popJob && r.on && (me.ready || deep)) {
@@ -420,6 +425,127 @@
     pushCardRender();
   }
 
+  // ===== แชทคนสั่ง–คนส่ง (ใช้ร่วมกันใน index.html และ delivery.html) · เซิร์ฟเวอร์ food/dlchat.ts =====
+  // เปิดได้เฉพาะตอนงานยังเดินอยู่ (มีคนรับแล้ว/กำลังไปส่ง) · ส่งถึงแล้วแชทปิดและหายไป · ห้ามเบอร์โทร/ไอดีไลน์/ลิงก์ (เซิร์ฟเวอร์กรอง)
+  const DLC = (() => {
+    const ERR = { filter_word: 'มีคำที่ไม่สุภาพ ข้อความไม่ถูกส่ง', filter_contact: 'ห้ามส่งเบอร์โทร อีเมล หรือไอดีไลน์ในแชทนี้', filter_link: 'ห้ามส่งลิงก์ในแชทนี้', filter_empty: 'พิมพ์ข้อความก่อน', slow: 'ส่งเร็วเกินไป รอสักครู่', rate: 'ส่งข้อความเยอะเกินไป รอสักครู่', chat_banned: 'คุณถูกระงับแชทชั่วคราวเพราะใช้คำไม่สุภาพ', chat_closed: 'แชทปิดแล้ว', gone: 'แชทนี้ปิดแล้ว', net: 'เชื่อมต่อไม่ได้ ลองใหม่' };
+    const QUICK = { c: ['ถึงจุดรับแล้ว', 'อีก 5 นาทีถึง', 'ร้านยังทำไม่เสร็จ รอแป๊บนะ', 'ตอนนี้อยู่ตรงไหน'], o: ['รออยู่ที่จุดรับแล้ว', 'ใกล้ถึงหรือยัง', 'โอนค่าส่งแล้ว', 'ขอบคุณนะ'] };
+    let call = null, cur = 0, last = 0, el = null, timer = 0, ws = null, wsHb = 0, sending = false, onClose = null;
+    const $c = (cls) => el.querySelector('.' + cls);
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const seenKey = (id) => 'dlc_seen_' + id;
+    const seen = (id) => { try { return Number(localStorage.getItem(seenKey(id)) || 0); } catch (e) { return 0; } };
+    const setSeen = (id, n) => { try { localStorage.setItem(seenKey(id), String(n)); } catch (e) { /* */ } };
+    let otherCount = 0;
+    function css() {
+      if (document.getElementById('dlcCss')) return;
+      const s = document.createElement('style'); s.id = 'dlcCss';
+      s.textContent = `.dlc{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;justify-content:center;align-items:flex-end}
+.dlc>div{--c-bg:#fff;--c-tx:#0f172a;--c-mu:#64748b;--c-bd:#e2e8f0;--c-soft:#f1f5f9;--c-me:#0f172a;--c-meTx:#fff;--c-er:#be123c;background:var(--c-bg);color:var(--c-tx);width:100%;max-width:32rem;height:min(100%,44rem);border-radius:20px 20px 0 0;display:flex;flex-direction:column;font-family:inherit;padding-bottom:env(safe-area-inset-bottom)}
+html.dark .dlc>div{--c-bg:#111a2e;--c-tx:#e5ecf6;--c-mu:#93a1ba;--c-bd:#243152;--c-soft:#172036;--c-me:#e5ecf6;--c-meTx:#0b1220;--c-er:#fda4af}
+.dlc-hd{display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;border-bottom:1px solid var(--c-bd)}.dlc-hd>div{flex:1;min-width:0}.dlc-hd b{display:block;font-size:1.05rem}.dlc-hd small{color:var(--c-mu);font-size:.8rem}
+.dlc button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:2.75rem;padding:0 1rem;font-weight:600;background:var(--c-me);color:var(--c-meTx)}.dlc button:disabled{opacity:.4;cursor:default}
+.dlc .dlc-x{background:transparent;color:var(--c-tx);border:1px solid var(--c-bd);min-width:2.75rem;padding:0}
+.dlc-rule{font-size:.78rem;color:var(--c-mu);padding:.5rem 1rem 0;margin:0}
+.dlc-list{flex:1;overflow-y:auto;padding:.75rem 1rem;display:flex;flex-direction:column;gap:.4rem}
+.dlc-m{max-width:80%;padding:.5rem .75rem;border-radius:16px;background:var(--c-soft);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.45}
+.dlc-m.me{align-self:flex-end;background:var(--c-me);color:var(--c-meTx)}.dlc-m small{display:block;font-size:.7rem;opacity:.7;margin-top:.15rem}
+.dlc-m .dlc-rp{background:transparent;color:inherit;min-height:1.5rem;padding:0;font-size:.72rem;font-weight:500;text-decoration:underline;opacity:.75;margin-left:.5rem}
+.dlc-empty{margin:auto;text-align:center;color:var(--c-mu);font-size:.9rem;padding:1rem}
+.dlc-qk{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 1rem 0}.dlc-qk button{flex:none;min-height:2.25rem;font-size:.85rem;font-weight:500;background:transparent;color:var(--c-tx);border:1px solid var(--c-bd);border-radius:999px}
+.dlc-err{color:var(--c-er);font-size:.85rem;margin:.4rem 1rem 0}.dlc-err:empty{display:none}
+.dlc-in{display:flex;gap:.5rem;padding:.6rem 1rem .8rem}.dlc-in input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:.65rem .8rem;border:1px solid var(--c-bd);border-radius:12px;background:var(--c-bg);color:var(--c-tx)}`;
+      document.head.append(s);
+    }
+    function err(t) { if (el) $c('dlc-err').textContent = t || ''; }
+    function closed(text) {
+      const l = $c('dlc-list'); if (!l.querySelector('.dlc-m')) l.replaceChildren();
+      l.append(mk('div', 'dlc-empty', text || 'แชทปิดแล้ว (ส่งถึงแล้วหรือยกเลิกงาน)'));
+      const i = $c('dlc-in'); if (i) i.remove(); const q = $c('dlc-qk'); if (q) q.remove(); stopLive();
+    }
+    function add(m) {
+      const l = $c('dlc-list'), e = l.querySelector('.dlc-empty'); if (e) e.remove();
+      const b = mk('div', 'dlc-m' + (m.mine ? ' me' : ''), m.body), meta = mk('small', null, new Date(m.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+      if (!m.mine) {
+        if (m.reported) meta.append(document.createTextNode(' · รายงานแล้ว'));
+        else { const r = mk('button', 'dlc-rp', 'รายงาน'); r.type = 'button'; r.onclick = () => report(m.id, r); meta.append(r); }
+        otherCount++;
+      }
+      b.append(meta); l.append(b);
+    }
+    async function load() {
+      if (!cur) return;
+      const id = cur, r = await call({ action: 'dl_chat', id, after: last });
+      if (id !== cur || !el) return;
+      if (!r.ok) { if (r.error === 'gone') closed('แชทนี้ปิดแล้ว'); else err(ERR[r.error] || ERR.net); return; }
+      if (!r.open) { closed(); return; }
+      err(r.banned ? ERR.chat_banned + ' ถึง ' + new Date(r.banned).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '');
+      $c('dlc-t').textContent = 'แชทกับ' + (r.role === 'o' ? 'คนส่ง ' + r.other : 'คนสั่ง');
+      $c('dlc-s').textContent = 'ออเดอร์ ' + r.q + ' · ' + r.shop;
+      const qk = $c('dlc-qk'); if (qk && !qk.childNodes.length) for (const t of QUICK[r.role] || []) { const b = mk('button', null, t); b.type = 'button'; b.onclick = () => send(t); qk.append(b); }
+      const l = $c('dlc-list'), atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+      for (const m of r.items) { add(m); last = Math.max(last, m.id); }
+      if (!l.querySelector('.dlc-m') && !l.querySelector('.dlc-empty')) l.append(mk('div', 'dlc-empty', 'ยังไม่มีข้อความ ทักกันเรื่องจุดรับหรือเวลาได้เลย'));
+      if (r.items.length && (atEnd || last === r.items[r.items.length - 1].id)) l.scrollTop = l.scrollHeight;
+      setSeen(id, otherCount);
+    }
+    async function send(text) {
+      const inp = $c('dlc-in') && el.querySelector('.dlc-in input'); if (sending || !inp) return;
+      const body = (text != null ? text : inp.value).replace(/\s+/g, ' ').trim(); if (!body) return;
+      sending = true; err('');
+      const r = await call({ action: 'dl_chat_send', id: cur, body });
+      sending = false;
+      if (!r.ok) {
+        let m = ERR[r.error] || ERR.net;
+        if (r.error === 'filter_word' && r.left) m += ' (ถ้าพิมพ์อีก ' + r.left + ' ครั้งจะถูกระงับแชท)';
+        if (r.error === 'chat_closed') { closed(); return; }
+        err(m); return;
+      }
+      if (text == null) inp.value = '';
+      await load();
+    }
+    async function report(mid, btn) {
+      if (!confirm('รายงานข้อความนี้ให้แอดมินตรวจ? (ใช้เมื่อไม่สุภาพ คุกคาม หรือขอข้อมูลส่วนตัว)')) return;
+      btn.disabled = true;
+      const r = await call({ action: 'dl_chat_report', id: cur, mid });
+      if (r.ok) btn.replaceWith(document.createTextNode(' · รายงานแล้ว')); else { btn.disabled = false; err(ERR[r.error] || ERR.net); }
+    }
+    // สัญญาณ Realtime 'chat' {id} (ไม่มีเนื้อหา) → โหลดข้อความใหม่ · สำรองด้วยการโหลดทุก 15 วิ
+    function live(url, key) {
+      stopLive();
+      timer = setInterval(() => { if (!document.hidden) load(); }, 15000);
+      if (!url || !('WebSocket' in window)) return;
+      try { ws = new WebSocket(url.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + key + '&vsn=1.0.0'); } catch (e) { ws = null; return; }
+      let ref = 0; const sendWs = (topic, event, payload) => { try { ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); } catch (e) { /* */ } };
+      ws.onopen = () => { sendWs('realtime:delivery', 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false }, access_token: key }); wsHb = setInterval(() => sendWs('phoenix', 'heartbeat', {}), 25000); };
+      ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.event === 'broadcast' && m.payload && m.payload.event === 'chat' && m.payload.payload && m.payload.payload.id === cur) load(); };
+      ws.onclose = () => { clearInterval(wsHb); };
+    }
+    function stopLive() { clearInterval(timer); timer = 0; clearInterval(wsHb); if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch (e) { /* */ } } }
+    function close() { stopLive(); if (el) el.remove(); el = null; const id = cur; cur = 0; document.removeEventListener('keydown', esc); if (onClose) onClose(id); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    function open(id, opts) {
+      if (el) close();
+      call = opts.call; onClose = opts.onClose || null; cur = id; last = 0; otherCount = 0; css();
+      el = mk('div', 'dlc'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'แชทเรื่องออเดอร์');
+      el.onclick = (e) => { if (e.target === el) close(); };
+      const box = mk('div'), hd = mk('div', 'dlc-hd'), t = mk('div'), x = mk('button', 'dlc-x', '✕');
+      x.type = 'button'; x.setAttribute('aria-label', 'ปิดแชท'); x.onclick = close;
+      t.append(mk('b', 'dlc-t', 'แชท'), mk('small', 'dlc-s', 'กำลังโหลด…')); hd.append(t, x);
+      const list = mk('div', 'dlc-list'); list.setAttribute('aria-live', 'polite');
+      const inp = mk('input'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = 'พิมพ์ข้อความ'; inp.setAttribute('aria-label', 'ข้อความ'); inp.enterKeyHint = 'send';
+      inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
+      const go = mk('button', null, 'ส่ง'); go.type = 'button'; go.onclick = () => send();
+      const row = mk('div', 'dlc-in'); row.append(inp, go);
+      box.append(hd, mk('p', 'dlc-rule', 'คุยเรื่องการส่งเท่านั้น · ห้ามขอ/ให้เบอร์โทร ไลน์ ไอจี · ข้อความไม่สุภาพกด "รายงาน" ได้ · แชทปิดเองเมื่อส่งถึงแล้ว'), list, mk('div', 'dlc-qk'), mk('p', 'dlc-err'), row);
+      el.append(box); document.body.append(el); document.addEventListener('keydown', esc);
+      live(opts.url, opts.key); load();
+    }
+    const unread = (id, count) => (count || 0) > seen(id);
+    return { open, close, unread, isOpen: (id) => cur === id };
+  })();
+  function chatOpen(id) { DLC.open(id, { call: api, url: SUPABASE_URL, key: SUPABASE_ANON_KEY, onClose: () => load() }); }
+
   // ---------- Realtime: สัญญาณ "มีงานใหม่ / มีคนรับไปแล้ว" (ไม่มีข้อมูลส่วนตัว) แล้วโหลดรายการจากเซิร์ฟเวอร์ ----------
   let ws = null, wsHb = 0, wsBack = 2000, rtTimer = 0;
   function rtStart() {
@@ -429,6 +555,11 @@
     ws.onopen = () => { wsBack = 2000; send('realtime:delivery', 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false }, access_token: SUPABASE_ANON_KEY }); wsHb = setInterval(() => send('phoenix', 'heartbeat', {}), 25000); };
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.event === 'broadcast' && m.payload && m.payload.event === 'chat') {   // ข้อความใหม่ในงานของฉัน (แชทปิดอยู่) → โหลดเพื่อขึ้น "ข้อความใหม่"
+        const cid = m.payload.payload && m.payload.payload.id;
+        if (data && (data.mine || []).some((o) => o.id === cid) && !DLC.isOpen(cid)) { clearTimeout(rtTimer); rtTimer = setTimeout(load, 500); }
+        return;
+      }
       if (m.event !== 'broadcast' || !m.payload || m.payload.event !== 'job') return;
       const p = m.payload.payload || {};
       if (p.ev === 'gone' && popJob && popJob.id === p.id) { $('popErr').textContent = 'มีคนรับไปแล้ว'; $('popErr').classList.remove('hidden'); $('popTake').disabled = true; setTimeout(() => { if (popJob && popJob.id === p.id) popClose(); }, 1200); }
