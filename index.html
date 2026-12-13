@@ -436,6 +436,37 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ig-c small { font-size: 0.65rem; font-weight: 600; color: #64748b; } .ig-c span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
       .ig-c.vid { padding: 0; background-size: cover; background-position: center; } .ig-c.vid i { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
       .ig-empty { grid-column: 1 / -1; text-align: center; padding: 2rem 0; font-size: 0.85rem; color: #94a3b8; }
+      /* โปรไฟล์แบบไอจี รอบ 2 (ปันขอ 13 ธ.ค. 2569): วงสตอรี่รอบรูป · ปุ่ม + เพิ่มสตอรี่ · ปุ่มคู่ · กริดมุมโค้ง · ช่องข้อความเป็นการ์ดสี */
+      #soProf .pf-panel { max-width: 30rem; min-height: 88vh; border-radius: 24px 24px 0 0; padding-top: 0.75rem; }
+      #soProf .pf-panel::before { content: ""; display: block; width: 2.5rem; height: 4px; border-radius: 99px; background: #cbd5e1; margin: 0 auto 0.5rem; } html.dark #soProf .pf-panel::before { background: #334155; }
+      #soProfLb { font-size: 1.05rem; font-weight: 700; }
+      .ig-h { gap: 1rem; margin: 0.4rem 0 0.8rem; }
+      .igp-avw { position: relative; flex: none; }
+      .igp-ring { display: block; width: 96px; height: 96px; border-radius: 50%; padding: 3px; background: transparent; cursor: default; transition: transform var(--d-med, .2s) ease; }
+      .igp-ring.live { background: linear-gradient(135deg, #0f172a, #64748b); cursor: pointer; } html.dark .igp-ring.live { background: linear-gradient(135deg, #f8fafc, #64748b); }
+      .igp-ring.seen { background: #cbd5e1; cursor: pointer; } html.dark .igp-ring.seen { background: #334155; }
+      .igp-ring.live:active, .igp-ring.seen:active { transform: scale(0.95); }
+      .igp-ri { display: block; width: 100%; height: 100%; border-radius: 50%; padding: 3px; background: #fff; } html.dark .igp-ri { background: #111a2e; }
+      .igp-ring, .igp-plus { border: 0; } .igp-ring, .igp-ri, .igp-ri .ig-av { box-sizing: border-box; }
+      .igp-ri .ig-av { width: 100%; height: 100%; border-radius: 50%; border: 0; font-size: 2.1rem; }
+      .igp-plus { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 50%; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #fff; } .igp-plus svg { width: 16px; height: 16px; } .igp-plus.hidden { display: none; }
+      html.dark .igp-plus { background: #f8fafc; color: #0f172a; box-shadow: 0 0 0 3px #111a2e; }
+      .ig-st > div { padding: 0.35rem 0.2rem; border-radius: 14px; } .ig-st b { font-size: 1.2rem; font-weight: 700; }
+      .ig-nk { font-size: 1rem; font-weight: 700; }
+      .igp-btns { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; } .igp-btns .ig-ed { flex: 1; margin: 0; border-radius: 12px; }
+      .igp-btns:not(:has(button:not(.hidden))) { display: none; }
+      .ig-tabs { border-top: 0; margin: 0 0 0.6rem; padding: 4px; gap: 4px; background: #f1f5f9; border-radius: 999px; } html.dark .ig-tabs { background: rgba(255, 255, 255, 0.06); }
+      .ig-tabs button { border-top: 0; margin: 0; background: transparent; border-radius: 999px; min-height: 2.5rem; transition: background .15s, color .15s; }
+      .ig-tabs button[aria-selected="true"] { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); } html.dark .ig-tabs button[aria-selected="true"] { background: #334155; color: #fff; }
+      .ig-grid { gap: 4px; margin: 0; }
+      .ig-c { border-radius: 12px; }
+      .ig-c.tx { justify-content: center; text-align: center; color: #fff; font-weight: 600; font-size: 0.75rem; padding: 0.6rem; }
+      .ig-c.tx small { position: absolute; left: 0.4rem; right: 0.4rem; bottom: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.6rem; color: rgba(255, 255, 255, 0.85); font-weight: 500; } .ig-c.tx span { -webkit-line-clamp: 4; } .ig-c.tx.open small { position: static; white-space: normal; } html.dark .ig-c.tx { color: #fff; } html.dark .ig-c.tx small { color: rgba(255, 255, 255, 0.85); }
+      .ig-c.tx.g0 { background: linear-gradient(135deg, #0f172a, #475569); } .ig-c.tx.g1 { background: linear-gradient(135deg, #7c3aed, #db2777); } .ig-c.tx.g2 { background: linear-gradient(135deg, #0369a1, #0d9488); } .ig-c.tx.g3 { background: linear-gradient(135deg, #c2410c, #be123c); } .ig-c.tx.g4 { background: linear-gradient(135deg, #15803d, #0e7490); }
+      .ig-c.ph:not(.open) span, .ig-c.ph:not(.open) small { display: none; }
+      .ig-c.ph.open { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+      .igp-ic { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+      @media (prefers-reduced-motion: reduce) { .igp-ring, .ig-tabs button { transition: none; } }
       .pf-info { min-width: 0; } .pf-name { font-size: 1.25rem; font-weight: 600; word-break: break-word; } .pf-sub { font-size: 0.85rem; color: #64748b; } .pf-bio { font-size: 0.875rem; margin-top: 0.25rem; word-break: break-word; }
       .pf-edit { width: 100%; padding: 0.6rem; border-radius: 12px; background: #f1f5f9; font-weight: 600; font-size: 0.875rem; } html.dark .pf-edit { background: rgba(255, 255, 255, 0.1); }
       .pf-note { font-size: 0.75rem; color: #94a3b8; margin: 0.5rem 0.25rem 0; }
@@ -1509,9 +1540,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soProf" class="pf-sheet hidden" onclick="if(event.target===this)soProfClose()">
                   <div id="soProfDlg" class="pf-panel" role="dialog" aria-label="โปรไฟล์เพื่อน">
                     <div class="pf-ph"><b id="soProfLb">โปรไฟล์</b><button type="button" onclick="soProfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                    <div class="ig-h"><div id="soProfAv" class="pf-av ig-av"></div><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div>
+                    <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div>
                     <b id="soProfNick" class="ig-nk"></b><p id="soProfBio" class="ig-bio"></p>
-                    <button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button>
+                    <div class="igp-btns"><button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button><button id="soProfStory" type="button" class="ig-ed hidden" onclick="soProfClose(); soCompOpen('story')">เพิ่มสตอรี่</button></div>
                     <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>โพสต์</button><button id="soProfTC" type="button" role="tab" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reels</button></div>
                     <div id="soProfPosts" class="ig-grid"></div>
                   </div>
@@ -6623,14 +6654,28 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         document.getElementById('soProfNick').textContent = nick; document.getElementById('soProfBio').textContent = '';
         ['soProfNP', 'soProfNC', 'soProfNL'].forEach((i) => { document.getElementById(i).textContent = '–'; });
         soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
+        soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); document.getElementById('soProfStory').classList.add('hidden');
         document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
         sh.querySelector('button[aria-label="ปิด"]').focus();
       }
+      // วงรอบรูปโปรไฟล์: มีสตอรี่ใน 24 ชม. = วงเข้ม (ดูแล้ว = วงเทา) แตะเพื่อดู · โปรไฟล์ของเรา + ปุ่ม + เพิ่มสตอรี่
+      let soProfWho = null;
+      function soProfStoryUser() { const w = soProfWho; if (!w) return null; return soStoryUsers().find((u) => (w.own && u.own) || (!w.own && !u.own && u.nick === w.nick)) || null; }
+      function soProfRingSet() {
+        const ring = document.getElementById('soProfRing'), u = soProfStoryUser(), w = soProfWho || {};
+        ring.classList.toggle('live', !!u && !u.viewed); ring.classList.toggle('seen', !!u && u.viewed);
+        ring.setAttribute('aria-label', u ? 'ดูสตอรี่ของ ' + (w.own ? 'ฉัน' : w.nick) + (u.viewed ? '' : ' (ยังไม่ได้ดู)') : 'รูปโปรไฟล์ของ ' + (w.own ? 'ฉัน' : (w.nick || '')));
+        ring.setAttribute('aria-disabled', u ? 'false' : 'true');
+        document.getElementById('soProfPlus').classList.toggle('hidden', !(w.own && soCanPost && !teacherMode));
+      }
+      function soProfRingTap() { const u = soProfStoryUser(); if (u) soStoryOpen(u, document.getElementById('soProfRing')); }
       function soProfFill(r) {   // ตัวเลข คำอธิบาย ปุ่มแก้ไข (เฉพาะของเรา) แล้ววาดแท็บที่เลือกอยู่
         soProfData = r; const c = r.counts || {};
         document.getElementById('soProfNP').textContent = soNum(c.posts); document.getElementById('soProfNC').textContent = soNum(c.clips); document.getElementById('soProfNL').textContent = soNum(c.likes);
         document.getElementById('soProfBio').textContent = r.bio || (r.own ? 'ยังไม่มีคำอธิบาย กดแก้ไขโปรไฟล์เพื่อเพิ่ม' : '');
         document.getElementById('soProfEdit').classList.toggle('hidden', !r.own || teacherMode);
+        document.getElementById('soProfStory').classList.toggle('hidden', !r.own || teacherMode || !soCanPost);
+        if (r.own && soProfWho) { soProfWho.own = true; soProfRingSet(); }
         soProfTab(document.getElementById('soProfTC').getAttribute('aria-selected') === 'true' ? 'clips' : 'posts');
       }
       function soProfTab(t) {
@@ -6640,7 +6685,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (t === 'posts') {
           (r.posts || []).forEach((p) => {
             const c = mk('button', 'ig-c'); c.type = 'button'; c.setAttribute('aria-expanded', 'false');
-            if (p.photo && /^https:\/\//.test(p.photo)) { c.classList.add('ph'); c.style.backgroundImage = 'url("' + p.photo.replace(/["\\()\s]/g, encodeURIComponent) + '")'; }
+            if (p.photo && /^https:\/\//.test(p.photo)) { c.classList.add('ph'); c.style.backgroundImage = 'url("' + p.photo.replace(/["\\()\s]/g, encodeURIComponent) + '")'; } else c.classList.add('tx', 'g' + (Math.abs(Number(p.id) || 0) % 5));
+            const lab = (p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' ' + (p.line || '') : (p.line || ''))).slice(0, 80);
+            c.setAttribute('aria-label', (p.photo ? 'โพสต์รูป' + (p.photo_n > 1 ? ' ' + p.photo_n + ' รูป' : '') + ': ' : 'โพสต์: ') + lab);
+            if (p.has_video) c.insertAdjacentHTML('beforeend', '<svg class="igp-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>');
+            else if (p.photo_n > 1) c.insertAdjacentHTML('beforeend', '<svg class="igp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4H5a1 1 0 0 0-1 1v11"/></svg>');
             c.appendChild(mk('small', '', (p.kind === 'kudos' ? 'ขอบคุณ' : p.kind === 'poll' ? 'โหวต' : 'โพสต์') + (p.photo_n > 1 ? ' · ' + p.photo_n + ' รูป' : '') + (p.has_video ? ' · วิดีโอ' : '') + (p.created_at ? ' · ' + soAgo(p.created_at) : '')));
             c.appendChild(mk('span', '', p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' · ' + (p.line || '') : (p.line || ''))));
             c.onclick = () => soProfPost(p, c); g.appendChild(c);
@@ -6765,7 +6814,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soStoryClose() {
         const ov = document.getElementById('soStory'); ov.classList.add('hidden'); ov.textContent = ''; document.body.style.overflow = '';
-        soSt = null; soStoriesBuild(); if (soStOpener && document.contains(soStOpener)) soStOpener.focus();
+        soSt = null; soStoriesBuild(); if (!document.getElementById('soProf').classList.contains('hidden')) soProfRingSet(); if (soStOpener && document.contains(soStOpener)) soStOpener.focus();
       }
       function soStoryStep(d) {
         if (!soSt) return;
