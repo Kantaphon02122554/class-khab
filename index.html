@@ -5435,7 +5435,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const md = mk('select'); md.id = 'qtMode'; md.setAttribute('aria-label', 'รูปแบบการเล่น');
         for (const [v, t] of [['normal', 'ปกติ: กดปุ่มตอบ (มีโบนัสตอบเร็ว)'], ['walk', 'เดินในแผนที่: เดินเข้าโซนคำตอบ']]) { const o = mk('option', null, t); o.value = v; md.append(o); }
         md.style.cssText = per.style.cssText + ';width:100%;margin:0.25rem 0';
-        body.append(mk('div', 'pf-l', 'รูปแบบการเล่น'), md, mk('p', 'pf-note', 'เดินในแผนที่: นักเรียนเดินตัวละครในแผนที่ 3 มิติ (ใต้โดม) ไปยืนในโซน ก ข ค ง ก่อนหมดเวลา ข้อละ 100 คะแนนเท่ากันทุกคน · เครื่องช้ากดปุ่มตอบแทนได้ · คำถามและคะแนนชุดเดียวกัน เปลี่ยนโหมดได้จนกว่าจะมีคนเริ่มเล่น'));
+        body.append(mk('div', 'pf-l', 'รูปแบบการเล่น'), md, mk('p', 'pf-note', 'เดินในแผนที่: นักเรียนเดินตัวละครในแผนที่ 3 มิติ (ใต้โดม) ไปยืนในโซน ก ข ค ง ก่อนหมดเวลา ข้อละ 100 คะแนน + โบนัสตอบเร็วไม่นับเวลาเดิน (5 วินาทีแรกได้เต็ม) · เครื่องช้ากดปุ่มตอบแทนได้ · คำถามและคะแนนชุดเดียวกัน เปลี่ยนโหมดได้จนกว่าจะมีคนเริ่มเล่น'));
         body.append(mk('div', 'pf-l', 'ลิงก์แนบ (ไม่บังคับ) เช่น ชีทสรุป วิดีโอ'), inp('qtLink', 'https:// (Google Drive/Docs/Forms, YouTube, Canva, Notion, Quizlet, Wordwall)', 300));
         body.append(mk('div', 'pf-l', 'คำถาม (ติ๊กวงกลมหน้าตัวเลือกที่ถูก)')); const qs = mk('div'); qs.id = 'qtQs'; body.append(qs); qtAddQuestion();
         const addq = mk('button', null, '+ เพิ่มข้อ'); addq.type = 'button'; addq.style.cssText = 'color:#2563eb;font-weight:700;margin:0.4rem 0'; addq.onclick = qtAddQuestion; body.append(addq);
