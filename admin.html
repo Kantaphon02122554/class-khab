@@ -128,7 +128,7 @@
     <button class="tile" onclick="jumpTo('sec-sub')"><b id="ts-sub">—</b><span>คำขอสอนแทนที่รอคนรับ</span></button>
   </div>
   <nav class="jump" id="jump" aria-label="ไปยังส่วนต่างๆ">
-    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
+    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-dl')">ส่งอาหาร</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
   </nav>
 
   <div class="grid">
@@ -204,6 +204,10 @@
       <details class="card fold" id="sec-food"><summary>ร้านอาหาร (สั่ง/จองในแอป)<span class="bd" id="bd-food"></span></summary>
         <p class="sub">แต่ละร้านเข้า shop.html ด้วยรหัสของตัวเอง เห็นเฉพาะออเดอร์ร้านตัวเอง · แอปไม่แตะเงิน นักเรียนโอนเข้า QR ของร้าน · ร้านใหม่ต้องอัป QR ที่นี่ และให้ร้านตั้งเมนูก่อนเปิดรับ</p>
         <div id="foodBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="card fold" id="sec-dl"><summary>ให้นักเรียนส่งอาหาร (delivery)<span class="bd" id="bd-dl"></span></summary>
+        <p class="sub">ผู้สั่งติ๊ก "ให้นักเรียนส่ง" ในหน้าสั่งอาหาร · คนส่งใช้แอป delivery.html · แอปไม่แตะเงิน (QR ร้าน = ค่าอาหาร, QR คนส่ง = ค่าส่ง) · ค่าเริ่มต้นปิด เปิดเมื่อโรงเรียนอนุญาต · คนส่งรับงานได้เฉพาะตอนห้องตัวเองไม่มีคาบ</p>
+        <div id="dlBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="card fold" id="sec-sub"><summary>กระดานสอนแทน (ล่าสุด 80 รายการ)<span class="bd" id="bd-sub"></span></summary>
         <p class="sub">ครูที่ไม่อยู่ประกาศคาบที่ต้องการคนสอนแทน ครูท่านอื่นกดรับ · ไม่เก็บเหตุผลการลา · แอดมินยกเลิกได้</p>
@@ -839,6 +843,40 @@
       fb.append(row);
     } catch (e) { if (e.message !== 'auth') fb.textContent = 'เชื่อมต่อไม่ได้'; }
   }
+  // ===== ให้นักเรียนส่งอาหาร (ฟีเจอร์ข้อ 7): สวิตช์ใหญ่ ค่าส่ง เวลารอ จุดรับ คนส่ง งานวันนี้ =====
+  async function loadDelivery() {
+    const box = $('dlBox'); if (!box) return;
+    try {
+      const r = await api({ action: 'dl_stat' });
+      if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ (รัน migration 0073 แล้วหรือยัง)'; return; }
+      const st = r.body.settings || {}, cs = r.body.couriers || [], od = r.body.orders || [];
+      box.textContent = '';
+      setBd('dl', (st.enabled ? 'เปิดอยู่' : 'ปิดอยู่') + ' · คนส่ง ' + cs.length + ' คน (พร้อมวันนี้ ' + cs.filter((c) => c.ready).length + ') · วันนี้ ' + od.length + ' งาน');
+      const act = async (body, ask) => { if (ask && !confirm(ask)) return; const x = await api(body); if (!x.body.ok) alert('ทำรายการไม่สำเร็จ' + (x.body.error ? ' (' + x.body.error + ')' : '')); loadDelivery(); };
+      const btn = (text, on) => { const b = mk('button', null, text); b.type = 'button'; b.onclick = on; return b; };
+      const line = (...xs) => { const d = mk('div'); d.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid rgba(128,128,128,.25)'; d.append(...xs); return d; };
+      box.append(line(mk('b', null, st.enabled ? 'ระบบเปิดอยู่' : 'ระบบปิดอยู่'), btn(st.enabled ? 'ปิดระบบส่งอาหาร' : 'เปิดระบบส่งอาหาร', () => act({ action: 'dl_set', enabled: !st.enabled }, st.enabled ? 'ปิดระบบส่งอาหาร? (งานที่รับไปแล้วยังส่งต่อได้ ผู้สั่งติ๊ก delivery ไม่ได้)' : 'เปิดระบบส่งอาหาร? ตรวจว่าโรงเรียนอนุญาตแล้ว และตั้งจุดรับแล้ว'))));
+      box.append(line(mk('span', null, 'ค่าส่ง ' + st.fee + ' บาท · รอคนรับ ' + st.wait_min + ' นาที · หลังเลิกเรียน ' + st.after_from + '–' + st.after_to),
+        btn('ค่าส่ง', () => { const v = prompt('ค่าส่ง (บาท 0–50) ผู้สั่งโอนให้คนส่งเอง', st.fee); if (v !== null) act({ action: 'dl_set', fee: Number(v) }); }),
+        btn('เวลารอ', () => { const v = prompt('ไม่มีคนรับภายในกี่นาที → ให้ผู้สั่งไปรับเอง (3–60)', st.wait_min); if (v !== null) act({ action: 'dl_set', wait_min: Number(v) }); }),
+        btn('หลังเลิกเรียน', () => { const v = prompt('ช่วงหลังเลิกเรียนที่ส่งได้ เช่น 16:40-17:30', st.after_from + '-' + st.after_to); if (v === null) return; const m = v.trim().match(/^(\d\d:\d\d)\s*-\s*(\d\d:\d\d)$/); if (!m) { alert('ใส่แบบ 16:40-17:30'); return; } act({ action: 'dl_set', after_from: m[1], after_to: m[2] }); }),
+        btn(st.anytime ? 'ปิดโหมดทดลอง' : 'โหมดทดลอง (ไม่เช็กเวลาเรียน)', () => act({ action: 'dl_set', anytime: !st.anytime }, st.anytime ? 'ปิดโหมดทดลอง? กลับไปเช็กเวลาเรียนตามปกติ' : 'เปิดโหมดทดลอง? คนส่งรับงานได้ทุกเวลา ใช้ตอนทดสอบเท่านั้น'))));
+      const pts = Array.isArray(st.points) ? st.points : [];
+      box.append(line(mk('span', null, 'จุดรับ (' + pts.length + '): ' + (pts.join(' · ') || 'ยังไม่ได้ตั้ง (ผู้สั่งจะไม่เห็นช่อง delivery)')),
+        btn('แก้จุดรับ', () => { const v = prompt('จุดรับในโรงเรียน คั่นด้วย , (สูงสุด 30 จุด จุดละ 2–40 ตัว)\nเช่น หน้าอาคาร 1, หน้าอาคาร 3, ใต้อาคาร 5, หน้าห้องสมุด', pts.join(', ')); if (v === null) return; act({ action: 'dl_set', points: v.split(/[,\n]/).map((x) => x.trim()).filter(Boolean) }); })));
+      box.append(mk('p', 'sub', 'คนส่ง (' + cs.length + ')'));
+      for (const c of cs) {
+        box.append(line(mk('span', null, c.name + ' · เลข ' + c.student_id + ' · ' + c.class_id + ' · ส่งแล้ว ' + c.done + ' งาน' + (c.ready ? ' · พร้อมรับงาน' : '') + (c.has_qr ? '' : ' · ยังไม่มี QR') + (c.banned_until ? ' · ระงับถึง ' + new Date(c.banned_until).toLocaleString('th-TH') : '')),
+          c.has_qr ? btn('ดู QR', async () => { const x = await api({ action: 'dl_qr_view', student_id: c.student_id }); if (x.body.ok) window.open(x.body.url, '_blank', 'noopener'); else alert('ไม่มี QR'); }) : '',
+          c.banned_until ? btn('ยกเลิกระงับ', () => act({ action: 'dl_ban', student_id: c.student_id, hours: 0 })) : btn('ระงับ 7 วัน', () => act({ action: 'dl_ban', student_id: c.student_id, hours: 168 }, 'ระงับ ' + c.name + ' (' + c.student_id + ') 7 วัน?')),
+          btn('ลบคนส่ง', () => act({ action: 'dl_remove', student_id: c.student_id }, 'ลบ ' + c.name + ' และ QR ของเขา? งานที่ค้างอยู่จะเปลี่ยนเป็นให้ผู้สั่งไปรับเอง'))));
+      }
+      const ST = { wait: 'รอคนส่ง', taken: 'รับแล้ว', going: 'กำลังส่ง', delivered: 'ส่งแล้ว', self: 'ไปรับเอง', cancelled: 'ยกเลิก' };
+      box.append(mk('p', 'sub', 'งานส่งวันนี้ (' + od.length + ')'));
+      for (const o of od) box.append(line(mk('span', null, '#' + (o.id % 1000) + ' · ' + (o.drop_point || '') + ' · ' + (o.dl_status ? ST[o.dl_status] || o.dl_status : 'รอผู้สั่งจ่ายค่าอาหาร') + ' · ผู้สั่ง ' + o.student_id + (o.courier_id ? ' · คนส่ง ' + o.courier_id : '') + (o.dl_fee_got ? ' · คนส่งได้ค่าส่งแล้ว' : ''))));
+      if (!od.length) box.append(mk('div', 'muted', 'วันนี้ยังไม่มีงานส่ง'));
+    } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
+  }
   async function openChat(preset) {
     $('modal').classList.remove('hidden'); $('mMsg').textContent = '';
     if (!ROOMS.length) { try { ROOMS = (await api({ action: 'rooms' })).body.rooms.sort(natural); } catch (e) { return; } }
@@ -958,7 +996,7 @@
         tb2.append(tg);
       }
     } catch (e) { if (e.message !== 'auth') tb2.textContent = 'เชื่อมต่อไม่ได้'; }
-    loadFoodShops();
+    loadFoodShops(); loadDelivery();
     const qb = $('quizBox');
     if (qb) try {
       const r = await api({ action: 'quiz_list' });
@@ -977,11 +1015,12 @@
       const r = await api({ action: 'sub_list' });
       if (!r.body.ok) { sb.textContent = 'โหลดไม่สำเร็จ'; } else {
         sb.textContent = '';
-        { const td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), wait = r.body.items.filter((a) => !a.cancelled && !a.taker_id && a.day >= td).length; setTile('sub', wait); setBd('sub', 'รอคนรับ ' + wait + ' · ทั้งหมด ' + r.body.items.length); }
+        { const td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), wait = r.body.items.filter((a) => a.kind !== 'swap' && !a.cancelled && !a.taker_id && a.day >= td).length; setTile('sub', wait); setBd('sub', 'รอคนรับ ' + wait + ' · ทั้งหมด ' + r.body.items.length); }
         for (const a of r.body.items) {
           const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(128,128,128,.2)' + (a.cancelled ? ';opacity:.5' : '');
-          row.append(mk('span', null, a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ขอโดย ' + a.requester_name + ' (รหัส ' + a.requester_id + ') · ' + (a.taker_name ? 'รับโดย ' + a.taker_name + ' (รหัส ' + a.taker_id + ')' : 'ยังไม่มีคนรับ') + (a.note ? ' · ' + a.note : '') + (a.cancelled ? ' · ยกเลิกแล้ว' : '')));
-          if (!a.cancelled) { const cn = mk('button', null, 'ยกเลิก'); cn.onclick = async () => { if (confirm('ยกเลิกรายการสอนแทนนี้?')) { await api({ action: 'sub_cancel', id: a.id }); loadOpen(); } }; row.append(cn); }
+          if (a.kind === 'swap') row.append(mk('span', null, 'สลับคาบ · ' + a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ' + a.requester_name + ' (รหัส ' + a.requester_id + ') ⇄ ' + (a.swap_teacher_name || '') + ' (รหัส ' + a.swap_teacher + ') · ' + ({ pending: 'รอตอบ', accepted: 'ยอมรับแล้ว', rejected: 'ปฏิเสธ' }[a.status] || '') + (a.ss_status ? ' · Smart School: ' + a.ss_status : '') + (a.cancelled && a.status !== 'rejected' ? ' · ยกเลิกแล้ว' : '')));
+          else row.append(mk('span', null, a.day + ' คาบ ' + a.period + ' · ' + a.class_id + (a.subject ? ' · ' + a.subject : '') + ' · ขอโดย ' + a.requester_name + ' (รหัส ' + a.requester_id + ') · ' + (a.taker_name ? 'รับโดย ' + a.taker_name + ' (รหัส ' + a.taker_id + ')' : 'ยังไม่มีคนรับ') + (a.note ? ' · ' + a.note : '') + (a.cancelled ? ' · ยกเลิกแล้ว' : '')));
+          if (!a.cancelled) { const cn = mk('button', null, 'ยกเลิก'); cn.onclick = async () => { if (confirm(a.kind === 'swap' ? 'ยกเลิกการสลับคาบนี้ (ทั้งสองคาบ)? ครูและนักเรียนจะไม่ได้รับแจ้งเตือน' : 'ยกเลิกรายการสอนแทนนี้?')) { await api({ action: 'sub_cancel', id: a.id }); loadOpen(); } }; row.append(cn); }
           sb.append(row);
         }
         if (!r.body.items.length) sb.textContent = 'ยังไม่มีรายการสอนแทน';
@@ -1038,6 +1077,7 @@
     if (hd.last_failure && hd.last_failure.error) lines.push('✗ webhook ส่งไม่สำเร็จล่าสุด: ' + hd.last_failure.error + ' (' + (hd.last_failure.type || '') + ' #' + (hd.last_failure.event_id || '?') + ', ลอง ' + (hd.last_failure.attempts || '?') + ' ครั้ง · ' + (hd.last_failure.at || '') + ')');
     if (hd.pending && hd.pending !== '0') lines.push('webhook ค้างส่ง ' + hd.pending + ' รายการ');
     if (x.poll) lines.push('ดึงสถานะล่าสุดจาก Smart School: ' + (x.poll.ok ? 'อัปเดต ' + x.poll.done + ' · ข้าม ' + x.poll.skipped + ' · แจ้งเตือน ' + x.poll.notices + ' · ถึงเหตุการณ์ #' + (x.poll.last_id ?? 0) : 'ไม่สำเร็จ (HTTP ' + (x.poll.http ?? '?') + ')'));
+    if (x.replay) lines.push('ย้อนตรวจ ' + x.replay.items + ' เหตุการณ์ล่าสุด: อัปเดต ' + x.replay.done + ' · ข้าม ' + x.replay.skipped);
     if (Array.isArray(x.probes)) lines.push('ตรวจไฟร์วอลล์ (เลขนักเรียนปลอม): ' + x.probes.map((q) => q.name + ' ' + (q.json ? q.http : q.http + ' ถูกบล็อก')).join(' · '));
     return '\n' + lines.join('\n') + (x.version ? '\nSmart School ' + x.version : '');
   }

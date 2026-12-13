@@ -40,7 +40,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(d.title, {
       body: d.body,
-      icon: 'icon-192.png',
+      icon: d.url && String(d.url).indexOf('delivery.html') > -1 ? 'delivery-192.png' : 'icon-192.png',   // งานส่งอาหาร = ไอคอนแอปคนส่ง
       badge: 'icon-192.png',
       vibrate: [400, 150, 400, 150, 700],   // สั่นยาวขึ้นให้รู้ตัว (เสียงกำหนดโดยเครื่อง เว็บเปลี่ยนเสียงเองไม่ได้)
       silent: false,
@@ -57,7 +57,10 @@ self.addEventListener('notificationclick', (event) => {
   const target = new URL(event.notification.data?.url || './', self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ('focus' in c) return c.focus();
+      // เปิดหน้าเดียวกับลิงก์ก่อน (แอปคนส่ง delivery.html แยกจากหน้าหลัก) ไม่มีค่อยใช้หน้าที่เปิดอยู่ (เฉพาะลิงก์ของหน้าหลัก)
+      const path = new URL(target).pathname;
+      for (const c of list) if ('focus' in c && new URL(c.url).pathname === path) return c.focus();
+      if (!/delivery\.html$/.test(path)) for (const c of list) if ('focus' in c) return c.focus();
       return self.clients.openWindow(target);
     })
   );

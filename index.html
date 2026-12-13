@@ -504,6 +504,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @media (prefers-reduced-motion: reduce) { .qz-pcol, .qz-pcol.r1 .qz-pav { animation: none; opacity: 1; transform: none; } }
       .qz-ok { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.14) !important; } .qz-bad { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.1) !important; } .pf-of { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.3rem 0 0.5rem; } .pf-oflbl { width: 4.2rem; font-size: 0.8rem; opacity: 0.7; } .pf-of button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid transparent; background-color: #cbd5e1; background-size: cover; background-position: center; font-size: 0.8rem; color: #475569; } .pf-of button.on { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); } .fo-opt { display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left; padding: 0.6rem 0.75rem; margin: 0.25rem 0; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.8rem; font-size: 0.9rem; } .fo-opt.on { border-color: #2563eb; background: rgba(37, 99, 235, 0.1); font-weight: 700; } .fo-opt:disabled { opacity: 0.4; } .fo-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.25rem 0; } .fo-slots .fo-opt { display: block; text-align: center; margin: 0; } .fo-slots small { display: block; font-weight: 400; opacity: 0.7; font-size: 0.7rem; } .fo-mine { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.85rem; } .fo-mine b { display: block; } .fo-act { background: #2563eb; color: #fff; font-weight: 700; padding: 0.7rem; border-radius: 0.8rem; width: 100%; margin-top: 0.5rem; } .fo-act:disabled { opacity: 0.5; }
       .sb-row { padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; } .sb-row b { font-weight: 700; } .sb-row .sb-s { color: #64748b; font-weight: 500; } .sb-row .sb-a { display: flex; gap: 0.5rem; margin-top: 0.3rem; } .sb-row button { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 0.6rem; background: #2563eb; color: #fff; } .sb-row button.g { background: transparent; color: #be123c; border: 1px solid rgba(190, 18, 60, 0.4); }
+      .sw-opt { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.5rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; cursor: pointer; } .sw-opt input { margin-top: 0.2rem; width: auto !important; flex: none; min-height: 0 !important; padding: 0 !important; } .sw-opt > span { flex: 1; text-align: left; font-weight: 500; } .sw-opt .sb-s { color: #64748b; } .sw-opt.off { opacity: 0.55; cursor: default; } .sw-tag { color: #b45309; font-weight: 600; }
       .pf-colors { display: flex; gap: 0.6rem; margin-top: 0.4rem; } .pf-colors button { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid transparent; } .pf-colors button.on { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; } html.dark .pf-colors button.on { border-color: #fff; }
       .pf-savebar { position: sticky; bottom: calc(-1.25rem - env(safe-area-inset-bottom)); margin: 0 -1.25rem calc(-1.25rem - env(safe-area-inset-bottom)); padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e2e8f0; z-index: 2; } html.dark .pf-savebar { background: #111a2e; border-top-color: #243152; } .pf-savebar .pf-err { margin-bottom: 0.5rem; }
       .pf-avtab { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border-radius: 999px; background: #f1f5f9; margin: 0.4rem 0 0.2rem; } html.dark .pf-avtab { background: #1a2540; } .pf-avtab button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: #64748b; } .pf-avtab button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); } html.dark .pf-avtab button.on { background: #f1f5f9; color: #0f172a; }
@@ -1552,6 +1553,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               .fd-dlg h3 { font-size: 1rem; font-weight: 600; margin: 0 0 0.4rem; color: var(--fd-tx); } .fd-dlg p { font-size: 0.85rem; color: var(--fd-mu); white-space: pre-line; margin: 0 0 0.9rem; line-height: 1.55; }
               .fd-dlg .fd-go { width: 100%; } .fd-dlg .fd-sec { width: 100%; min-height: 2.75rem; margin-top: 0.5rem; border: 1px solid var(--fd-bd); border-radius: 12px; color: var(--fd-tx); font-weight: 500; }
               .fd { position: relative; }
+              .fd-dl { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1rem; padding: 0.8rem; border: 1px solid var(--fd-bd); border-radius: 14px; cursor: pointer; }
+              .fd-dl input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; flex: none; accent-color: var(--fd-tx); }
+              .fd-dl b { display: block; font-size: 0.95rem; color: var(--fd-tx); } .fd-dl small { display: block; font-size: 0.8rem; color: var(--fd-mu); line-height: 1.5; margin-top: 0.15rem; }
+              .fd-dl:has(input:checked) { border-color: var(--fd-tx); }
+              .fd-dlst { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--fd-acs); color: var(--fd-tx); }
+              .fd-dlst.ok { color: var(--fd-ok); } .fd-dlst.w { color: var(--fd-wa); }
+              .fd-dlsteps { display: flex; gap: 0.35rem; margin: 0.6rem 0 0.2rem; } .fd-dlsteps span { flex: 1; height: 4px; border-radius: 2px; background: var(--fd-bd); } .fd-dlsteps span.on { background: var(--fd-tx); }
+              .fd-dlbtns { display: flex; gap: 0.5rem; margin-top: 0.75rem; } .fd-dlbtns button { flex: 1; min-height: 2.75rem; border: 1px solid var(--fd-bd); border-radius: 12px; color: var(--fd-tx); font-weight: 500; }
               /* ระยะบรรทัดสำหรับภาษาไทย (สระบน-ล่าง วรรณยุกต์) ไม่ให้ตัวหนังสือเบียดกัน */
               .fd { line-height: 1.55; }
               .fd-shop { margin-top: 0.2rem; line-height: 1.5; }
@@ -1640,6 +1649,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div id="foPriceWrap" class="hidden"><span class="fd-h" id="foPriceLbl">ราคาจาน</span><div id="foPrices" class="fd-chips"></div><input id="foPriceNum" type="number" inputmode="numeric" step="1" class="fd-in hidden" aria-labelledby="foPriceLbl"></div>
                   <label class="fd-h" for="foNoteIn" id="foNoteLbl">อยากบอกร้านเพิ่ม (ไม่ใส่ก็ได้)</label><input id="foNoteIn" class="fd-in" maxlength="40" placeholder="เช่น ไม่ใส่ผัก ไข่สุกมาก">
                   <div id="foSlotWrap"><span class="fd-h">จะมารับกี่โมง</span><div id="foSlots" class="fd-chips"></div></div>
+                  <div id="foDlWrap" class="hidden">
+                    <label class="fd-dl"><input type="checkbox" id="foDl" onchange="foodRender()"><span><b>ให้นักเรียนส่ง (delivery)</b><small id="foDlSub">ค่าส่งจ่ายให้คนส่งโดยตรง</small></span></label>
+                    <div id="foDlPts" class="hidden"><label class="fd-h" for="foDlPoint">ส่งที่จุดไหน (ในโรงเรียน)</label><select id="foDlPoint" class="fd-in" onchange="foodRender()"></select></div>
+                  </div>
                   <div class="fd-foot">
                     <div class="fd-qty" role="group" aria-label="จำนวนจาน"><button type="button" id="foMinus" onclick="foQty(-1)" aria-label="ลดจำนวน">−</button><span id="foQty" aria-live="polite">1</span><button type="button" id="foPlus" onclick="foQty(1)" aria-label="เพิ่มจำนวน">+</button></div>
                     <div class="fd-sum"><small>รวม</small><b id="foTotal">–</b></div>
@@ -1652,6 +1665,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <li>ร้านเห็นแค่เลขคิว (#) ไม่เห็นชื่อหรือห้อง ตอนรับอาหารให้บอกเลขคิว</li>
                   <li>จ่ายแล้วยกเลิกเองไม่ได้ ต้องคุยกับร้าน · ไม่มาตามเวลา ร้านอาจเก็บอาหารไว้ให้ไม่ได้</li>
                   <li>แจ้งเตือนตอนทำเสร็จมาถึงเฉพาะเครื่องที่ล็อกอินอีเมลและเปิดแจ้งเตือนไว้</li>
+                  <li>ให้นักเรียนส่ง (ถ้าเปิดอยู่): จ่ายค่าอาหารให้ร้านก่อนเหมือนเดิม QR ค่าส่งของคนส่งจะขึ้นหลังมีคนกดรับงาน ถ้าไม่มีคนรับภายในเวลาที่กำหนด ออเดอร์เปลี่ยนเป็นไปรับเองที่ร้าน และไม่ต้องจ่ายค่าส่ง</li>
                 </ul></details>
                 <div id="foDlg" class="fd-dlg hidden" role="alertdialog" aria-modal="true" aria-labelledby="foDlgT" aria-describedby="foDlgP"><div><h3 id="foDlgT"></h3><p id="foDlgP"></p><button id="foDlgOk" class="fd-go"></button><button id="foDlgNo" class="fd-sec"></button></div></div>
               </div>
@@ -1704,6 +1718,22 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <p class="pf-note">ขอได้เฉพาะวันจันทร์–ศุกร์ ภายใน 14 วัน ไม่ต้องบอกเหตุผลการลา ใบลาทางการทำที่ระบบลาของโรงเรียนตามปกติ ครูที่รับจะถูกบันทึกชื่อให้แอดมินเห็น</p>
                 <p id="subErr" class="pf-err hidden"></p>
                 <button id="subSend" class="pf-save" onclick="subSubmit()">ขอคนสอนแทน</button>
+              </div>
+            </div>
+            <!-- สลับคาบ (ครู): ขอสลับคาบของตัวเองกับคาบของครูท่านอื่นในห้องเดียวกัน ครูท่านนั้นกดยอมรับ/ปฏิเสธ -->
+            <div id="swapSheet" class="pf-sheet hidden" onclick="if(event.target===this)swClose()">
+              <div class="pf-panel" role="dialog" aria-label="สลับคาบ">
+                <div class="pf-ph"><b>สลับคาบ</b><button onclick="swClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="pf-l">คำขอสลับคาบ<div id="swList"></div></div>
+                <b style="display:block;margin-top:1rem;font-size:.85rem">ขอสลับคาบ</b>
+                <label class="pf-l">วันของคาบที่จะสลับ<input id="swD1" type="date" onchange="swD1Change()"></label>
+                <label class="pf-l">คาบของฉัน<select id="swP1" onchange="swSlots()"></select></label>
+                <label class="pf-l">สลับกับคาบของวัน<input id="swD2" type="date" onchange="swSlots()"></label>
+                <div class="pf-l">เลือกคาบของห้องเดียวกันที่จะสลับ<div id="swSlots" role="radiogroup" aria-label="คาบที่จะสลับ"></div></div>
+                <label class="pf-l">หมายเหตุ (ไม่บังคับ)<input id="swNote" maxlength="80" autocomplete="off" placeholder="เช่น ติดประชุมช่วงเช้า"></label>
+                <p class="pf-note">ครูเจ้าของคาบต้องกดยอมรับก่อน แล้วตารางของครูทั้งสองท่านและห้องนั้นจะเปลี่ยนเฉพาะวันนั้น นักเรียนห้องนั้นได้รับแจ้งเตือน และส่งไป Smart School ให้อัตโนมัติ</p>
+                <p id="swErr" class="pf-err hidden"></p>
+                <button id="swSend" class="pf-save" onclick="swSubmit()">ส่งคำขอสลับคาบ</button>
               </div>
             </div>
             <!-- แก้ไขโปรไฟล์ -->
@@ -5119,7 +5149,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const b3 = mk('button', 'ap-h'); const ic3 = document.createElement('i'); ic3.setAttribute('data-lucide', 'book-open-check'); b3.append(ic3, mk('span', null, 'แนวข้อสอบ / ชีท')); b3.onclick = exOpen;
           const b4 = mk('button', 'ap-h'); const ic4 = document.createElement('i'); ic4.setAttribute('data-lucide', 'trophy'); b4.append(ic4, mk('span', null, 'ควิซ')); b4.onclick = quizTOpen;
           const b5 = mk('button', 'ap-h'); const ic5 = document.createElement('i'); ic5.setAttribute('data-lucide', 'notebook-pen'); b5.append(ic5, mk('span', null, 'การบ้าน')); b5.onclick = hwtOpen;
-          hd.append(b1, b2, b3, b4, b5);
+          const swN = (window._swaps || []).filter((x) => x.canRespond).length;
+          const b6 = mk('button', 'ap-h'); const ic6 = document.createElement('i'); ic6.setAttribute('data-lucide', 'arrow-left-right'); b6.append(ic6, mk('span', null, 'สลับคาบ'), mk('small', null, swN ? 'รอตอบ ' + swN : '')); b6.onclick = swOpen;
+          hd.append(b1, b2, b6, b3, b4, b5);
           box.append(hd);
           for (const a of list) { const row = mk('div', 'ap-row'); row.append(mk('span', null, apptWhen(a.at) + ' · ' + (a.student_id ? 'เลข ' + a.student_id : 'ห้อง ' + a.class_id) + ' · ' + a.place)); row.onclick = apptOpen; box.append(row); }
           // สอนแทนที่เกี่ยวกับฉัน: ที่ฉันรับสอนแทน และคำขอของฉัน (วันนี้–พรุ่งนี้)
@@ -5658,9 +5690,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ลิงก์จากแจ้งเตือน ./?hw=ID เปิดรายละเอียดงานทันที
       { const qzq = new URLSearchParams(location.search).get('quiz'); if (/^\d+$/.test(qzq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) quizOpen(Number(qzq)); }, 1200)); }
+      { if (new URLSearchParams(location.search).get('food') === '1') addEventListener('load', () => setTimeout(() => { if (getToken() || teacherMode) foodOpen(); }, 1200)); }
       { const hwq = new URLSearchParams(location.search).get('hw'); if (/^\d+$/.test(hwq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) hwOpen(Number(hwq)); }, 1200)); }
       // ===== จองไข่ข้น (ร้าน ก.ไก่ ข.ไข่) · จองคิวรับเท่านั้น ไม่แตะเงิน =====
-      const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร' };
+      const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
       const FO_ST = { new: 'รอร้านทำ (จ่ายแล้ว)', done: 'เสร็จแล้ว มารับได้', rejected: 'ร้านรับไม่ได้', cancelled: 'ยกเลิกแล้ว' };
       let foSel = { item: null, slot: null, qty: 1 }, foData = null, foBusy = false, foTick = 0, foPoll = 0, foLimitNote = false;
       // หลายร้าน: v:2 = รู้จักหลายร้าน (QR ตามร้านของแต่ละออเดอร์) · จำร้านที่เลือกไว้ในเครื่อง
@@ -5782,7 +5815,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         document.getElementById('foSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
         foSel = { item: null, slot: null, qty: 1 }; document.getElementById('foNoteIn').value = ''; foNote('');
         await foodLoad();
-        clearInterval(foPoll); foPoll = setInterval(() => { const s = document.getElementById('foSheet'); if (s.classList.contains('hidden')) { clearInterval(foPoll); foPoll = 0; return; } if (!document.hidden && !foBusy && foData && foData.mine.some((o) => o.status === 'new')) foodLoad(); }, 20000);
+        clearInterval(foPoll); foPoll = setInterval(() => { const s = document.getElementById('foSheet'); if (s.classList.contains('hidden')) { clearInterval(foPoll); foPoll = 0; return; } if (!document.hidden && !foBusy && foData && foData.mine.some((o) => o.status === 'new' || (o.dl && ['wait', 'taken', 'going'].includes(o.dl.st) && o.status !== 'rejected'))) foodLoad(); }, 20000);
       }
       async function foodLoad() {
         const g = (id) => document.getElementById(id), r = await foodCall({ action: 'info' });
@@ -5793,6 +5826,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const can = r.enabled && r.open && active < (r.max_active || 2);
         g('foForm').classList.toggle('hidden', !can);
         g('foSlotWrap').classList.toggle('hidden', r.mode === 'walkup');
+        { const d = r.delivery, w = g('foDlWrap'); w.classList.toggle('hidden', !d || !(d.points || []).length);   // ให้นักเรียนส่ง: แอดมินเปิดและตั้งจุดรับแล้วเท่านั้น
+          if (d) { g('foDlSub').textContent = 'ค่าส่ง ' + d.fee + ' บาท จ่ายให้คนส่งโดยตรงตาม QR ที่ขึ้นหลังมีคนรับงาน · ไม่มีคนรับใน ' + d.wait_min + ' นาที = ไปรับเองที่ร้าน ไม่ต้องจ่ายค่าส่ง';
+            const sel = g('foDlPoint'), keep = sel.value; sel.replaceChildren(mk('option', null, 'เลือกจุดรับ')); sel.firstChild.value = '';
+            for (const pt of d.points || []) { const o = mk('option', null, pt); o.value = pt; sel.append(o); } if ((d.points || []).includes(keep)) sel.value = keep; }
+          else g('foDl').checked = false; }
         if (foSel.item && !r.items.some((i) => i.id === foSel.item)) foSel.item = null;   // เมนูถูกตั้งเป็นหมด
         if (!foSel.item && r.items.length === 1) foSel.item = r.items[0].id;
         const items = g('foItems'); items.replaceChildren();
@@ -5822,8 +5860,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         for (const o of list) {
           const st = foStage(o), b = mk('button', 'fd-li'); b.type = 'button'; b.setAttribute('aria-label', 'ดูรายละเอียดออเดอร์ #' + (o.id % 1000));
           const t = mk('div', 't'); t.append(mk('b', null, o.item + (o.qty > 1 ? ' × ' + o.qty : '') + ' · ' + o.total + ' บาท'));
-          const s2 = st === 1 ? mk('span', 'w fd-left', 'รอจ่ายเงิน') : st === 2 ? mk('span', null, 'ร้านกำลังทำ') : st === 3 ? mk('span', 'ok', 'เสร็จแล้ว มารับได้') : mk('span', 'bad', st === -1 ? 'ร้านทำให้ไม่ได้' : 'ยกเลิกแล้ว');
+          const s2 = st === 1 ? mk('span', 'w fd-left', 'รอจ่ายเงิน') : st === 2 ? mk('span', null, 'ร้านกำลังทำ') : st === 3 ? mk('span', 'ok', o.dl && ['taken', 'going', 'delivered'].includes(o.dl.st) ? 'ร้านทำเสร็จแล้ว' : 'เสร็จแล้ว มารับได้') : mk('span', 'bad', st === -1 ? 'ร้านทำให้ไม่ได้' : 'ยกเลิกแล้ว');
           if (st === 1) s2.dataset.id = o.id; t.append(s2); if ((r.shops || []).length > 1 && o.shop_name) t.append(mk('span', null, o.shop_name));
+          if (o.dl && st > 1) { const d = DL_ST[o.dl.st]; if (d) t.append(mk('span', 'fd-dlst ' + d[1], d[0])); }
           const ic = mk('i'); ic.setAttribute('data-lucide', 'chevron-right');
           b.append(mk('span', 'q', '#' + (o.id % 1000)), t, ic); b.onclick = () => foDetOpen(o.id); mine.append(b);
         }
@@ -5843,7 +5882,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const HERO = {
           1: ['รอคุณจ่ายเงิน', 'จ่ายผ่าน QR ของร้าน แล้วส่งรูปสลิปเพื่อยืนยัน', 'wallet', 'w'],
           2: ['ร้านกำลังทำอาหาร', walk ? 'ก่อนคุณ ' + o.ahead + ' จาน · รอประมาณ ' + (o.ahead + o.qty) * r.min_per_dish + ' นาที' : 'จะเสร็จทันเวลามารับ ' + o.slot + ' น.', 'chef-hat', ''],
-          3: ['อาหารเสร็จแล้ว มารับได้เลย', 'บอกเลขคิว ' + q + ' ที่ร้าน', 'shopping-bag', 'ok'],
+          3: o.dl && ['taken', 'going', 'delivered'].includes(o.dl.st) ? [o.dl.st === 'delivered' ? 'ส่งถึงแล้ว' : o.dl.st === 'going' ? 'คนส่งกำลังไปหาคุณ' : 'อาหารเสร็จแล้ว คนส่งกำลังไปรับ', 'ที่ ' + (o.dl.drop || '') + ' · เลขคิว ' + q, 'bike', 'ok'] : o.dl && o.dl.st === 'wait' ? ['อาหารเสร็จแล้ว กำลังหาคนส่ง', 'หรือไปรับเองที่ร้านก็ได้ · เลขคิว ' + q, 'shopping-bag', 'ok'] : ['อาหารเสร็จแล้ว มารับได้เลย', 'บอกเลขคิว ' + q + ' ที่ร้าน', 'shopping-bag', 'ok'],
           '-1': ['ร้านทำออเดอร์นี้ให้ไม่ได้', 'คุยกับร้านเรื่องคืนเงินได้เลย', 'circle-x', 'bad'],
           '-2': ['ออเดอร์นี้ถูกยกเลิก', 'สั่งใหม่ได้ที่หน้าสั่งอาหาร', 'circle-x', 'bad'],
         }[st];
@@ -5869,6 +5908,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const cx = mk('button', 'fd-link', 'ยกเลิกออเดอร์นี้'); cx.type = 'button'; cx.onclick = () => foodCancel(o.id); pay.append(cx);
           body.append(pay);
         }
+        if (o.dl && st > 0) body.append(foDlCard(o));
         // การ์ดรับอาหาร
         const pick = mk('div', 'fd-card');
         const r1 = mk('div', 'fd-row'), d1 = foIcon('store'), c1 = mk('div'); c1.append(mk('div', 'fd-lbl', 'รับอาหารที่'), mk('div', 'fd-val', o.shop_name || 'ร้าน ก.ไก่ ข.ไข่'), mk('div', 'fd-sub', 'จ่ายเงินให้ร้านโดยตรง แอปไม่ได้เก็บเงิน')); r1.append(d1, c1);
@@ -5889,6 +5929,43 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (why) body.append(mk('p', 'fd-again-note', why));
         else { const more = mk('button', 'fd-again'); more.type = 'button'; more.append(foIcon('plus'), document.createTextNode('สั่งเพิ่ม')); more.onclick = foOrderMore; body.append(more); }
         if (window.lucide) lucide.createIcons();
+      }
+      // ===== ให้นักเรียนส่ง (ฟีเจอร์ข้อ 7): สถานะ + QR ค่าส่ง (ขึ้นหลังมีคนรับงานแล้วเท่านั้น) · แอปไม่แตะเงิน =====
+      const DL_ST = { wait: ['รอคนรับส่ง', 'w'], taken: ['มีคนรับแล้ว', ''], going: ['กำลังไปส่ง', ''], delivered: ['ส่งถึงแล้ว', 'ok'], self: ['ไปรับเองที่ร้าน', 'w'], cancelled: ['ยกเลิกการส่ง', 'w'] };
+      const foDlQr = {};   // ลิงก์ QR คนส่ง (5 นาที) ต่อออเดอร์
+      function foDlCard(o) {
+        const d = o.dl, card = mk('div', 'fd-card'), st = DL_ST[d.st] || ['ยังไม่เริ่ม', ''];
+        card.append(mk('div', 'fd-ctitle', 'ให้นักเรียนส่ง'));
+        const head = mk('div'); head.append(mk('span', 'fd-dlst ' + st[1], d.st ? st[0] : 'รอคุณส่งสลิปค่าอาหาร')); card.append(head);
+        const lv = { wait: 1, taken: 2, going: 3, delivered: 4 }[d.st] || 0;
+        if (lv) { const bar = mk('div', 'fd-dlsteps'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'รอคนรับส่ง → มีคนรับแล้ว → กำลังไปส่ง → ส่งถึงแล้ว: ตอนนี้ ' + st[0]); for (let i = 1; i <= 4; i++) bar.append(mk('span', i <= lv ? 'on' : null)); card.append(bar); }
+        const row = (icon, lbl, val, sub) => { const r = mk('div', 'fd-row'), c = mk('div'); c.append(mk('div', 'fd-lbl', lbl), mk('div', 'fd-val', val)); if (sub) c.append(mk('div', 'fd-sub', sub)); r.append(foIcon(icon), c); r.style.marginTop = '0.75rem'; return r; };
+        card.append(row('map-pin', 'ส่งที่', d.drop || '–', 'บอกเลขคิว #' + (o.id % 1000) + ' ตอนรับอาหารจากคนส่ง'));
+        if (d.courier) card.append(row('bike', 'คนส่ง', d.courier));
+        if (d.st === 'wait') {
+          const left = d.deadline ? Math.max(0, Math.ceil((Date.parse(d.deadline) - Date.now()) / 60000)) : null;
+          card.append(mk('p', 'fd-msg', 'กำลังรอนักเรียนกดรับงาน' + (left != null ? ' ถ้าไม่มีคนรับภายใน ' + left + ' นาที จะเปลี่ยนเป็นไปรับเองที่ร้าน' : '') + ' · QR ค่าส่งจะขึ้นหลังมีคนรับงาน'));
+          const self = mk('button', 'fd-link', 'ไม่รอแล้ว ไปรับเองที่ร้าน'); self.type = 'button'; self.style.color = 'var(--fd-tx)'; self.onclick = () => foDlSelf(o.id); card.append(self);
+        } else if (d.st === 'self') card.append(mk('p', 'fd-msg', 'ไปรับเองที่ร้านได้เลย บอกเลขคิว #' + (o.id % 1000) + ' ไม่ต้องจ่ายค่าส่ง'));
+        else if (d.st === 'cancelled') card.append(mk('p', 'fd-msg', 'ร้านรับออเดอร์นี้ไม่ได้ การส่งจึงยกเลิก ไม่ต้องจ่ายค่าส่ง'));
+        else if (d.st === null || d.st === undefined) card.append(mk('p', 'fd-msg', 'จ่ายค่าอาหารและส่งรูปสลิปให้ร้านก่อน แล้วระบบจะเริ่มหาคนส่ง'));
+        if (['taken', 'going', 'delivered'].includes(d.st)) {   // QR ที่สอง: ค่าส่ง จ่ายให้คนส่งโดยตรง
+          const pay = mk('div', 'fd-pay'); pay.append(mk('div', 'fd-val', 'QR ค่าส่ง · โอนให้ ' + (d.courier || 'คนส่ง')));
+          const box = mk('div'); box.append(mk('p', 'pf-note', 'กำลังโหลด QR…')); pay.append(box, mk('div', 'fd-amt', 'โอน ' + d.fee + ' บาท'));
+          pay.append(mk('p', 'pf-note', 'ค่าส่งแยกจากค่าอาหาร จ่ายให้คนส่งโดยตรง แอปไม่ได้เก็บเงินและไม่ได้ตรวจสลิปค่าส่ง'));
+          card.append(pay); foDlQrLoad(o.id, box);
+        }
+        return card;
+      }
+      async function foDlQrLoad(id, box) {
+        const c = foDlQr[id]; let r = c && c.exp > Date.now() ? c : null;
+        if (!r) { const x = await foodCall({ action: 'dl_qr', id }); if (x.ok) { r = { url: x.url, name: x.name, exp: Date.now() + 240000 }; foDlQr[id] = r; } else { box.replaceChildren(mk('p', 'fd-msg', FO_ERR[x.error] || 'โหลด QR ไม่ได้ ลองเปิดใหม่อีกครั้ง')); return; } }
+        const img = mk('img'); img.alt = 'QR พร้อมเพย์ของคนส่ง ' + (r.name || '') + ' สำหรับจ่ายค่าส่ง'; img.src = r.url; img.onerror = () => { delete foDlQr[id]; img.replaceWith(mk('p', 'fd-msg', 'โหลด QR ไม่ได้ ลองเปิดใหม่อีกครั้ง')); };
+        box.replaceChildren(img);
+      }
+      async function foDlSelf(id) {
+        if (!(await foAsk('ไปรับเองที่ร้าน?', 'เลิกรอคนส่ง แล้วไปรับอาหารที่ร้านเอง ไม่ต้องจ่ายค่าส่ง', 'ไปรับเอง', 'รอคนส่งต่อ'))) return;
+        const r = await foodCall({ action: 'dl_self', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่'); await foodLoad();
       }
       async function foOrderMore() {   // ปิดหน้ารายละเอียด แล้วเลื่อนหน้าสั่งไปที่เมนู
         foDetClose();
@@ -5931,17 +6008,20 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const cu = !!(it && it.custom), ni = g('foNoteIn'); ni.maxLength = cu ? 80 : 40;
         g('foNoteLbl').textContent = cu ? 'อยากกินอะไร เขียนบอกร้าน (ต้องใส่)' : 'อยากบอกร้านเพิ่ม (ไม่ใส่ก็ได้)';
         ni.placeholder = cu ? 'เช่น ข้าวผัดกุ้ง ไม่เผ็ด' : 'เช่น ไม่ใส่ผัก ไข่สุกมาก';
-        const need = !it ? 'เลือกเมนู' : foData.mode !== 'walkup' && !foSel.slot ? 'เลือกเวลามารับ' : cu && ni.value.trim().length < 2 ? 'เขียนเมนู' : priceBad ? 'ใส่ราคาให้ถูก' : '';
+        const dlOn = !!(foData.delivery && g('foDl').checked); g('foDlPts').classList.toggle('hidden', !dlOn);
+        if (dlOn && it && !priceBad) g('foTotal').textContent = unit * q + ' + ค่าส่ง ' + foData.delivery.fee;
+        const need = !it ? 'เลือกเมนู' : foData.mode !== 'walkup' && !foSel.slot ? 'เลือกเวลามารับ' : cu && ni.value.trim().length < 2 ? 'เขียนเมนู' : priceBad ? 'ใส่ราคาให้ถูก' : dlOn && !g('foDlPoint').value ? 'เลือกจุดรับ' : '';
         const go = g('foGo'); go.disabled = foBusy || !!need; go.textContent = foBusy ? 'กำลังสั่ง…' : need || 'สั่งเลย';
       }
       document.addEventListener('input', (e) => { if (e.target && (e.target.id === 'foPriceNum' || e.target.id === 'foNoteIn')) foodRender(); });
       async function foodBook() {
         if (foBusy) return; foBusy = true; foodRender(); foNote('');
-        const r = await foodCall({ action: 'order', item: foSel.item, qty: foSel.qty || 1, slot: foSel.slot, note: document.getElementById('foNoteIn').value, price: foSel.flex ? foSel.price : undefined });
+        const dlOn = !!(foData && foData.delivery && document.getElementById('foDl').checked);
+        const r = await foodCall({ action: 'order', item: foSel.item, qty: foSel.qty || 1, slot: foSel.slot, note: document.getElementById('foNoteIn').value, price: foSel.flex ? foSel.price : undefined, ...(dlOn ? { delivery: true, drop: document.getElementById('foDlPoint').value } : {}) });
         foBusy = false;
         if (!r.ok) { foNote(FO_ERR[r.error] || 'จองไม่สำเร็จ ลองใหม่อีกครั้ง'); await foodLoad(); return; }
         if (r.id) foBooked(r.id, Date.now());
-        foSel = { item: null, slot: null, qty: 1 }; document.getElementById('foNoteIn').value = '';
+        foSel = { item: null, slot: null, qty: 1 }; document.getElementById('foNoteIn').value = ''; document.getElementById('foDl').checked = false;
         await foodLoad();
         if (r.id && foData && foData.mine.some((o) => o.id === r.id)) foDetOpen(r.id);
       }
@@ -6061,8 +6141,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         auth: 'ออกจากระบบแล้วเข้าใหม่ด้วยอีเมลหรือรหัสครู แล้วลองอีกครั้ง', day: 'เลือกวันจันทร์–ศุกร์ ตั้งแต่วันนี้ถึง 14 วันข้างหน้า', period: 'คาบนั้นจบไปแล้วหรือไม่ถูกต้อง', room: 'เลือกห้องจากรายการ', dup: 'ห้องนี้คาบนี้มีคนขอไว้แล้ว',
         rate: 'วันนี้ทำรายการครบจำนวนที่กำหนดแล้ว', taken: 'มีครูท่านอื่นรับไปแล้ว', gone: 'รายการนี้ถูกยกเลิกแล้ว', own: 'รับคำขอของตัวเองไม่ได้', busy: 'คาบนี้คุณมีสอนหรือรับสอนแทนไว้แล้ว',
         filter_link: 'ห้ามมีลิงก์', filter_contact: 'ห้ามมีเบอร์ ไอดี หรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
+        swap_not_yours: 'คาบนี้ไม่ใช่คาบสอนของคุณในตารางสอน', swap_slot_busy: 'คาบของคุณมีคำขอสอนแทนหรือสลับคาบอยู่แล้ว', swap_busy_slot: 'คาบนั้นมีคำขอสอนแทนหรือสลับคาบอยู่แล้ว',
+        swap_you_busy: 'คุณมีสอนในคาบนั้นแล้ว', swap_they_busy: 'ครูท่านนั้นไม่ว่างในคาบของคุณ', swap_own: 'คาบนั้นเป็นคาบของคุณเอง', swap_over: 'คาบนั้นเลยเวลาแล้ว', swap_same: 'เลือกคาบอื่น', swap_no_teacher: 'ยังไม่รู้ว่าครูท่านไหนสอนคาบนั้น',
       };
       window._subBoard = [];
+      window._swaps = [];
       const subCall = (body) => apptCall(body, 'substitutes');
       function subDayLabel(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }); }
       function subClose() { document.getElementById('subSheet').classList.add('hidden'); }
@@ -6077,7 +6160,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function subBoardLoad(quiet) {
         const r = await subCall({ action: 'board' });
-        if (r.ok) window._subBoard = r.items || [];
+        if (r.ok) { window._subBoard = r.items || []; window._swaps = r.swaps || []; swRender(); schedRefresh(); }
         apptStripRender();
         const box = document.getElementById('subBoard'); if (!box || quiet) return;
         box.textContent = '';
@@ -6104,6 +6187,105 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!r.ok) { err.textContent = SUB_ERR[r.error] || 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'; err.classList.remove('hidden'); return; }
         g('subSubject').value = ''; g('subNote').value = ''; err.textContent = 'ส่งคำขอแล้ว ครูท่านอื่นจะเห็นในกระดาน'; err.classList.remove('hidden'); subBoardLoad();
       }
+      // ===== สลับคาบ (ครู) ใช้ฟังก์ชัน substitutes เดิม =====
+      const SW_WHY = { same: 'คาบเดียวกัน', over: 'เลยเวลาแล้ว', no_teacher: 'ไม่พบครูในระบบ', own: 'คาบของคุณ', busy_slot: 'มีคำขอสอนแทน/สลับอยู่แล้ว', you_busy: 'คุณมีสอนคาบนี้', they_busy: 'ครูท่านนี้มีสอนตอนคาบของคุณ' };
+      const SW_ST = { pending: 'รอตอบ', accepted: 'สลับแล้ว', rejected: 'ถูกปฏิเสธ' };
+      const swSubj = (x) => (x && (subjectNameFn(x.subject) || x.subject_name || x.subject)) || '';
+      function swNote(t) { const e = document.getElementById('swErr'); e.textContent = t || ''; e.classList.toggle('hidden', !t); }
+      function swClose() { document.getElementById('swapSheet').classList.add('hidden'); }
+      function swOpen() {
+        const g = (id) => document.getElementById(id), t = bkkToday(), max = new Date(Date.parse(t + 'T00:00:00Z') + 14 * 86400000).toISOString().slice(0, 10);
+        for (const id of ['swD1', 'swD2']) { g(id).min = t; g(id).max = max; }
+        if (!g('swD1').value || g('swD1').value < t) g('swD1').value = t;
+        swNote(''); g('swapSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
+        swD1Change(); swRender(); subBoardLoad(true);
+      }
+      // คาบของฉันในวันที่เลือก (จากตารางสอนในเครื่อง เฉพาะคาบที่มีชั้นเรียน)
+      function swD1Change() {
+        const g = (id) => document.getElementById(id), d1 = g('swD1').value, sel = g('swP1');
+        g('swD2').value = d1; sel.textContent = '';
+        const dn = d1 ? DAY_NAMES[new Date(d1 + 'T00:00:00Z').getUTCDay()] : null;
+        const mine = dn ? (scheduleData[currentGrade] || []).filter((x) => x.day === dn && x.teacher && x.teacher.startsWith('ชั้น ')) : [];
+        for (const x of mine) { const o = mk('option', null, 'คาบ ' + x.period + ' · ' + subjectTitle(x) + ' · ' + x.teacher); o.value = x.period; sel.append(o); }
+        if (!mine.length) { const o = mk('option', null, dn ? 'วันนี้ไม่มีคาบสอนของคุณ' : 'เลือกวันจันทร์–ศุกร์'); o.value = ''; sel.append(o); }
+        swSlots();
+      }
+      async function swSlots() {
+        const g = (id) => document.getElementById(id), box = g('swSlots'), p1 = Number(g('swP1').value);
+        box.textContent = ''; swNote('');
+        if (!p1 || !g('swD1').value || !g('swD2').value) return;
+        box.append(mk('p', 'pf-note', 'กำลังโหลด…'));
+        const r = await subCall({ action: 'swap_slots', d1: g('swD1').value, p1, d2: g('swD2').value });
+        box.textContent = '';
+        if (!r.ok) { swNote(SUB_ERR[r.error] || 'โหลดคาบไม่สำเร็จ'); return; }
+        box.append(mk('p', 'pf-note', 'ห้อง ' + r.room + ' · คาบของคุณ: ' + swSubj(r)));
+        for (const x of r.slots || []) {
+          const lb = mk('label', 'sw-opt' + (x.ok ? '' : ' off')), rd = document.createElement('input');
+          rd.type = 'radio'; rd.name = 'swP2'; rd.value = x.period; rd.disabled = !x.ok;
+          const tx = mk('span'); tx.append(mk('b', null, 'คาบ ' + x.period + ' ' + swSubj(x)), mk('span', 'sb-s', ' · ' + (x.teacher || '-') + (x.ok ? '' : ' · ' + (SW_WHY[x.why] || 'สลับไม่ได้'))));
+          lb.append(rd, tx); box.append(lb);
+        }
+        if (!(r.slots || []).length) box.append(mk('p', 'pf-note', 'วันนั้นห้องนี้ไม่มีคาบเรียน'));
+      }
+      async function swSubmit() {
+        const g = (id) => document.getElementById(id), pick = document.querySelector('input[name="swP2"]:checked');
+        if (!pick) { swNote('เลือกคาบที่จะสลับก่อน'); return; }
+        g('swSend').disabled = true;
+        const r = await subCall({ action: 'swap_request', d1: g('swD1').value, p1: Number(g('swP1').value), d2: g('swD2').value, p2: Number(pick.value), note: g('swNote').value });
+        g('swSend').disabled = false;
+        if (!r.ok) { swNote(SUB_ERR[r.error] || 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
+        g('swNote').value = ''; subBoardLoad(true); await swSlots(); swNote('ส่งคำขอแล้ว รอครูเจ้าของคาบกดยอมรับ');
+      }
+      function swRender() {
+        const box = document.getElementById('swList'); if (!box) return;
+        box.textContent = '';
+        const act = async (body, ask) => { if (ask && !confirm(ask)) return; const x = await subCall(body); swNote(x.ok ? '' : (SUB_ERR[x.error] || 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง')); subBoardLoad(true); };
+        for (const s of window._swaps || []) {
+          const row = mk('div', 'sb-row'), head = mk('div');
+          head.append(mk('b', null, (s.mine ? 'คุณขอสลับกับ ' + s.to : s.from + ' ขอสลับกับคุณ') + ' · ' + s.room), mk('span', 'sb-s', ' · ' + (SW_ST[s.status] || '')));
+          row.append(head, mk('div', 'sb-s', subDayLabel(s.a.day) + ' คาบ ' + s.a.period + ' ' + swSubj(s.a) + ' ⇄ ' + subDayLabel(s.b.day) + ' คาบ ' + s.b.period + ' ' + swSubj(s.b)));
+          if (s.note) row.append(mk('div', 'sb-s', s.note));
+          const a = mk('div', 'sb-a');
+          if (s.canRespond) {
+            const y = mk('button', null, 'ยอมรับ'); y.onclick = () => act({ action: 'swap_respond', id: s.id, accept: true }, 'ยอมรับสลับคาบ? ตารางของห้อง ' + s.room + ' จะเปลี่ยนเฉพาะวันนั้นและนักเรียนจะได้รับแจ้งเตือน');
+            const n = mk('button', 'g', 'ปฏิเสธ'); n.onclick = () => act({ action: 'swap_respond', id: s.id, accept: false }, 'ปฏิเสธคำขอนี้?');
+            a.append(y, n);
+          }
+          if (s.canCancel) { const c = mk('button', 'g', 'ยกเลิก'); c.onclick = () => act({ action: 'swap_cancel', id: s.id }, s.status === 'accepted' ? 'ยกเลิกการสลับ? ตารางจะกลับเป็นเหมือนเดิมและนักเรียนจะได้รับแจ้งเตือน' : 'ยกเลิกคำขอนี้?'); a.append(c); }
+          if (a.childElementCount) row.append(a);
+          box.append(row);
+        }
+        if (!(window._swaps || []).length) box.append(mk('p', 'pf-note', 'ยังไม่มีคำขอสลับคาบ'));
+      }
+      // ตารางเปลี่ยนเฉพาะวันจากการสลับคาบที่ยอมรับแล้ว: [{date, period, gone?} | {date, period, subject, room, teacher}]
+      function swapOverlay() {
+        const out = [];
+        if (teacherMode) {
+          for (const s of window._swaps || []) {
+            if (s.status !== 'accepted') continue;
+            const [give, get, subj] = s.mine ? [s.a, s.b, s.a] : [s.b, s.a, s.b];
+            out.push({ date: give.day, period: give.period, gone: true });
+            out.push({ date: get.day, period: get.period, subject: subj.subject, room: subj.room || '-', teacher: 'ชั้น ' + s.room });
+          }
+        } else {
+          for (const x of window._subs || []) if (x.kind === 'swap' && x.subject) out.push({ date: x.day, period: x.period, subject: x.subject, room: x.room || '-', teacher: x.teacher || '-' });
+        }
+        return out;
+      }
+      function withSwaps(list, date, dayName) {
+        const ov = swapOverlay().filter((o) => o.date === date); if (!ov.length) return list;
+        const out = list.filter((i) => !ov.some((o) => o.period === i.period));
+        for (const o of ov) if (!o.gone && periods[o.period - 1]) out.push({ day: dayName, period: o.period, subject: o.subject, room: o.room, teacher: o.teacher, swapped: date });
+        return out.sort((a, b) => a.period - b.period);
+      }
+      // วันที่ของวันในสัปดาห์นี้ (เสาร์–อาทิตย์ = สัปดาห์หน้า) ใช้ทับตารางรายสัปดาห์
+      function weekDateOf(dayName) {
+        const t = bkkToday(), dow = new Date(t + 'T00:00:00Z').getUTCDay(), want = Number(Object.keys(DAY_NAMES).find((k) => DAY_NAMES[k] === dayName));
+        const mon = Date.parse(t + 'T00:00:00Z') + (dow === 0 ? 1 : dow === 6 ? 2 : 1 - dow) * 86400000;
+        return new Date(mon + (want - 1) * 86400000).toISOString().slice(0, 10);
+      }
+      function schedRefresh() { try { renderSchedule(); updateTimeTracker(); } catch (e) { /* ตารางยังไม่พร้อม */ } }
+      { const swq = new URLSearchParams(location.search).get('swap'); if (swq === '1') addEventListener('load', () => setTimeout(() => { if (teacherMode) swOpen(); }, 1200)); }
       // นักเรียน: คาบสอนแทนของห้อง (วันนี้–พรุ่งนี้ขึ้นเป็นการ์ด) เรียกตอนเปิดแอปครั้งเดียว
       window._subs = [];
       async function loadSubs() {
@@ -6111,7 +6293,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/substitutes`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ action: 'list', token }) });
           const j = await res.json().catch(() => ({}));
-          if (res.ok && j.ok) { window._subs = j.items || []; renderHomeCards(); }
+          if (res.ok && j.ok) { window._subs = j.items || []; renderHomeCards(); schedRefresh(); }
         } catch (e) { /* ไม่มีการ์ดสอนแทนก็ใช้งานต่อได้ */ }
       }
       window._appts = [];
@@ -7603,8 +7785,11 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         const apNow = s.nowMs || Date.now(), ap = (s.appts || []).filter((a) => Date.parse(a.at) > apNow - 2 * 3600000).sort((p, q) => p.at.localeCompare(q.at));
         if (ap.length) cards.push({ key: 'appt:' + ap[0].id, prio: 2, tone: 'warn', icon: 'calendar-clock', title: ap[0].teacher + ' นัด' + (ap[0].mine ? 'คุณ' : 'ห้องเรา') + (ap.length > 1 ? ' (+' + (ap.length - 1) + ' นัด)' : ''), text: ap[0].place + ' · ' + (s.apptWhen ? s.apptWhen(ap[0].at) : ap[0].at) + (ap[0].note ? ' · ' + ap[0].note : ''), dismiss: 'day' });
         // 2.6) ครูสอนแทน: คาบของห้องที่วันนี้–พรุ่งนี้ มีครูรับสอนแทนแล้ว หรือยังหาคนไม่ได้ (เอาที่ใกล้สุดใบเดียว) ปิดได้รายวัน
-        const sbs = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
+        const sbs = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return x.kind !== 'swap' && d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
         if (sbs.length) { const x = sbs[0]; cards.push({ key: 'sub:' + x.id, prio: 2, tone: 'warn', icon: 'user-check', title: x.teacher ? x.teacher + ' สอนแทน คาบ ' + x.period : 'คาบ ' + x.period + ' ยังไม่มีครูสอน กำลังหาคนสอนแทน', text: when(cardDayDiff(today, x.day)) + (x.subject ? ' · ' + x.subject : '') + (sbs.length > 1 ? ' (+' + (sbs.length - 1) + ' คาบ)' : ''), dismiss: 'day' }); }
+        // 2.7) สลับคาบ (ครูสองท่านสลับกันแล้ว): วันนี้–พรุ่งนี้ ใบเดียวรวมทุกคาบ ปิดได้รายวัน
+        const sws = (s.subs || []).filter((x) => { const d = cardDayDiff(today, x.day); return x.kind === 'swap' && d >= 0 && d <= 1; }).sort((p, q) => (p.day + String(p.period).padStart(2, '0')).localeCompare(q.day + String(q.period).padStart(2, '0')));
+        if (sws.length) cards.push({ key: 'swap:' + sws.map((x) => x.id).join('-'), prio: 2, tone: 'warn', icon: 'arrow-left-right', title: 'สลับคาบ ' + when(cardDayDiff(today, sws[0].day)), text: sws.slice(0, 3).map((x) => (sws.some((y) => y.day !== sws[0].day) ? when(cardDayDiff(today, x.day)) + ' ' : '') + 'คาบ ' + x.period + ' เป็น ' + (x.subject_name || x.subject) + (x.teacher ? ' (' + x.teacher + ')' : '')).join(' · '), dismiss: 'day' });
         // 3) สอบใกล้ถึง (ภายใน 7 วัน เอาที่ใกล้สุดใบเดียว)
         const ex = [...(s.exams || []).map((e) => ({ title: e.title, date: e.date })), ...ann.filter((x) => x.kind === 'exam' && x.due_date && !done.has(x.id)).map((x) => ({ title: x.title, date: x.due_date }))]
           .map((e) => ({ e, d: cardDayDiff(today, e.date) })).filter((o) => o.d >= 0 && o.d <= 7).sort((a, b) => a.d - b.d);
@@ -7734,7 +7919,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         const displayDays = selectedDayFilter === 'all' ? days : [selectedDayFilter];
 
         displayDays.forEach((day) => {
-          const dayItems = data.filter((item) => item.day === day);
+          const dayItems = withSwaps(data.filter((item) => item.day === day), weekDateOf(day), day);
           if (dayItems.length === 0) return;
 
           const dayCard = document.createElement('div');
@@ -7746,7 +7931,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
             const timeStr = periods[item.period - 1].time;
             html += `
               <div class="bg-white p-3 rounded-xl border text-xs ${reportMode ? 'border-rose-300 ring-1 ring-rose-200 cursor-pointer' : 'border-slate-200/80'}" onclick="cardTap('${day}', ${item.period})">
-                <div class="font-bold text-slate-800">${subjectTitle(item)} <span class="font-normal text-slate-400">(คาบ ${item.period})</span></div>
+                <div class="font-bold text-slate-800">${subjectTitle(item)} <span class="font-normal text-slate-400">(คาบ ${item.period})</span>${item.swapped ? ' <span class="sw-tag">· สลับคาบ ' + subDayLabel(item.swapped) + '</span>' : ''}</div>
                 <div class="text-slate-500 text-[11px] mt-0.5">${timeStr}${codeSuffix(item)}${item.room !== '-' ? ' • ห้อง ' + item.room : ''}${item.teacher !== '-' ? ' • ' + item.teacher : ''}</div>
               </div>
             `;
@@ -7771,7 +7956,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
 
         const data = scheduleData[currentGrade] || scheduleData['ม.3/1'];
         // วันหยุดตามตาราง holidays: ไม่ถือว่ามีคาบเรียน
-        const todayItems = todayHoliday !== null ? [] : data.filter((i) => i.day === todayName);
+        const todayItems = todayHoliday !== null ? [] : withSwaps(data.filter((i) => i.day === todayName), bkkToday(), todayName);
 
         let activeItem = null;
         let nextItem = null;

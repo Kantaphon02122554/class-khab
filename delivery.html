@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ClassKhab ส่งอาหาร</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="delivery.webmanifest">
+<link rel="icon" type="image/png" href="delivery-192.png">
+<link rel="apple-touch-icon" href="delivery-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ส่งอาหาร">
+<meta name="theme-color" content="#0f172a">
+<!-- แอปของนักเรียนที่รับส่งอาหาร (ฟีเจอร์ข้อ 7) · ใช้ล็อกอินเดิมของ ClassKhab (อีเมลโรงเรียน OTP) และฐานข้อมูลเดียวกัน ผ่านฟังก์ชัน food action dl_*
+     แอปไม่แตะเงิน: ผู้สั่งจ่ายค่าอาหารให้ร้าน และโอนค่าส่งให้คนส่งตาม QR พร้อมเพย์ของคนส่งเอง · ข้อความทั้งหมดใส่ด้วย textContent -->
+<style>
+  :root { --bg: #f8fafc; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ok: #16a34a; --wa: #b45309; --er: #be123c; --soft: #f1f5f9; color-scheme: light; }
+  html.dark { --bg: #0b1220; --card: #111a2e; --tx: #e5ecf6; --mu: #93a1ba; --bd: #243152; --ok: #4ade80; --wa: #fbbf24; --er: #fda4af; --soft: #172036; color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--tx); font-family: 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; }
+  body { padding: env(safe-area-inset-top) 0 calc(5rem + env(safe-area-inset-bottom)); }
+  main { max-width: 32rem; margin: 0 auto; padding: 0 1rem; }
+  header { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 0 0.5rem; }
+  header img { width: 40px; height: 40px; border-radius: 10px; }
+  header b { display: block; font-size: 1.1rem; } header small { color: var(--mu); font-size: 0.8rem; }
+  h2 { font-size: 0.85rem; color: var(--mu); font-weight: 600; margin: 1.25rem 0 0.5rem; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 1rem; margin-top: 0.75rem; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 2.75rem; padding: 0 1rem; font-weight: 600; background: var(--tx); color: var(--bg); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.sec { background: transparent; color: var(--tx); border: 1px solid var(--bd); font-weight: 500; }
+  button.link { background: transparent; color: var(--mu); min-height: 2.5rem; padding: 0; font-weight: 500; text-decoration: underline; }
+  input[type=text], input[type=email], input:not([type]), input[inputmode] { font: inherit; width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--bd); border-radius: 12px; background: var(--card); color: var(--tx); font-size: 1rem; }
+  label.chk { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.75rem; font-size: 0.9rem; }
+  label.chk input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex: none; accent-color: var(--tx); }
+  .note { font-size: 0.82rem; color: var(--mu); margin: 0.5rem 0 0; }
+  .err { color: var(--er); font-size: 0.88rem; margin: 0.6rem 0 0; } .okmsg { color: var(--ok); font-size: 0.88rem; margin: 0.6rem 0 0; font-weight: 600; }
+  ul.rules { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; } ul.rules li + li { margin-top: 0.3rem; }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: 0.5rem; align-items: center; } .row > * { flex: 1; }
+  /* สวิตช์พร้อมรับงาน */
+  .ready { display: flex; align-items: center; gap: 0.9rem; }
+  .ready .t { flex: 1; } .ready b { display: block; font-size: 1.05rem; } .ready small { color: var(--mu); font-size: 0.82rem; }
+  .sw { position: relative; width: 4rem; height: 2.4rem; flex: none; padding: 0; border-radius: 2rem; background: var(--bd); }
+  .sw::after { content: ''; position: absolute; top: 0.25rem; left: 0.25rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .sw[aria-checked="true"] { background: var(--ok); } .sw[aria-checked="true"]::after { transform: translateX(1.6rem); }
+  .pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--soft); }
+  .pill.ok { color: var(--ok); } .pill.w { color: var(--wa); } .pill.er { color: var(--er); }
+  /* งาน */
+  .job { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center; }
+  .job .q { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .job .m { font-size: 0.85rem; color: var(--mu); }
+  .job .fee { font-size: 1.25rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .job .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; } .job .acts button { flex: 1; } .job .acts button:first-child:not(.sec) { flex: 1 1 100%; }
+  .steps { display: flex; gap: 0.35rem; margin: 0.5rem 0 0; grid-column: 1 / -1; } .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--bd); } .steps span.on { background: var(--tx); }
+  .empty { text-align: center; color: var(--mu); font-size: 0.9rem; padding: 1.25rem 0.5rem; }
+  /* การ์ดเด้งงานใหม่ */
+  .pop { position: fixed; inset: 0; z-index: 20; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .pop > div { width: 100%; max-width: 26rem; background: var(--card); border-radius: 22px; padding: 1.25rem; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .pop .lbl { font-size: 0.85rem; color: var(--mu); font-weight: 600; }
+  .pop .shop { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+  .pop .to { font-size: 1.05rem; margin-top: 0.15rem; }
+  .pop .fee { font-size: 2.6rem; font-weight: 800; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
+  .pop .ring { width: 4.2rem; height: 4.2rem; margin: 0.5rem auto 0; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; background: conic-gradient(var(--tx) var(--p, 100%), var(--bd) 0); }
+  .pop .ring span { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+  .pop .take { width: 100%; min-height: 4rem; font-size: 1.35rem; margin-top: 1rem; border-radius: 16px; }
+  .pop .sec { width: 100%; margin-top: 0.5rem; }
+  /* แถบล่าง */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--bd); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  nav button { flex: 1; max-width: 10rem; background: transparent; color: var(--mu); border-radius: 0; min-height: 3.5rem; font-weight: 600; font-size: 0.85rem; }
+  nav button[aria-current="page"] { color: var(--tx); box-shadow: inset 0 3px 0 var(--tx); }
+  .qrimg { display: block; width: 100%; max-width: 14rem; margin: 0.5rem auto; border-radius: 12px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; } td { padding: 0.45rem 0.25rem; border-bottom: 1px solid var(--bd); vertical-align: top; } td:last-child { text-align: right; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(4.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 0.6rem 1rem; border-radius: 12px; font-size: 0.9rem; z-index: 30; max-width: 90vw; }
+  @media (prefers-reduced-motion: reduce) { .sw::after { transition: none; } }
+</style>
+<script>try { var t = localStorage.getItem('classkhab_theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}</script>
+</head>
+<body>
+<main>
+  <header><img src="delivery-192.png" alt=""><div><b>ClassKhab ส่งอาหาร</b><small id="hdSub">สำหรับนักเรียนที่รับส่งอาหารในโรงเรียน</small></div></header>
+  <p id="err" class="err hidden" role="alert"></p>
+
+  <!-- ล็อกอิน: ระบบเดิมของ ClassKhab (รหัสทางอีเมลโรงเรียน) ถ้าล็อกอินในหน้า ClassKhab บนเบราว์เซอร์นี้แล้ว จะเข้าให้เอง -->
+  <section id="vLogin" class="hidden">
+    <div class="card">
+      <b>เข้าสู่ระบบด้วยอีเมลโรงเรียน</b>
+      <p class="note">ใช้บัญชีเดียวกับ ClassKhab ใส่เลขประจำตัวหรืออีเมลโรงเรียน แล้วใส่รหัส 6 หลักที่ส่งไปทางอีเมล</p>
+      <div id="lgStep1"><input id="lgEmail" type="text" inputmode="email" autocomplete="username" placeholder="เลขประจำตัว หรือ 12345@thaboschool.ac.th" style="margin-top:0.75rem"><button id="lgSend" style="width:100%;margin-top:0.6rem" onclick="lgSend()">ขอรหัสทางอีเมล</button></div>
+      <div id="lgStep2" class="hidden"><p class="note">ส่งรหัสไปที่ <b id="lgTo"></b> แล้ว</p><input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="รหัส 6 หลัก" style="margin-top:0.5rem"><button id="lgOk" style="width:100%;margin-top:0.6rem" onclick="lgVerify()">เข้าสู่ระบบ</button><button class="link" onclick="lgBack()">เปลี่ยนอีเมล</button></div>
+      <p id="lgErr" class="err hidden" role="alert"></p>
+    </div>
+    <p class="note" style="text-align:center"><a href="./" style="color:inherit">กลับไปหน้า ClassKhab</a></p>
+  </section>
+
+  <!-- สมัครเป็นคนรับส่ง -->
+  <section id="vJoin" class="hidden">
+    <div class="card">
+      <b>สมัครเป็นคนรับส่งอาหาร</b>
+      <p class="note">รับส่งอาหารให้เพื่อนในโรงเรียน ได้ค่าส่งตามที่โรงเรียนกำหนด (ผู้สั่งโอนให้คุณเองตาม QR ของคุณ)</p>
+      <ul class="rules">
+        <li>ส่งเฉพาะในโรงเรียน ที่จุดรับที่ระบบกำหนดเท่านั้น</li>
+        <li>รับงานได้เฉพาะตอนที่ห้องคุณไม่มีคาบ (พักกลางวันและหลังเลิกเรียน) ห้ามออกจากห้องเรียนไปส่ง</li>
+        <li>แอปไม่เก็บเงิน: ผู้สั่งจ่ายค่าอาหารให้ร้านเอง และโอนค่าส่งให้คุณตาม QR ของคุณ แอปไม่ตรวจสลิปค่าส่ง</li>
+        <li>ห้ามเปิดถุงหรือแตะอาหาร ส่งให้ตรงเลขคิว · รับงานแล้วไปไม่ได้ ให้กด "ยกเลิกงาน" ก่อนไปรับของ</li>
+        <li>ชื่อที่ตั้งด้านล่างแสดงให้ผู้สั่งเห็น และ QR พร้อมเพย์ของคุณแสดงชื่อบัญชีของคุณให้ผู้สั่งที่คุณรับงานเห็น</li>
+        <li>แอดมินดูได้ว่าใครส่งงานไหน และระงับคนที่ทำผิดกติกาได้</li>
+      </ul>
+      <label class="note" for="jName" style="display:block;margin-top:0.9rem">ชื่อที่ผู้สั่งเห็น (2–16 ตัว เช่น ชื่อเล่น)</label>
+      <input id="jName" type="text" maxlength="16" autocomplete="nickname" style="margin-top:0.35rem">
+      <label class="chk"><input type="checkbox" id="jAgree"><span>อ่านและยอมรับกติกาด้านบนแล้ว</span></label>
+      <button id="jGo" style="width:100%;margin-top:0.9rem" onclick="join()">สมัคร</button>
+    </div>
+  </section>
+
+  <!-- หน้าหลัก -->
+  <section id="vMain" class="hidden">
+    <div id="offNote" class="card hidden"><b>ตอนนี้ปิดระบบส่งอาหารอยู่</b><p class="note">แอดมินจะเปิดเมื่อโรงเรียนอนุญาต ระหว่างนี้ตั้งชื่อและอัปโหลด QR ไว้ก่อนได้</p></div>
+    <div id="qrNeed" class="card hidden"><b>อัปโหลด QR พร้อมเพย์ของคุณก่อน</b><p class="note">ผู้สั่งใช้ QR นี้โอนค่าส่งให้คุณ (แคปจากแอปธนาคาร หน้า "รับเงิน" หรือ "QR ของฉัน")</p><button style="width:100%;margin-top:0.6rem" onclick="qrPick()">เลือกรูป QR</button></div>
+    <div class="card ready" id="readyCard">
+      <div class="t"><b id="rdT">พร้อมรับงาน</b><small id="rdS">ปิดอยู่ ไม่มีแจ้งเตือนงาน</small></div>
+      <button class="sw" id="rdSw" role="switch" aria-checked="false" aria-labelledby="rdT" onclick="toggleReady()"></button>
+    </div>
+    <div id="pushCard" class="card hidden">
+      <b>เปิดแจ้งเตือนงานใหม่</b>
+      <p class="note" id="pushNote">ให้เครื่องเด้งแจ้งเตือนเมื่อมีงานส่งใหม่ แม้ปิดแอปอยู่</p>
+      <button id="pushBtn" style="width:100%;margin-top:0.6rem" onclick="pushOn()">เปิดแจ้งเตือน</button>
+    </div>
+    <h2>งานที่รอคนส่ง</h2>
+    <div id="jobs"></div>
+    <h2>งานของฉันวันนี้</h2>
+    <div id="mine"></div>
+    <details class="card" style="margin-top:1.25rem"><summary style="font-weight:600;cursor:pointer">ข้อควรรู้</summary>
+      <ul class="rules">
+        <li><b>iPhone/iPad:</b> ต้องกดแชร์ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากหน้าจอโฮมก่อน ถึงจะได้แจ้งเตือน (iOS 16.4 ขึ้นไป) ต้องล็อกอินในแอปที่เพิ่มแล้วอีกครั้ง</li>
+        <li><b>เสียงเตือน:</b> เสียงในแอปดังได้หลังจากคุณแตะหน้าจอครั้งแรก และดังเฉพาะตอนเปิดแอปค้างไว้ ถ้าปิดแอปจะได้แจ้งเตือนด้วยเสียงของเครื่องแทน (ปิดโหมดเงียบไว้)</li>
+        <li>ใครกดรับก่อนได้งาน ถ้ามีคนรับไปแล้วการ์ดจะหายเอง</li>
+        <li>"พร้อมรับงาน" ปิดเองเมื่อข้ามวัน ต้องกดเปิดใหม่ทุกวัน</li>
+        <li>รับงานค้างพร้อมกันได้ไม่เกิน 2 งาน</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ประวัติ -->
+  <section id="vHist" class="hidden"><h2>งานที่ส่งแล้ว</h2><div id="hist" class="card"></div></section>
+
+  <!-- ตั้งค่า -->
+  <section id="vSet" class="hidden">
+    <div class="card"><b>ชื่อที่ผู้สั่งเห็น</b><input id="sName" type="text" maxlength="16" style="margin-top:0.5rem"><button class="sec" style="width:100%;margin-top:0.5rem" onclick="rename()">บันทึกชื่อ</button></div>
+    <div class="card"><b>QR พร้อมเพย์ของฉัน</b><div id="myQr"><p class="note">ยังไม่มี QR</p></div><button class="sec" style="width:100%;margin-top:0.5rem" onclick="qrPick()">เปลี่ยนรูป QR</button></div>
+    <div class="card"><b>เลิกเป็นคนรับส่ง</b><p class="note">ลบชื่อและ QR ของคุณออกจากระบบ (ต้องไม่มีงานค้าง)</p><button class="sec" style="width:100%;margin-top:0.5rem;color:var(--er)" onclick="quit()">เลิกเป็นคนรับส่ง</button></div>
+    <p class="note" style="text-align:center"><a href="./" style="color:inherit">เปิดหน้า ClassKhab</a> · <a href="help.html#delivery" style="color:inherit">วิธีใช้</a></p>
+  </section>
+</main>
+<input type="file" id="qrFile" accept="image/png,image/jpeg" class="hidden" onchange="qrUpload(this)">
+<nav id="nav" class="hidden"><button aria-current="page" onclick="go('main')">งาน</button><button onclick="go('hist')">ประวัติ</button><button onclick="go('set')">ตั้งค่า</button></nav>
+<div id="pop" class="pop hidden" role="alertdialog" aria-modal="true" aria-labelledby="popShop" aria-describedby="popTo"><div>
+  <div class="lbl">งานส่งใหม่</div>
+  <div class="shop" id="popShop"></div>
+  <div class="to" id="popTo"></div>
+  <div class="note" id="popItem"></div>
+  <div class="fee" id="popFee"></div>
+  <div class="ring" id="popRing"><span id="popLeft"></span></div>
+  <button class="take" id="popTake" onclick="popTake()">รับงาน</button>
+  <button class="sec" onclick="popSkip()">ข้าม</button>
+  <p id="popErr" class="err hidden" role="alert"></p>
+</div></div>
+<div id="ask" class="pop hidden" role="alertdialog" aria-modal="true" aria-labelledby="askT"><div>
+  <div class="shop" id="askT" style="font-size:1.1rem"></div><p class="note" id="askP"></p>
+  <button class="take" id="askOk" style="min-height:3rem;font-size:1rem"></button><button class="sec" id="askNo">ไม่ใช่ตอนนี้</button>
+</div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+  const SUPABASE_URL = 'https://apolfnkholadtprbyehh.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+  const VAPID_PUBLIC_KEY = 'BMW2pFwN9oOPbLJssW-M0OWkUkUjWA71UvujHl6EUSRPjViqtdHDwsdslL4sF9mgULmroD0H40BKXMlFu_eUvi4';
+  const SCHOOL_DOMAIN = 'thaboschool.ac.th', POP_SECS = 30;
+  const ERR = { auth: 'ต้องเข้าสู่ระบบใหม่', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', dl_off: 'ตอนนี้ปิดระบบส่งอาหารอยู่', dl_banned: 'บัญชีนี้ถูกระงับการรับส่งชั่วคราว', dl_noqr: 'อัปโหลด QR พร้อมเพย์ของคุณก่อน', dl_taken: 'มีคนรับไปแล้ว', dl_max: 'ถืองานค้างได้ไม่เกิน 2 งาน ส่งงานที่มีอยู่ให้เสร็จก่อน', dl_own: 'งานนี้เป็นออเดอร์ของคุณเอง', dl_class: 'ตอนนี้ห้องคุณยังมีคาบเรียน รับงานได้เฉพาะช่วงพักและหลังเลิกเรียน', dl_agree: 'ติ๊กยอมรับกติกาก่อน', dl_name_length: 'ชื่อต้องยาว 2–16 ตัว', dl_name_chars: 'ชื่อใช้ได้แค่ตัวอักษรไทย อังกฤษ ตัวเลข', dl_name_reserved: 'ชื่อนี้ใช้ไม่ได้', dl_name_word: 'ชื่อนี้มีคำที่ไม่อนุญาต', dl_img: 'ใช้รูป PNG หรือ JPG ไม่เกิน 1 MB', dl_busy: 'ยังมีงานค้างอยู่ ส่งให้เสร็จก่อน', dl_student: 'แอปนี้สำหรับนักเรียน', gone: 'งานนี้เปลี่ยนสถานะแล้ว' };
+  const DL_ST = { taken: 'รับงานแล้ว ไปรับของที่ร้าน', going: 'กำลังไปส่ง', delivered: 'ส่งถึงแล้ว', self: 'ผู้สั่งไปรับเอง', cancelled: 'ยกเลิก', wait: 'รอคนส่ง' };
+  const $ = (id) => document.getElementById(id);
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const student = () => { try { return JSON.parse(ls('classkhab_student') || 'null'); } catch (e) { return null; } };
+  let data = null, busy = false, view = 'main', seen = new Set(), popJob = null, popTimer = 0, poll = 0;
+  try { seen = new Set(JSON.parse(sessionStorage.getItem('dl_seen') || '[]')); } catch (e) { /* ไม่เป็นไร */ }
+  const saveSeen = () => { try { sessionStorage.setItem('dl_seen', JSON.stringify([...seen].slice(-200))); } catch (e) { /* ไม่เป็นไร */ } };
+  function note(t) { $('err').textContent = t || ''; $('err').classList.toggle('hidden', !t); }
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), 3000); }
+
+  async function api(body) {
+    const s = student(), token = ls('classkhab_token');
+    if (!s || !s.sid || !token) return { ok: false, error: 'login' };
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/food', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify({ v: 2, ...body, token, sid: s.sid }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 401 && (j.error === 'auth' || j.error === 'login')) { try { localStorage.removeItem('classkhab_token'); } catch (e) { /* */ } }
+      return { ...j, status: res.status };
+    } catch (e) { return { ok: false, error: 'net' }; }
+  }
+
+  // ---------- ล็อกอิน (otp-request / otp-verify เดิม) ----------
+  let lgEmail = '';
+  function lgErr(t) { $('lgErr').textContent = t || ''; $('lgErr').classList.toggle('hidden', !t); }
+  async function otpCall(fn, body) {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
+    let j = {}; try { j = await res.json(); } catch (e) { /* */ } return { status: res.status, ...j };
+  }
+  async function lgSend() {
+    lgErr(''); const raw = $('lgEmail').value.trim().toLowerCase(), m = raw.match(/^(\d{4,8})(?:@(.+))?$/);
+    if (!m || (m[2] && m[2] !== SCHOOL_DOMAIN)) { lgErr('ใส่เลขประจำตัวหรืออีเมลโรงเรียน (เช่น 12345@' + SCHOOL_DOMAIN + ')'); return; }
+    lgEmail = m[1] + '@' + SCHOOL_DOMAIN; $('lgSend').disabled = true;
+    try { const r = await otpCall('otp-request', { email: lgEmail }); if (r.ok) { $('lgTo').textContent = lgEmail; $('lgStep1').classList.add('hidden'); $('lgStep2').classList.remove('hidden'); $('lgCode').focus(); } else lgErr(r.status === 429 ? 'ขอรหัสบ่อยเกินไป รอสักครู่' : r.error === 'quota' ? 'วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว ลองพรุ่งนี้' : 'ขอรหัสไม่สำเร็จ ลองใหม่'); }
+    catch (e) { lgErr(ERR.net); }
+    $('lgSend').disabled = false;
+  }
+  function lgBack() { lgErr(''); $('lgStep2').classList.add('hidden'); $('lgStep1').classList.remove('hidden'); }
+  async function lgVerify() {
+    const code = $('lgCode').value.replace(/\D/g, ''); if (code.length !== 6) { lgErr('ใส่รหัส 6 หลัก'); return; }
+    $('lgOk').disabled = true; lgErr('');
+    try {
+      const r = await otpCall('otp-verify', { email: lgEmail, code });
+      if (r.ok && r.teacher) lgErr('แอปนี้สำหรับนักเรียน ครูสั่งอาหารได้ในหน้า ClassKhab ตามปกติ');
+      else if (r.ok) {
+        localStorage.setItem('classkhab_token', r.token); localStorage.setItem('classkhab_student', JSON.stringify({ id: r.student_id, sid: r.sid }));
+        if (r.class_id) localStorage.setItem('classkhab_grade', r.class_id);
+        localStorage.removeItem('classkhab_teacher'); lgBack(); await load();
+      } else if (r.status === 429) lgErr('ใส่รหัสผิดหลายครั้งเกินไป รอสักครู่');
+      else if (r.error === 'wrong') lgErr('รหัสไม่ถูกต้อง (เหลืออีก ' + r.left + ' ครั้ง)');
+      else lgErr('รหัสหมดอายุ ขอรหัสใหม่');
+    } catch (e) { lgErr(ERR.net); }
+    $('lgOk').disabled = false;
+  }
+
+  // ---------- หน้าจอ ----------
+  function show(v) { for (const x of ['vLogin', 'vJoin', 'vMain', 'vHist', 'vSet']) $(x).classList.toggle('hidden', x !== v); $('nav').classList.toggle('hidden', !['vMain', 'vHist', 'vSet'].includes(v)); }
+  function go(v) {
+    view = v; show(v === 'hist' ? 'vHist' : v === 'set' ? 'vSet' : 'vMain');
+    document.querySelectorAll('nav button').forEach((b, i) => b.setAttribute('aria-current', ['main', 'hist', 'set'][i] === v ? 'page' : 'false'));
+    if (v === 'hist') loadHist(); if (v === 'set') loadSet();
+  }
+  async function load() {
+    const s = student();
+    if (ls('classkhab_teacher') && !(s && s.sid)) { show('vLogin'); lgErr('แอปนี้สำหรับนักเรียน ถ้าเป็นนักเรียนให้เข้าสู่ระบบด้วยอีเมลโรงเรียน'); return; }
+    if (!s || !s.sid || !ls('classkhab_token')) { show('vLogin'); return; }
+    const r = await api({ action: 'dl_me' });
+    if (!r.ok) { if (r.error === 'login' || r.error === 'auth') { show('vLogin'); return; } note(ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
+    note(''); data = r;
+    if (!r.me) { show('vJoin'); return; }
+    if (view === 'main') show('vMain'); else if (!['hist', 'set'].includes(view)) go('main');
+    render(); rtStart(); schedule();
+  }
+  function render() {
+    const r = data, me = r.me;
+    $('hdSub').textContent = me.name + ' · ส่งแล้ว ' + (me.done || 0) + ' งาน';
+    $('offNote').classList.toggle('hidden', r.on); $('qrNeed').classList.toggle('hidden', me.has_qr);
+    const sw = $('rdSw'); sw.setAttribute('aria-checked', me.ready ? 'true' : 'false'); sw.disabled = busy || (!me.ready && (!r.on || !me.has_qr || !!me.banned_until));
+    $('rdS').textContent = me.banned_until ? 'ถูกระงับถึง ' + new Date(me.banned_until).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : !r.on ? 'ระบบปิดอยู่' : !me.has_qr ? 'อัปโหลด QR ก่อนจึงเปิดได้' : me.ready ? (r.free ? 'เปิดอยู่ ได้แจ้งเตือนเมื่อมีงานใหม่' : 'เปิดอยู่ · ตอนนี้ห้องคุณมีคาบเรียน จะเห็นงานแต่รับได้เฉพาะช่วงพัก') : 'ปิดอยู่ ไม่มีแจ้งเตือนงาน';
+    pushCardRender();
+    // งานที่รอคนส่ง
+    const jb = $('jobs'); jb.replaceChildren();
+    const jobs = r.jobs || [];
+    if (!r.on) jb.append(mk('div', 'card empty', 'ระบบปิดอยู่'));
+    else if (!jobs.length) jb.append(mk('div', 'card empty', me.ready ? 'ยังไม่มีงาน รอแจ้งเตือนได้เลย' : 'เปิด "พร้อมรับงาน" เพื่อรับแจ้งเตือนเมื่อมีงาน'));
+    for (const j of jobs) {
+      const c = mk('div', 'card job'), t = mk('div');
+      t.append(mk('div', 'q', j.shop + ' → ' + (j.drop || '')), mk('div', 'm', j.item + ' × ' + j.qty + ' · คิว ' + j.q + (j.slot !== 'now' ? ' · รับ ' + j.slot + ' น.' : '') + (j.food === 'done' ? ' · ร้านทำเสร็จแล้ว' : '')));
+      const left = mk('div', 'm'); left.dataset.deadline = j.deadline; t.append(left);
+      c.append(t, mk('div', 'fee', j.fee + ' ฿'));
+      const a = mk('div', 'acts'), b = mk('button', null, j.why ? (j.why === 'class' ? 'ห้องคุณยังมีคาบ' : 'รับไม่ได้') : 'รับงาน'); b.disabled = !!j.why || busy; b.onclick = () => take(j.id); a.append(b); c.append(a);
+      jb.append(c);
+    }
+    // งานของฉัน
+    const mi = $('mine'); mi.replaceChildren();
+    const mine = r.mine || [];
+    if (!mine.length) mi.append(mk('div', 'card empty', 'ยังไม่มีงานวันนี้'));
+    for (const o of mine) {
+      const c = mk('div', 'card job'), t = mk('div');
+      t.append(mk('div', 'q', 'คิว ' + o.q + ' · ' + o.shop), mk('div', 'm', o.item + ' × ' + o.qty + ' → ' + (o.drop || '')));
+      const st = mk('div'); st.append(mk('span', 'pill ' + (o.st === 'delivered' ? 'ok' : o.st === 'cancelled' || o.st === 'self' ? 'er' : ''), DL_ST[o.st] || o.st));
+      if (['taken', 'going'].includes(o.st)) st.append(document.createTextNode(' '), mk('span', 'pill ' + (o.food === 'done' ? 'ok' : o.food === 'rejected' ? 'er' : 'w'), o.food === 'done' ? 'ร้านทำเสร็จแล้ว' : o.food === 'rejected' ? 'ร้านทำไม่ได้' : 'ร้านกำลังทำ'));
+      t.append(st);
+      c.append(t, mk('div', 'fee', o.fee + ' ฿'));
+      const lv = { taken: 1, going: 2, delivered: 3 }[o.st] || 0;
+      if (lv) { const bar = mk('div', 'steps'); for (let i = 1; i <= 3; i++) bar.append(mk('span', i <= lv ? 'on' : null)); c.append(bar); }
+      const a = mk('div', 'acts');
+      if (o.st === 'taken') { const b = mk('button', null, 'ได้ของแล้ว กำลังไปส่ง'); b.onclick = () => step('dl_going', o.id); const x = mk('button', 'sec', 'ยกเลิกงาน'); x.onclick = () => release(o.id); a.append(b, x); }
+      if (o.st === 'going') { const b = mk('button', null, 'ส่งถึงแล้ว'); b.onclick = () => step('dl_done', o.id); a.append(b); }
+      if (['taken', 'going', 'delivered'].includes(o.st)) { const f = mk('button', 'sec', o.fee_got ? 'ได้ค่าส่งแล้ว ✓' : 'ได้รับค่าส่งแล้ว'); f.setAttribute('aria-pressed', o.fee_got ? 'true' : 'false'); f.onclick = () => feeGot(o.id, !o.fee_got); a.append(f); }
+      if (a.childNodes.length) c.append(a);
+      mi.append(c);
+    }
+    tick();
+    // การ์ดเด้ง: งานใหม่ที่ยังไม่เคยเห็น (รับได้ตอนนี้ และเปิดพร้อมรับงานอยู่)
+    const deep = Number(new URLSearchParams(location.search).get('job')) || 0;
+    if (!popJob && r.on && (me.ready || deep)) {
+      const nj = jobs.find((j) => !j.why && (deep ? j.id === deep : !seen.has(j.id)));
+      for (const j of jobs) seen.add(j.id); saveSeen();
+      if (deep) history.replaceState(null, '', location.pathname);
+      if (nj) popOpen(nj);
+    }
+  }
+  function tick() {
+    for (const e of document.querySelectorAll('[data-deadline]')) { const s = Math.max(0, Math.round((Date.parse(e.dataset.deadline) - Date.now()) / 1000)); e.textContent = s > 0 ? 'ถ้าไม่มีคนรับใน ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' ผู้สั่งจะไปรับเอง' : 'หมดเวลารอแล้ว'; }
+  }
+  setInterval(tick, 1000);
+
+  // ---------- การ์ดเด้ง + เสียง ----------
+  let actx = null;
+  function audioUnlock() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* */ } }
+  addEventListener('pointerdown', audioUnlock, { passive: true });
+  function beep() {
+    if (!actx || actx.state !== 'running') return;
+    const t0 = actx.currentTime;
+    for (const [dt, f] of [[0, 880], [0.18, 1175], [0.36, 1568]]) { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.5, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.16); o.connect(g).connect(actx.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.18); }
+  }
+  function popOpen(j) {
+    popJob = j; $('popShop').textContent = j.shop; $('popTo').textContent = 'ส่งที่ ' + (j.drop || ''); $('popItem').textContent = j.item + ' × ' + j.qty + ' · คิว ' + j.q + (j.slot !== 'now' ? ' · รับ ' + j.slot + ' น.' : '');
+    $('popFee').textContent = 'ค่าส่ง ' + j.fee + ' บาท'; $('popErr').classList.add('hidden'); $('popTake').disabled = false; $('popTake').textContent = 'รับงาน';
+    $('pop').classList.remove('hidden'); $('popTake').focus();
+    const end = Math.min(Date.now() + POP_SECS * 1000, Date.parse(j.deadline) || Infinity), total = Math.max(1, end - Date.now());
+    let n = 0; clearInterval(popTimer);
+    const run = () => { const ms = end - Date.now(); if (ms <= 0) { popClose(); return; } $('popLeft').textContent = Math.ceil(ms / 1000); $('popRing').style.setProperty('--p', Math.round((ms / total) * 100) + '%'); if (n++ % 3 === 0) beep(); };
+    run(); popTimer = setInterval(run, 1000);
+    if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+  }
+  function popClose() { clearInterval(popTimer); popTimer = 0; popJob = null; $('pop').classList.add('hidden'); }
+  function popSkip() { popClose(); }
+  async function popTake() {
+    if (!popJob) return; const id = popJob.id; $('popTake').disabled = true; $('popTake').textContent = 'กำลังรับงาน…';
+    const r = await api({ action: 'dl_take', id });
+    if (r.ok) { popClose(); toast('รับงานแล้ว ไปรับของที่ร้าน บอกเลขคิว ' + '#' + (id % 1000)); await load(); return; }
+    $('popErr').textContent = ERR[r.error] || 'รับงานไม่สำเร็จ'; $('popErr').classList.remove('hidden'); $('popTake').textContent = r.error === 'dl_taken' ? 'มีคนรับไปแล้ว' : 'รับงาน';
+    if (r.error !== 'dl_taken') $('popTake').disabled = false; else setTimeout(() => { if (popJob && popJob.id === id) popClose(); load(); }, 1500);
+  }
+
+  // ---------- ปุ่มต่างๆ ----------
+  async function act(body, ok) { if (busy) return null; busy = true; const r = await api(body); busy = false; if (!r.ok) note(ERR[r.error] || 'ทำไม่สำเร็จ ลองใหม่'); else { note(''); if (ok) toast(ok); } await load(); return r; }
+  async function toggleReady() { audioUnlock(); const on = !(data && data.me && data.me.ready); await act({ action: 'dl_ready', on }, on ? 'เปิดรับงานแล้ว' : 'ปิดรับงานแล้ว'); if (on) pushCardRender(); }
+  async function take(id) { audioUnlock(); const r = await act({ action: 'dl_take', id }, 'รับงานแล้ว ไปรับของที่ร้าน บอกเลขคิว #' + (id % 1000)); if (r && !r.ok && r.error === 'dl_taken') toast('มีคนรับไปแล้ว'); }
+  const step = (action, id) => act({ action, id }, action === 'dl_done' ? 'ส่งถึงแล้ว ขอบคุณ' : 'ผู้สั่งได้รับแจ้งว่ากำลังไปส่ง');
+  async function release(id) { if (!(await confirmBox('ยกเลิกงานนี้?', 'งานจะกลับไปให้คนอื่นรับแทน ผู้สั่งได้รับแจ้ง', 'ยกเลิกงาน'))) return; await act({ action: 'dl_release', id }, 'ยกเลิกงานแล้ว'); }
+  const feeGot = (id, got) => act({ action: 'dl_fee', id, got });
+  // กล่องถามแทน confirm ของเบราว์เซอร์
+  function confirmBox(title, text, ok) {
+    return new Promise((res) => {
+      $('askT').textContent = title; $('askP').textContent = text || ''; $('askOk').textContent = ok;
+      const done = (v) => { $('ask').classList.add('hidden'); res(v); };
+      $('askOk').onclick = () => done(true); $('askNo').onclick = () => done(false);
+      $('ask').classList.remove('hidden'); $('askNo').focus();
+    });
+  }
+  async function join() {
+    const name = $('jName').value.trim(); if (!$('jAgree').checked) { note(ERR.dl_agree); return; }
+    $('jGo').disabled = true; const r = await api({ action: 'dl_join', name, agree: true }); $('jGo').disabled = false;
+    if (!r.ok) { note(ERR[r.error] || 'สมัครไม่สำเร็จ'); return; } note(''); view = 'main'; await load();
+  }
+  async function rename() { const r = await api({ action: 'dl_join', name: $('sName').value.trim(), agree: true }); if (!r.ok) note(ERR[r.error] || 'บันทึกไม่สำเร็จ'); else { note(''); toast('บันทึกชื่อแล้ว'); await load(); } }
+  async function quit() { if (!(await confirmBox('เลิกเป็นคนรับส่ง?', 'ชื่อและ QR ของคุณจะถูกลบออกจากระบบ', 'เลิกเป็นคนรับส่ง'))) return; const r = await api({ action: 'dl_quit' }); if (!r.ok) { note(ERR[r.error] || 'ทำไม่สำเร็จ'); return; } view = 'main'; toast('ลบข้อมูลคนรับส่งแล้ว'); await load(); }
+  function qrPick() { $('qrFile').value = ''; $('qrFile').click(); }
+  async function qrUpload(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg)$/.test(f.type)) { note(ERR.dl_img); return; }
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+      const image = cv.toDataURL('image/jpeg', 0.92); URL.revokeObjectURL(img.src);
+      const r = await act({ action: 'dl_qr_set', image }, 'บันทึก QR แล้ว'); if (r && r.ok && view === 'set') loadSet();
+    } catch (e) { note(ERR.dl_img); }
+  }
+  async function loadSet() {
+    if (data && data.me) $('sName').value = data.me.name;
+    const box = $('myQr'); box.replaceChildren(mk('p', 'note', 'กำลังโหลด…'));
+    const r = await api({ action: 'dl_qr_mine' });
+    if (!r.ok) { box.replaceChildren(mk('p', 'note', 'ยังไม่มี QR')); return; }
+    const img = mk('img', 'qrimg'); img.alt = 'QR พร้อมเพย์ของคุณ'; img.src = r.url; box.replaceChildren(img, mk('p', 'note', 'ผู้สั่งเห็น QR นี้หลังคุณรับงานของเขาแล้วเท่านั้น'));
+  }
+  async function loadHist() {
+    const box = $('hist'); box.replaceChildren(mk('p', 'note', 'กำลังโหลด…'));
+    const r = await api({ action: 'dl_history' }); box.replaceChildren();
+    if (!r.ok) { box.append(mk('p', 'err', ERR[r.error] || 'โหลดไม่สำเร็จ')); return; }
+    if (!r.items.length) { box.append(mk('p', 'empty', 'ยังไม่มีงานที่ส่งแล้ว')); return; }
+    const got = r.items.filter((x) => x.fee_got).reduce((s, x) => s + (x.fee || 0), 0);
+    box.append(mk('p', 'note', 'ส่งแล้วทั้งหมด ' + r.done + ' งาน · 40 งานล่าสุด ได้ค่าส่งแล้ว ' + got + ' บาท (ตามที่คุณกดยืนยันเอง)'));
+    const tb = mk('table');
+    for (const x of r.items) {
+      const tr = mk('tr'), a = mk('td'), b = mk('td');
+      a.append(mk('div', null, x.shop + ' → ' + (x.drop || '')), mk('div', 'note', new Date(x.day + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' · ' + x.item + ' × ' + x.qty));
+      b.append(mk('div', null, x.fee + ' ฿'), mk('div', 'note', x.fee_got ? 'ได้แล้ว' : 'ยังไม่ได้'));
+      tr.append(a, b); tb.append(tr);
+    }
+    box.append(tb);
+  }
+
+  // ---------- แจ้งเตือน (Web Push เดิมของ ClassKhab ผูกกับเลขประจำตัว) ----------
+  const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+  const iosNotInstalled = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
+  async function pushState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return iosNotInstalled() ? 'ios' : 'none';
+    if (Notification.permission === 'denied') return 'denied';
+    try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && (await reg.pushManager.getSubscription()); return sub && Notification.permission === 'granted' ? 'on' : 'off'; } catch (e) { return 'off'; }
+  }
+  async function pushCardRender() {
+    const st = await pushState(), c = $('pushCard');
+    c.classList.toggle('hidden', st === 'on' || !(data && data.me && data.me.has_qr));
+    $('pushBtn').classList.toggle('hidden', !['off'].includes(st));
+    $('pushNote').textContent = st === 'ios' ? 'iPhone/iPad: กดแชร์ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากหน้าจอโฮม จึงเปิดแจ้งเตือนได้' : st === 'denied' ? 'เบราว์เซอร์บล็อกแจ้งเตือนของเว็บนี้อยู่ เปิดได้ในตั้งค่าของเบราว์เซอร์' : st === 'none' ? 'เบราว์เซอร์นี้ไม่รองรับแจ้งเตือน ลองใช้ Chrome หรือเพิ่มลงหน้าจอโฮม' : 'ให้เครื่องเด้งแจ้งเตือนเมื่อมีงานส่งใหม่ แม้ปิดแอปอยู่';
+  }
+  async function pushOn() {
+    audioUnlock();
+    try {
+      if ((await Notification.requestPermission()) !== 'granted') { pushCardRender(); return; }
+      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC_KEY) }));
+      const j = sub.toJSON(), s = student();
+      const res = await fetch(SUPABASE_URL + '/functions/v1/push-subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify({ action: 'subscribe', class_id: ls('classkhab_grade'), token: ls('classkhab_token'), sid: s && s.sid, subscription: { endpoint: j.endpoint, keys: j.keys } }) });
+      if (!res.ok) throw new Error('sub');
+      toast('เปิดแจ้งเตือนแล้ว');
+    } catch (e) { note('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+    pushCardRender();
+  }
+
+  // ---------- Realtime: สัญญาณ "มีงานใหม่ / มีคนรับไปแล้ว" (ไม่มีข้อมูลส่วนตัว) แล้วโหลดรายการจากเซิร์ฟเวอร์ ----------
+  let ws = null, wsHb = 0, wsBack = 2000, rtTimer = 0;
+  function rtStart() {
+    if (ws || document.hidden || !('WebSocket' in window)) return;
+    try { ws = new WebSocket(SUPABASE_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_ANON_KEY + '&vsn=1.0.0'); } catch (e) { ws = null; return; }
+    let ref = 0; const send = (topic, event, payload) => { try { ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); } catch (e) { /* */ } };
+    ws.onopen = () => { wsBack = 2000; send('realtime:delivery', 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false }, access_token: SUPABASE_ANON_KEY }); wsHb = setInterval(() => send('phoenix', 'heartbeat', {}), 25000); };
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.event !== 'broadcast' || !m.payload || m.payload.event !== 'job') return;
+      const p = m.payload.payload || {};
+      if (p.ev === 'gone' && popJob && popJob.id === p.id) { $('popErr').textContent = 'มีคนรับไปแล้ว'; $('popErr').classList.remove('hidden'); $('popTake').disabled = true; setTimeout(() => { if (popJob && popJob.id === p.id) popClose(); }, 1200); }
+      clearTimeout(rtTimer); rtTimer = setTimeout(load, 800 + Math.random() * 1200);   // ทุกเครื่องไม่ยิงพร้อมกัน
+    };
+    ws.onclose = () => { clearInterval(wsHb); ws = null; if (!document.hidden) setTimeout(rtStart, wsBack); wsBack = Math.min(wsBack * 2, 60000); };
+    ws.onerror = () => { try { ws.close(); } catch (e) { /* */ } };
+  }
+  function rtStop() { if (ws) { const w = ws; ws = null; w.onclose = null; clearInterval(wsHb); try { w.close(); } catch (e) { /* */ } } }
+  // โหลดซ้ำเป็นระยะ (สำรองของ Realtime): เปิดพร้อมรับงาน 20 วิ · มีงานค้าง 30 วิ · อื่นๆ 2 นาที · เฉพาะตอนเปิดหน้าจอ
+  function schedule() {
+    clearTimeout(poll);
+    const me = data && data.me, active = data && (data.mine || []).some((o) => ['taken', 'going'].includes(o.st));
+    const ms = me && me.ready ? 20000 : active ? 30000 : 120000;
+    poll = setTimeout(() => { if (!document.hidden && view === 'main') load(); else schedule(); }, ms);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) rtStop(); else { load(); } });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  $('lgCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') lgVerify(); });
+  $('lgEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') lgSend(); });
+  load();
+</script>
+</body>
+</html>

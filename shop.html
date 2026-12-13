@@ -258,6 +258,7 @@
       const info = el('div'); info.append(el('div', 'ord-t', o.item + (o.qty > 1 ? ' × ' + o.qty : '') + ' · ' + o.total + ' บาท'));
       const m = el('div', 'ord-m'); m.append(el('span', 'tag ' + o.status, ST[o.status]));
       if (o.paid) m.append(el('span', 'tag good', 'ได้เงินแล้ว'));
+      if (o.dl !== undefined) m.append(el('span', 'tag', { wait: 'ให้นักเรียนส่ง · รอคนส่ง', taken: 'ให้นักเรียนส่ง · คนส่งจะมารับ บอกเลขคิว', going: 'คนส่งรับไปแล้ว', delivered: 'ส่งถึงแล้ว', self: 'ผู้สั่งมารับเอง', cancelled: 'ยกเลิกการส่ง' }[o.dl] || 'ให้นักเรียนส่ง'));   // ฟีเจอร์ข้อ 7
       if (o.slip === 'ok' && !o.paid) m.append(el('span', 'tag good', 'สลิปถูกต้อง (ระบบเช็กแล้ว)'));
       if (o.slip === 'manual') m.append(el('span', 'tag warn', 'เช็กเงินในแอปธนาคารก่อน: ' + String(o.slip_note || '').split(',').filter(Boolean).map((x) => SN[x] || 'ไม่ผ่านการตรวจ').join(', ')));
       info.append(m); if (o.note) info.append(el('div', 'ord-n', 'ระบุ: ' + o.note)); c.append(info);
