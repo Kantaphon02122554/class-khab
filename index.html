@@ -767,7 +767,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-stx { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff; background: transparent; border-radius: 50%; } .so-stx svg { width: 22px; height: 22px; } .so-stx:focus-visible, .so-stz:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
       .so-stb { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; padding: 0 1.5rem 3rem; text-align: center; overflow-wrap: anywhere; touch-action: manipulation; }
       .so-stp { align-self: center; padding: 0.15rem 0.8rem 0.2rem; border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: 0.8rem; font-weight: 600; line-height: 1.7; } .so-stt { font-size: 1.25rem; font-weight: 600; line-height: 1.5; } .so-stl { font-size: 1.35rem; font-weight: 600; line-height: 1.75; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
-      .so-stz { position: absolute; top: 72px; bottom: 0; z-index: 3; width: 38%; background: transparent; } .so-stz-l { left: 0; } .so-stz-r { right: 0; width: 62%; } .so-stm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: #000; } .so-st-card.has-m .so-stb { justify-content: flex-end; padding-bottom: 2rem; } .so-st-card.has-m .so-stl { font-size: 1rem; background: rgba(0, 0, 0, 0.45); border-radius: 12px; padding: 0.4rem 0.8rem; } .so-std { width: auto; padding: 0 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: rgba(255, 255, 255, 0.18); }
+      .so-stz { position: absolute; top: 72px; bottom: 0; z-index: 3; width: 38%; background: transparent; } .so-stz-l { left: 0; } .so-stz-r { right: 0; width: 62%; } .so-pk { display: grid; gap: 0.6rem; } .so-pk button { display: flex; align-items: center; gap: 0.8rem; min-height: 64px; padding: 0.7rem 0.9rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #0f172a; text-align: left; } .so-pk button:active { transform: scale(0.98); } .so-pk button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .so-pk b { display: block; font-size: 0.95rem; } .so-pk small { display: block; color: #64748b; font-size: 0.78rem; } .so-pk-i { width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #eef2ff; color: #4f46e5; } .so-pk-s { background: linear-gradient(135deg, #f59e0b, #ec4899 55%, #8b5cf6); color: #fff; } .so-pk-i svg { width: 24px; height: 24px; } html.dark .so-pk button { background: #111a2e; border-color: #243152; color: #f1f5f9; } html.dark .so-pk small { color: #94a3b8; } html.dark .so-pk-i:not(.so-pk-s) { background: #1e1b4b; color: #a5b4fc; } .so-stm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: #000; } .so-st-card.has-m .so-stb { justify-content: flex-end; padding-bottom: 2rem; } .so-st-card.has-m .so-stl { font-size: 1rem; background: rgba(0, 0, 0, 0.45); border-radius: 12px; padding: 0.4rem 0.8rem; } .so-std { width: auto; padding: 0 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: rgba(255, 255, 255, 0.18); }
       @media (prefers-reduced-motion: reduce) { .so-story { animation: none; } .so-sr-r { transition: none; } }
       .so-seg { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; } .so-chips { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.1rem 0 0.7rem; scrollbar-width: none; } .so-chips::-webkit-scrollbar { display: none; } .so-chips .so-tag, .so-seg .so-tag { flex: none; } .so-chips .so-tag { min-height: 36px; padding: 0 0.7rem; border-radius: 10px; border-color: transparent; background: #f1f5f9; font-size: 0.8rem; } html.dark .so-chips .so-tag { background: #1a2540; }
       .so-card2 textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.9rem; line-height: 1.7; background: #fff; color: #0f172a; resize: vertical; min-height: 96px; } html.dark .so-card2 textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; } .so-card2 textarea:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-card2 textarea:focus-visible { outline-color: #e2e8f0; }
@@ -1436,6 +1436,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soList" role="feed" aria-label="โพสต์ของเพื่อนทั้งโรงเรียน" lang="th"></div>
                 <div id="soEmpty" class="so-empty hidden">ยังไม่มีโพสต์</div>
                 <button id="soFab" type="button" class="so-fab hidden" aria-label="เขียนโพสต์ใหม่" onclick="soCompOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <div id="soPick" class="pf-sheet hidden" onclick="if(event.target===this)soPickClose()">
+                  <div class="pf-panel" role="dialog" aria-label="เลือกว่าจะสร้างอะไร">
+                    <div class="pf-ph"><b>สร้าง</b><button type="button" onclick="soPickClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <div class="so-pk">
+                      <button type="button" onclick="soPickGo('text')"><span class="so-pk-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span><b>โพสต์</b><small>ขึ้นในฟีดและโปรไฟล์ อยู่ถาวร</small></span></button>
+                      <button type="button" onclick="soPickGo('story')"><span class="so-pk-i so-pk-s" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 2.2"/><path d="M12 8v8M8 12h8"/></svg></span><span><b>สตอรี่</b><small>แถบวงกลมด้านบน หายเองใน 24 ชม.</small></span></button>
+                    </div>
+                  </div>
+                </div>
                 <div id="soComp" class="pf-sheet hidden" onclick="if(event.target===this)soCompClose()">
                   <div class="pf-panel" role="dialog" aria-label="โพสต์ใหม่">
                     <div class="pf-ph"><b>โพสต์ใหม่</b><button type="button" onclick="soCompClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
@@ -6700,14 +6709,18 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soProfFill(r);
       }
       function soExit() { soStop(); setView('home'); }
+      // ปุ่ม + (บนขวา/ลอย/แถบเขียน/วงกลมสตอรี่) เปิดตัวเลือก โพสต์ / สตอรี่ ก่อน แล้วค่อยเปิดแผ่นเขียน (ปันขอ 13 ธ.ค. 2569)
+      function soPickClose() { document.getElementById('soPick').classList.add('hidden'); }
+      function soPickGo(m) { soPickClose(); soCompOpen(m); }
       function soCompOpen(mode) {
         if (!soCanPost) return;
         if (soTabNow === 'clips') return soClipCompOpen();   // ปุ่ม + ในแท็บคลิป = แชร์คลิป
+        if (mode !== 'text' && mode !== 'story') { document.getElementById('soPick').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); setTimeout(() => document.querySelector('#soPick .so-pk button').focus(), 30); return; }
         const p = { ...readProfile(), name: soNick || '' };
         paintAvatar(document.getElementById('soCompAv'), p); document.getElementById('soCompNick').textContent = soNick || '';
         document.getElementById('soComp').classList.remove('hidden'); soMsg('', ''); soMode(mode === 'story' ? 'story' : 'text');
       }
-      function soCompClose() { document.getElementById('soComp').classList.add('hidden'); }
+      function soCompClose() { document.getElementById('soComp').classList.add('hidden'); soPickClose(); }
       document.addEventListener('keydown', (e) => {
         if (soSt) { if (e.key === 'Escape') soStoryClose(); else if (e.key === 'ArrowRight') soStoryStep(1); else if (e.key === 'ArrowLeft') soStoryStep(-1); return; }
         if (e.key !== 'Escape') return;
@@ -6734,10 +6747,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const users = soStoryUsers();
         box.classList.toggle('hidden', !soCanPost && !users.length);
         if (soCanPost) {
-          const add = mk('button', 'so-sr so-sr-add'); add.type = 'button'; add.setAttribute('role', 'listitem'); add.setAttribute('aria-label', 'เพิ่มสตอรี่ (หายใน 24 ชม.)');
+          const add = mk('button', 'so-sr so-sr-add'); add.type = 'button'; add.setAttribute('role', 'listitem'); add.setAttribute('aria-label', 'สร้างโพสต์หรือสตอรี่');
           const c = mk('span', 'so-sr-c'); c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>';
           const plus = mk('span', 'so-sr-plus'); plus.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>'; c.appendChild(plus);
-          add.append(c, mk('span', 'so-sr-n', 'สตอรี่')); add.onclick = () => soCompOpen('story'); box.appendChild(add);
+          add.append(c, mk('span', 'so-sr-n', 'สร้าง')); add.onclick = () => soCompOpen(); box.appendChild(add);
         }
         users.forEach((u) => {
           const b = mk('button', 'so-sr'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'ดูสตอรี่ของ ' + (u.own ? 'ฉัน' : u.nick) + (u.viewed ? '' : ' (ยังไม่ได้ดู)'));
