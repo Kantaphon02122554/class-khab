@@ -4824,10 +4824,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function gfViewShow(url, name) { document.getElementById('gfViewImg').src = url; document.getElementById('gfViewImg').alt = name; document.getElementById('gfViewSave').href = url; document.getElementById('gfView').classList.remove('hidden'); }
       function gfViewClose() { document.getElementById('gfView').classList.add('hidden'); document.getElementById('gfViewImg').removeAttribute('src'); }
-      async function gfOpenFile(fid, note, name) {   // เปิดหน้าต่างไว้ก่อน (iPhone บล็อกหน้าต่างที่เปิดหลังรอเน็ต)
+      async function gfOpenFile(fid, note, name, open) {   // เปิดหน้าต่างไว้ก่อน (iPhone บล็อกหน้าต่างที่เปิดหลังรอเน็ต) · open = ตัวขอลิงก์ (ค่าเริ่มต้น = ไฟล์ของ 0 ร มส.)
         const img = /\.(jpe?g|png)$/i.test(name || '');
         const w = img ? null : window.open('about:blank', '_blank');
-        const r = await gfCall({ action: 'open', fid });
+        const r = await (open ? open(fid) : gfCall({ action: 'open', fid }));
         if (r.ok && r.url && img) { gfViewShow(r.url, name); return; }
         if (r.ok && r.url) { if (w) w.location.href = r.url; else location.href = r.url; return; }
         if (w) w.close(); if (note) note.textContent = GF_FERR[r.error] || 'เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง';
@@ -5426,7 +5426,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         qtList();
       }
       // ===== การบ้านจากครู: ครูสั่งงาน (หลายห้อง) · นักเรียนดูรายละเอียด/สถานะ/คะแนนของตัวเอง · เซิร์ฟเวอร์ = ฟังก์ชัน announcements =====
-      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทน/สลับคาบไว้', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
+      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทน/สลับคาบไว้', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่องาน', file_type: 'ไฟล์ชนิดนี้แนบไม่ได้ แนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_big: 'ไฟล์ใหญ่เกิน 5 MB', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
       const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
@@ -5455,6 +5455,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         row('วิธีส่ง', it.submit_method);
         body.append(dl);
         if (it.body) body.append(mk('div', 'hw-desc', it.body));
+        if (it.files && it.files.length) body.append(mk('div', 'pf-l', 'ใบงาน'), hwFilesBox(it.files, { teacher: false }));
         if (it.grading && it.grading !== 'none') {
           body.append(mk('div', 'pf-l', 'ผลของฉัน'));
           if (!r.login) body.append(mk('div', 'hw-me', 'เข้าสู่ระบบด้วยอีเมลโรงเรียนเพื่อดูสถานะการส่งและคะแนนของคุณ'));
@@ -5472,7 +5473,31 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(tb);
       }
       // ---- ครู ----
-      let hwtRooms = [], hwtState = null;
+      let hwtRooms = [], hwtState = null, hwtFiles = [];
+      // ===== ใบงานแนบการบ้าน (รูป PDF Word PowerPoint Excel ไม่เกิน 5 MB สูงสุด 5 ไฟล์ต่องาน) =====
+      const HW_FMAX = 5, HW_ACCEPT = '.pdf,.docx,.pptx,.xlsx,image/*';
+      const hwFileOpenT = (fid) => apptCall({ action: 'hw_file_open', fid }, 'announcements');
+      const hwFileOpenS = (fid) => annCall({ action: 'hw_file', fid });
+      async function hwUpload(gid, file) {   // คืน '' = สำเร็จ หรือข้อความผิดพลาด
+        let f; try { f = await gfFileData(file, false); } catch (e) { return HW_ERR[e.message] || 'เปิดไฟล์นี้ไม่ได้'; }
+        const r = await apptCall({ action: 'hw_file_add', id: gid, ...f }, 'announcements');
+        return r.ok ? '' : HW_ERR[r.error] || 'อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง';
+      }
+      // แถบใบงาน: ปุ่มเปิดไฟล์ทีละไฟล์ · ครูมี ✕ ลบ และ "+ แนบใบงาน"
+      function hwFilesBox(files, opts) {
+        const box = mk('div'), list = mk('div', 'gf-files'), note = mk('div', 'pf-note'); note.style.color = '#dc2626'; box.append(list, note);
+        for (const f of files) {
+          const b = mk('button', 'gf-file'); b.type = 'button'; b.append(mk('span', '', '📄 ' + f.name)); b.title = f.name;
+          b.onclick = () => gfOpenFile(f.id, note, f.name, opts.teacher ? hwFileOpenT : hwFileOpenS); list.append(b);
+          if (opts.teacher) { const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.title = 'ลบใบงานนี้'; x.setAttribute('aria-label', 'ลบใบงาน ' + f.name); x.onclick = async () => { if (!confirm('ลบใบงาน "' + f.name + '"?')) return; x.disabled = true; const r = await apptCall({ action: 'hw_file_del', fid: f.id }, 'announcements'); if (r.ok) opts.done(); else { x.disabled = false; note.textContent = HW_ERR[r.error] || 'ลบไม่สำเร็จ'; } }; list.append(x); }
+        }
+        if (opts.teacher && files.length < HW_FMAX) {
+          const add = mk('button', 'gf-file', '+ แนบใบงาน'); add.type = 'button'; add.style.color = 'inherit';
+          add.onclick = () => gfPick(HW_ACCEPT, async (file) => { add.disabled = true; add.textContent = 'กำลังอัปโหลด…'; note.textContent = ''; const err = await hwUpload(opts.gid, file); if (!err) return opts.done(); add.disabled = false; add.textContent = '+ แนบใบงาน'; note.textContent = err; });
+          list.append(add);
+        }
+        return box;
+      }
       function hwtClose() { document.getElementById('hwtSheet').classList.add('hidden'); }
       function hwtOpen() { document.getElementById('hwtSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); hwtList(); }
       async function hwtList() {
@@ -5489,6 +5514,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           d.append(mk('b', null, kt + x.title + (wait ? ' (ตั้งเวลาไว้)' : '')),
             mk('div', 'pf-note', [x.subject, 'ห้อง ' + x.classes.join(', ')].filter(Boolean).join(' · ')),
             mk('div', 'pf-note', (wait ? 'เริ่มแจ้ง ' + hwWhen(x.start_at) + ' · ' : '') + (x.kind === 'announce' ? (x.due_at ? 'วันที่ ' + hwWhen(x.due_at) : 'ประกาศ') + ' · ' : (x.kind === 'exam' ? 'สอบ ' : 'ส่ง ') + hwWhen(x.due_at) + ' · ') + (x.kind && x.kind !== 'homework' ? 'แจ้งอย่างเดียว' : HW_GRADING[x.grading]) + (x.grading === 'score' ? ' (เต็ม ' + x.max_score + ')' : '') + (x.grading !== 'none' ? ' · บันทึกว่าส่งแล้ว ' + x.submitted + ' คน' + (x.graded ? ' · แจ้งผลแล้ว' : '') : '')));
+          d.append(hwFilesBox(x.files || [], { teacher: true, gid: x.id, done: hwtList }));
           if (x.grading !== 'none') { const gb = mk('button', null, x.grading === 'score' ? 'กรอกคะแนน' : 'เช็กการส่ง'); gb.style.cssText = 'margin-right:0.75rem;color:#2563eb;font-weight:700'; gb.onclick = () => hwtRoster(x.id); d.append(gb); }
           const db2 = mk('button', null, 'ลบ'); db2.style.cssText = 'color:#dc2626;font-size:0.85rem;font-weight:700';
           db2.onclick = async () => { if (!confirm(`ลบ${HW_KIND_T[x.kind] || 'การบ้าน'} "${x.title}" ทุกห้อง?\nสถานะ/คะแนนที่กรอกไว้จะถูกลบด้วย และกู้คืนไม่ได้`)) return; db2.disabled = true; const r2 = await apptCall({ action: 'hw_delete', id: x.id }, 'announcements'); if (!r2.ok) { db2.disabled = false; hwNote('hwtErr', HW_ERR[r2.error] || 'ลบไม่สำเร็จ'); } hwtList(); };
@@ -5517,6 +5543,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const rp = mk('div'); body.append(rp); rpMulti(rp, () => hwtRooms, (v) => { hwtRooms = v; }, 15, rr.rooms);
         const ta = mk('textarea', 'hw-in'); ta.id = 'hwtBodyIn'; ta.rows = 4; ta.maxLength = 1000; ta.placeholder = 'รายละเอียด เช่น ทำแบบฝึกหัดหน้า 12–14 ข้อ 1–10 (ไม่บังคับ)';
         body.append(mk('div', 'pf-l', 'รายละเอียด'), ta);
+        hwtFiles = [];
+        const fl = mk('div'), fpaint = () => {
+          fl.replaceChildren(); const list = mk('div', 'gf-files');
+          hwtFiles.forEach((file, i) => { const b = mk('span', 'gf-file'); b.append(mk('span', '', '📄 ' + file.name)); const x = mk('button', 'gf-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'เอาออก ' + file.name); x.onclick = () => { hwtFiles.splice(i, 1); fpaint(); }; list.append(b, x); });
+          if (hwtFiles.length < HW_FMAX) { const add = mk('button', 'gf-file', '+ แนบใบงาน'); add.type = 'button'; add.style.color = 'inherit'; add.onclick = () => gfPick(HW_ACCEPT, (file) => { if (file.size > 5 * 1024 * 1024) return hwNote('hwtErr', HW_ERR.file_big + ': ' + file.name); hwNote('hwtErr', ''); hwtFiles.push(file); fpaint(); }); list.append(add); }
+          fl.append(list);
+        };
+        fpaint();
+        body.append(mk('div', 'pf-l', 'ใบงาน (ไม่บังคับ)'), fl, mk('p', 'pf-note', 'รูป PDF Word PowerPoint หรือ Excel ไม่เกิน 5 MB สูงสุด 5 ไฟล์ · นักเรียนห้องที่ได้รับงานเปิดได้'));
         const st = inp('hwtStart', null, null, 'datetime-local'); st.value = hwLocal(new Date());
         const du = inp('hwtDue', null, null, 'datetime-local'); du.min = hwLocal(new Date());
         const duL = mk('div', 'pf-l', 'วันกำหนดส่ง'); duL.id = 'hwtDueL';
@@ -5552,10 +5587,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const g = (id) => document.getElementById(id), kind = g('hwtKind').dataset.v, grading = kind === 'homework' ? g('hwtGrading').dataset.v : 'none';
         if (!g('hwtDue').value && kind !== 'announce') return hwNote('hwtErr', kind === 'exam' ? 'เลือกวันเวลาสอบ' : 'เลือกวันกำหนดส่ง');
         g('hwtGo').disabled = true; hwNote('hwtErr', '');
-        const r = await apptCall({ action: 'hw_create', kind, title: g('hwtTitle').value, subject: g('hwtSubject').value, classes: hwtRooms, body: g('hwtBodyIn').value,
+        const files = hwtFiles.slice();
+        const r = await apptCall({ action: 'hw_create', kind, defer_push: files.length > 0, title: g('hwtTitle').value, subject: g('hwtSubject').value, classes: hwtRooms, body: g('hwtBodyIn').value,
           start_at: hwIso(g('hwtStart').value), due_at: g('hwtDue').value ? hwIso(g('hwtDue').value) : null, submit_method: kind === 'homework' ? g('hwtMethod').value : '', grading, max_score: grading === 'score' ? Number(g('hwtMax').value) : null }, 'announcements');
         if (!r.ok) { g('hwtGo').disabled = false; return hwNote('hwtErr', HW_ERR[r.error] || 'สั่งงานไม่สำเร็จ ลองใหม่อีกครั้ง'); }
-        await hwtList(); hwNote('hwtErr', r.scheduled ? 'ตั้งเวลาแล้ว นักเรียนจะเห็นและได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง' : (kind === 'homework' ? 'สั่งงานแล้ว' : HW_KIND_T[kind] + 'แล้ว') + ' แจ้งเตือนนักเรียนแล้ว');
+        // อัปโหลดใบงานทีละไฟล์ แล้วค่อยแจ้งเตือนนักเรียน (นักเรียนเปิดมาจะเห็นใบงานครบ)
+        const failed = [];
+        for (let i = 0; i < files.length; i++) { g('hwtGo').textContent = `กำลังอัปโหลดใบงาน ${i + 1}/${files.length}…`; const err = await hwUpload(r.id, files[i]); if (err) failed.push(files[i].name + ' (' + err + ')'); }
+        if (files.length && !r.scheduled) await apptCall({ action: 'hw_push', id: r.id }, 'announcements');
+        hwtFiles = [];
+        await hwtList();
+        if (failed.length) return hwNote('hwtErr', 'ลงงานแล้ว แต่แนบใบงานไม่สำเร็จ: ' + failed.join(', ') + ' · กด "+ แนบใบงาน" ที่งานนี้เพื่อลองใหม่'); hwNote('hwtErr', r.scheduled ? 'ตั้งเวลาแล้ว นักเรียนจะเห็นและได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง' : (kind === 'homework' ? 'สั่งงานแล้ว' : HW_KIND_T[kind] + 'แล้ว') + ' แจ้งเตือนนักเรียนแล้ว');
       }
       async function hwtRoster(id, roomIdx = 0) {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', '');
