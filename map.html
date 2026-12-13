@@ -64,6 +64,32 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
 #cap span{font-size:12px;color:var(--muted)}
 #cap button{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px 'Anuphan';cursor:pointer}
 .tools svg{width:16px;height:16px;vertical-align:middle}
+/* ควิซโหมดเดินในแผนที่ (?quiz=ID) */
+#qzHud{position:absolute;left:8px;top:8px;right:52px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#qzHud span{font-size:13px;font-weight:600;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);padding:4px 10px;border-radius:9px}
+#qzHud #qzTime.low{background:#dc2626;color:#fff}
+#qzWhere{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:13px;font-weight:600;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#qzWhere.on{color:#fff}
+#qzFb{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);max-width:86%;padding:12px 18px;border-radius:14px;color:#fff;font:600 18px 'Anuphan',sans-serif;text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#qzFb.ok{background:#059669}
+#qzFb.no{background:#dc2626}
+#qzFb small{display:block;font-size:13px;font-weight:500;margin-top:4px}
+.qz-qt{font-size:16px;font-weight:600;line-height:1.5;margin-bottom:10px}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.qz-o{display:flex;gap:8px;align-items:center;min-height:48px;border:0;border-radius:12px;color:#fff;font:600 14px 'Anuphan',sans-serif;padding:8px 10px;text-align:left;cursor:pointer}
+.qz-o i{font-style:normal;flex:none;font-size:15px}
+.qz-o.on{outline:3px solid var(--text);outline-offset:2px}
+.qz-o.dim{opacity:.35}
+.qz-o.right{outline:3px solid #facc15;outline-offset:2px}
+.qz-how{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--muted)}
+.qz-link{display:block;margin-top:10px;color:var(--acc);font-weight:600;text-decoration:none;font-size:14px}
+.qz-small{font-size:12px;margin-top:8px}
+.qz-big{font-size:20px;font-weight:600;margin:6px 0 10px}
+.qz-golink{text-align:center;text-decoration:none}
+.qz-board .r{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.qz-board .r .rk{width:22px;color:var(--muted)}
+.qz-board .r .nm{flex:1}
+.qz-board .r.me{font-weight:600;color:var(--acc)}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -97,8 +123,12 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
     <button id="capPlay" type="button" aria-label="หยุดชั่วคราว">❚❚</button>
     <button id="capNext" type="button" aria-label="จุดถัดไป">›</button>
   </div>
+  <div id="qzHud" class="hidden" aria-live="polite"><span id="qzNo"></span><span id="qzTime"></span><span id="qzPts"></span></div>
+  <div id="qzWhere" class="hidden" aria-live="polite"></div>
+  <div id="qzFb" class="hidden" role="status"></div>
   <div id="legend" class="legend">ผังโดยประมาณ</div>
 </div>
+<div id="qzPanel" class="hidden"></div>
 <div id="views" class="views" role="group" aria-label="วิธีดูแผนที่">
   <button id="vMap" type="button" aria-pressed="true">มองจากด้านบน</button>
   <button id="vWalk" type="button" aria-pressed="false">เดินสำรวจ</button>
@@ -1070,6 +1100,7 @@ function blocked(x, z) {
   return false;
 }
 function stepWalk(dt) {
+  if (QZ.on) { qzStep(dt); return; }   // ลานควิซ: เดินตามมุมกล้อง กล้องตั้งหลังลาน
   var f = walk.fwd || walk.key.f, t = walk.turn || walk.key.t;
   walk.h -= t * 1.9 * dt;
   if (f) {
@@ -1237,6 +1268,7 @@ function bindCtl() {
   $('rst').onclick = function () { yaw = YAW0; zoom = 1; req(); };
 }
 function pick(e) {
+  if (QZ.on) return;
   var r = cv.getBoundingClientRect(); mv.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   rc.setFromCamera(mv, activeCam()); var hit = rc.intersectObjects(meshes, false)[0];
   if (!hit) { select(null); out.replaceChildren(); return; }
@@ -1341,6 +1373,331 @@ function setMode(m3d) {
 }
 $('m3d').onclick = function () { if (gl) setMode(true); }; $('mls').onclick = function () { setMode(false); };
 
+// ===== ควิซโหมดเดินในแผนที่ (map.html?quiz=ID · ฟีเจอร์ข้อ 3, 13 ธ.ค. 2569) =====
+// ลานควิซใต้โดม: จอใหญ่แสดงคำถาม + โซนคำตอบบนพื้น (ก ข ค ง สี/สัญลักษณ์เดียวกับควิซในแอป) เดินไปยืนในโซนก่อนหมดเวลา
+// ตรวจคะแนนที่เซิร์ฟเวอร์ด้วยฟังก์ชัน quiz เดิม (start play=walk → answer defer → ready ขอข้อถัดไป) · ไม่ส่งตำแหน่งไปไหน
+// ขั้นนี้เล่นคนเดียว (ทั้งห้องพร้อมกันรอแผนที่มีผู้เล่นหลายคน) · เครื่องที่ไม่มี 3 มิติ/เครื่องช้า กดปุ่มตอบในแอปแทนได้
+var QZ_ID = (function () { var m = /[?&]quiz=(\d{1,12})(?:&|#|$)/.exec(location.search); return m ? Number(m[1]) : 0; })();
+var QZ_COL = ['#e11d48', '#2563eb', '#d97706', '#059669'], QZ_SYM = ['▲', '◆', '●', '■'], QZ_TH = ['ก', 'ข', 'ค', 'ง'];
+var QZ_ERR = { login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนในแอปก่อน', auth: 'ต้องเข้าสู่ระบบในแอปก่อน', closed: 'ควิซนี้ปิดแล้ว', gone: 'ไม่พบควิซนี้ (อาจถูกลบ หรือไม่ใช่ควิซของห้องคุณ)', order: 'ข้อมูลไม่ตรงกัน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
+var QZ = { on: false, phase: 'off', zone: -1, A: null, q: null, per: 20, tEnd: 0, sec: -1, score: 0, correct: 0, n: 0, res: null, timer: 0, meta: null, board: null, layout: [] };
+
+function qzCall(body) {
+  var tok = null, sid;
+  try { tok = localStorage.getItem('classkhab_token'); sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; } catch (e) { tok = null; }
+  if (!tok) return Promise.resolve({ ok: false, error: 'auth' });
+  body.token = tok; body.sid = sid;
+  return fetch(SUPABASE_URL + '/functions/v1/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j = j || {}; j.status = r.status; return j; }); })
+    .catch(function () { return { ok: false, error: 'net' }; });
+}
+// ตัดบรรทัดภาษาไทย: ใช้ตัวตัดคำของเบราว์เซอร์ถ้ามี ไม่งั้นตัดทีละตัวอักษร (ไม่แยกสระ/วรรณยุกต์ออกจากพยัญชนะ)
+function qzWrap(x, text, maxW, maxLines) {
+  var parts;
+  try { parts = Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text), function (s) { return s.segment; }); }
+  catch (e) { parts = String(text).match(/[เแโใไ]?[^ัิ-ฺ็-๎][ัิ-ฺ็-๎]*/g) || [String(text)]; }
+  var lines = [], cur = '';
+  parts.forEach(function (p) {
+    if (x.measureText(cur + p).width <= maxW || !cur) { cur += p; return; }
+    lines.push(cur.replace(/\s+$/, '')); cur = p.replace(/^\s+/, '');
+  });
+  if (cur) lines.push(cur);
+  lines = lines.map(function (l) { while (x.measureText(l).width > maxW && l.length > 1) l = l.slice(0, -1); return l; });   // คำเดียวยาวเกินบรรทัด
+  if (lines.length > maxLines) { lines = lines.slice(0, maxLines); var l = lines[maxLines - 1]; while (x.measureText(l + '…').width > maxW && l.length > 1) l = l.slice(0, -1); lines[maxLines - 1] = l + '…'; }
+  return lines;
+}
+var QZ_FONT = "'Anuphan', Tahoma, sans-serif";
+function qzFont(px, w) { return (w || 600) + ' ' + px + 'px ' + QZ_FONT; }
+
+// ---- ลานควิซ: จอ + โซน 4 ช่อง (สร้างครั้งเดียว จัดตำแหน่งใหม่ตามจำนวนตัวเลือกของแต่ละข้อ) ----
+// แกนลาน: กล้องอยู่ฝั่ง -z มองไป +z (ทิศจอ) · ขวาของจอภาพ = -x
+function qzArena() {
+  if (QZ.A) return QZ.A;
+  var d = CAMPUS_BY.sdome, ax = d ? d.x * S : cx, az = d ? d.z * S : cz;
+  var A = QZ.A = { x: ax, z: az, x0: ax - 1.55, x1: ax + 1.55, z0: az - 1.75, z1: az + 1.6, startZ: az - 1.35, sz: az + 2.15, g: new THREE.Group(), zones: [] };
+  var cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 576; A.scr = cvs;
+  A.scrTex = new THREE.CanvasTexture(cvs); A.scrTex.anisotropy = 4;
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.35), new THREE.MeshBasicMaterial({ map: A.scrTex }));
+  scr.position.set(ax, 0.84, A.sz - 0.03); scr.rotation.y = Math.PI; A.g.add(scr);
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.45, 0.04), new THREE.MeshLambertMaterial({ color: 0x1f2937 })); frame.position.set(ax, 0.84, A.sz); A.g.add(frame);
+  [-1, 1].forEach(function (s2) { var p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.06), new THREE.MeshLambertMaterial({ color: 0x374151 })); p.position.set(ax + s2 * 1.0, 0.1, A.sz); A.g.add(p); });
+  for (var i = 0; i < 4; i++) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+    var tile = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95, depthWrite: false }));
+    tile.rotation.set(-Math.PI / 2, 0, Math.PI); tile.position.y = 0.03;   // พื้นโดมสูง 0.02   // ตัวหนังสือหันหากล้อง (บนของภาพ = ฝั่งจอ)
+    var edge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false }));
+    edge.rotation.x = -Math.PI / 2; edge.position.y = 0.026; edge.visible = false;
+    var zg = new THREE.Group(); zg.add(edge); zg.add(tile); zg.visible = false; A.g.add(zg);
+    A.zones.push({ g: zg, tile: tile, edge: edge, c: c, tex: tex, x: 0, z: 0, s: 1 });
+  }
+  A.g.visible = false; scene.add(A.g);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (QZ.q) qzTiles(); qzScreen(); req(); });
+  return A;
+}
+// ตำแหน่งโซน: อ่านจากมุมกล้อง ซ้าย→ขวา บน→ล่าง ตรงกับกล่องตัวเลือกบนจอ
+function qzLayout(n) {
+  var A = QZ.A, x = A.x, z = A.z, L;
+  if (n === 2) L = [[x + 0.58, z + 0.25, 0.95], [x - 0.58, z + 0.25, 0.95]];
+  else if (n === 3) L = [[x + 1.0, z + 0.25, 0.8], [x, z + 0.25, 0.8], [x - 1.0, z + 0.25, 0.8]];
+  else L = [[x + 0.56, z + 0.8, 0.9], [x - 0.56, z + 0.8, 0.9], [x + 0.56, z - 0.28, 0.9], [x - 0.56, z - 0.28, 0.9]];
+  A.zones.forEach(function (Z, i) {
+    var p = L[i]; Z.g.visible = !!p; if (!p) return;
+    Z.x = p[0]; Z.z = p[1]; Z.s = p[2]; Z.g.position.set(p[0], 0, p[1]);
+    Z.tile.scale.set(p[2], p[2], 1); Z.edge.scale.set(p[2] + 0.08, p[2] + 0.08, 1);
+  });
+}
+function qzTiles() {
+  var q = QZ.q, r = QZ.res; if (!q) return;
+  QZ.A.zones.forEach(function (Z, i) {
+    if (i >= q.o.length) return;
+    var x = Z.c.getContext('2d'); x.clearRect(0, 0, 256, 256);
+    x.fillStyle = QZ_COL[i]; rr(x, 6, 6, 244, 244, 26); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = qzFont(74, 700); x.fillText(QZ_SYM[i] + ' ' + QZ_TH[i], 128, 78);
+    x.font = qzFont(30, 600); var ls = qzWrap(x, q.o[i], 220, 3);
+    ls.forEach(function (l, k) { x.fillText(l, 128, 160 + (k - (ls.length - 1) / 2) * 36); });
+    Z.tex.needsUpdate = true;
+    var on = r ? i === r.right : i === QZ.zone;
+    Z.edge.visible = on; Z.edge.material.color.setHex(r ? 0xfacc15 : 0xffffff);
+    Z.tile.material.opacity = r && i !== r.right ? 0.28 : 0.95;
+  });
+  req();
+}
+// จอใหญ่: คำถาม + ตัวเลือก + เวลา · ตอนเฉลยไฮไลต์ข้อถูก · จบแล้วแสดงคะแนน/อันดับห้อง
+function qzScreen() {
+  var A = QZ.A; if (!A) return;
+  var x = A.scr.getContext('2d'), W = 1024, H = 576, q = QZ.q, r = QZ.res;
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H); x.textBaseline = 'middle';
+  if (QZ.phase === 'end' || !q) {
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = qzFont(54, 700);
+    x.fillText(QZ.phase === 'end' ? 'จบควิซ' : (QZ.meta ? QZ.meta.title : 'ควิซ'), W / 2, 90);
+    if (QZ.phase !== 'end' && QZ.meta) {
+      x.font = qzFont(34, 500); x.fillStyle = '#cbd5e1'; x.fillText(QZ.meta.n + ' ข้อ · ' + QZ.meta.per_q_secs + ' วินาที/ข้อ', W / 2, 170);
+      x.fillStyle = '#facc15'; x.fillText('ลองเดินดูก่อนได้ · กด "' + (QZ.meta.state === 'playing' ? 'เล่นต่อ' : 'เริ่มเล่น') + '" ใต้แผนที่', W / 2, 250);
+      var y0 = 340; QZ_COL.forEach(function (col, i) { x.fillStyle = col; rr(x, 152 + i * 184, y0, 168, 110, 18); x.fill(); x.fillStyle = '#fff'; x.font = qzFont(48, 700); x.fillText(QZ_SYM[i] + ' ' + QZ_TH[i], 236 + i * 184, y0 + 56); });
+    }
+    if (QZ.phase === 'end') {
+      x.font = qzFont(40, 600); x.fillStyle = '#facc15'; x.fillText('ถูก ' + QZ.correct + '/' + QZ.n + ' ข้อ · ' + QZ.score + ' คะแนน', W / 2, 160);
+      var b = QZ.board;
+      if (b && b.top) {
+        x.font = qzFont(32, 600); x.fillStyle = '#cbd5e1'; x.fillText('อันดับในห้อง', W / 2, 232);
+        b.top.forEach(function (p, i) { x.fillStyle = p.me ? '#93c5fd' : '#fff'; x.font = qzFont(32, p.me ? 700 : 500); x.textAlign = 'left'; x.fillText(p.rank + '.  ' + p.nick, 250, 290 + i * 48); x.textAlign = 'right'; x.fillText(p.score + ' คะแนน', 774, 290 + i * 48); });
+      }
+    }
+    A.scrTex.needsUpdate = true; req(); return;
+  }
+  // แถบบน: ข้อที่ / เวลา
+  var left = Math.max(0, (QZ.tEnd - Date.now()) / 1000), frac = QZ.phase === 'q' ? Math.min(1, left / QZ.per) : 0;
+  x.textAlign = 'left'; x.fillStyle = '#cbd5e1'; x.font = qzFont(30, 600); x.fillText('ข้อ ' + (q.i + 1) + ' / ' + q.total, 40, 44);
+  x.textAlign = 'right'; x.fillText(QZ.score + ' คะแนน', W - 150, 44);
+  x.fillStyle = frac < 0.25 && QZ.phase === 'q' ? '#dc2626' : '#2563eb'; rr(x, W - 128, 12, 96, 64, 16); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = qzFont(38, 700); x.fillText(QZ.phase === 'q' ? String(Math.ceil(left)) : '0', W - 80, 46);
+  x.fillStyle = 'rgba(255,255,255,.15)'; x.fillRect(40, 86, W - 80, 8); x.fillStyle = frac < 0.25 ? '#dc2626' : '#60a5fa'; x.fillRect(40, 86, (W - 80) * frac, 8);
+  // คำถาม
+  x.fillStyle = '#fff'; x.font = qzFont(44, 700); x.textAlign = 'left';
+  var ql = qzWrap(x, q.q, W - 80, 3); ql.forEach(function (l, k) { x.fillText(l, 40, 140 + k * 54); });
+  // ตัวเลือก (2 คอลัมน์)
+  var n = q.o.length, cols = n === 3 ? 3 : 2, rows = Math.ceil(n / cols), top = 140 + ql.length * 54 + 14, gap = 14;
+  var bw = (W - 80 - gap * (cols - 1)) / cols, bh = Math.min(96, (H - 24 - top - gap * (rows - 1)) / rows);
+  q.o.forEach(function (t, i) {
+    var cx2 = 40 + (i % cols) * (bw + gap), cy2 = top + Math.floor(i / cols) * (bh + gap);
+    x.globalAlpha = r && i !== r.right ? 0.3 : 1;
+    x.fillStyle = QZ_COL[i]; rr(x, cx2, cy2, bw, bh, 16); x.fill();
+    if (r && i === r.right) { x.lineWidth = 6; x.strokeStyle = '#facc15'; rr(x, cx2 + 3, cy2 + 3, bw - 6, bh - 6, 14); x.stroke(); }
+    x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = qzFont(32, 700); x.fillText(QZ_SYM[i] + ' ' + QZ_TH[i], cx2 + 16, cy2 + bh / 2);
+    x.font = qzFont(28, 600); var ol = qzWrap(x, t, bw - 100, 2);
+    ol.forEach(function (l, k) { x.fillText(l, cx2 + 88, cy2 + bh / 2 + (k - (ol.length - 1) / 2) * 32); });
+    x.globalAlpha = 1;
+  });
+  A.scrTex.needsUpdate = true; req();
+}
+
+// ---- เดินในลาน: ลากนิ้ว/ปุ่มลูกศร = เดินไปทางนั้นตามมุมกล้อง (ขึ้น = ไปทางจอ) กล้องตั้งอยู่หลังลาน ----
+function qzStep(dt) {
+  var A = QZ.A, up = walk.fwd || walk.key.f, rt = walk.turn || walk.key.t;
+  if (QZ.phase !== 'q' && QZ.phase !== 'off') up = rt = 0;   // ก่อนเริ่มลองเดินได้ · ระหว่างเฉลย/ส่งคำตอบหยุดเดิน
+  var mx = -rt, mz = up, m = Math.hypot(mx, mz);
+  if (m > 0.05) {
+    var sp = 0.55 * Math.min(1, m) * dt;
+    walk.x = Math.max(A.x0, Math.min(A.x1, walk.x + mx / m * sp)); walk.z = Math.max(A.z0, Math.min(A.z1, walk.z + mz / m * sp));
+    walk.h = Math.atan2(mx, mz); walk.bob += dt * 11;
+  }
+  var b = walk.body; b.visible = true; b.position.set(walk.x, 0.02 + (m > 0.05 && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
+  var asp = pcam.aspect || 1, k = asp < 1 ? (1 - asp) : 0, fx = A.x + (walk.x - A.x) * 0.3;
+  pcam.position.set(fx, 1.15 + k * 0.9, A.z - 2.95 - k * 2.2); pcam.lookAt(fx, 0.3, A.z + 0.75);
+  if (QZ.phase === 'q') {
+    var z = -1;
+    A.zones.forEach(function (Z, i) { if (QZ.q && i < QZ.q.o.length && Math.abs(walk.x - Z.x) <= Z.s / 2 && Math.abs(walk.z - Z.z) <= Z.s / 2) z = i; });
+    if (z !== QZ.zone) { QZ.zone = z; qzTiles(); qzWhere(); }
+    var left = (QZ.tEnd - Date.now()) / 1000, s = Math.max(0, Math.ceil(left));
+    if (s !== QZ.sec) { QZ.sec = s; var t = $('qzTime'); t.textContent = '⏱ ' + s + ' วิ'; t.classList.toggle('low', left < QZ.per * 0.25); qzScreen(); }
+    if (left <= 0) qzSubmit(QZ.zone);
+  }
+}
+function qzWhere() {
+  var w = $('qzWhere'), i = QZ.zone;
+  w.textContent = QZ.phase !== 'q' ? '' : i < 0 ? 'ยังไม่ได้ยืนในโซนคำตอบ' : 'ยืนอยู่ที่ ' + QZ_TH[i] + ' ' + QZ_SYM[i];
+  w.style.background = i < 0 || QZ.phase !== 'q' ? '' : QZ_COL[i]; w.classList.toggle('on', i >= 0 && QZ.phase === 'q'); w.classList.toggle('hidden', QZ.phase !== 'q');
+  var go = $('qzSend'); if (go) { go.disabled = i < 0 || QZ.phase !== 'q'; go.textContent = i < 0 ? 'เดินไปยืนในโซนคำตอบก่อน' : 'ตอบ ' + QZ_TH[i] + ' ' + QZ_SYM[i] + ' เลย (ไม่ต้องรอหมดเวลา)'; }
+  document.querySelectorAll('#qzPanel .qz-o').forEach(function (bt, k) { bt.classList.toggle('on', k === i); bt.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+}
+function qzWarp(i) {   // ปุ่มคำตอบ = วาร์ปไปยืนกลางโซน
+  if (QZ.phase !== 'q' || !QZ.A.zones[i] || !QZ.q || i >= QZ.q.o.length) return;
+  var Z = QZ.A.zones[i]; walk.x = Z.x; walk.z = Z.z; walk.h = 0; req();
+}
+
+// ---- ลำดับการเล่น ----
+function qzPanel() { var p = $('qzPanel'); p.classList.remove('hidden'); p.replaceChildren(); return p; }
+function qzCard(title, text, back) {
+  var p = qzPanel(), c = el('div', 'card acc'); c.appendChild(el('b', null, title)); if (text) c.appendChild(el('div', 'muted', text));
+  if (back !== false) { var a = el('a', 'qz-link', back || 'กลับไปหน้าควิซในแอป'); a.href = 'index.html?quiz=' + QZ_ID; c.appendChild(a); }
+  p.appendChild(c); return c;
+}
+function qzInit() {
+  document.title = 'ควิซเดินในแผนที่ · ClassKhab';
+  var h1 = document.querySelector('header h1'); if (h1) h1.textContent = 'ควิซเดินในแผนที่';
+  var bk = document.querySelector('header a'); if (bk) { bk.href = 'index.html?quiz=' + QZ_ID; bk.textContent = '‹ กลับ'; bk.setAttribute('aria-label', 'กลับไปหน้าควิซในแอป'); }
+  ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); });
+  document.querySelector('header .seg').classList.add('hidden');
+  qzCard('กำลังโหลดควิซ…', null, false);
+  if (gl) { setMode(true); try { localStorage.setItem('classkhab_map_mode', QZ.savedMode); } catch (e) { /* ไม่เป็นไร */ } }
+  if (!gl) { qzCard('เครื่องนี้แสดงแผนที่ 3 มิติไม่ได้', 'เล่นควิซนี้แบบกดปุ่มตอบในแอปได้ คะแนนนับรวมกัน', 'กดปุ่มตอบในแอปแทน ›'); return; }
+  qzCall({ action: 'list' }).then(function (r) {
+    if (!r.ok) { qzCard('เปิดควิซไม่ได้', QZ_ERR[r.error] || 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง', 'กลับไปหน้าแอป ›'); return; }
+    var x = (r.items || []).filter(function (it) { return it.id === QZ_ID; })[0];
+    if (!x) { qzCard('ไม่พบควิซนี้', 'ควิซอาจปิดแล้ว ถูกลบ หรือไม่ใช่ควิซของห้องคุณ', 'กลับไปหน้าแอป ›'); return; }
+    QZ.meta = x; QZ.n = x.n;
+    if (x.state === 'done') { var c = qzCard('คุณเล่นควิซนี้จบแล้ว', 'ถูก ' + x.correct + '/' + x.n + ' ข้อ · ' + x.score + ' คะแนน', 'ดูเฉลยและอันดับในแอป ›'); return c; }
+    if (x.mode !== 'walk') { qzCard('ควิซนี้เป็นโหมดกดปุ่มตอบ', 'ครูตั้งควิซนี้ให้เล่นในแอปแบบปกติ', 'ไปเล่นในแอป ›'); return; }
+    qzIntro(x);
+  });
+  window.addEventListener('keydown', function (e) {
+    if (!QZ.on || e.altKey || e.ctrlKey || e.metaKey) return;
+    var d = /^Digit([1-4])$/.exec(e.code); if (d) { qzWarp(Number(d[1]) - 1); e.preventDefault(); return; }
+    if (e.code === 'Enter' && QZ.phase === 'q' && QZ.zone >= 0) { e.preventDefault(); qzSubmit(QZ.zone); }
+  });
+}
+function qzIntro(x) {
+  var p = qzPanel(), c = el('div', 'card acc');
+  c.appendChild(el('b', null, x.title));
+  c.appendChild(el('div', 'muted', [x.teacher, x.n + ' ข้อ', x.per_q_secs + ' วินาที/ข้อ', x.subject].filter(Boolean).join(' · ')));
+  var ol = el('ol', 'qz-how');
+  ['คำถามขึ้นบนจอใหญ่ใต้โดม ตัวเลือกเป็นโซนสีบนพื้น ก ▲ แดง · ข ◆ น้ำเงิน · ค ● ส้ม · ง ■ เขียว',
+    'ลากนิ้วบนแผนที่ไปทางที่จะเดิน (คอมใช้ปุ่มลูกศรหรือ W A S D) แล้วไปยืนในโซนคำตอบ',
+    'หมดเวลาแล้วระบบดูว่าคุณยืนอยู่โซนไหน ไม่อยู่ในโซนไหนเลย = ไม่ได้ตอบ · ตอบถูกข้อละ 100 คะแนน',
+    'แตะปุ่มคำตอบใต้แผนที่เพื่อวาร์ปไปที่โซนก็ได้ · ถ้าเลือกแล้วไม่อยากรอ กด "ตอบเลย"'].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+  c.appendChild(ol);
+  var go = el('button', 'go', x.state === 'playing' ? 'เล่นต่อ' : 'เริ่มเล่น'); go.type = 'button'; go.id = 'qzGo';
+  go.onclick = function () { go.disabled = true; go.textContent = 'กำลังเริ่ม…'; qzBegin(); };
+  c.appendChild(go);
+  var a = el('a', 'qz-link', 'เครื่องช้าหรือไม่สะดวกเดิน? กดปุ่มตอบในแอปแทน ›'); a.href = 'index.html?quiz=' + QZ_ID; c.appendChild(a);
+  c.appendChild(el('div', 'muted qz-small', 'หน้านี้ไม่ส่งตำแหน่งของคุณไปไหน คะแนนตรวจที่เซิร์ฟเวอร์และนับรวมกับควิซในแอป'));
+  p.appendChild(c);
+  qzEnter(); walk.x = QZ.A.x; walk.z = QZ.A.startZ; walk.h = 0; qzScreen();
+}
+function qzBegin() {
+  var nick = ''; try { nick = String((JSON.parse(localStorage.getItem('classkhab_profile') || '{}') || {}).name || '').trim().slice(0, 20); } catch (e) { nick = ''; }
+  qzCall({ action: 'start', id: QZ_ID, play: 'walk', nick: nick }).then(function (r) {
+    if (!r.ok) { qzCard('เริ่มควิซไม่ได้', QZ_ERR[r.error] || 'ลองใหม่อีกครั้ง'); return; }
+    if (r.done) { QZ.score = r.score; QZ.correct = r.correct; QZ.n = r.total; qzEnter(); qzFinish(); return; }
+    QZ.per = r.per; QZ.score = r.score || 0; QZ.n = r.question.total; QZ.correct = (QZ.meta && QZ.meta.correct) || 0;
+    qzEnter(); qzQuestion(r.question, r.left);
+  });
+}
+function qzEnter() {
+  if (QZ.on) return;
+  QZ.on = true; qzArena(); QZ.A.g.visible = true;
+  setMode(true); try { localStorage.setItem('classkhab_map_mode', QZ.savedMode); } catch (e) { /* ไม่เป็นไร */ }
+  ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); });
+  setView('walk');
+  ['hud', 'camv', 'labels', 'legend', 'tgt'].forEach(function (id) { $(id).classList.add('hidden'); });
+  walk.beacon.visible = false; $('qzHud').classList.remove('hidden');
+}
+function qzQuestion(q, left) {
+  clearTimeout(QZ.timer); QZ.q = q; QZ.res = null; QZ.phase = 'q'; QZ.zone = -1; QZ.sec = -1;
+  QZ.tEnd = Date.now() + Math.max(0, Math.min(QZ.per, typeof left === 'number' ? left : QZ.per)) * 1000;
+  qzLayout(q.o.length); qzTiles(); qzScreen();
+  walk.x = QZ.A.x; walk.z = QZ.A.startZ; walk.h = 0; walk.fwd = walk.turn = 0;
+  $('qzNo').textContent = 'ข้อ ' + (q.i + 1) + '/' + q.total; $('qzPts').textContent = QZ.score + ' คะแนน'; $('qzFb').classList.add('hidden');
+  var p = qzPanel(), c = el('div', 'card');
+  c.appendChild(el('div', 'qz-qt', q.q));
+  var g = el('div', 'qz-opts');
+  q.o.forEach(function (t, i) {
+    var bt = el('button', 'qz-o'); bt.type = 'button'; bt.style.background = QZ_COL[i]; bt.setAttribute('aria-label', 'วาร์ปไปโซน ' + QZ_TH[i] + ': ' + t);
+    bt.appendChild(el('i', null, QZ_SYM[i] + ' ' + QZ_TH[i])); bt.appendChild(el('span', null, t)); bt.onclick = function () { qzWarp(i); };
+    g.appendChild(bt);
+  });
+  c.appendChild(g);
+  var go = el('button', 'go', ''); go.type = 'button'; go.id = 'qzSend'; go.onclick = function () { if (QZ.zone >= 0) qzSubmit(QZ.zone); };
+  c.appendChild(go); c.appendChild(el('div', 'muted qz-small', 'หมดเวลาแล้วระบบจะดูว่าคุณยืนอยู่โซนไหน · แตะปุ่มสีเพื่อวาร์ปไปที่โซน'));
+  p.appendChild(c); qzWhere(); req();
+}
+function qzSubmit(choice) {
+  if (QZ.phase !== 'q') return;
+  QZ.phase = 'sending'; qzWhere();
+  var q = QZ.q;
+  qzCall({ action: 'answer', id: QZ_ID, q: q.i, choice: choice, defer: true }).then(function (r) {
+    if (QZ.q !== q) return;
+    if (!r.ok) {
+      if (r.error === 'order') { qzResync(); return; }
+      var c = qzCard('ส่งคำตอบไม่สำเร็จ', QZ_ERR[r.error] || 'ลองอีกครั้ง', false), bt = el('button', 'go', 'ส่งคำตอบอีกครั้ง'); bt.type = 'button';
+      bt.onclick = function () { QZ.phase = 'q'; qzSubmit(choice); }; c.appendChild(bt); return;
+    }
+    r.choice = choice; QZ.res = r; QZ.phase = 'reveal'; QZ.score = r.score; QZ.correct = r.correctCount;
+    qzTiles(); qzScreen(); $('qzPts').textContent = QZ.score + ' คะแนน'; $('qzTime').classList.remove('low'); $('qzTime').textContent = 'เฉลย';
+    var fb = $('qzFb'); fb.className = r.correct ? 'ok' : 'no';
+    fb.replaceChildren(document.createTextNode(choice === -1 ? 'หมดเวลา · ไม่ได้ยืนในโซนไหน' : r.late ? 'ส่งคำตอบไม่ทันเวลา' : r.correct ? 'ถูกต้อง +' + r.gain : 'ยังไม่ถูก'));
+    if (!r.correct) fb.appendChild(el('small', null, 'คำตอบที่ถูก: ' + QZ_TH[r.right] + ' ' + QZ_SYM[r.right] + ' ' + q.o[r.right]));
+    var p = qzPanel(), c = el('div', 'card'); c.appendChild(el('div', 'qz-qt', q.q));
+    var g = el('div', 'qz-opts');
+    q.o.forEach(function (t, i) { var bt = el('div', 'qz-o' + (i === r.right ? ' right' : ' dim') + (i === choice ? ' on' : '')); bt.style.background = QZ_COL[i]; bt.appendChild(el('i', null, (i === r.right ? '✓ ' : '') + QZ_SYM[i] + ' ' + QZ_TH[i])); bt.appendChild(el('span', null, t)); g.appendChild(bt); });
+    c.appendChild(g);
+    if (r.why) c.appendChild(el('div', 'muted', r.why));
+    var nx = el('button', 'go', r.done ? 'ดูผลคะแนน' : 'ข้อต่อไป ›'); nx.type = 'button'; nx.onclick = qzAfter; c.appendChild(nx);
+    p.appendChild(c);
+    QZ.timer = setTimeout(qzAfter, r.done ? 3000 : 4500);
+  });
+}
+function qzAfter() {
+  clearTimeout(QZ.timer); if (QZ.phase !== 'reveal') return;
+  var r = QZ.res; QZ.phase = 'loading'; $('qzFb').classList.add('hidden');
+  if (r.done) { qzFinish(); return; }
+  if (r.next) { qzQuestion(r.next, QZ.per); return; }   // ฟังก์ชัน quiz รุ่นก่อนส่งข้อถัดไปมาพร้อมคำตอบ
+  qzCall({ action: 'ready', id: QZ_ID, q: QZ.q.i + 1 }).then(function (x) {
+    if (!x.ok) { if (x.error === 'order') { qzResync(); return; } QZ.phase = 'reveal'; var c = qzCard('โหลดข้อถัดไปไม่สำเร็จ', QZ_ERR[x.error] || 'ลองอีกครั้ง', false), bt = el('button', 'go', 'ลองอีกครั้ง'); bt.type = 'button'; bt.onclick = qzAfter; c.appendChild(bt); return; }
+    if (typeof x.score === 'number') QZ.score = x.score;
+    qzQuestion(x.question, x.left);
+  });
+}
+function qzResync() {   // ข้อมูลไม่ตรง (เช่นเปิดสองแท็บ): ถามเซิร์ฟเวอร์ว่าอยู่ข้อไหน แล้วเล่นต่อจากตรงนั้น
+  qzCall({ action: 'start', id: QZ_ID, play: 'walk' }).then(function (r) {
+    if (!r.ok) { qzCard('เล่นต่อไม่ได้', QZ_ERR[r.error] || 'ลองเปิดควิซใหม่'); return; }
+    if (r.done) { QZ.score = r.score; QZ.correct = r.correct; QZ.n = r.total; qzFinish(); return; }
+    QZ.score = r.score; qzQuestion(r.question, r.left);
+  });
+}
+function qzFinish() {
+  clearTimeout(QZ.timer); QZ.phase = 'end'; QZ.q = null; QZ.res = null;
+  QZ.A.zones.forEach(function (Z) { Z.g.visible = false; });
+  $('qzFb').classList.add('hidden'); $('qzWhere').classList.add('hidden'); $('qzTime').textContent = 'จบแล้ว'; $('qzPts').textContent = QZ.score + ' คะแนน';
+  qzScreen();
+  var p = qzPanel(), c = el('div', 'card acc');
+  c.appendChild(el('b', null, 'จบควิซแล้ว'));
+  c.appendChild(el('div', 'qz-big', 'ถูก ' + QZ.correct + '/' + QZ.n + ' ข้อ · ' + QZ.score + ' คะแนน'));
+  var lb = el('div', 'qz-board'); lb.appendChild(el('div', 'muted', 'กำลังโหลดอันดับในห้อง…')); c.appendChild(lb);
+  var a = el('a', 'go qz-golink', 'ดูเฉลยทุกข้อในแอป'); a.href = 'index.html?quiz=' + QZ_ID; c.appendChild(a);
+  p.appendChild(c);
+  qzCall({ action: 'board', id: QZ_ID }).then(function (r) {
+    lb.replaceChildren();
+    if (!r.ok || !r.top || !r.top.length) { lb.appendChild(el('div', 'muted', 'ยังไม่มีอันดับ')); return; }
+    QZ.board = r; qzScreen();
+    lb.appendChild(el('h2', null, 'อันดับในห้อง'));
+    r.top.forEach(function (x) { var row = el('div', 'r' + (x.me ? ' me' : '')); row.appendChild(el('span', 'rk', String(x.rank))); row.appendChild(el('span', 'nm', x.nick)); row.appendChild(el('span', null, x.score + ' คะแนน')); lb.appendChild(row); });
+    if (r.myRank) lb.appendChild(el('div', 'muted', 'คุณได้อันดับ ' + r.myRank + ' จาก ' + r.total + ' คนในห้อง'));
+  });
+}
+
 // ===== เริ่มต้น =====
 buildList();
 gl = typeof THREE !== 'undefined' && init3d();
@@ -1348,6 +1705,7 @@ if (gl) { initGround(); bindCtl(); window.addEventListener('resize', resize); ne
 var saved = 'ls'; try { saved = localStorage.getItem('classkhab_map_mode') === 'list' ? 'ls' : '3d'; } catch (e) { saved = '3d'; }
 if (!gl) { $('m3d').disabled = true; setMode(false); out.appendChild(el('div', 'card muted', 'เครื่องนี้แสดงแผนที่ 3 มิติไม่ได้ ใช้โหมดรายการแทน')); } else setMode(saved === '3d');
 window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
+if (QZ_ID) { QZ.savedMode = saved === 'ls' ? 'list' : '3d'; window.__map.quiz = function () { return { phase: QZ.phase, zone: QZ.zone, q: QZ.q ? QZ.q.i : null, score: QZ.score, x: walk.x, z: walk.z, A: QZ.A ? { x: QZ.A.x, z: QZ.A.z, zones: QZ.A.zones.map(function (Z) { return { x: Z.x, z: Z.z, s: Z.s, v: Z.g.visible }; }) } : null }; }; qzInit(); }
 })();
 </script>
 </body>
