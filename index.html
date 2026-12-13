@@ -513,6 +513,47 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .igp-wb .so-stk { padding: 0.2rem 0 0; font-size: 0.68rem; cursor: inherit; } .igp-wb .so-stk-a > span { width: 22px; height: 22px; margin-left: -7px; } .igp-wb .so-stk-a > span:first-child { margin-left: 0; }
       html.dark .igp-wb .so-stk-a > span { box-shadow: 0 0 0 2px #16203a; }
       @media (prefers-reduced-motion: reduce) { .igp-lk { transition: none; } }
+      /* โปรไฟล์เต็มหน้าแบบไอจี (ปันขอ 13 ธ.ค. 2569 ตามภาพอ้างอิง): แถบบนย้อนกลับ+ชื่อ · รูปใหญ่ซ้าย ชื่อ+ตัวเลขขวา · ปุ่มเต็มแถว · แท็บไอคอน · กริด 3 ช่องชิดขอบ · คอมจัดกลางกว้าง */
+      #soProf { background: #fff; align-items: stretch; animation: pfFade .18s ease-out; } html.dark #soProf { background: #0b1220; }
+      #soProf .pf-panel { max-width: none; width: 100%; height: 100%; max-height: none; min-height: 0; border-radius: 0; background: transparent; animation: none; padding: 0 0 calc(6.5rem + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+      #soProf .pf-panel::before { display: none; }
+      #soProf .pf-panel > * { max-width: 58rem; margin-left: auto; margin-right: auto; }
+      #soProf .pf-panel > :not(.ig-grid):not(.igp-top) { padding-left: 1rem; padding-right: 1rem; }
+      #soProf .ig-grid.igp-wg { padding: 0 1rem; }
+      .igp-top { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; margin-bottom: 0.25rem; padding: env(safe-area-inset-top) 0.25rem 0; min-height: 3.25rem; background: inherit; }
+      #soProf .igp-top { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } html.dark #soProf .igp-top { background: rgba(11, 18, 32, 0.94); }
+      .igp-top #soProfLb { text-align: center; font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #soProf .igp-back { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: inherit; margin: 0; } .igp-back svg { width: 24px; height: 24px; } .igp-back:hover { background: rgba(15, 23, 42, 0.06); } html.dark .igp-back:hover { background: rgba(255, 255, 255, 0.08); }
+      #soProf .ig-h { gap: 1.25rem; margin-top: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
+      #soProf .igp-ring { width: 88px; height: 88px; }
+      .igp-hr { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+      #soProf .ig-nk { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+      #soProf .ig-st { justify-content: flex-start; gap: 1.6rem; text-align: left; } #soProf .ig-st > div { padding: 0; } #soProf .ig-st b { font-size: 1.1rem; line-height: 1.2; } #soProf .ig-st span { font-size: 0.8rem; }
+      #soProf .ig-bio { margin: 0 auto 0.85rem; font-size: 0.9rem; }
+      #soProf .igp-btns { margin-bottom: 0.9rem; } #soProf .igp-btns .ig-ed { border-radius: 12px; min-height: 2.5rem; font-size: 0.9rem; }
+      #soProf .ig-tabs { background: transparent; border-radius: 0; padding: 0; gap: 0; margin-bottom: 2px; border-bottom: 1px solid #e2e8f0; } html.dark #soProf .ig-tabs { background: transparent; border-bottom-color: #243152; }
+      #soProf .ig-tabs button { position: relative; min-height: 3rem; border-radius: 0; background: transparent !important; box-shadow: none !important; color: #94a3b8; }
+      #soProf .ig-tabs button[aria-selected="true"] { color: #0f172a; } html.dark #soProf .ig-tabs button[aria-selected="true"] { color: #fff; }
+      #soProf .ig-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 3px; border-radius: 99px; background: currentColor; }
+      #soProf .ig-tabs svg { width: 24px; height: 24px; }
+      .igp-tl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      #soProf .ig-grid:not(.igp-wg) { gap: 2px; } #soProf .ig-grid:not(.igp-wg) .ig-c { border-radius: 0; aspect-ratio: 3 / 4; }
+      #soProf .ig-grid:not(.igp-wg) .ig-c.open { aspect-ratio: auto; }
+      #soProf .ig-grid.igp-wg { padding-top: 0.75rem; }
+      @media (min-width: 768px) {
+        #soProf .ig-h { gap: 3.5rem; margin: 1.5rem auto 1.25rem; padding-left: 3rem; }
+        #soProf .igp-ring { width: 150px; height: 150px; } #soProf .igp-ri .ig-av { font-size: 3.5rem; } #soProf .igp-plus { width: 38px; height: 38px; } #soProf .igp-plus svg { width: 20px; height: 20px; }
+        #soProf .igp-hr { gap: 0.9rem; } #soProf .ig-nk { font-size: 1.5rem; }
+        #soProf .ig-st > div { display: flex; align-items: baseline; gap: 0.35rem; } #soProf .ig-st b { font-size: 1rem; } #soProf .ig-st span { font-size: 0.95rem; color: inherit; }
+        .igp-tl { position: static; width: auto; height: auto; clip: auto; font-size: 0.78rem; letter-spacing: 0.02em; }
+        #soProf .ig-tabs svg { width: 18px; height: 18px; }
+        #soProf .ig-grid:not(.igp-wg) { gap: 4px; } #soProf .ig-grid:not(.igp-wg) .ig-c { border-radius: 6px; }
+        #soProf .ig-grid.igp-wg { grid-template-columns: repeat(3, 1fr); }
+        #soProf .igp-links { flex-direction: row; flex-wrap: wrap; } #soProf .igp-lk { flex: 1 1 15rem; }
+      }
+      @media (min-width: 1024px) { #soProf { left: 6rem; } }
+      .igp-set { gap: 0.5rem; } .igp-set button { min-height: 60px; border-radius: 16px; } .igp-set small { display: block; font-size: 0.75rem; color: #64748b; } html.dark .igp-set small { color: #94a3b8; }
+      #soProf .igp-menu.hidden, .igp-sp.hidden { display: none; }
       .pf-info { min-width: 0; } .pf-name { font-size: 1.25rem; font-weight: 600; word-break: break-word; } .pf-sub { font-size: 0.85rem; color: #64748b; } .pf-bio { font-size: 0.875rem; margin-top: 0.25rem; word-break: break-word; }
       .pf-edit { width: 100%; padding: 0.6rem; border-radius: 12px; background: #f1f5f9; font-weight: 600; font-size: 0.875rem; } html.dark .pf-edit { background: rgba(255, 255, 255, 0.1); }
       .pf-note { font-size: 0.75rem; color: #94a3b8; margin: 0.5rem 0.25rem 0; }
@@ -1603,13 +1644,24 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <div id="soProf" class="pf-sheet hidden" onclick="if(event.target===this)soProfClose()">
                   <div id="soProfDlg" class="pf-panel" role="dialog" aria-label="โปรไฟล์เพื่อน">
-                    <div class="pf-ph"><b id="soProfLb">โปรไฟล์</b><button type="button" onclick="soProfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                    <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div>
-                    <b id="soProfNick" class="ig-nk"></b><p id="soProfBio" class="ig-bio"></p>
+                    <div class="pf-ph igp-top"><button type="button" class="igp-back" onclick="soProfClose()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b id="soProfLb">โปรไฟล์</b><button id="soProfMenu" type="button" class="igp-back igp-menu hidden" onclick="soSetOpen()" aria-label="ตั้งค่า" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="soProfSp" class="igp-sp" aria-hidden="true"></span></div>
+                    <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="igp-hr"><b id="soProfNick" class="ig-nk"></b><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div></div>
+                    <p id="soProfBio" class="ig-bio"></p>
                     <div class="igp-btns"><button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button><button id="soProfStory" type="button" class="ig-ed hidden" onclick="soProfClose(); soCompOpen('story')">เพิ่มสตอรี่</button></div>
                     <div id="soProfLinks" class="igp-links"></div>
-                    <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>โพสต์</button><button id="soProfTC" type="button" role="tab" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reels</button><button id="soProfTW" type="button" role="tab" aria-selected="false" onclick="soProfTab('works')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>ผลงาน</button></div>
+                    <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-label="โพสต์" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="igp-tl">โพสต์</span></button><button id="soProfTC" type="button" role="tab" aria-label="Reels" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="igp-tl">Reels</span></button><button id="soProfTW" type="button" role="tab" aria-label="ผลงาน" aria-selected="false" onclick="soProfTab('works')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="igp-tl">ผลงาน</span></button></div>
                     <div id="soProfPosts" class="ig-grid"></div>
+                  </div>
+                </div>
+                <div id="soSet" class="pf-sheet hidden" onclick="if(event.target===this)soSetClose()">
+                  <div class="pf-panel" role="dialog" aria-label="ตั้งค่าโปรไฟล์">
+                    <div class="pf-ph"><b>ตั้งค่า</b><button type="button" onclick="soSetClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <div class="so-pk igp-set">
+                      <button type="button" onclick="soSetGo('edit')"><span class="so-pk-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></span><span><b>แก้ไขโปรไฟล์</b><small>ชื่อ คำอธิบาย และรูปประจำตัว</small></span></button>
+                      <button type="button" onclick="soSetGo('links')"><span class="so-pk-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>ลิงก์ผลงาน</b><small>ปุ่มลิงก์ใต้คำอธิบาย สูงสุด 5 ลิงก์</small></span></button>
+                      <button type="button" onclick="soSetGo('theme')"><span class="so-pk-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span><b>โหมดมืด / สว่าง</b><small>สลับสีของทั้งแอป</small></span></button>
+                      <button type="button" onclick="soSetGo('all')"><span class="so-pk-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span><b>ตั้งค่าทั้งหมด</b><small>แจ้งเตือน วิธีใช้ ออกจากระบบ และอื่นๆ</small></span></button>
+                    </div>
                   </div>
                 </div>
                 <p class="so-rules">กติกา: พูดดีๆ ต่อกัน · ไม่แซะ ไม่ล้อ · ไม่ใส่ข้อมูลส่วนตัวของใคร · เจอโพสต์ที่ไม่โอเคกด "รายงาน" แอดมินจะดู</p>
@@ -6732,7 +6784,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
         soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); soProfLinksPaint(null); document.getElementById('soProfStory').classList.add('hidden');
         document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
-        sh.querySelector('button[aria-label="ปิด"]').focus();
+        document.getElementById('soProfLb').textContent = nick; sh.querySelector('.igp-back').focus(); sh.querySelector('.pf-panel').scrollTop = 0;
       }
       // วงรอบรูปโปรไฟล์: มีสตอรี่ใน 24 ชม. = วงเข้ม (ดูแล้ว = วงเทา) แตะเพื่อดู · โปรไฟล์ของเรา + ปุ่ม + เพิ่มสตอรี่
       let soProfWho = null;
@@ -6743,6 +6795,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ring.setAttribute('aria-label', u ? 'ดูสตอรี่ของ ' + (w.own ? 'ฉัน' : w.nick) + (u.viewed ? '' : ' (ยังไม่ได้ดู)') : 'รูปโปรไฟล์ของ ' + (w.own ? 'ฉัน' : (w.nick || '')));
         ring.setAttribute('aria-disabled', u ? 'false' : 'true');
         document.getElementById('soProfPlus').classList.toggle('hidden', !(w.own && soCanPost && !teacherMode));
+        document.getElementById('soProfMenu').classList.toggle('hidden', !w.own); document.getElementById('soProfSp').classList.toggle('hidden', !!w.own);
+      }
+      // ปุ่ม ☰ มุมขวาบนของโปรไฟล์ตัวเอง (ปันขอ 13 ธ.ค. 2569): ทางลัดไปตั้งค่าที่มีอยู่แล้ว ไม่มีการตั้งค่าใหม่
+      function soSetOpen() { document.getElementById('soSet').classList.remove('hidden'); try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้ได้ */ } setTimeout(() => { const b = document.querySelector('#soSet .so-pk button'); if (b) b.focus(); }, 30); }
+      function soSetClose() { document.getElementById('soSet').classList.add('hidden'); }
+      function soSetGo(k) {
+        soSetClose();
+        if (k === 'theme') { toggleTheme(); return; }
+        if (k === 'edit') { soProfClose(); soMeAfterEdit = true; openProfileEdit(); return; }
+        if (k === 'links') { soLinksOpen(((soProfData && soProfData.links) || []).filter((l) => l && l.t && soLinkHost(l.u))); return; }
+        if (k === 'all') { soProfClose(); setView('menu'); }
       }
       function soProfRingTap() { const u = soProfStoryUser(); if (u) soStoryOpen(u, document.getElementById('soProfRing')); }
       function soProfFill(r) {   // ตัวเลข คำอธิบาย ปุ่มแก้ไข (เฉพาะของเรา) แล้ววาดแท็บที่เลือกอยู่
