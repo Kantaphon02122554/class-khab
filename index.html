@@ -767,7 +767,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-stx { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff; background: transparent; border-radius: 50%; } .so-stx svg { width: 22px; height: 22px; } .so-stx:focus-visible, .so-stz:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
       .so-stb { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; padding: 0 1.5rem 3rem; text-align: center; overflow-wrap: anywhere; touch-action: manipulation; }
       .so-stp { align-self: center; padding: 0.15rem 0.8rem 0.2rem; border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: 0.8rem; font-weight: 600; line-height: 1.7; } .so-stt { font-size: 1.25rem; font-weight: 600; line-height: 1.5; } .so-stl { font-size: 1.35rem; font-weight: 600; line-height: 1.75; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
-      .so-stz { position: absolute; top: 72px; bottom: 0; z-index: 3; width: 38%; background: transparent; } .so-stz-l { left: 0; } .so-stz-r { right: 0; width: 62%; }
+      .so-stz { position: absolute; top: 72px; bottom: 0; z-index: 3; width: 38%; background: transparent; } .so-stz-l { left: 0; } .so-stz-r { right: 0; width: 62%; } .so-stm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: #000; } .so-st-card.has-m .so-stb { justify-content: flex-end; padding-bottom: 2rem; } .so-st-card.has-m .so-stl { font-size: 1rem; background: rgba(0, 0, 0, 0.45); border-radius: 12px; padding: 0.4rem 0.8rem; } .so-std { width: auto; padding: 0 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: rgba(255, 255, 255, 0.18); }
       @media (prefers-reduced-motion: reduce) { .so-story { animation: none; } .so-sr-r { transition: none; } }
       .so-seg { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; } .so-chips { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.1rem 0 0.7rem; scrollbar-width: none; } .so-chips::-webkit-scrollbar { display: none; } .so-chips .so-tag, .so-seg .so-tag { flex: none; } .so-chips .so-tag { min-height: 36px; padding: 0 0.7rem; border-radius: 10px; border-color: transparent; background: #f1f5f9; font-size: 0.8rem; } html.dark .so-chips .so-tag { background: #1a2540; }
       .so-card2 textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.9rem; line-height: 1.7; background: #fff; color: #0f172a; resize: vertical; min-height: 96px; } html.dark .so-card2 textarea { background: #0b1220; border-color: #334155; color: #f1f5f9; } .so-card2 textarea:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-card2 textarea:focus-visible { outline-color: #e2e8f0; }
@@ -895,7 +895,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ig-k .ig-vid { margin-top: 0; border-radius: 0; max-height: 70vh; }
       .ig-k > .so-ac { margin: 0.15rem 0.35rem 0; position: relative; }
       .ig-k .so-ac .so-act svg { width: 24px; height: 24px; }
-      .ig-dots { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 4px; pointer-events: none; } .ig-dots i { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; } .ig-dots i.on { background: #6366f1; } html.dark .ig-dots i { background: #475569; } html.dark .ig-dots i.on { background: #a5b4fc; }
+      .ig-dots { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 5px; padding: 5px 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.45); pointer-events: none; } .ig-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); } .ig-dots i.on { background: #fff; }
       .ig-cap { font-size: 0.92rem; line-height: 1.7; color: #0f172a; margin-bottom: 0.75rem; overflow-wrap: anywhere; } html.dark .ig-cap { color: #f1f5f9; } .ig-cap > b { font-weight: 600; } .ig-cap .so-ln { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
       .ig-k > .so-ac:last-child { margin-bottom: 0.35rem; }
       #soList.so-grid .ig-k .ig-dots { display: none; }
@@ -1429,7 +1429,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div class="so-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="soSearch" type="search" placeholder="ค้นหา" aria-label="ค้นหาโพสต์" autocomplete="off" oninput="soSearchInput()" onblur="if(!this.value.trim())soNavMark('feed')"><button id="soVT" type="button" class="so-vt" aria-pressed="false" aria-label="สลับเป็นมุมมองกริด" onclick="soViewToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></button></div>
                 <div id="soHot" class="so-chips hidden" role="group" aria-label="แฮชแท็กที่เพื่อนใช้ช่วงนี้"></div>
                 <div id="soSInfo" class="so-sinfo hidden" role="status" aria-live="polite"></div>
-                <div id="soStories" class="so-stories hidden" role="list" aria-label="โพสต์ของเพื่อนใน 24 ชั่วโมง"></div>
+                <div id="soStories" class="so-stories hidden" role="list" aria-label="สตอรี่ของเพื่อน (หายใน 24 ชั่วโมง)"></div>
                 <div id="soStory" class="so-story hidden" role="dialog" aria-modal="true" aria-label="ดูโพสต์แบบสตอรี่"></div>
                 <div id="soStub" class="so-stub hidden"><button type="button" class="so-stubb" onclick="soCompOpen()"><span id="soStubAv" class="so-stub-av" aria-hidden="true"></span><span class="so-stubt">เขียนอะไรสักอย่างให้เพื่อนทั้งโรงเรียน…</span></button></div>
                 <button id="soReelBar" type="button" class="so-rb hidden" onclick="soReelsOpen()" aria-haspopup="dialog" aria-label="เปิด Reels คลิปจากเพื่อน"></button>
@@ -1440,7 +1440,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div class="pf-panel" role="dialog" aria-label="โพสต์ใหม่">
                     <div class="pf-ph"><b>โพสต์ใหม่</b><button type="button" onclick="soCompClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
                     <div class="so-who"><div id="soCompAv" class="so-av"></div><b id="soCompNick"></b></div>
-                    <div class="so-mode" role="group" aria-label="ชนิดโพสต์"><button type="button" id="soModeT" aria-pressed="true" onclick="soMode('text')">ข้อความ</button><button type="button" id="soModeP" aria-pressed="false" onclick="soMode('poll')">โหวต</button></div>
+                    <div class="so-mode" role="group" aria-label="ชนิดโพสต์"><button type="button" id="soModeT" aria-pressed="true" onclick="soMode('text')">ข้อความ</button><button type="button" id="soModeP" aria-pressed="false" onclick="soMode('poll')">โหวต</button><button type="button" id="soModeS" aria-pressed="false" onclick="soMode('story')">สตอรี่ 24 ชม.</button></div>
+                    <p id="soStoryHint" class="so-msg hidden">สตอรี่จะหายเองใน 24 ชั่วโมง และไม่ขึ้นในฟีดหรือโปรไฟล์</p>
                     <div id="soTextF">
                       <label for="soBody" class="sr-only">ข้อความโพสต์</label>
                       <textarea id="soBody" maxlength="280" rows="5" placeholder="เขียนอะไรสักอย่าง ใส่ #แฮชแท็ก ได้ เช่น #สอบกลางภาค" oninput="soCount()"></textarea>
@@ -6475,7 +6476,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           wrap.appendChild(ps);
           if (photos.length > 1) {
             const cnt = mk('span', 'ig-cnt', '1/' + photos.length); cnt.setAttribute('aria-hidden', 'true'); wrap.appendChild(cnt);
-            const dots = mk('div', 'ig-dots'); dots.setAttribute('aria-hidden', 'true'); photos.forEach((_, i) => dots.appendChild(mk('i', i ? '' : 'on'))); card._dots = dots;
+            const dots = mk('div', 'ig-dots'); dots.setAttribute('aria-hidden', 'true'); photos.forEach((_, i) => dots.appendChild(mk('i', i ? '' : 'on'))); wrap.appendChild(dots);   // จุดอยู่บนรูปด้านล่าง ไม่ทับแถวหัวใจ/ความเห็น (13 ธ.ค. 2569)
             ps.addEventListener('scroll', () => { const k = Math.round(ps.scrollLeft / Math.max(1, ps.clientWidth)); cnt.textContent = (k + 1) + '/' + photos.length; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === k)); }, { passive: true });
           }
           card.appendChild(wrap);
@@ -6500,7 +6501,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const cm = mk('button', 'so-act'); cm.type = 'button'; cm.innerHTML = SO_CHAT; const cmn = mk('span', '', it.comments ? it.comments + ' ความเห็น' : 'ความเห็น'); cm.appendChild(cmn);
         cm.setAttribute('aria-expanded', 'false'); cm.onclick = () => soToggleComments(card, it, cm, cmn);
         ac.appendChild(cm);
-        if (card._dots) ac.appendChild(card._dots);
         if (it.own) {
           const del = mk('button', 'so-act', 'ลบโพสต์'); del.type = 'button'; del.setAttribute('aria-label', 'ลบโพสต์ของฉัน');
           del.onclick = async () => { if (!confirm('ลบโพสต์นี้?')) return; const r = await soCall({ action: 'delete', id: it.id }); if (r.ok) { soItems = soItems.filter((x) => x.id !== it.id); card.remove(); soEmptyCheck(); } else soNote(SO_ERR[r.error] || 'ลบไม่สำเร็จ ลองใหม่', ''); };
@@ -6700,12 +6700,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soProfFill(r);
       }
       function soExit() { soStop(); setView('home'); }
-      function soCompOpen() {
+      function soCompOpen(mode) {
         if (!soCanPost) return;
         if (soTabNow === 'clips') return soClipCompOpen();   // ปุ่ม + ในแท็บคลิป = แชร์คลิป
         const p = { ...readProfile(), name: soNick || '' };
         paintAvatar(document.getElementById('soCompAv'), p); document.getElementById('soCompNick').textContent = soNick || '';
-        document.getElementById('soComp').classList.remove('hidden'); soMsg('', ''); soMode('text');
+        document.getElementById('soComp').classList.remove('hidden'); soMsg('', ''); soMode(mode === 'story' ? 'story' : 'text');
       }
       function soCompClose() { document.getElementById('soComp').classList.add('hidden'); }
       document.addEventListener('keydown', (e) => {
@@ -6714,16 +6714,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const open = (id) => !document.getElementById(id).classList.contains('hidden');
         if (open('soClipView')) soClipViewClose(); else if (open('soClipComp')) soClipCompClose(); else if (open('soClipsPane')) soReelsClose(); else { soProfClose(); soCompClose(); }
       });
-      // ---- สตอรี่ (ข้อความบนพื้นสี): แถววงกลมของเพื่อนที่โพสต์ใน 24 ชม. กดแล้วเปิดเต็มจอ แตะซ้าย/ขวาข้าม ไม่มีรูปถ่าย ----
-      let soSt = null, soStOpener = null;
+      // ---- สตอรี่ (ปันขอ 13 ธ.ค. 2569): แยกจากโพสต์ · อยู่ 24 ชม. แล้วเซิร์ฟเวอร์ลบเอง · ข้อความบนพื้นสี / รูป (1 รูป = 1 หน้า) / วิดีโอ · แตะซ้าย/ขวาข้าม ----
+      let soSt = null, soStOpener = null, soStoryItems = [];   // สตอรี่จริง (story = true จากเซิร์ฟเวอร์) แยกจากโพสต์ถาวร
       const SO_SEEN = 'classkhab_so_seen';
       const soSeenGet = () => { try { return JSON.parse(localStorage.getItem(SO_SEEN) || '{}') || {}; } catch (e) { return {}; } };
       const soReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
       function soStoryUsers() {
         const cut = Date.now() - 86400e3, by = new Map(), seen = soSeenGet();
-        soItems.filter((it) => new Date(it.created_at).getTime() >= cut).slice().reverse().forEach((it) => {   // เก่า → ใหม่
+        soStoryItems.filter((it) => new Date(it.created_at).getTime() >= cut).slice().reverse().forEach((it) => {   // เก่า → ใหม่
           let u = by.get(it.nick); if (!u) { u = { nick: it.nick, av: it.av, own: !!it.own, items: [] }; by.set(it.nick, u); }
-          u.items.push(it);
+          const ph = (it.photos || []).filter((x) => /^https:\/\//.test(x));
+          if (ph.length) ph.forEach((x, k) => u.items.push({ ...it, _ph: x, _cap: k === 0 })); else u.items.push({ ...it, _cap: true });
         });
         return [...by.values()].map((u) => { const last = u.items[u.items.length - 1]; return { ...u, last, viewed: (seen[u.nick] || 0) >= last.id }; })
           .sort((a, b) => (b.own - a.own) || (a.viewed - b.viewed) || (new Date(b.last.created_at) - new Date(a.last.created_at)));
@@ -6733,13 +6734,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const users = soStoryUsers();
         box.classList.toggle('hidden', !soCanPost && !users.length);
         if (soCanPost) {
-          const add = mk('button', 'so-sr so-sr-add'); add.type = 'button'; add.setAttribute('role', 'listitem'); add.setAttribute('aria-label', 'เขียนโพสต์ใหม่');
+          const add = mk('button', 'so-sr so-sr-add'); add.type = 'button'; add.setAttribute('role', 'listitem'); add.setAttribute('aria-label', 'เพิ่มสตอรี่ (หายใน 24 ชม.)');
           const c = mk('span', 'so-sr-c'); c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>';
           const plus = mk('span', 'so-sr-plus'); plus.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>'; c.appendChild(plus);
-          add.append(c, mk('span', 'so-sr-n', 'เพิ่มโพสต์')); add.onclick = () => soCompOpen(); box.appendChild(add);
+          add.append(c, mk('span', 'so-sr-n', 'สตอรี่')); add.onclick = () => soCompOpen('story'); box.appendChild(add);
         }
         users.forEach((u) => {
-          const b = mk('button', 'so-sr'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'ดูโพสต์ของ ' + (u.own ? 'ฉัน' : u.nick) + (u.viewed ? '' : ' (ยังไม่ได้ดู)'));
+          const b = mk('button', 'so-sr'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'ดูสตอรี่ของ ' + (u.own ? 'ฉัน' : u.nick) + (u.viewed ? '' : ' (ยังไม่ได้ดู)'));
           const ring = mk('span', 'so-sr-r' + (u.viewed ? ' seen' : '')); const inner = mk('span', 'so-sr-i'); const av = mk('span', 'so-sr-a'); soAvatar(av, { ...u.last, own: u.own }); inner.appendChild(av); ring.appendChild(inner);
           b.append(ring, mk('span', 'so-sr-n', u.own ? 'คุณ' : u.nick)); b.onclick = () => soStoryOpen(u, b); box.appendChild(b);
         });
@@ -6771,11 +6772,21 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const head = mk('div', 'so-sth'); const av = mk('div', 'so-av so-av-s'); soAvatar(av, { ...it, own: u.own });
         const who = mk('div', 'so-stw'); who.append(mk('b', '', u.own ? 'คุณ' : u.nick), mk('small', '', soAgo(it.created_at)));
         const x = mk('button', 'so-stx'); x.type = 'button'; x.setAttribute('aria-label', 'ปิด'); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = soStoryClose;
-        head.append(av, who, x);
+        if (u.own) {
+          const del = mk('button', 'so-stx so-std', 'ลบ'); del.type = 'button'; del.setAttribute('aria-label', 'ลบสตอรี่นี้');
+          del.onclick = async () => { del.disabled = true; const r = await soCall({ action: 'delete', id: it.id }); if (!r.ok) { del.disabled = false; return; } soStoryItems = soStoryItems.filter((s) => s.id !== it.id); soStoryClose(); };
+          head.append(av, who, del, x);
+        } else head.append(av, who, x);
+        if (it._ph) { const im = mk('img', 'so-stm'); im.src = it._ph; im.alt = 'รูปในสตอรี่ของ ' + (u.own ? 'คุณ' : u.nick); im.referrerPolicy = 'no-referrer'; card.appendChild(im); card.classList.add('has-m'); }
+        else if (it.video && /^https:\/\//.test(it.video)) {
+          const vd = mk('video', 'so-stm'); vd.src = it.video; vd.muted = true; vd.autoplay = true; vd.playsInline = true; vd.loop = true; vd.setAttribute('aria-label', 'วิดีโอในสตอรี่');
+          vd.addEventListener('loadedmetadata', () => { const run = bars.querySelector('i.run'); if (run && vd.duration > 0 && vd.duration < 60) run.style.animationDuration = Math.max(3, vd.duration) + 's'; });
+          card.appendChild(vd); card.classList.add('has-m');
+        }
         const body = mk('div', 'so-stb'); body.setAttribute('aria-live', 'polite');
         if (it.kind === 'kudos') body.appendChild(mk('span', 'so-stp', 'ขอบคุณ · ' + (SO_TAGS[it.tag] || '')));
         else if (it.kind === 'work' || it.kind === 'offer') { body.appendChild(mk('span', 'so-stp', SO_KINDS[it.kind])); body.appendChild(mk('h3', 'so-stt', it.title || '')); }
-        if (it.line) body.appendChild(mk('p', 'so-stl', it.line));
+        if (it.line && it._cap !== false) body.appendChild(mk('p', 'so-stl', it.line));
         const prev = mk('button', 'so-stz so-stz-l'); prev.type = 'button'; prev.setAttribute('aria-label', 'ก่อนหน้า'); prev.onclick = () => soStoryStep(-1);
         const next = mk('button', 'so-stz so-stz-r'); next.type = 'button'; next.setAttribute('aria-label', 'ถัดไป'); next.onclick = () => soStoryStep(1);
         ['pointerdown'].forEach((ev) => body.addEventListener(ev, () => card.classList.add('paused')));
@@ -6860,7 +6871,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         catch (e) { soMsg(e.message === 'long' ? 'วิดีโอยาวเกิน 15 วินาที ตัดคลิปให้สั้นลงแล้วลองใหม่' : e.message === 'unsupported' ? 'เบราว์เซอร์นี้ยังบีบอัดวิดีโอไม่ได้ ลองใช้ Chrome หรือส่งเป็นรูปแทน' : 'เปิดหรือบีบอัดวิดีโอนี้ไม่ได้ ลองคลิปอื่น', ''); soVid = null; }
         soBusy = false; soPhotoPaint(); soCount();
       }
-      async function soVideoSend(line) {   // ขอช่องอัป → อัปตรงเข้า bucket → ส่งโพสต์พร้อมเฟรมตัวอย่างให้ AI ตรวจ
+      async function soVideoSend(line, story) {   // ขอช่องอัป → อัปตรงเข้า bucket → ส่งโพสต์พร้อมเฟรมตัวอย่างให้ AI ตรวจ
         const slot = await soCall({ action: 'video_slot', ext: soVid.type === 'video/mp4' ? 'mp4' : 'webm' }); if (!slot.ok) return slot;
         soMsg('กำลังอัปโหลดวิดีโอ…', 'ok');
         try {
@@ -6868,7 +6879,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const up = await fetch(slot.url, { method: 'PUT', headers: { apikey: SUPABASE_ANON_KEY }, body: fd }); if (!up.ok) return { ok: false, error: 'video' };
         } catch (e) { return { ok: false, error: 'net' }; }
         soMsg('กำลังตรวจวิดีโอ อาจใช้เวลาสักครู่…', 'ok');
-        return soCall({ action: 'post', kind: 'post', line, av: soMyAv(), video: slot.path, vframes: soVid.frames });
+        return soCall({ action: 'post', kind: 'post', line, av: soMyAv(), video: slot.path, vframes: soVid.frames, story: story || undefined });
       }
       function soPhotoPaint() {
         const row = document.getElementById('soPickRow'), box = document.getElementById('soThumbs');
@@ -6898,8 +6909,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soMode(m) {
         soComposeMode = m;
-        document.getElementById('soModeT').setAttribute('aria-pressed', String(m === 'text')); document.getElementById('soModeP').setAttribute('aria-pressed', String(m === 'poll'));
-        document.getElementById('soTextF').classList.toggle('hidden', m !== 'text'); document.getElementById('soPollF').classList.toggle('hidden', m !== 'poll');
+        document.getElementById('soModeT').setAttribute('aria-pressed', String(m === 'text')); document.getElementById('soModeP').setAttribute('aria-pressed', String(m === 'poll')); document.getElementById('soModeS').setAttribute('aria-pressed', String(m === 'story'));
+        document.getElementById('soStoryHint').classList.toggle('hidden', m !== 'story'); document.getElementById('soSend').textContent = m === 'story' ? 'แชร์สตอรี่' : 'โพสต์';
+        document.getElementById('soTextF').classList.toggle('hidden', m === 'poll'); document.getElementById('soPollF').classList.toggle('hidden', m !== 'poll');
         if (m === 'poll' && !document.getElementById('soPOpts').children.length) { soPollAddOpt(false); soPollAddOpt(false); }
         soMsg('', ''); soPhotoPaint(); soCount();
         setTimeout(() => document.getElementById(m === 'poll' ? 'soPQ' : 'soBody').focus(), 30);
@@ -7078,7 +7090,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
         if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
-        soNick = r.nick || null; soItems = r.items || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
+        soNick = r.nick || null; soItems = r.items || []; soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
         document.getElementById('soNickBox').classList.toggle('hidden', !!soNick || r.banned);
         document.getElementById('soReadonly').classList.toggle('hidden', r.posting !== false);
         soCanPost = !!soNick && r.posting !== false && !r.banned; soPaintNew(); soRender();
@@ -7132,14 +7144,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function soPost() {
         if (soBusy) return;
-        const isPoll = soComposeMode === 'poll';
+        const isPoll = soComposeMode === 'poll', isStory = soComposeMode === 'story';
         const line = document.getElementById('soBody').value.replace(/\s+/g, ' ').trim(); if (!isPoll && !line && !soPics.length && !soVid) return;
         const question = document.getElementById('soPQ').value.replace(/\s+/g, ' ').trim(), options = soPollVals();
         if (isPoll && (!question || options.length < 2)) return;
         soBusy = true; soCount(); soMsg(!isPoll && soPics.length ? 'กำลังตรวจข้อความและรูป อาจใช้เวลาสักครู่…' : 'กำลังตรวจข้อความ…', 'ok');
-        const r = soVid && !isPoll ? await soVideoSend(line) : await soCall(isPoll ? { action: 'post', kind: 'poll', question, options, hours: Number(document.getElementById('soPHrs').value), av: soMyAv() } : { action: 'post', kind: 'post', line, av: soMyAv(), images: soPics.length ? soPics : undefined });
+        const r = soVid && !isPoll ? await soVideoSend(line, isStory) : await soCall(isPoll ? { action: 'post', kind: 'poll', question, options, hours: Number(document.getElementById('soPHrs').value), av: soMyAv() } : { action: 'post', kind: 'post', line, av: soMyAv(), images: soPics.length ? soPics : undefined, story: isStory || undefined });
         soBusy = false; soCount();
-        if (r.ok) { soPics = []; soVid = null; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote('โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
+        if (r.ok) { soPics = []; soVid = null; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote(isStory ? 'แชร์สตอรี่แล้ว จะหายเองใน 24 ชม.' : 'โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
         if (r.error === 'care') { soMsg('ข้อความนี้ยังไม่ขึ้น แต่เราห่วงคุณ ถ้าไม่สบายใจหรืออยากคุยกับใคร โทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชม. หรือบอกครูที่ไว้ใจ ดูช่องทางอื่นที่หน้า "ติดต่อ"', 'care'); return; }
         if (r.error === 'banned') { soMsg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
         if (r.error === 'filter_word' && r.left != null) { soMsg(SO_ERR.filter_word + ' (เหลืออีก ' + r.left + ' ครั้งก่อนถูกระงับชั่วคราว)', ''); return; }
