@@ -377,7 +377,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-w .gf-sub { margin-top: 0.2rem; }
       .gf-stu { display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; padding: 0.7rem 0.8rem; margin-top: 0.5rem; border: 1px solid #e2e8f0; border-radius: 14px; font-size: 0.9rem; } html.dark .gf-stu { border-color: #243152; } .gf-stu-t { flex: 1; min-width: 0; } .gf-stu-t b { display: block; font-weight: 600; } .gf-stu-t small { display: block; font-size: 0.75rem; opacity: 0.65; } .gf-stu-go { font-size: 1.2rem; opacity: 0.4; }
       .gf-res { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 12px; background: #f0fdf4; color: #14532d; font-size: 0.85rem; } html.dark .gf-res { background: #12291d; color: #bbf7d0; }
-      .gf-res-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.4rem; margin-top: 0.4rem; } .gf-res-row select { min-height: 2.75rem; padding: 0 0.5rem; }
+      .gf-res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.4rem; } .gf-res-row select { min-height: 2.75rem; padding: 0 0.5rem; }
       .gf-send2 { margin-top: 0.5rem; display: grid; gap: 0.4rem; } .gf-send2 input[type=file] { font-size: 0.85rem; max-width: 100%; }
       /* ปุ่มติดตั้งแอปในหน้าล็อกอิน (ซ่อนเมื่อเปิดจากแอปที่ติดตั้งแล้ว) */
       .au-install { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 2.85rem; margin-top: 0.9rem; border: 1px solid #cbd5e1; border-radius: 12px; background: transparent; color: #0f172a; font-weight: 600; font-size: 0.9rem; }
@@ -4870,14 +4870,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const row = mk('div', 'gf-res-row');
         const sel = (label, opts) => { const s = mk('select', 'so-in'); s.setAttribute('aria-label', label); s.append(new Option(label, '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); return s; };
         const k = sel('ติด', Object.entries(GF_KIND).map(([v, t]) => [v, 'ติด ' + t])), g = sel('เกรดหลังแก้', GF_GRADES.map((v) => [v, 'เกรด ' + v]));
+        const tm = mk('select', 'so-in'); tm.setAttribute('aria-label', 'ติดในภาคเรียนไหน'); tm.append(new Option('ติดภาคเรียนที่แล้ว', 'prev'), new Option('ติดภาคเรียนนี้', 'cur'));
         const send = mk('button', 'so-btn so-btn-p', 'ส่งผล'); send.type = 'button';
         send.onclick = async () => {
           if (!k.value || !g.value) { note.textContent = 'เลือกว่าติดอะไร และเกรดหลังแก้ก่อน'; return; }
-          if (!confirm('ส่งผลของนักเรียน ' + w.student + ' ให้ฝ่ายวิชาการ\n' + it.subject + '\nติด ' + GF_KIND[k.value] + ' → เกรด ' + g.value + '\n\nยกเลิกได้จนกว่าวิชาการจะลงระบบ')) return;
-          send.disabled = true; const x = await gfCall({ action: 'result_send', fid: w.id, kind: k.value, grade: g.value });
-          if (x.ok) gfWorkOpen(it); else { send.disabled = false; note.textContent = GF_FERR[x.error] || 'ส่งไม่สำเร็จ'; }
+          if (!confirm('ส่งผลของนักเรียน ' + w.student + ' ให้ฝ่ายวิชาการ\n' + it.subject + '\nติด ' + GF_KIND[k.value] + ' → เกรด ' + g.value + '\n' + tm.options[tm.selectedIndex].text + '\n\nส่งเข้า Smart School ให้วิชาการพิจารณา ยกเลิกได้จนกว่าวิชาการจะลงระบบ')) return;
+          send.disabled = true; const x = await gfCall({ action: 'result_send', fid: w.id, kind: k.value, grade: g.value, term: tm.value });
+          if (x.ok) { if (x.ss && x.ss !== 'sent' && x.ss !== 'off') alert('ส่งผลถึงหน้าวิชาการของ ClassKhab แล้ว แต่ส่งเข้า Smart School ไม่สำเร็จ' + (x.ss === 'no_student' ? ' (ไม่พบเลขประจำตัวนี้ใน Smart School)' : '') + '\nวิชาการยังเห็นผลนี้ในหน้าวิชาการของ ClassKhab'); gfWorkOpen(it); } else { send.disabled = false; note.textContent = GF_FERR[x.error] || 'ส่งไม่สำเร็จ'; }
         };
-        row.append(k, g, send); box.append(row);
+        row.append(k, g, tm, send); box.append(row);
         return box;
       }
       // ครู: งานที่ส่งมา แยกเป็นรายนักเรียน · แตะคนไหนค่อยเห็นไฟล์ของคนนั้น ตรวจ และส่งผลให้วิชาการในหน้าเดียว (1 คน 1 ผลต่อวิชา)
