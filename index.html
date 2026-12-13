@@ -1496,7 +1496,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <!-- การบ้านจากครู: รายละเอียดงาน (นักเรียน, ลิงก์ ./?hw=ID จากแจ้งเตือน) -->
             <div id="hwSheet" class="pf-sheet hidden" onclick="if(event.target===this)hwClose()">
               <div class="pf-panel" role="dialog" aria-label="รายละเอียดการบ้าน">
-                <div class="pf-ph"><b>รายละเอียดการบ้าน</b><button onclick="hwClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="pf-ph"><b id="hwHead">รายละเอียดการบ้าน</b><button onclick="hwClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
                 <p id="hwErr" class="pf-err hidden"></p>
                 <div id="hwBody"></div>
               </div>
@@ -3602,7 +3602,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           }
           card.append(head);
           if (it.teacher) {   // การบ้านจากครู: ชื่อครู/วิชา/เวลาส่ง + แตะเพื่อดูรายละเอียดเต็ม
-            card.append(mk('p', 'hw-meta', [it.teacher_name, it.subject].filter(Boolean).join(' · ') + (it.due_at ? ' · ส่ง ' + hwWhen(it.due_at) : '')));
+            card.append(mk('p', 'hw-meta', [it.teacher_name, it.subject].filter(Boolean).join(' · ') + (it.due_at ? (it.kind === 'exam' ? ' · สอบ ' : it.kind === 'announce' ? ' · ' : ' · ส่ง ') + hwWhen(it.due_at) : '')));
             if (it.body) card.append(mk('p', 'text-sm text-slate-600 mt-1.5 whitespace-pre-wrap break-words line-clamp-2', it.body));
             const more = mk('button', 'hw-more', 'ดูรายละเอียด' + (it.grading === 'score' ? ' และคะแนน' : it.grading === 'status' ? ' และสถานะการส่ง' : '') + ' ›'); more.onclick = () => hwOpen(it.id); card.append(more);
           } else if (it.body) card.append(mk('p', 'text-sm text-slate-600 mt-1.5 whitespace-pre-wrap break-words', it.body));
@@ -5286,16 +5286,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         sel.parentNode.insertBefore(gs, sel);
       }
       // หลายห้อง (ควิซ): ปุ่มชั้น → ปุ่มห้องของชั้นนั้น กดเลือก/ยกเลิกได้ทันที + เลือกทั้งชั้น + ห้องที่ฉันสอน
-      function rpMulti(box, getSel, setSel, max) {
-        let grade = (rpMine()[0] && rpGrade(rpMine()[0])) || 'ม.1';
+      function rpMulti(box, getSel, setSel, max, pool) {
+        const allR = () => pool || rpAll(), grades = () => pool ? RP_GRADES.filter((G) => pool.some((r) => rpGrade(r) === G)) : RP_GRADES;
+        let grade = (pool ? pool[0] && rpGrade(pool[0]) : rpMine()[0] && rpGrade(rpMine()[0])) || 'ม.1';
         const render = () => {
           box.replaceChildren(); const sel = getSel();
-          const mine = rpMine();
-          if (mine.length) { const q = mk('button', 'rp-b sm', 'ห้องที่ฉันสอน (' + mine.length + ')'); q.type = 'button'; q.onclick = () => { const s2 = getSel().slice(); for (const r of mine) if (!s2.includes(r) && s2.length < max) s2.push(r); setSel(s2); render(); }; const rw = mk('div', 'rp-row'); rw.append(q); box.append(rw); }
+          const mine = pool ? pool : rpMine();
+          if (mine.length) { const q = mk('button', 'rp-b sm', (pool ? 'เลือกทุกห้องที่สั่งได้ (' : 'ห้องที่ฉันสอน (') + mine.length + ')'); q.type = 'button'; q.onclick = () => { const s2 = getSel().slice(); for (const r of mine) if (!s2.includes(r) && s2.length < max) s2.push(r); setSel(s2); render(); }; const rw = mk('div', 'rp-row'); rw.append(q); box.append(rw); }
           const gr = mk('div', 'rp-row'); gr.setAttribute('role', 'tablist');
-          for (const G of RP_GRADES) { const n = sel.filter((r) => rpGrade(r) === G).length; const b = mk('button', 'rp-b' + (G === grade ? ' on' : ''), G + (n ? ' · ' + n : '')); b.type = 'button'; b.setAttribute('aria-pressed', G === grade); b.onclick = () => { grade = G; render(); }; gr.append(b); }
+          for (const G of grades()) { const n = sel.filter((r) => rpGrade(r) === G).length; const b = mk('button', 'rp-b' + (G === grade ? ' on' : ''), G + (n ? ' · ' + n : '')); b.type = 'button'; b.setAttribute('aria-pressed', G === grade); b.onclick = () => { grade = G; render(); }; gr.append(b); }
           box.append(gr);
-          const rooms = rpAll().filter((r) => rpGrade(r) === grade), allOn = rooms.length && rooms.every((r) => sel.includes(r));
+          const rooms = allR().filter((r) => rpGrade(r) === grade), allOn = rooms.length && rooms.every((r) => sel.includes(r));
           const rr = mk('div', 'rp-row');
           for (const r of rooms) { const on = sel.includes(r); const b = mk('button', 'rp-b' + (on ? ' on' : ''), r.replace('ม.', '')); b.type = 'button'; b.title = r; b.setAttribute('aria-pressed', on); b.onclick = () => { const s2 = getSel().filter((x) => x !== r); if (!on) { if (s2.length >= max) { qtNote('เลือกได้สูงสุด ' + max + ' ห้อง'); return; } s2.push(r); } setSel(s2); render(); }; rr.append(b); }
           box.append(rr);
@@ -5425,7 +5426,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         qtList();
       }
       // ===== การบ้านจากครู: ครูสั่งงาน (หลายห้อง) · นักเรียนดูรายละเอียด/สถานะ/คะแนนของตัวเอง · เซิร์ฟเวอร์ = ฟังก์ชัน announcements =====
-      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
+      const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 15 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทน/สลับคาบไว้', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
+      const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
       const hwWhen = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
@@ -5442,11 +5444,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.replaceChildren();
         if (!r.ok) { hwNote('hwErr', HW_ERR[r.error] || 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
         const it = r.item;
+        document.getElementById('hwHead').textContent = it.kind === 'exam' ? 'รายละเอียดการสอบ' : it.kind === 'announce' ? 'รายละเอียดประกาศ' : 'รายละเอียดการบ้าน';
         body.append(mk('h3', 'text-lg font-bold mb-2 break-words', it.title));
         const dl = mk('dl', 'hw-dl'), row = (k, v) => { if (v) dl.append(mk('dt', null, k), mk('dd', null, v)); };
+        row('ประเภท', it.kind === 'announce' || it.kind === 'exam' ? HW_KIND_T[it.kind] : null);
         row('วิชา', it.subject); row('ครูผู้สอน', it.teacher_name);
         row('วันเริ่มแจ้ง', it.start_at ? hwWhenFull(it.start_at) : null);
-        row('กำหนดส่ง', it.due_at ? hwWhenFull(it.due_at) + (it.due_date ? ' · ' + dueText(it.due_date) : '') : it.due_date ? thDate(it.due_date) : null);
+        row(it.kind === 'exam' ? 'วันเวลาสอบ' : it.kind === 'announce' ? 'วันที่' : 'กำหนดส่ง', it.due_at ? hwWhenFull(it.due_at) + (it.due_date ? ' · ' + dueText(it.due_date) : '') : it.due_date ? thDate(it.due_date) : null);
         row('คะแนนเต็ม', it.grading === 'score' && it.max_score !== null ? String(it.max_score) + ' คะแนน' : null);
         row('วิธีส่ง', it.submit_method);
         body.append(dl);
@@ -5473,26 +5477,34 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function hwtOpen() { document.getElementById('hwtSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); hwtList(); }
       async function hwtList() {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', '');
-        const nb = mk('button', 'fo-act', '+ สั่งการบ้านใหม่'); nb.onclick = hwtForm; body.append(nb);
+        const nb = mk('button', 'fo-act', '+ สั่งการบ้าน / ประกาศ / แจ้งสอบ'); nb.onclick = hwtForm; body.append(nb);
         const r = await apptCall({ action: 'hw_mine' }, 'announcements');
         if (!r.ok) { hwNote('hwtErr', HW_ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
-        if (!r.items.length) body.append(mk('p', 'pf-note', 'ยังไม่มีการบ้านที่คุณสั่ง'));
+        if (!r.items.length) body.append(mk('p', 'pf-note', 'ยังไม่มีการบ้านหรือประกาศที่คุณลงไว้'));
         const now = Date.now();
         for (const x of r.items) {
           const d = mk('div', 'fo-mine');
           const wait = x.start_at && Date.parse(x.start_at) > now;
-          d.append(mk('b', null, x.title + (wait ? ' (ตั้งเวลาไว้)' : '')),
+          const kt = x.kind && x.kind !== 'homework' ? HW_KIND_T[x.kind] + ': ' : '';
+          d.append(mk('b', null, kt + x.title + (wait ? ' (ตั้งเวลาไว้)' : '')),
             mk('div', 'pf-note', [x.subject, 'ห้อง ' + x.classes.join(', ')].filter(Boolean).join(' · ')),
-            mk('div', 'pf-note', (wait ? 'เริ่มแจ้ง ' + hwWhen(x.start_at) + ' · ' : '') + 'ส่ง ' + hwWhen(x.due_at) + ' · ' + HW_GRADING[x.grading] + (x.grading === 'score' ? ' (เต็ม ' + x.max_score + ')' : '') + (x.grading !== 'none' ? ' · บันทึกว่าส่งแล้ว ' + x.submitted + ' คน' + (x.graded ? ' · แจ้งผลแล้ว' : '') : '')));
+            mk('div', 'pf-note', (wait ? 'เริ่มแจ้ง ' + hwWhen(x.start_at) + ' · ' : '') + (x.kind === 'announce' ? (x.due_at ? 'วันที่ ' + hwWhen(x.due_at) : 'ประกาศ') + ' · ' : (x.kind === 'exam' ? 'สอบ ' : 'ส่ง ') + hwWhen(x.due_at) + ' · ') + (x.kind && x.kind !== 'homework' ? 'แจ้งอย่างเดียว' : HW_GRADING[x.grading]) + (x.grading === 'score' ? ' (เต็ม ' + x.max_score + ')' : '') + (x.grading !== 'none' ? ' · บันทึกว่าส่งแล้ว ' + x.submitted + ' คน' + (x.graded ? ' · แจ้งผลแล้ว' : '') : '')));
           if (x.grading !== 'none') { const gb = mk('button', null, x.grading === 'score' ? 'กรอกคะแนน' : 'เช็กการส่ง'); gb.style.cssText = 'margin-right:0.75rem;color:#2563eb;font-weight:700'; gb.onclick = () => hwtRoster(x.id); d.append(gb); }
           const db2 = mk('button', null, 'ลบ'); db2.style.cssText = 'color:#dc2626;font-size:0.85rem;font-weight:700';
-          db2.onclick = async () => { if (!confirm(`ลบการบ้าน "${x.title}" ทุกห้อง?\nสถานะ/คะแนนที่กรอกไว้จะถูกลบด้วย และกู้คืนไม่ได้`)) return; db2.disabled = true; const r2 = await apptCall({ action: 'hw_delete', id: x.id }, 'announcements'); if (!r2.ok) { db2.disabled = false; hwNote('hwtErr', HW_ERR[r2.error] || 'ลบไม่สำเร็จ'); } hwtList(); };
+          db2.onclick = async () => { if (!confirm(`ลบ${HW_KIND_T[x.kind] || 'การบ้าน'} "${x.title}" ทุกห้อง?\nสถานะ/คะแนนที่กรอกไว้จะถูกลบด้วย และกู้คืนไม่ได้`)) return; db2.disabled = true; const r2 = await apptCall({ action: 'hw_delete', id: x.id }, 'announcements'); if (!r2.ok) { db2.disabled = false; hwNote('hwtErr', HW_ERR[r2.error] || 'ลบไม่สำเร็จ'); } hwtList(); };
           d.append(db2); body.append(d);
         }
       }
-      function hwtForm() {
+      async function hwtForm() {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', ''); hwtRooms = [];
         const back = mk('button', 'rp-back', '‹ กลับ'); back.onclick = hwtList; body.append(back);
+        // ห้องที่สั่งได้: ห้องในตารางสอน + ห้องที่รับสอนแทน/สลับคาบไว้ (เซิร์ฟเวอร์ตรวจซ้ำตอนสั่ง)
+        const load = mk('p', 'pf-note', 'กำลังโหลดห้องที่คุณสอน…'); body.append(load);
+        const rr = await apptCall({ action: 'hw_rooms' }, 'announcements'); load.remove();
+        if (!rr.ok) return hwNote('hwtErr', HW_ERR[rr.error] || 'โหลดห้องไม่สำเร็จ ลองใหม่อีกครั้ง');
+        if (!rr.rooms.length) return hwNote('hwtErr', HW_ERR.no_room);
+        body.append(mk('div', 'pf-l', 'ประเภท'));
+        const kseg = mk('div', 'hw-seg'); kseg.id = 'hwtKind'; kseg.dataset.v = 'homework'; body.append(kseg);
         const inp = (id, ph, max, type) => { const i = mk('input', 'hw-in'); i.id = id; if (ph) i.placeholder = ph; if (max) i.maxLength = max; if (type) i.type = type; return i; };
         // วิชาที่ครูสอน (จากตารางสอนในเครื่อง) เป็นตัวเลือกช่วยพิมพ์
         let sc = []; try { sc = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).schedule || []; } catch (e) { sc = []; }
@@ -5501,15 +5513,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(dlS, dlM);
         body.append(mk('div', 'pf-l', 'หัวข้อ'), inp('hwtTitle', 'เช่น ข้อสอบย่อยบทที่ 1', 80));
         const subj = inp('hwtSubject', 'เช่น ค31101 คณิตศาสตร์พื้นฐาน', 60); subj.setAttribute('list', 'hwtSubjList'); body.append(mk('div', 'pf-l', 'วิชา'), subj);
-        body.append(mk('div', 'pf-l', 'ห้อง'));
-        const rp = mk('div'); body.append(rp); rpMulti(rp, () => hwtRooms, (v) => { hwtRooms = v; }, 15);
+        body.append(mk('div', 'pf-l', 'ห้อง'), mk('p', 'pf-note', 'แสดงเฉพาะห้องที่คุณสอน' + (rr.extra.length ? ' และห้องที่รับสอนแทน/สลับคาบไว้ (' + rr.extra.join(', ') + ')' : '')));
+        const rp = mk('div'); body.append(rp); rpMulti(rp, () => hwtRooms, (v) => { hwtRooms = v; }, 15, rr.rooms);
         const ta = mk('textarea', 'hw-in'); ta.id = 'hwtBodyIn'; ta.rows = 4; ta.maxLength = 1000; ta.placeholder = 'รายละเอียด เช่น ทำแบบฝึกหัดหน้า 12–14 ข้อ 1–10 (ไม่บังคับ)';
         body.append(mk('div', 'pf-l', 'รายละเอียด'), ta);
         const st = inp('hwtStart', null, null, 'datetime-local'); st.value = hwLocal(new Date());
         const du = inp('hwtDue', null, null, 'datetime-local'); du.min = hwLocal(new Date());
-        body.append(mk('div', 'pf-l', 'วันเริ่มแจ้ง (นักเรียนเห็นและได้แจ้งเตือนตอนนี้)'), st, mk('div', 'pf-l', 'วันกำหนดส่ง'), du);
-        const me = inp('hwtMethod', 'เช่น ส่งสมุดที่โต๊ะครู', 120); me.setAttribute('list', 'hwtMethodList'); body.append(mk('div', 'pf-l', 'วิธีส่ง'), me);
-        body.append(mk('div', 'pf-l', 'เก็บงานแบบ'));
+        const duL = mk('div', 'pf-l', 'วันกำหนดส่ง'); duL.id = 'hwtDueL';
+        body.append(mk('div', 'pf-l', 'วันเริ่มแจ้ง (นักเรียนเห็นและได้แจ้งเตือนตอนนี้)'), st, duL, du);
+        const me = inp('hwtMethod', 'เช่น ส่งสมุดที่โต๊ะครู', 120); me.setAttribute('list', 'hwtMethodList');
+        const meBox = mk('div'); meBox.append(mk('div', 'pf-l', 'วิธีส่ง'), me); body.append(meBox);
+        const gL = mk('div', 'pf-l', 'เก็บงานแบบ'); body.append(gL);
         const seg = mk('div', 'hw-seg'); let grading = 'status';
         const maxL = mk('div'); maxL.append(mk('div', 'pf-l', 'คะแนนเต็ม'), inp('hwtMax', 'เช่น 10', 6, 'number')); maxL.style.display = 'none';
         for (const [k, t] of [['status', 'ส่งแล้ว/ยังไม่ส่ง'], ['score', 'ให้คะแนน'], ['none', 'ไม่เก็บ']]) {
@@ -5519,16 +5533,29 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         seg.id = 'hwtGrading'; seg.dataset.v = grading; body.append(seg, maxL);
         const go = mk('button', 'fo-act', 'สั่งการบ้าน'); go.id = 'hwtGo'; go.onclick = hwtSubmit;
-        body.append(go, mk('p', 'pf-note', 'นักเรียนห้องที่เลือกได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง และเตือนอีกครั้งเย็นก่อนวันส่ง · คะแนนรายคนนักเรียนเห็นเฉพาะของตัวเอง หลังครูกด "แจ้งผลตรวจ"'));
+        const foot = mk('p', 'pf-note'); body.append(go, foot);
+        // สลับประเภท: ประกาศ = ไม่ต้องมีวันที่/ไม่เก็บงาน · แจ้งสอบ = ช่องวันที่เป็นวันเวลาสอบ/ไม่เก็บงาน
+        const setKind = (k) => {
+          kseg.dataset.v = k; for (const x of kseg.children) x.setAttribute('aria-pressed', x.dataset.k === k);
+          const hw = k === 'homework';
+          duL.textContent = hw ? 'วันกำหนดส่ง' : k === 'exam' ? 'วันเวลาสอบ' : 'วันที่เกี่ยวข้อง (ไม่บังคับ)';
+          for (const el of [meBox, gL, seg]) el.style.display = hw ? '' : 'none';
+          maxL.style.display = hw && seg.dataset.v === 'score' ? '' : 'none';
+          go.textContent = hw ? 'สั่งการบ้าน' : k === 'exam' ? 'แจ้งสอบ' : 'ประกาศ';
+          foot.textContent = hw ? 'นักเรียนห้องที่เลือกได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง และเตือนอีกครั้งเย็นก่อนวันส่ง · คะแนนรายคนนักเรียนเห็นเฉพาะของตัวเอง หลังครูกด "แจ้งผลตรวจ"'
+            : 'นักเรียนห้องที่เลือกได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง (ข้อความบอกชื่อครู วิชา และหัวข้อ)';
+        };
+        for (const [k, t] of Object.entries(HW_KIND_T)) { const b = mk('button', null, t); b.type = 'button'; b.dataset.k = k; b.onclick = () => setKind(k); kseg.append(b); }
+        setKind('homework');
       }
       async function hwtSubmit() {
-        const g = (id) => document.getElementById(id), grading = g('hwtGrading').dataset.v;
-        if (!g('hwtDue').value) return hwNote('hwtErr', 'เลือกวันกำหนดส่ง');
+        const g = (id) => document.getElementById(id), kind = g('hwtKind').dataset.v, grading = kind === 'homework' ? g('hwtGrading').dataset.v : 'none';
+        if (!g('hwtDue').value && kind !== 'announce') return hwNote('hwtErr', kind === 'exam' ? 'เลือกวันเวลาสอบ' : 'เลือกวันกำหนดส่ง');
         g('hwtGo').disabled = true; hwNote('hwtErr', '');
-        const r = await apptCall({ action: 'hw_create', title: g('hwtTitle').value, subject: g('hwtSubject').value, classes: hwtRooms, body: g('hwtBodyIn').value,
-          start_at: hwIso(g('hwtStart').value), due_at: hwIso(g('hwtDue').value), submit_method: g('hwtMethod').value, grading, max_score: grading === 'score' ? Number(g('hwtMax').value) : null }, 'announcements');
+        const r = await apptCall({ action: 'hw_create', kind, title: g('hwtTitle').value, subject: g('hwtSubject').value, classes: hwtRooms, body: g('hwtBodyIn').value,
+          start_at: hwIso(g('hwtStart').value), due_at: g('hwtDue').value ? hwIso(g('hwtDue').value) : null, submit_method: kind === 'homework' ? g('hwtMethod').value : '', grading, max_score: grading === 'score' ? Number(g('hwtMax').value) : null }, 'announcements');
         if (!r.ok) { g('hwtGo').disabled = false; return hwNote('hwtErr', HW_ERR[r.error] || 'สั่งงานไม่สำเร็จ ลองใหม่อีกครั้ง'); }
-        await hwtList(); hwNote('hwtErr', r.scheduled ? 'ตั้งเวลาแล้ว นักเรียนจะเห็นและได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง' : 'สั่งงานแล้ว แจ้งเตือนนักเรียนแล้ว');
+        await hwtList(); hwNote('hwtErr', r.scheduled ? 'ตั้งเวลาแล้ว นักเรียนจะเห็นและได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง' : (kind === 'homework' ? 'สั่งงานแล้ว' : HW_KIND_T[kind] + 'แล้ว') + ' แจ้งเตือนนักเรียนแล้ว');
       }
       async function hwtRoster(id, roomIdx = 0) {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', '');
