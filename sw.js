@@ -59,8 +59,14 @@ self.addEventListener('notificationclick', (event) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       // เปิดหน้าเดียวกับลิงก์ก่อน (แอปคนส่ง delivery.html แยกจากหน้าหลัก) ไม่มีค่อยใช้หน้าที่เปิดอยู่ (เฉพาะลิงก์ของหน้าหลัก)
       const path = new URL(target).pathname;
-      for (const c of list) if ('focus' in c && new URL(c.url).pathname === path) return c.focus();
-      if (!/delivery\.html$/.test(path)) for (const c of list) if ('focus' in c) return c.focus();
+      // ลิงก์ที่มีพารามิเตอร์ (?hw= ?quiz= ?ss=1 ?gf=1 ?food=1&dlchat= ?chat=) ต้องพาหน้าที่เปิดค้างไปยังลิงก์นั้นด้วย
+      // (เดิมแค่ focus แอปที่เปิดค้างอยู่ จึงไม่เปิดการบ้าน/ควิซ/แชตที่แจ้งเตือน · แก้ 14 ธ.ค. 2569)
+      const deep = new URL(target).search.length > 1;
+      const go = (c) => (deep && c.url !== target && 'navigate' in c
+        ? c.focus().then(() => c.navigate(target)).catch(() => c.focus())
+        : c.focus());
+      for (const c of list) if ('focus' in c && new URL(c.url).pathname === path) return go(c);
+      if (!/delivery\.html$/.test(path)) for (const c of list) if ('focus' in c) return go(c);
       return self.clients.openWindow(target);
     })
   );
