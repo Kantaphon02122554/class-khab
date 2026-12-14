@@ -352,6 +352,10 @@ function hqBake(mt, url) {
   mt.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, 0.85);'); };
   mt.needsUpdate = true;
 }
+function hqNeutral(mt) {   // อาคาร 4 เดินข้างในได้ทุกชั้น: แสงรอบข้างจากพื้นหญ้าทำให้เพดาน/ผนังออกเขียว → ดึงให้เป็นสีกลาง (เฉพาะอาคารนี้)
+  var ob = mt.onBeforeCompile; mt.onBeforeCompile = function (sh) { ob(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n  reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(1.04, 1.01, 0.98) * dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11)), 0.85) * 1.12;'); };
+  mt.customProgramCacheKey = function () { return 'hqNeutral'; };
+}
 function courtTex(spec, L, W) {   // พื้นสนามวาดตามสัดส่วนจริง
   var px = 8, w = Math.max(32, Math.min(1024, Math.round(L * px))), h = Math.max(32, Math.min(1024, Math.round(W * px)));
   return canvasTex(w, h, function (x) {
@@ -946,7 +950,7 @@ function loadModels() {
   });
   // อาคาร 4 (b4.glb รอบ 3 จากภาพโสตฯ 7 ธ.ค.: ผนังขาวอมชมพู กันสาดแดงที่พื้นชั้น 2–3 ยาวตลอดรวมหน้าปีก บล็อกช่องลมบนผนังห้อง ปีกยื่นแผงอิฐ คานชั้นล่างมีป้ายเรียนดี/กีฬาเก่ง/เคร่งวินัย) แทนกล่องที่สร้างในโค้ด
   // ชิ้นในโมเดลตั้งชื่อ lvl0..lvl3 (ชั้นล่าง..ชั้น 3) และ roof (นับเป็นชั้นบนสุด) เพื่อให้กดเลือก/ไฮไลต์ชั้นได้เหมือนเดิม · ระเบียงหันเข้าโดมตาม faceDome()
-  ld.load(HQ ? 'models/hq/b4.glb' : 'models/b4.glb', function (gl) {   // ?hq=1: รายละเอียดเพิ่ม + เงาที่อบไว้ (สีชมพูอ่อนของอาคาร 4 เอง)
+  ld.load(HQ ? 'models/hq/b4.glb?v=5' : 'models/b4.glb', function (gl) {   // ?hq=1: รายละเอียดเพิ่ม + เงาที่อบไว้ (สีชมพูอ่อนของอาคาร 4 เอง)
     var c = CAMPUS_BY.b4, g = c && groups.b4; if (!g) return;
     g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[4], w = gl.scene;
@@ -956,8 +960,8 @@ function loadModels() {
       var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
       // สีในโมเดลเก็บเป็นค่าเชิงเส้น แปลงกลับเป็น sRGB ให้ตรงกับสีที่เลือกไว้ (แผนที่ไม่ได้แปลงสีตอนแสดงผล) · ลายบล็อกช่องลมใช้ภาพในโมเดล
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
-      var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
-      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b4_' + m[1] + '.jpg');
+      var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, vertexColors: !!o.geometry.attributes.color });   // รอบ 5: สีล้วนรวมเป็นชิ้นเดียว สีเก็บที่จุดยอด
+      if (HQ && m && o.geometry.attributes.uv2) { hqBake(mt, 'models/hq/b4_' + m[1] + '.jpg?v=5'); hqNeutral(mt); }
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 4, level: level, key: 'b4', has: !!(ROOMS[4] && ROOMS[4][level] && ROOMS[4][level].length), day: mt, night: mt }; meshes.push(o);
     });
@@ -1072,27 +1076,46 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
   }
   return 0;
 }
-// อาคาร 4 (เฉพาะ ?hq=1 · 10 ธ.ค.): เดินได้เฉพาะชั้นล่าง (ทางเดินหน้าห้อง + ใต้ปีกยื่นสองข้าง) · ชั้นบนยังไม่มีบันไดให้ขึ้น (รอรูปเพิ่มจากปัน)
-// พิกัดโมเดล b4.py (เมตร): ยาว 80 × ลึก 23 · แนวเสาระเบียง by = −11.5 · ผนังห้อง by = −8.5 · ปีกยื่น |bx| 17..29 หน้าปีก by = −14
-var B4_COLX = (function () { var a = []; for (var i = 0; i < 8; i++) a.push(-17 + i * 34 / 7); [29, 34.5, 39.75].forEach(function (x) { a.push(x, -x); }); return a; })();
+// อาคาร 4 (เฉพาะโหมดคุณภาพสูง · 14 ธ.ค. รอบ 5 จากรูปที่ปันถ่าย): เดินได้ทุกชั้น ขึ้นบันไดในโถงหลังประตูม้วนใต้ปีกทั้งสองข้าง
+// พิกัดโมเดล b4_r5.py (เมตร): ยาว 80 · แนวเสาระเบียง by = −11.5 · ผนังห้อง −8.5 · ผนังหลัง 0.5 · ปีกยื่น |bx| 14..24 หน้าปีก −14 · กลางโถงบันได |bx| = 19 กว้าง 5.2
+// บันไดชั้น f→f+1: ช่วง A (ฝั่งนอก u > 0) ขึ้นจาก by −6.1 ไปชานพัก −2.5 (+2 ม.) แล้วช่วง B (ฝั่งใน u < 0) วนกลับมาที่ −6.1 (+4 ม.) · ปีกขวามีทางเดินใต้บันไดออกหลังตึก
+var B4_PTS = (function () {   // จุดที่ชน [x, y, รัศมีรวมตัวคน] : เสา กระถาง เสาเพิง
+  var a = []; for (var i = 0; i < 8; i++) a.push([-14 + 4 * i, -11.5, 0.5]);
+  [-1, 1].forEach(function (s) { [24, 28, 32, 36, 39.9].forEach(function (x) { a.push([s * x, -11.5, 0.5]); }); [14.2, 16.1, 21.9, 23.8].forEach(function (x) { a.push([s * x, -13.75, 0.5]); }); });
+  [-40.2, -35, -30, -25].forEach(function (x) { a.push([x, -16.7, 0.45]); }); [-37.6, -32.5, -27.6].forEach(function (x) { a.push([x, -16.3, 0.65]); }); a.push([25.2, -15.6, 0.35], [28, -15.6, 0.35]); return a;
+})();
+var B4_BOX = [[30.1, 40.3, -15.5, -8], [24.9, 27.5, -13.9, -12.9], [-16.1, -13.9, -11.7, -9.6], [-16.5, -13.7, -12.4, -11.8], [-40.3, -33.2, 0, 6.4], [-13.8, -6.7, 0, 6.9], [-28.7, -24.9, 0, 3.5]];   // ห้องต่อเติม เก้าอี้ โต๊ะแดง กระดาน ห้องหลังตึก 2 หลัง ถังน้ำ
+var B4I = false;   // true = อยู่ในโถงบันไดหรือชั้นบน (ใช้มุมมองตาตัวเอง)
 function b4Probe(x, z) {
-  var c = CAMPUS_BY.b4, g = groups.b4; if (!c || !g) return undefined;
+  var c = CAMPUS_BY.b4, g = groups.b4; B4I = false; if (!c || !g) return undefined;
   tv.set(x, 0, z); g.worldToLocal(tv);
   var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
-  var bx = lx / (c.l / 80 * S), by = -lz / (c.w / 23 * S), ax = Math.abs(bx), wing = ax > 16.75 && ax < 29.25, k;
-  if (ax > 40.6 || by < (wing ? -14.6 : -12.1) || by > 12.1) return undefined;
-  if (ax > 39.5 || by > -8.8) return null;                                    // ห้องชั้นล่าง (กระจก/ผนัง) และผนังหัวตึก
-  for (k = 0; k < B4_COLX.length; k++) if (Math.abs(bx - B4_COLX[k]) < 0.6 && Math.abs(by + 11.5) < 0.6) return null;   // เสาระเบียง
-  if (wing) {
-    if ((Math.abs(ax - 17) < 0.6 || Math.abs(ax - 29) < 0.6) && Math.abs(by + 13.75) < 0.6) return null;          // เสาหน้าปีก
-    if (Math.abs(ax - 23) < 1.5 && by > -11.3) return null;                                                         // ขั้นบันไดในโถงใต้ปีก
+  var bx = lx / (c.l / 80 * S), by = -lz / (c.w / 23 * S), ax = Math.abs(bx), u = ax - 19, au = Math.abs(u), cur = walk.y, k, best = null, bd = 0.6;
+  if (ax > 41.4 || by < -17.4 || by > 7.4) return undefined;
+  function can(h) { var d = Math.abs(h - cur); if (d < bd) { bd = d; best = h; } }
+  var lane = au > 0.42 && au < 2.2;
+  if (by > -10.9 && by < -9 && ax < 39.3) for (k = 1; k < 4; k++) can(k * 4 + 0.3);                                            // ทางเดินชั้น 1–3
+  if (au < 2.2 && by >= -9 && by <= -6.1) for (k = 0; k < 4; k++) {                                                             // หน้าบันไดทุกชั้น
+    if (k === 0 && (by < -8.9 || (au < 0.4 && by < -8))) continue;                                                              // เสากลางประตูม้วน
+    if (k === 3 && u > -0.3 && by > -6.6) continue; can(k * 4 + 0.3);                                                           // ราวกันตกชั้นบนสุด
   }
+  if (lane && by > -6.1 && by < -2.5) { var p4 = (by + 6.1) / 3.6; for (k = 0; k < 3; k++) can(k * 4 + 0.3 + (u > 0 ? 2 * p4 : 4 - 2 * p4)); }
+  if (au < 2.2 && by >= -2.5 && by < -0.2 && (au > 0.42 || by > -2.05)) for (k = 0; k < 3; k++) can(k * 4 + 2.3);               // ชานพัก
+  if (bx > 0 && lane && u < 0 && by > -6.1 && by < 0.9 && (by < -0.6 || (u > -1.75 && u < -1.05))) can(0.3);                    // ใต้บันไดปีกขวา → ประตูหลัง
+  if (best !== null) { B4I = true; return best; }
+  if (cur > 1.2) return null;                                                                                                   // อยู่บนตึก: ออกนอกทางเดินไม่ได้
+  for (k = 0; k < B4_BOX.length; k++) { var q = B4_BOX[k]; if (bx > q[0] && bx < q[1] && by > q[2] && by < q[3]) return null; }
+  if (by > -8.9) return ax < 40.35 && by < 0.9 ? null : undefined;                                                              // ตัวตึก / ลานหลังตึก
+  for (k = 0; k < B4_PTS.length; k++) if (Math.abs(bx - B4_PTS[k][0]) < B4_PTS[k][2] && Math.abs(by - B4_PTS[k][1]) < B4_PTS[k][2]) return null;
+  if (by < -13.4 && by > -16 && au < 5.3 && au > 2.45 + 0.75 * Math.max(0, (-13.7 - by) / 2)) return null;                      // กระบะต้นไม้
+  if (au < 2.75 && by < -14 && by > -16.4) return 0.3 * (by + 16.4) / 2.4;                                                      // ทางลาดเข้าโถง
+  if (by > -11.6 ? ax < 40.1 : au < 5.1 ? by > -14 : bx < 0 ? bx > -40.6 && bx < -24.6 && by > -16.8 : bx > 24.3 && bx < 30.4 && by > -15.2) return 0.3;
   return 0;
 }
 function blocked(x, z) {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return true;
   for (var bi = 0; bi < 4; bi++) { var kk = bi < 3 ? B_KEYS[bi] : 'b4'; if (!BW[kk]) continue; var r1 = bi < 3 ? bProbe(kk, x, z) : b4Probe(x, z); if (r1 !== undefined) { B1P = r1; return r1 === null; } }
-  B1P = 0;
+  B1P = 0; B4I = false;
   for (var i = 0; i < SOLID.length; i++) {
     var c = SOLID[i]; tv.set(x, 0, z); groups[c.k].worldToLocal(tv);
     if (Math.abs(tv.x) < c.l * S / 2 + 0.04 && Math.abs(tv.z) < c.w * S / 2 + 0.04) return true;
@@ -1105,11 +1128,11 @@ function stepWalk(dt) {
   walk.h -= t * 1.9 * dt;
   if (f) {
     var sp = (f > 0 ? 0.5 : 0.3) * f * dt, nx = walk.x + Math.sin(walk.h) * sp, nz = walk.z + Math.cos(walk.h) * sp;   // ~5 ม./วินาที (เร็วกว่าเดินจริง ให้ทั่วโรงเรียนไม่นาน)
-    if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; walk.y = B1P; } else if (!blocked(nx, walk.z)) { walk.x = nx; walk.y = B1P; } else if (!blocked(walk.x, nz)) { walk.z = nz; walk.y = B1P; }
+    if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; walk.y = B1P; walk.inn = B4I; } else if (!blocked(nx, walk.z)) { walk.x = nx; walk.y = B1P; walk.inn = B4I; } else if (!blocked(walk.x, nz)) { walk.z = nz; walk.y = B1P; walk.inn = B4I; }
     walk.bob += dt * 11;
   }
   walk.yv += (walk.y - walk.yv) * (1 - Math.exp(-12 * dt));   // พื้นสูงขึ้น/ต่ำลงตามบันได (หน่วย: เมตร)
-  var gy = walk.yv * S, inB = walk.y > 2.5;            // ชั้น 1 เดินในทางเดินแคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
+  var gy = walk.yv * S, inB = walk.y > 2.5 || !!walk.inn;   // ชั้นบน/ในโถงบันไดอาคาร 4 แคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
   var nr = inB ? 0.006 : 0.02; if (pcam.near !== nr) { pcam.near = nr; pcam.updateProjectionMatrix(); }   // ในทางเดินแคบ ลดระยะตัดภาพใกล้
   var eyeM = walk.eye || inB; if (eyeM !== walk.eyeLast) { walk.snap = true; walk.eyeLast = eyeM; }
   var b = walk.body; b.position.set(walk.x, gy + (f && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
