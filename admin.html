@@ -122,6 +122,7 @@
   <div class="tiles" id="tiles">
     <button class="tile" onclick="jumpTo('sec-push')"><b id="ts-push">—</b><span>เครื่องที่เปิดแจ้งเตือน</span></button>
     <button class="tile" onclick="jumpTo('sec-visits')"><b id="ts-visit">—</b><span>เปิดเว็บวันนี้ (เครื่อง)</span></button>
+    <button class="tile" onclick="jumpTo('sec-logins')"><b id="ts-login">—</b><span>บัญชีที่ล็อกอินแล้ว</span></button>
     <button class="tile" onclick="jumpTo('sec-food')"><b id="ts-food">—</b><span>ออเดอร์อาหารวันนี้</span></button>
     <button class="tile" onclick="jumpTo('sec-tutor')"><b id="ts-tutor">—</b><span>คำถามเพื่อนติววันนี้</span></button>
     <button class="tile" onclick="jumpTo('sec-appt')"><b id="ts-appt">—</b><span>นัดครูที่ยังไม่ถึง</span></button>
@@ -153,6 +154,12 @@
       <div class="big" id="pushTotal">—</div><div class="sub">เครื่องที่เปิดแจ้งเตือน (Web Push) · เพิ่มใหม่ 24 ชม.: <b id="pushNew">—</b></div>
       <div class="chips" id="byClass" style="margin-top:12px"></div>
       <div class="row" style="margin-top:12px"><span>ผู้ใช้บอตไลน์ (จำห้อง)</span><b id="lineUsers">—</b></div>
+    </div>
+
+    <div class="card" id="sec-logins" style="grid-column:1/-1"><h3>บัญชีที่ล็อกอินแล้ว</h3>
+      <div class="stats" id="lStats"></div>
+      <p class="sub" id="lNote"></p>
+      <div class="chips" id="lClass" style="margin-top:10px"></div>
     </div>
 
     <div class="card" id="sec-visits" style="grid-column:1/-1"><h3>ผู้ใช้ต่อวัน — เครื่องที่เปิดเว็บ (30 วันล่าสุด)</h3>
@@ -419,6 +426,13 @@
       const n = visits.map((v) => v.n), last7 = n.slice(-7), avg7 = Math.round(last7.reduce((a, b) => a + b, 0) / Math.max(1, last7.length));
       setTile('visit', n[n.length - 1] || 0); statBox(vStats, [['วันนี้', n[n.length - 1] || 0], ['เมื่อวาน', n[n.length - 2] || 0], ['เฉลี่ย 7 วัน', avg7], ['สูงสุดใน 30 วัน', Math.max(0, ...n)]]);
       vNote.textContent = (s.first_visit_day ? `เริ่มเก็บสถิติตั้งแต่ ${s.first_visit_day} · ` : 'ยังไม่มีข้อมูล (เริ่มนับเมื่อมีคนเปิดเว็บเวอร์ชันใหม่) · ') + 'ส้ม = เครื่องที่เข้าโหมดครู · นับ 1 ครั้งต่อเครื่องต่อวัน (ล้างข้อมูลเบราว์เซอร์จะถูกนับเป็นเครื่องใหม่)';
+      const g = s.logins;   // บัญชีที่ล็อกอินด้วยรหัสทางอีเมล (login_accounts)
+      if (g) {
+        setTile('login', g.students + g.teachers);
+        statBox($('lStats'), [['นักเรียน จาก ' + g.students_all, g.students], ['ครู จาก ' + g.teachers_all, g.teachers], ['ใหม่วันนี้', g.new_today], ['ใหม่ 7 วัน', g.new_7]]);
+        $('lNote').textContent = `นับ 1 ครั้งต่อบัญชี ไม่ว่าจะใช้กี่เครื่อง · ก่อนวันที่ 14 ธ.ค. 2569 นับย้อนหลังได้ ${g.seeded} บัญชีจากการใช้งาน จำนวนจริงอาจมากกว่านี้ · ไม่รวมครูที่เข้าด้วยรหัสครู`;
+        const lc = $('lClass'); lc.textContent = ''; g.by_class.slice().sort((a, b) => a.class.localeCompare(b.class, 'th', { numeric: true })).forEach((x) => { const c = mk('span', 'chip', x.class); c.append(mk('b', null, ` ${x.n}/${x.all}`)); lc.append(c); });
+      }
       const vc = vClass; vc.textContent = ''; if (s.today_by_class.length) vc.append(mk('span', 'muted', 'วันนี้แยกตามห้อง:')); s.today_by_class.forEach((x) => { const c = mk('span', 'chip', x.class); c.append(mk('b', null, x.n)); vc.append(c); });
       // เครื่องแจ้งเตือนสะสม = ยอดตอนนี้ ลบด้วยที่เพิ่มหลังวันนั้น
       const add = Object.fromEntries(s.push_new.map((x) => [x.day, x.n])); let after = 0; const cum = [];
