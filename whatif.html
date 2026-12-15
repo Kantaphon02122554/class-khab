@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f1f5f9">
+<meta name="color-scheme" content="light">
+<title>จำลองสถานการณ์ (What-if) · ตารางสอน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ac: #2563eb;
+    --ok: #166534; --oks: #dcfce7; --er: #b91c1c; --ers: #fee2e2; --wa: #92400e; --was: #fef3c7;
+    --chg: #fef9c3; --chgb: #ca8a04;
+    --s100: #cce3fd; --s200: #9dc8f7; --s300: #6aabf1; --s400: #338ced; --s500: #2370cd; --s600: #1757ac; --s700: #0e3d7e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Anuphan', system-ui, sans-serif; background: var(--bg); color: var(--tx); font-size: 15px; }
+  main { max-width: 76rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  h1 { font-size: 1.35rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.75rem; }
+  h3 { font-size: 0.95rem; font-weight: 600; margin: 1rem 0 0.5rem; }
+  input, select, button { font: inherit; color: inherit; }
+  select, input { padding: 0.5rem 0.65rem; border: 1px solid var(--bd); border-radius: 0.6rem; background: var(--card); min-height: 2.6rem; max-width: 100%; }
+  button { cursor: pointer; border: 0; border-radius: 0.6rem; padding: 0.5rem 1rem; background: var(--ac); color: #fff; font-weight: 600; min-height: 2.6rem; }
+  button.ghost { background: transparent; color: var(--tx); border: 1px solid var(--bd); }
+  button.x { background: transparent; color: var(--mu); padding: 0.25rem 0.6rem; min-height: 2rem; border: 1px solid var(--bd); }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .mu { color: var(--mu); font-size: 0.85rem; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 1rem; padding: 1rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .layout > section { min-width: 0; }
+  .seg { display: flex; gap: 0.25rem; background: var(--bg); padding: 0.25rem; border-radius: 0.7rem; margin-bottom: 0.75rem; }
+  .seg button { flex: 1; background: transparent; color: var(--mu); min-height: 2.3rem; padding: 0.35rem 0.5rem; font-size: 0.9rem; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--tx); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+  .f { display: grid; gap: 0.5rem; }
+  .f label { font-size: 0.8rem; color: var(--mu); display: grid; gap: 0.2rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .preview { font-size: 0.85rem; background: var(--bg); border-radius: 0.6rem; padding: 0.5rem 0.65rem; min-height: 2.4rem; }
+  .changes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .changes li { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; border: 1px solid var(--bd); border-radius: 0.6rem; padding: 0.45rem 0.6rem; font-size: 0.88rem; }
+  .changes .tag { font-size: 0.72rem; font-weight: 600; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--bg); color: var(--mu); margin-right: 0.35rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+  .tile { background: var(--card); border: 1px solid var(--bd); border-radius: 0.9rem; padding: 0.7rem 0.85rem; }
+  .tile .v { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tile .l { font-size: 0.8rem; color: var(--mu); }
+  .tile .st { margin-top: 0.25rem; }
+  .st { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .st.bad { background: var(--ers); color: var(--er); } .st.warn { background: var(--was); color: var(--wa); } .st.good { background: var(--oks); color: var(--ok); }
+  .issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .issues li { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; padding: 0.55rem 0.7rem; border-radius: 0.6rem; border: 1px solid var(--bd); font-size: 0.9rem; }
+  .issues li .st { margin-top: 0.1rem; }
+  .tbl { overflow-x: auto; border: 1px solid var(--bd); border-radius: 0.8rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+  th, td { padding: 0.45rem 0.6rem; text-align: left; border-bottom: 1px solid var(--bd); }
+  th { font-weight: 600; color: var(--mu); font-size: 0.78rem; background: var(--card); }
+  tr:last-child td { border-bottom: 0; }
+  #subs td:nth-child(5), #subs td:nth-child(6) b { white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .heat td, .heat th { text-align: center; padding: 0; border: 0; }
+  .heat { border-collapse: separate; border-spacing: 2px; width: auto; }
+  .heat th { padding: 0.25rem 0.4rem; }
+  .heat th.d { text-align: right; padding-right: 0.5rem; }
+  .heat td .c { width: 3.6rem; height: 2.6rem; border-radius: 4px; display: grid; place-items: center; font-variant-numeric: tabular-nums; font-size: 0.85rem; line-height: 1.1; cursor: default; position: relative; }
+  .heat td .c small { font-size: 0.68rem; opacity: 0.9; }
+  .heat td .c.low { outline: 2px solid var(--er); outline-offset: -2px; }
+  .heat td .c.low::after { content: '!'; position: absolute; top: 1px; right: 4px; font-weight: 700; font-size: 0.7rem; color: var(--er); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; font-size: 0.78rem; color: var(--mu); margin-top: 0.5rem; }
+  .ramp { display: inline-flex; gap: 2px; vertical-align: middle; }
+  .ramp i { width: 1.1rem; height: 0.7rem; border-radius: 2px; display: inline-block; }
+  .tt { position: fixed; pointer-events: none; background: #0f172a; color: #fff; font-size: 0.8rem; padding: 0.45rem 0.6rem; border-radius: 0.5rem; max-width: 18rem; z-index: 10; line-height: 1.45; }
+  .tt.hidden { display: none; }
+  .tt b { font-weight: 600; }
+  .tim td, .tim th { text-align: center; font-size: 0.78rem; vertical-align: top; min-width: 5.2rem; }
+  .tim td.chg { background: var(--chg); box-shadow: inset 0 0 0 2px var(--chgb); }
+  .tim td .t { color: var(--mu); font-size: 0.7rem; }
+  .tim td.lunch { color: var(--mu); background: var(--bg); }
+  .empty { padding: 1.25rem; text-align: center; color: var(--mu); font-size: 0.9rem; }
+  .sect { margin-top: 1rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .scen-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .scen-presets button { font-size: 0.8rem; min-height: 2rem; padding: 0.25rem 0.6rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>จำลองสถานการณ์ (What-if)</h1>
+  <p class="mu">ลองย้ายคาบ หรือสมมติว่าครูไม่อยู่หรือติดเวร แล้วดูผลกระทบก่อนตัดสินใจจริง ทุกอย่างคำนวณในเครื่องนี้จากตารางสอนปัจจุบัน ไม่มีการแก้ข้อมูลจริง</p>
+  <p id="loadMsg" class="mu">กำลังโหลดตารางสอน…</p>
+
+  <div class="layout hidden" id="app">
+    <section class="card" aria-label="สร้างสถานการณ์">
+      <h2>เพิ่มการเปลี่ยนแปลง</h2>
+      <div class="seg" role="group" aria-label="ชนิดการเปลี่ยนแปลง">
+        <button type="button" data-mode="swap" aria-pressed="true">ย้าย/สลับคาบ</button>
+        <button type="button" data-mode="away" aria-pressed="false">ครูไม่อยู่ / ติดเวร</button>
+      </div>
+
+      <form id="fSwap" class="f">
+        <label>ห้อง<select id="swCls"></select></label>
+        <div class="row2">
+          <label>จากวัน<select id="swDayA"></select></label>
+          <label>คาบ<select id="swPerA"></select></label>
+        </div>
+        <div class="row2">
+          <label>ไปวัน<select id="swDayB"></select></label>
+          <label>คาบ<select id="swPerB"></select></label>
+        </div>
+        <div class="preview" id="swPrev" aria-live="polite"></div>
+        <button type="submit">เพิ่มการย้ายคาบ</button>
+      </form>
+
+      <form id="fAway" class="f hidden">
+        <label>ครู<select id="awT"></select></label>
+        <div class="row2">
+          <label>วัน<select id="awDay"></select></label>
+          <label>เหตุผล<select id="awWhy"><option value="absent">ลา/ไม่อยู่</option><option value="duty">ติดเวร/ภารกิจ</option></select></label>
+        </div>
+        <div class="row2">
+          <label>ตั้งแต่คาบ<select id="awFrom"></select></label>
+          <label>ถึงคาบ<select id="awTo"></select></label>
+        </div>
+        <div class="preview" id="awPrev" aria-live="polite"></div>
+        <button type="submit">เพิ่มครูที่ไม่อยู่</button>
+      </form>
+
+      <h3>สถานการณ์นี้</h3>
+      <ul class="changes" id="changes"></ul>
+      <p class="empty" id="noChanges">ยังไม่มีการเปลี่ยนแปลง ลองเพิ่มจากด้านบน หรือเลือกตัวอย่าง</p>
+      <div class="scen-presets" id="presets"></div>
+      <div class="bar">
+        <button type="button" class="ghost" id="btnCopy">คัดลอกลิงก์สถานการณ์</button>
+        <button type="button" class="ghost" id="btnClear">ล้างทั้งหมด</button>
+      </div>
+      <h3>เกณฑ์</h3>
+      <div class="f">
+        <label>ครูว่างขั้นต่ำต่อคาบ (สำรองไว้สอนแทน/เข้าเวร)<input id="minFree" type="number" min="0" max="60" value="10" inputmode="numeric"></label>
+        <label>สอนติดกันได้ไม่เกิน (คาบ)<input id="maxRun" type="number" min="2" max="8" value="4" inputmode="numeric"></label>
+      </div>
+    </section>
+
+    <section aria-label="ผลกระทบ">
+      <div class="tiles" id="tiles"></div>
+      <div class="card">
+        <h2>ปัญหาที่เกิดใหม่</h2>
+        <ul class="issues" id="issues"></ul>
+      </div>
+      <div class="card sect" id="subCard">
+        <h2>คาบที่ต้องหาครูแทน</h2>
+        <p class="mu" style="margin-top:-0.4rem">ระบบเลือกครูที่ว่างคาบนั้น ให้ครูกลุ่มสาระเดียวกันและคนที่สอนน้อยในวันนั้นก่อน และไม่ให้ใครรับซ้อนคาบ</p>
+        <div id="subs"></div>
+      </div>
+      <div class="card sect">
+        <h2>ครูว่างแต่ละคาบ หลังเปลี่ยน</h2>
+        <p class="mu" style="margin-top:-0.4rem">จำนวนครูที่ไม่มีสอนและไม่ได้ถูกจัดให้สอนแทน ตัวเล็กคือส่วนต่างจากตอนนี้ ช่องที่มีกรอบแดงต่ำกว่าเกณฑ์ขั้นต่ำ</p>
+        <div class="tbl" style="border:0"><table class="heat" id="heat"></table></div>
+        <div class="legend" id="heatLegend"></div>
+      </div>
+      <div class="card sect" id="timCard">
+        <h2>ตารางเรียนของห้องที่เปลี่ยน</h2>
+        <div id="tims"></div>
+      </div>
+    </section>
+  </div>
+  <div class="tt hidden" id="tt" role="tooltip"></div>
+</main>
+
+<script type="module">
+let subjectLabel = (c) => c;
+try { subjectLabel = (await import('./subjects.mjs')).subjectLabel; } catch (_) {}
+
+const DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'];
+const LUNCH = 'พักกลางวัน';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const normT = (t) => { const s = String(t || '').replace(/\s+/g, ''); return !s || s === '-' ? null : s; };
+const subj = (c) => (!c || c === '-' ? '-' : subjectLabel(c));
+
+// ---------- โหลดข้อมูล ----------
+let RAW;
+try {
+  const r = await fetch('./schedule.json', { cache: 'no-cache' });
+  RAW = (await r.json()).classes;
+} catch (e) {
+  $('loadMsg').textContent = 'โหลดตารางสอนไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
+  throw e;
+}
+
+const CLASSES = Object.keys(RAW).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+let MAXP = 8;
+const BASE = {}; // BASE[cls][day][period] = {subject, room, teacher}
+for (const c of CLASSES) {
+  BASE[c] = {};
+  for (const d of DAYS) BASE[c][d] = {};
+  for (const r of RAW[c]) {
+    if (!BASE[c][r.day]) continue;
+    BASE[c][r.day][r.period] = { subject: r.subject, room: r.room && r.room !== '-' ? r.room : null, teacher: normT(r.teacher) };
+    if (r.period > MAXP) MAXP = r.period;
+  }
+}
+const PERIODS = Array.from({ length: MAXP }, (_, i) => i + 1);
+
+// ครูทั้งหมด + กลุ่มสาระหลัก (อักษรตัวแรกของรหัสวิชาที่สอนบ่อยที่สุด)
+const groupOf = (code) => { const m = String(code || '').match(/^([^\d\s]+)\d{5}$/); if (!m) return null; return m[1] === 'E' ? 'อ' : m[1]; };
+const TEACHERS = {};
+for (const c of CLASSES) for (const d of DAYS) for (const p of PERIODS) {
+  const cell = BASE[c][d][p]; if (!cell || !cell.teacher) continue;
+  const t = (TEACHERS[cell.teacher] ||= { groups: {} });
+  const g = groupOf(cell.subject); if (g) t.groups[g] = (t.groups[g] || 0) + 1;
+}
+for (const t of Object.values(TEACHERS)) t.group = Object.entries(t.groups).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+const TNAMES = Object.keys(TEACHERS).sort((a, b) => a.localeCompare(b, 'th'));
+const GROUP_NAME = { 'ค': 'คณิต', 'ว': 'วิทย์', 'อ': 'ภาษาต่างประเทศ', 'จ': 'ภาษาต่างประเทศ', 'ญ': 'ภาษาต่างประเทศ', 'ก': 'ภาษาต่างประเทศ', 'ท': 'ไทย', 'ส': 'สังคม', 'พ': 'สุขศึกษา/พละ', 'ศ': 'ศิลปะ', 'ง': 'การงาน', 'I': 'IS' };
+
+// ---------- สถานการณ์ ----------
+let SC = { changes: [] };
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h) SC = JSON.parse(h); } catch (_) {}
+if (!Array.isArray(SC.changes)) SC.changes = [];
+
+function applyScenario() {
+  const G = {};
+  for (const c of CLASSES) { G[c] = {}; for (const d of DAYS) G[c][d] = { ...BASE[c][d] }; }
+  const moved = {}; // moved[cls] = Set("day|p")
+  for (const ch of SC.changes) {
+    if (ch.type !== 'swap' || !G[ch.cls]) continue;
+    const a = G[ch.cls][ch.a.day][ch.a.p], b = G[ch.cls][ch.b.day][ch.b.p];
+    G[ch.cls][ch.a.day][ch.a.p] = b; G[ch.cls][ch.b.day][ch.b.p] = a;
+    (moved[ch.cls] ||= new Set()).add(ch.a.day + '|' + ch.a.p).add(ch.b.day + '|' + ch.b.p);
+  }
+  const away = {}; // away[teacher][day] = Set(periods)
+  for (const ch of SC.changes) {
+    if (ch.type !== 'away') continue;
+    const days = ch.day === '*' ? DAYS : [ch.day];
+    for (const d of days) { const s = ((away[ch.t] ||= {})[d] ||= new Set()); for (let p = ch.from; p <= ch.to; p++) s.add(p); }
+  }
+  return { G, moved, away };
+}
+
+function index(G) {
+  const tSlot = {}, rSlot = {}, tDay = {};
+  for (const c of CLASSES) for (const d of DAYS) for (const p of PERIODS) {
+    const cell = G[c][d][p]; if (!cell) continue;
+    if (cell.teacher) {
+      (tSlot[cell.teacher + '|' + d + '|' + p] ||= []).push(c);
+      ((tDay[cell.teacher] ||= {})[d] ||= new Set()).add(p);
+    }
+    if (cell.room) (rSlot[cell.room + '|' + d + '|' + p] ||= []).push(c);
+  }
+  return { tSlot, rSlot, tDay };
+}
+
+const BI = index(BASE);
+
+function longestRun(set) {
+  let best = 0, run = 0;
+  for (const p of PERIODS) { if (set && set.has(p)) { run++; best = Math.max(best, run); } else run = 0; }
+  return best;
+}
+
+function simulate() {
+  const { G, moved, away } = applyScenario();
+  const SI = index(G);
+  const maxRun = Math.max(2, Number($('maxRun').value) || 4);
+  const issues = [];
+
+  // ช่องที่ย้ายไปทับคาบพักกลางวัน
+  for (const [c, set] of Object.entries(moved)) for (const k of set) {
+    const [d, p] = k.split('|'); const cell = G[c][d][p]; const was = BASE[c][d][p];
+    if (was && was.subject === LUNCH && cell && cell.subject !== LUNCH) issues.push({ lv: 'bad', txt: `${esc(c)} ${d} คาบ ${p}: ย้ายวิชา ${esc(subj(cell.subject))} ไปทับเวลาพักกลางวัน` });
+  }
+  // ครูสอนซ้อน (เฉพาะที่เกิดใหม่)
+  for (const [k, cls] of Object.entries(SI.tSlot)) {
+    if (cls.length < 2) continue;
+    const before = BI.tSlot[k] || [];
+    if (cls.length <= before.length && cls.every((c) => before.includes(c))) continue;
+    const [t, d, p] = k.split('|');
+    issues.push({ lv: 'bad', txt: `<b>${esc(t)}</b> ต้องสอน ${cls.length} ห้องพร้อมกัน ${d} คาบ ${p} (${cls.map(esc).join(', ')})` });
+  }
+  // ห้องเรียนชน
+  for (const [k, cls] of Object.entries(SI.rSlot)) {
+    if (cls.length < 2) continue;
+    const before = BI.rSlot[k] || [];
+    if (cls.length <= before.length && cls.every((c) => before.includes(c))) continue;
+    const [r, d, p] = k.split('|');
+    issues.push({ lv: 'warn', txt: `ห้อง ${esc(r)} ถูกใช้ ${cls.length} ห้องเรียนพร้อมกัน ${d} คาบ ${p} (${cls.map(esc).join(', ')})` });
+  }
+  // วิชาเดียวกันซ้ำในวันเดียว (เฉพาะห้องที่ย้าย)
+  for (const c of Object.keys(moved)) for (const d of DAYS) {
+    const count = (g) => { const m = {}; for (const p of PERIODS) { const s = g[c][d][p]; if (s && s.teacher && groupOf(s.subject)) m[s.subject] = (m[s.subject] || 0) + 1; } return m; };
+    const a = count(BASE), b = count(G);
+    for (const [s, n] of Object.entries(b)) if (n >= 2 && n > (a[s] || 0)) issues.push({ lv: 'warn', txt: `${esc(c)} เรียน ${esc(subj(s))} ${n} คาบในวัน${d}` });
+  }
+  // ภาระครูต่อวัน (เฉพาะครูที่ได้รับผลจากการย้าย)
+  const touched = new Set();
+  for (const [c, set] of Object.entries(moved)) for (const k of set) {
+    const [d, p] = k.split('|');
+    for (const g of [G, BASE]) { const t = g[c][d][p]?.teacher; if (t) touched.add(t + '|' + d); }
+  }
+  for (const k of touched) {
+    const [t, d] = k.split('|');
+    const a = longestRun(BI.tDay[t]?.[d]), b = longestRun(SI.tDay[t]?.[d]);
+    if (b > maxRun && b > a) issues.push({ lv: 'warn', txt: `<b>${esc(t)}</b> สอนติดกัน ${b} คาบในวัน${d} (เดิม ${a})` });
+    const na = BI.tDay[t]?.[d]?.size || 0, nb = SI.tDay[t]?.[d]?.size || 0;
+    if (nb !== na) issues.push({ lv: 'info', txt: `<b>${esc(t)}</b> วัน${d} สอน ${nb} คาบ (เดิม ${na})` });
+  }
+
+  // ---------- หาครูแทน ----------
+  const isAway = (t, d, p) => !!away[t]?.[d]?.has(p);
+  const need = [];
+  for (const c of CLASSES) for (const d of DAYS) for (const p of PERIODS) {
+    const cell = G[c][d][p];
+    if (cell && cell.teacher && isAway(cell.teacher, d, p)) need.push({ c, d, p, cell });
+  }
+  // คาบที่ครูคนเดียวกันสอนหลายห้องพร้อมกัน (สอนรวม) ใช้ครูแทนคนเดียว
+  const groups = {};
+  for (const n of need) (groups[n.cell.teacher + '|' + n.d + '|' + n.p] ||= { ...n, cls: [] }).cls.push(n.c);
+  const slots = Object.values(groups);
+  const taken = {}; // taken[d|p] = Set(teacher)
+  const extra = {}; // extra[t|d] = จำนวนคาบสอนแทนที่ได้รับ
+  const candidates = (s) => TNAMES.filter((t) => !SI.tSlot[t + '|' + s.d + '|' + s.p] && !isAway(t, s.d, s.p) && !taken[s.d + '|' + s.p]?.has(t) && SI.tDay[t]?.[s.d]?.size);
+  for (const s of slots) s.n = candidates(s).length;
+  slots.sort((a, b) => a.n - b.n || DAYS.indexOf(a.d) - DAYS.indexOf(b.d) || a.p - b.p);
+  const g0 = (t) => TEACHERS[t]?.group;
+  for (const s of slots) {
+    const cand = candidates(s);
+    const want = g0(s.cell.teacher);
+    cand.sort((a, b) => ((g0(b) === want) - (g0(a) === want)) || (((SI.tDay[a]?.[s.d]?.size || 0) + (extra[a + '|' + s.d] || 0)) - ((SI.tDay[b]?.[s.d]?.size || 0) + (extra[b + '|' + s.d] || 0))) || a.localeCompare(b, 'th'));
+    s.pick = cand[0] || null; s.same = s.pick && g0(s.pick) === want; s.alt = cand.slice(1, 4); s.n = cand.length;
+    if (s.pick) { (taken[s.d + '|' + s.p] ||= new Set()).add(s.pick); extra[s.pick + '|' + s.d] = (extra[s.pick + '|' + s.d] || 0) + 1; }
+  }
+  slots.sort((a, b) => DAYS.indexOf(a.d) - DAYS.indexOf(b.d) || a.p - b.p || a.cls[0].localeCompare(b.cls[0], 'th', { numeric: true }));
+  for (const s of slots) if (!s.pick) issues.push({ lv: 'bad', txt: `ไม่มีครูว่างสอนแทน ${s.cls.map(esc).join(', ')} ${s.d} คาบ ${s.p} (${esc(subj(s.cell.subject))})` });
+  for (const [k, n] of Object.entries(extra)) {
+    const [t, d] = k.split('|'); const tot = (SI.tDay[t]?.[d]?.size || 0) + n;
+    if (tot >= 7) issues.push({ lv: 'warn', txt: `<b>${esc(t)}</b> ต้องสอนรวม ${tot} คาบในวัน${d} ถ้ารับสอนแทนตามแผนนี้` });
+  }
+  // ครูติดเวร แต่มีคาบสอนชน
+  for (const ch of SC.changes) if (ch.type === 'away' && ch.why === 'duty') {
+    const days = ch.day === '*' ? DAYS : [ch.day]; let n = 0;
+    for (const d of days) for (let p = ch.from; p <= ch.to; p++) if (SI.tSlot[ch.t + '|' + d + '|' + p]) n++;
+    if (n) issues.push({ lv: 'warn', txt: `<b>${esc(ch.t)}</b> ติดเวรทับคาบสอนของตัวเอง ${n} คาบ ต้องหาครูแทน` });
+  }
+
+  // ---------- ครูว่างแต่ละคาบ ----------
+  const freeCount = (I, awayFn, takenMap) => {
+    const out = {};
+    for (const d of DAYS) for (const p of PERIODS) {
+      let n = 0;
+      for (const t of TNAMES) {
+        if (!I.tDay[t]?.[d]?.size) continue; // ไม่มาโรงเรียนวันนั้น (ไม่มีคาบเลย) ไม่นับ
+        if (I.tSlot[t + '|' + d + '|' + p]) continue;
+        if (awayFn(t, d, p)) continue;
+        if (takenMap[d + '|' + p]?.has(t)) continue;
+        n++;
+      }
+      out[d + '|' + p] = n;
+    }
+    return out;
+  };
+  const freeBefore = freeCount(BI, () => false, {});
+  const freeAfter = freeCount(SI, isAway, taken);
+
+  const affectedT = new Set();
+  for (const s of slots) { affectedT.add(s.cell.teacher); if (s.pick) affectedT.add(s.pick); }
+  for (const k of touched) affectedT.add(k.split('|')[0]);
+  const affectedC = new Set([...Object.keys(moved), ...slots.flatMap((s) => s.cls)]);
+
+  return { G, moved, issues, slots, freeBefore, freeAfter, affectedT, affectedC };
+}
+
+// ---------- แสดงผล ----------
+const RAMP = ['--s100', '--s200', '--s300', '--s400', '--s500', '--s600', '--s700'];
+let lastFree = null;
+
+function render() {
+  location.replace('#' + encodeURIComponent(JSON.stringify(SC)));
+  renderChanges();
+  const R = simulate();
+  const minFree = Math.max(0, Number($('minFree').value) || 0);
+  const bad = R.issues.filter((i) => i.lv === 'bad').length;
+  const warn = R.issues.filter((i) => i.lv === 'warn').length;
+  const covered = R.slots.filter((s) => s.pick).length;
+  const lowSlots = Object.keys(R.freeAfter).filter((k) => isTeachingSlot(k) && R.freeAfter[k] < minFree).length;
+  const lowBefore = Object.keys(R.freeBefore).filter((k) => isTeachingSlot(k) && R.freeBefore[k] < minFree).length;
+  const has = SC.changes.length > 0;
+  const tile = (v, l, st) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div>${st ? `<div class="st ${st[0]}">${st[1]}</div>` : ''}</div>`;
+  $('tiles').innerHTML = [
+    tile(bad, 'ปัญหาร้ายแรง', has ? (bad ? ['bad', '✕ ต้องแก้ก่อนใช้'] : ['good', '✓ ไม่มี']) : null),
+    tile(warn, 'ข้อควรระวัง', has && warn ? ['warn', '! ตรวจดู'] : null),
+    tile(`${covered}/${R.slots.length}`, 'คาบที่หาครูแทนได้', R.slots.length ? (covered === R.slots.length ? ['good', '✓ ครบ'] : ['bad', `✕ ขาด ${R.slots.length - covered}`]) : null),
+    tile(R.affectedT.size, 'ครูที่ได้รับผลกระทบ'),
+    tile(R.affectedC.size, 'ห้องเรียนที่ได้รับผลกระทบ'),
+    tile(lowSlots, `คาบที่ครูว่างต่ำกว่า ${minFree} คน`, lowSlots > lowBefore ? ['warn', `! เพิ่มจาก ${lowBefore}`] : null),
+  ].join('');
+
+  const order = { bad: 0, warn: 1, info: 2 };
+  const ic = { bad: ['bad', '✕ ร้ายแรง'], warn: ['warn', '! ระวัง'], info: ['', 'ℹ ข้อมูล'] };
+  const iss = R.issues.slice().sort((a, b) => order[a.lv] - order[b.lv]);
+  $('issues').innerHTML = iss.length
+    ? iss.map((i) => `<li><span class="st ${ic[i.lv][0]}" style="${i.lv === 'info' ? 'background:var(--bg);color:var(--mu)' : ''}">${ic[i.lv][1]}</span><span>${i.txt}</span></li>`).join('')
+    : `<li style="display:block" class="empty">${has ? '✓ ไม่พบปัญหาใหม่จากการเปลี่ยนแปลงนี้' : 'เพิ่มการเปลี่ยนแปลงทางซ้ายเพื่อดูผลกระทบ'}</li>`;
+
+  $('subCard').classList.toggle('hidden', !R.slots.length);
+  $('subs').innerHTML = R.slots.length ? `<div class="tbl"><table><thead><tr><th>วัน</th><th class="num">คาบ</th><th>ห้อง</th><th>วิชา</th><th>ครูเดิม</th><th>เสนอให้สอนแทน</th><th>ตัวเลือกอื่น</th><th class="num">ครูว่าง</th></tr></thead><tbody>${R.slots.map((s) => `<tr><td>${s.d}</td><td class="num">${s.p}</td><td>${s.cls.map(esc).join(', ')}</td><td>${esc(subj(s.cell.subject))}</td><td>${esc(s.cell.teacher)}</td><td>${s.pick ? `<b>${esc(s.pick)}</b> ${s.same ? '<span class="st good">กลุ่มสาระเดียวกัน</span>' : ''}` : '<span class="st bad">✕ ไม่มีครูว่าง</span>'}</td><td class="mu">${s.alt.map(esc).join(', ') || '-'}</td><td class="num">${s.n}</td></tr>`).join('')}</tbody></table></div>` : '';
+
+  // heatmap
+  const tk = Object.keys(R.freeAfter).filter(isTeachingSlot);
+  const maxV = Math.max(1, ...tk.map((k) => Math.max(R.freeBefore[k], R.freeAfter[k])));
+  lastFree = R;
+  let h = `<thead><tr><th></th>${PERIODS.map((p) => `<th>คาบ ${p}</th>`).join('')}</tr></thead><tbody>`;
+  for (const d of DAYS) {
+    h += `<tr><th class="d" scope="row">${d}</th>`;
+    for (const p of PERIODS) {
+      const k = d + '|' + p; const a = R.freeBefore[k], b = R.freeAfter[k]; const diff = b - a;
+      const teach = isTeachingSlot(k);
+      const step = Math.min(RAMP.length - 1, Math.floor((b / maxV) * RAMP.length));
+      const dark = teach && step >= 3;
+      const low = teach && b < minFree;
+      h += `<td><div class="c${low ? ' low' : ''}" data-k="${k}" tabindex="0" style="background:${teach ? `var(${RAMP[step]})` : 'var(--bg)'};color:${dark ? '#fff' : teach ? 'var(--tx)' : 'var(--mu)'}" aria-label="${d} คาบ ${p} ครูว่าง ${b} คน${diff ? ` (${diff > 0 ? '+' : ''}${diff})` : ''}"><span>${b}${diff ? `<br><small>${diff > 0 ? '+' : '−'}${Math.abs(diff)}</small>` : ''}</span></div></td>`;
+    }
+    h += '</tr>';
+  }
+  $('heat').innerHTML = h + '</tbody>';
+  $('heatLegend').innerHTML = `<span>น้อย</span><span class="ramp">${RAMP.map((v) => `<i style="background:var(${v})"></i>`).join('')}</span><span>มาก (สูงสุด ${maxV} คน)</span><span>· <i style="display:inline-block;width:1.1rem;height:0.7rem;border-radius:2px;background:var(--bg);border:1px solid var(--bd);vertical-align:middle"></i> คาบพัก/คาบที่ส่วนใหญ่ไม่มีเรียน</span><span>· <span style="outline:2px solid var(--er);outline-offset:-2px;border-radius:3px;padding:0 0.3rem;color:var(--er);font-weight:700">!</span> ต่ำกว่าเกณฑ์ ${minFree} คน</span>`;
+
+  // ตารางห้องที่ย้าย
+  const mc = Object.keys(R.moved);
+  $('timCard').classList.toggle('hidden', !mc.length);
+  $('tims').innerHTML = mc.map((c) => {
+    const set = R.moved[c];
+    let t = `<h3>${esc(c)}</h3><div class="tbl"><table class="tim"><thead><tr><th></th>${PERIODS.map((p) => `<th>${p}</th>`).join('')}</tr></thead><tbody>`;
+    for (const d of DAYS) {
+      t += `<tr><th scope="row">${d}</th>`;
+      for (const p of PERIODS) {
+        const cell = R.G[c][d][p]; const ch = set.has(d + '|' + p);
+        if (!cell) { t += `<td${ch ? ' class="chg"' : ''}>-</td>`; continue; }
+        const lunch = cell.subject === LUNCH;
+        t += `<td class="${ch ? 'chg' : ''}${lunch ? ' lunch' : ''}">${esc(lunch ? 'พัก' : subj(cell.subject))}${cell.teacher ? `<div class="t">${esc(cell.teacher)}</div>` : ''}</td>`;
+      }
+      t += '</tr>';
+    }
+    return t + '</tbody></table></div><p class="mu">ช่องสีเหลืองคือคาบที่ย้าย</p>';
+  }).join('');
+}
+
+// คาบที่เป็นเวลาเรียนจริง (มีห้องเรียนอย่างน้อยครึ่งหนึ่งมีครูสอน) ใช้ตัดคาบพัก/คาบ 9 ออกจากเกณฑ์ขั้นต่ำ
+const TEACHING = {};
+for (const d of DAYS) for (const p of PERIODS) {
+  let n = 0; for (const c of CLASSES) if (BASE[c][d][p]?.teacher) n++;
+  TEACHING[d + '|' + p] = n >= CLASSES.length / 2;
+}
+function isTeachingSlot(k) { return TEACHING[k]; }
+
+const tt = $('tt');
+function showTip(el, x, y) {
+  const k = el.dataset.k; if (!k || !lastFree) return;
+  const [d, p] = k.split('|'); const a = lastFree.freeBefore[k], b = lastFree.freeAfter[k];
+  tt.innerHTML = `<b>${d} คาบ ${p}</b><br>ครูว่างตอนนี้ ${a} คน<br>หลังเปลี่ยน ${b} คน${b - a ? ` (${b - a > 0 ? '+' : ''}${b - a})` : ''}${TEACHING[k] ? '' : '<br><span style="opacity:.75">คาบนี้ส่วนใหญ่ไม่มีเรียน ไม่นับเกณฑ์</span>'}`;
+  tt.classList.remove('hidden');
+  const w = tt.offsetWidth, hh = tt.offsetHeight;
+  tt.style.left = Math.min(innerWidth - w - 8, x + 12) + 'px';
+  tt.style.top = Math.max(8, y - hh - 12) + 'px';
+}
+$('heat').addEventListener('pointermove', (e) => { const el = e.target.closest('.c'); if (el) showTip(el, e.clientX, e.clientY); else tt.classList.add('hidden'); });
+$('heat').addEventListener('pointerleave', () => tt.classList.add('hidden'));
+$('heat').addEventListener('focusin', (e) => { const el = e.target.closest('.c'); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.right, r.top); } });
+$('heat').addEventListener('focusout', () => tt.classList.add('hidden'));
+
+function describe(ch) {
+  if (ch.type === 'swap') {
+    const a = BASE[ch.cls]?.[ch.a.day]?.[ch.a.p], b = BASE[ch.cls]?.[ch.b.day]?.[ch.b.p];
+    return `<span class="tag">ย้าย</span>${esc(ch.cls)}: ${esc(subj(a?.subject))} ${ch.a.day} คาบ ${ch.a.p} ⇄ ${b ? esc(subj(b.subject)) : 'ช่องว่าง'} ${ch.b.day} คาบ ${ch.b.p}`;
+  }
+  const range = ch.from === ch.to ? `คาบ ${ch.from}` : `คาบ ${ch.from}–${ch.to}`;
+  return `<span class="tag">${ch.why === 'duty' ? 'ติดเวร' : 'ไม่อยู่'}</span>${esc(ch.t)} ${ch.day === '*' ? 'ทั้งสัปดาห์' : 'วัน' + ch.day} ${ch.from === 1 && ch.to === MAXP ? 'ทั้งวัน' : range}`;
+}
+function renderChanges() {
+  $('noChanges').classList.toggle('hidden', SC.changes.length > 0);
+  $('changes').innerHTML = SC.changes.map((ch, i) => `<li><span>${describe(ch)}</span><button type="button" class="x" data-del="${i}" aria-label="ลบ">ลบ</button></li>`).join('');
+}
+$('changes').addEventListener('click', (e) => { const i = e.target.dataset.del; if (i != null) { SC.changes.splice(Number(i), 1); render(); } });
+
+// ---------- ฟอร์ม ----------
+const opt = (v, t, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(t)}</option>`;
+$('swCls').innerHTML = CLASSES.map((c) => opt(c, c)).join('');
+for (const id of ['swDayA', 'swDayB']) $(id).innerHTML = DAYS.map((d) => opt(d, d)).join('');
+$('awDay').innerHTML = opt('*', 'ทั้งสัปดาห์') + DAYS.map((d) => opt(d, d)).join('');
+for (const id of ['swPerA', 'swPerB', 'awFrom', 'awTo']) $(id).innerHTML = PERIODS.map((p) => opt(p, p)).join('');
+$('swPerB').value = 2; $('awTo').value = 8;
+$('awT').innerHTML = TNAMES.map((t) => opt(t, t)).join('');
+
+function cellText(c, d, p) { const x = BASE[c][d][p]; if (!x) return 'ช่องว่าง'; return x.subject === LUNCH ? 'พักกลางวัน' : `${subj(x.subject)}${x.teacher ? ' · ' + x.teacher : ''}`; }
+function swPreview() {
+  const c = $('swCls').value;
+  $('swPrev').innerHTML = `<b>${esc(cellText(c, $('swDayA').value, +$('swPerA').value))}</b><br>⇄ <b>${esc(cellText(c, $('swDayB').value, +$('swPerB').value))}</b>`;
+}
+function awPreview() {
+  const t = $('awT').value, d = $('awDay').value, f = +$('awFrom').value, to = +$('awTo').value;
+  const days = d === '*' ? DAYS : [d]; let n = 0;
+  for (const dd of days) for (let p = f; p <= to; p++) if (BI.tSlot[t + '|' + dd + '|' + p]) n++;
+  const g = TEACHERS[t]?.group;
+  $('awPrev').textContent = `${g ? 'กลุ่มสาระ' + (GROUP_NAME[g] || g) + ' · ' : ''}มีคาบสอนในช่วงนี้ ${n} คาบ`;
+}
+['swCls', 'swDayA', 'swPerA', 'swDayB', 'swPerB'].forEach((id) => $(id).addEventListener('change', swPreview));
+['awT', 'awDay', 'awFrom', 'awTo'].forEach((id) => $(id).addEventListener('change', awPreview));
+
+$('fSwap').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const a = { day: $('swDayA').value, p: +$('swPerA').value }, b = { day: $('swDayB').value, p: +$('swPerB').value };
+  if (a.day === b.day && a.p === b.p) { $('swPrev').textContent = 'เลือกคาบต้นทางกับปลายทางให้ต่างกัน'; return; }
+  SC.changes.push({ type: 'swap', cls: $('swCls').value, a, b }); render();
+});
+$('fAway').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let from = +$('awFrom').value, to = +$('awTo').value; if (from > to) [from, to] = [to, from];
+  SC.changes.push({ type: 'away', t: $('awT').value, day: $('awDay').value, from, to, why: $('awWhy').value }); render();
+});
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  $('fSwap').classList.toggle('hidden', b.dataset.mode !== 'swap');
+  $('fAway').classList.toggle('hidden', b.dataset.mode !== 'away');
+}));
+$('btnClear').addEventListener('click', () => { SC.changes = []; render(); });
+$('btnCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('btnCopy').textContent = 'คัดลอกแล้ว ✓'; } catch (_) { $('btnCopy').textContent = 'คัดลอกไม่ได้ ใช้ลิงก์ในแถบที่อยู่แทน'; }
+  setTimeout(() => ($('btnCopy').textContent = 'คัดลอกลิงก์สถานการณ์'), 2000);
+});
+['minFree', 'maxRun'].forEach((id) => $(id).addEventListener('input', render));
+
+// ตัวอย่างสถานการณ์ (สร้างจากข้อมูลจริง)
+function busiest() {
+  return TNAMES.map((t) => [t, Object.values(BI.tDay[t] || {}).reduce((s, x) => s + x.size, 0)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+const PRESETS = [
+  { l: 'ครูที่สอนมากที่สุดลา 1 วัน', f: () => [{ type: 'away', t: busiest(), day: 'จันทร์', from: 1, to: MAXP, why: 'absent' }] },
+  { l: 'ครู 3 คนไปอบรมวันพุธ', f: () => TNAMES.slice().sort((a, b) => (BI.tDay[b]?.['พุธ']?.size || 0) - (BI.tDay[a]?.['พุธ']?.size || 0)).slice(0, 3).map((t) => ({ type: 'away', t, day: 'พุธ', from: 1, to: MAXP, why: 'absent' })) },
+  { l: `ย้ายคาบ 1 ของ ${CLASSES[0]} ไปบ่ายวันศุกร์`, f: () => [{ type: 'swap', cls: CLASSES[0], a: { day: 'จันทร์', p: 1 }, b: { day: 'ศุกร์', p: 7 } }] },
+];
+$('presets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="ghost" data-pre="${i}">${esc(p.l)}</button>`).join('');
+$('presets').addEventListener('click', (e) => { const i = e.target.dataset.pre; if (i != null) { SC.changes.push(...PRESETS[i].f()); render(); } });
+
+// เกณฑ์ขั้นต่ำเริ่มต้น = 80% ของคาบที่ครูว่างน้อยที่สุดตอนนี้ (ปัดลงทีละ 5)
+{
+  const vals = []; for (const d of DAYS) for (const p of PERIODS) if (TEACHING[d + '|' + p]) {
+    let n = 0; for (const t of TNAMES) if (BI.tDay[t]?.[d]?.size && !BI.tSlot[t + '|' + d + '|' + p]) n++; vals.push(n);
+  }
+  if (vals.length) $('minFree').value = Math.max(5, Math.floor((Math.min(...vals) * 0.8) / 5) * 5);
+}
+swPreview(); awPreview();
+$('loadMsg').classList.add('hidden');
+$('app').classList.remove('hidden');
+render();
+</script>
+</body>
+</html>
