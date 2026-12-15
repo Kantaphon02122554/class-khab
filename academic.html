@@ -74,7 +74,7 @@
 <script>
   const URL_ = 'https://apolfnkholadtprbyehh.supabase.co/functions/v1/gradefix', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
   const $ = (id) => document.getElementById(id);
-  const KIND = { '0': '0', 'ร': 'ร', 'มส': 'มส.' };
+  const KIND = { '0': '0', 'ร': 'ร', 'มส': 'มส.', 'มผ': 'มผ.' };
   let code = '', items = [], sel = new Set();
   try { code = sessionStorage.getItem('acode') || ''; } catch (e) {}
   async function call(body) {
