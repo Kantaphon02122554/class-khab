@@ -183,7 +183,7 @@ var SUPABASE_URL = 'https://apolfnkholadtprbyehh.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
 
 // ===== ข้อมูลผัง (เมตร จากกลางอาคาร 1 ตามผังทางการของโรงเรียน; ประมาณ ±3–5 ม.) สร้างจาก ต้นแบบ/campus-layout-official.json ด้วย scripts/gen-map.cjs =====
-var CAMPUS = [{"k":"b6","t":"b","id":6,"n":"อาคาร 6","x":0,"z":-142.9,"l":80,"w":19,"r":0},{"k":"b3","t":"b","id":3,"n":"อาคาร 3","x":0,"z":-88.8,"l":79,"w":18,"r":0},{"k":"b2","t":"b","id":2,"n":"อาคาร 2","x":0,"z":-45.9,"l":79,"w":18,"r":0},{"k":"b1","t":"b","id":1,"n":"อาคาร 1","x":0,"z":1.2,"l":79,"w":18,"r":0},{"k":"b4","t":"b","id":4,"n":"อาคาร 4","x":-6.2,"z":100,"l":80,"w":23,"r":0},{"k":"b5","t":"b","id":5,"n":"อาคาร 5","x":62.2,"z":-82.4,"l":55,"w":15,"r":90},{"k":"sdome","t":"s","id":"dome","n":"โดมเอนกประสงค์","x":-6.8,"z":56.5,"l":50.6,"w":66,"r":90},{"k":"splaza6","t":"s","id":"plaza6","n":"ลานเอนกประสงค์","x":0,"z":-118.2,"l":82.7,"w":12.9,"r":0},{"k":"snurse","t":"s","id":"nurse","n":"เรือนพยาบาล","x":-32,"z":-70.3,"l":14.7,"w":12.4,"r":0},{"k":"scoop","t":"s","id":"coop","n":"สหกรณ์","x":-33.3,"z":-26.5,"l":12,"w":8.2,"r":0},{"k":"spav9","t":"s","id":"pav9","n":"ศาลา 9 เหลี่ยม","x":-11,"z":-27.1,"l":8.7,"w":9.4,"r":0},{"k":"smarble","t":"s","id":"marble","n":"ลานหินอ่อน","x":12.7,"z":-21.8,"l":21.3,"w":10.6,"r":0},{"k":"scopy","t":"s","id":"copy","n":"ร้านถ่ายเอกสาร","x":-52.3,"z":20,"l":16.7,"w":8.2,"r":0},{"k":"sten","t":"s","id":"ten","n":"ซุ้มสิบเซียน","x":38.2,"z":56.8,"l":51.2,"w":14.3,"r":90},{"k":"scan1","t":"s","id":"can1","n":"โรงอาหาร 1","x":-83.8,"z":-17.6,"l":70.6,"w":19,"r":90},{"k":"scan2","t":"s","id":"can2","n":"โรงอาหาร 2","x":-80.8,"z":-67.9,"l":51,"w":21.8,"r":0},{"k":"sbasket","t":"s","id":"basket","n":"สนามบาส","x":-64.3,"z":-22.9,"l":28,"w":15,"r":90},{"k":"smusic","t":"s","id":"music","n":"บ้านดนตรี","x":-54.8,"z":-100,"l":23.5,"w":9.7,"r":90},{"k":"sagri","t":"s","id":"agri","n":"อาคารเกษตร","x":-90.8,"z":59.7,"l":40.6,"w":8.3,"r":90},{"k":"shomec","t":"s","id":"homec","n":"คหกรรม","x":-81.7,"z":59.7,"l":40.6,"w":8,"r":90},{"k":"sworkshop","t":"s","id":"workshop","n":"โรงฝึก","x":-72.5,"z":59.7,"l":40.6,"w":8.3,"r":90},{"k":"stobe","t":"s","id":"tobe","n":"อาคาร To Be","x":-53,"z":57.4,"l":48.8,"w":8.7,"r":90},{"k":"swc1","t":"s","id":"wc1","n":"ห้องน้ำ","x":-53.3,"z":-141.5,"l":19.4,"w":10.7,"r":90},{"k":"swc2","t":"s","id":"wc2","n":"ห้องน้ำ","x":-51.5,"z":-70,"l":16.5,"w":5.7,"r":90},{"k":"swc3","t":"s","id":"wc3","n":"ห้องน้ำ","x":-51.7,"z":-43.8,"l":17.1,"w":5.3,"r":90},{"k":"swc4","t":"s","id":"wc4","n":"ห้องน้ำ","x":62.2,"z":-123.2,"l":15,"w":10,"r":0},{"k":"swc5","t":"s","id":"wc5","n":"ห้องน้ำ","x":-61,"z":42.1,"l":17.1,"w":4.7,"r":90},{"k":"swc6","t":"s","id":"wc6","n":"ห้องน้ำ","x":-61,"z":72.1,"l":17.1,"w":4.7,"r":90},{"k":"spark","t":"s","id":"park","n":"ที่จอดรถคณะครู","x":-17.5,"z":130.3,"l":89,"w":18.2,"r":0},{"k":"spe","t":"s","id":"pe","n":"อาคารพละ","x":37.7,"z":123.2,"l":16,"w":14.7,"r":0},{"k":"spetang1","t":"s","id":"petang1","n":"สนามเปตอง 1","x":-7.2,"z":115.9,"l":15,"w":4.7,"r":0},{"k":"spetang2","t":"s","id":"petang2","n":"สนามเปตอง 2","x":11.2,"z":115.9,"l":15,"w":4.7,"r":0},{"k":"slibrary","t":"s","id":"library","n":"ห้องสมุด","x":66.5,"z":-2.4,"l":27.1,"w":11,"r":90},{"k":"svball","t":"s","id":"vball","n":"หอประชุม 1","x":89.8,"z":-65,"l":25.7,"w":21.8,"r":0},{"k":"sduty","t":"s","id":"duty","n":"ศาลาครูเวร","x":81.2,"z":-20.3,"l":17.7,"w":8.8,"r":0},{"k":"snatri","t":"s","id":"natri","n":"ศาลานาตรีชน","x":131,"z":-20.6,"l":16.7,"w":8.2,"r":0},{"k":"sfield","t":"s","id":"field","n":"สนามฟุตบอล/กรีฑา","x":109,"z":57.4,"l":104.1,"w":54,"r":90},{"k":"stakraw","t":"s","id":"takraw","n":"สนามตะกร้อ","x":65.5,"z":29.7,"l":18.3,"w":21.8,"r":0},{"k":"sopen","t":"s","id":"open","n":"ลานโล่ง","x":65.3,"z":59.1,"l":17.3,"w":32.4,"r":0},{"k":"ssala1","t":"s","id":"sala1","n":"ศาลา","x":78.7,"z":52.6,"l":10,"w":6,"r":90},{"k":"ssala2","t":"s","id":"sala2","n":"ศาลา","x":78.7,"z":89.7,"l":10,"w":6,"r":90},{"k":"sfutsal","t":"s","id":"futsal","n":"สนามฟุตซอล","x":65.2,"z":87.9,"l":17.7,"w":24.1,"r":0},{"k":"svball2","t":"s","id":"vball2","n":"สนามวอลเลย์ 1–2","x":63.3,"z":124.1,"l":29.4,"w":14.7,"r":90},{"k":"sspark","t":"s","id":"spark","n":"ที่จอดรถนักเรียน","x":138.7,"z":32.4,"l":85.9,"w":5,"r":90}];
+var CAMPUS = [{"k":"b6","t":"b","id":6,"n":"อาคาร 6","x":1.3,"z":-153.1,"l":80,"w":19,"r":0},{"k":"b3","t":"b","id":3,"n":"อาคาร 3","x":0.9,"z":-101.6,"l":79,"w":18,"r":0},{"k":"b2","t":"b","id":2,"n":"อาคาร 2","x":0.9,"z":-50.1,"l":79,"w":18,"r":0},{"k":"b1","t":"b","id":1,"n":"อาคาร 1","x":0,"z":1.2,"l":79,"w":18,"r":0},{"k":"b4","t":"b","id":4,"n":"อาคาร 4","x":-1.5,"z":95.1,"l":80,"w":23,"r":0},{"k":"b5","t":"b","id":5,"n":"อาคาร 5","x":61.9,"z":-101.7,"l":55,"w":11,"r":90},{"k":"sdome","t":"s","id":"dome","n":"โดมเอนกประสงค์","x":-2.5,"z":54.1,"l":54,"w":48,"r":90},{"k":"splaza6","t":"s","id":"plaza6","n":"ลานเอนกประสงค์","x":0,"z":-132.1,"l":88,"w":22,"r":0},{"k":"snurse","t":"s","id":"nurse","n":"เรือนพยาบาล","x":-33.8,"z":-76.3,"l":14.7,"w":12.4,"r":0},{"k":"scoop","t":"s","id":"coop","n":"สหกรณ์","x":-36,"z":-29.2,"l":12,"w":8.2,"r":0},{"k":"spav9","t":"s","id":"pav9","n":"ศาลา 9 เหลี่ยม","x":-11.1,"z":-29.9,"l":8.7,"w":9.4,"r":0},{"k":"smarble","t":"s","id":"marble","n":"ลานหินอ่อน","x":13.6,"z":-24.1,"l":21.3,"w":10.6,"r":0},{"k":"scopy","t":"s","id":"copy","n":"ร้านถ่ายเอกสาร","x":-57.7,"z":25,"l":16.7,"w":8.2,"r":0},{"k":"sten","t":"s","id":"ten","n":"ซุ้มสิบเซียน","x":34.6,"z":55.8,"l":40,"w":10,"r":90},{"k":"scan1","t":"s","id":"can1","n":"โรงอาหาร 1","x":-99,"z":-24.6,"l":41,"w":34,"r":90},{"k":"scan2","t":"s","id":"can2","n":"โรงอาหาร 2","x":-91.2,"z":-64.7,"l":37,"w":24,"r":0},{"k":"sbasket","t":"s","id":"basket","n":"สนามบาส","x":-70.8,"z":-26,"l":39,"w":21,"r":90},{"k":"smusic","t":"s","id":"music","n":"บ้านดนตรี","x":-60.7,"z":-104.5,"l":23.5,"w":9.7,"r":90},{"k":"sagri","t":"s","id":"agri","n":"อาคารเกษตร","x":-166.5,"z":65.9,"l":35,"w":15,"r":90},{"k":"shomec","t":"s","id":"homec","n":"คหกรรม","x":-136.7,"z":66.9,"l":31.4,"w":15.8,"r":90},{"k":"sworkshop","t":"s","id":"workshop","n":"โรงฝึก","x":-95.8,"z":60.5,"l":31.6,"w":35,"r":90},{"k":"stobe","t":"s","id":"tobe","n":"อาคาร To Be","x":-47.7,"z":61.1,"l":38,"w":20,"r":90},{"k":"swc1","t":"s","id":"wc1","n":"ห้องน้ำ","x":-58.4,"z":-149.3,"l":15,"w":8,"r":90},{"k":"swc2","t":"s","id":"wc2","n":"ห้องน้ำ","x":-59.1,"z":-71,"l":16.5,"w":5.7,"r":90},{"k":"swc3","t":"s","id":"wc3","n":"ห้องน้ำ","x":-50,"z":-46.2,"l":17.1,"w":5.3,"r":90},{"k":"swc4","t":"s","id":"wc4","n":"ห้องน้ำ","x":60.8,"z":-134.2,"l":11,"w":10,"r":0},{"k":"swc5","t":"s","id":"wc5","n":"ห้องน้ำ","x":-65.7,"z":48.8,"l":11,"w":8,"r":90},{"k":"swc6","t":"s","id":"wc6","n":"ห้องน้ำ","x":-65.2,"z":63.8,"l":13,"w":8,"r":90},{"k":"spark","t":"s","id":"park","n":"ที่จอดรถคณะครู","x":-32.6,"z":122.7,"l":73,"w":13,"r":0},{"k":"spe","t":"s","id":"pe","n":"อาคารพละ","x":23.9,"z":127.2,"l":38.3,"w":17,"r":0},{"k":"spetang1","t":"s","id":"petang1","n":"สนามเปตอง 1","x":-3.4,"z":111.7,"l":15,"w":4,"r":0},{"k":"spetang2","t":"s","id":"petang2","n":"สนามเปตอง 2","x":14.5,"z":111.1,"l":15,"w":4,"r":0},{"k":"slibrary","t":"s","id":"library","n":"ห้องสมุด","x":71.6,"z":-7.7,"l":33,"w":14,"r":90},{"k":"svball","t":"s","id":"vball","n":"หอประชุม 1","x":99.9,"z":-94.5,"l":43,"w":28,"r":0},{"k":"sduty","t":"s","id":"duty","n":"ศาลาครูเวร","x":85.4,"z":-38,"l":17.7,"w":8.8,"r":0},{"k":"snatri","t":"s","id":"natri","n":"ศาลานาตรีชน","x":155.3,"z":-40.4,"l":16.7,"w":8.2,"r":0},{"k":"sfield","t":"s","id":"field","n":"สนามฟุตบอล/กรีฑา","x":136.9,"z":54.2,"l":159,"w":92.5,"r":90},{"k":"stakraw","t":"s","id":"takraw","n":"สนามตะกร้อ","x":64.7,"z":21.8,"l":23.7,"w":16.3,"r":90},{"k":"sopen","t":"s","id":"open","n":"ลานโล่ง","x":66.8,"z":51.4,"l":36,"w":18.5,"r":90},{"k":"ssala1","t":"s","id":"sala1","n":"ศาลา","x":83.7,"z":57.1,"l":14,"w":9,"r":90},{"k":"ssala2","t":"s","id":"sala2","n":"ศาลา","x":82.9,"z":93.7,"l":16,"w":7,"r":90},{"k":"sfutsal","t":"s","id":"futsal","n":"สนามฟุตซอล","x":67.4,"z":92.7,"l":19,"w":34.5,"r":0},{"k":"svball2","t":"s","id":"vball2","n":"สนามวอลเลย์ 1–2","x":66.2,"z":128.8,"l":36,"w":14,"r":90},{"k":"sspark","t":"s","id":"spark","n":"ที่จอดรถนักเรียน","x":190,"z":34.4,"l":85.9,"w":5,"r":90}];
 // รหัสห้อง 3 หลัก: หลักแรก = อาคาร หลักสอง = ชั้น (0 = ชั้นล่างสุด) · รายการห้องต่อชั้น (จากตาราง 3,505 คาบ; สร้างใหม่เมื่อตารางเปลี่ยน)
 var ROOMS = {"1":{"1":["111","112","114","117","118"],"2":["121","122","123","124","125","126","128"]},"2":{"1":["211","214","215","216","219"],"2":["221","222","223","226","227","228"]},"3":{"0":["301","302","304","306","307"],"1":["311","312","313","314","315","316","317","318"],"2":["321","322","323","324","325","326","327","328"]},"4":{"1":["411","412","413","414","415","416","417","418"],"2":["421","422","423","424","425","426","427","428"],"3":["431","432","433","437","438"]},"5":{"0":["501","502","503","504","505","506","507"],"1":["511","512","513","514","515","516","517","518"]},"6":{"1":["611","612","613","614","615","616","617","618"],"2":["621","623","624","625","627"],"3":["632","636","637","638"]}};
 // ถนนภายในและประตูหลังตามผังทางการ (เมตร): { ชื่อ: { name, a_m: [x, z], b_m: [x, z], w_m } } · ถนนจากประตูหน้าวาดแยกใน approach()
@@ -394,7 +394,8 @@ function courtTex(spec, L, W) {   // พื้นสนามวาดตาม�
     x.fillStyle = spec[0]; x.fillRect(0, 0, w, h); x.strokeStyle = spec[1]; x.lineWidth = Math.max(1.5, w / 260);
     if (spec[2] === 'field') {   // ลู่วิ่งดินรอบสนามหญ้า (ภาพดาวเทียม: สนามกรีฑาดิน) + แถบหญ้าตัดสลับ
       var tw = h * 0.12, r = (h - 12) / 2;
-      x.fillStyle = '#cfbf9c'; rr(x, 6, 6, w - 12, h - 12, r); x.fill();
+      x.fillStyle = '#8a5a45';   // ดินแดงอมน้ำตาล (ปันขอ 15 ธ.ค. ตามภาพสนามจริง)
+      rr(x, 6, 6, w - 12, h - 12, r); x.fill();
       x.fillStyle = spec[0]; rr(x, 6 + tw, 6 + tw, w - 12 - 2 * tw, h - 12 - 2 * tw, r - tw); x.fill();
       x.save(); rr(x, 6 + tw, 6 + tw, w - 12 - 2 * tw, h - 12 - 2 * tw, r - tw); x.clip(); x.fillStyle = 'rgba(255,255,255,.06)'; for (var s = 0; s < w; s += w / 14) x.fillRect(s, 0, w / 28, h); x.restore();
       x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1;
@@ -461,7 +462,7 @@ function init3d() {
         var top = lam({ map: courtTex(cs, c.l, c.w) }), side = lam({ color: 0xbfbfb6 });
         m.userData = { type: 's', id: id, key: c.k, role: 'flat', day: [side, side, top, side, side, side] }; m.userData.night = m.userData.day; m.material = m.userData.day;
         g.add(m); meshes.push(m);
-        if (id === 'field') goals(g, c);
+        if (id === 'field') { goals(g, c); fieldExtras(g, c); }
         if (id === 'basket') [-1, 1].forEach(function (s) { hoop(g, s * L * 0.44, 0, s); });
         if (id === 'vball2') { [-1, 1].forEach(function (s) { post(g, 0, s * W * 0.42, 0.26, 0.012, 0xffffff); }); bar(g, 0.01, 0.07, W * 0.84, 0, 0.2, 0, 0xf2f2f2); }   // เสาและตาข่ายวอลเลย์สีขาว
         if (id === 'park') { [-0.45, 0, 0.45].forEach(function (a) { post(g, a * L, -W * 0.2, 0.28); post(g, a * L, W * 0.2, 0.28); }); var rf = new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, W * 0.55), lam({ color: 0x8a9bb0 })); rf.position.y = 0.3; rf.castShadow = true; g.add(rf); decor.push(rf); }
@@ -565,7 +566,41 @@ function bar(g, w, h, d, x, y, z, col) { var b = new THREE.Mesh(new THREE.BoxGeo
 function goals(g, c) {   // ประตูฟุตบอลหนึ่งคู่ (กว้าง 7.3 ม. สูง 2.4 ม.)
   var w = Math.max(32, Math.min(1024, Math.round(c.l * 8))), h = Math.max(32, Math.min(1024, Math.round(c.w * 8))), fb = fieldBox(w, h), L = c.l * S;
   var gx = (fb.w / 2) / w * L, gw = 0.73, gh = 0.24;
-  [-1, 1].forEach(function (s) { var x = s * gx; bar(g, 0.015, gh, 0.015, x, gh / 2, -gw / 2); bar(g, 0.015, gh, 0.015, x, gh / 2, gw / 2); bar(g, 0.015, 0.015, gw, x, gh, 0); });
+  var gd = 0.15, net = lam({ color: 0xffffff, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+  [-1, 1].forEach(function (s) {
+    var x = s * gx, bx = x + s * gd;
+    bar(g, 0.015, gh, 0.015, x, gh / 2, -gw / 2); bar(g, 0.015, gh, 0.015, x, gh / 2, gw / 2); bar(g, 0.015, 0.015, gw, x, gh, 0);
+    // ตาข่ายประตู (ภาพโดรนสนาม: ประตูมีตาข่ายขาวลึกไปด้านหลัง)
+    bar(g, 0.008, 0.008, gw, bx, 0.005, 0, 0xe9e9e9); [-1, 1].forEach(function (k) { bar(g, gd, 0.008, 0.008, (x + bx) / 2, gh - 0.004, k * gw / 2, 0xe9e9e9); bar(g, 0.008, 0.1, 0.008, bx, 0.05, k * gw / 2, 0xe9e9e9); });
+    var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute([x, gh, -gw / 2, x, gh, gw / 2, bx, 0, gw / 2, bx, 0, -gw / 2], 3)); bg.setIndex([0, 1, 2, 0, 2, 3]); bg.computeVertexNormals();
+    var back = new THREE.Mesh(bg, net); g.add(back); decor.push(back);
+    [-1, 1].forEach(function (k) {
+      var sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(s * gd, 0); sh.lineTo(0, gh); sh.lineTo(0, 0);
+      var sd = new THREE.Mesh(new THREE.ShapeGeometry(sh), net); sd.position.set(x, 0, k * gw / 2); g.add(sd); decor.push(sd);
+    });
+  });
+}
+function fieldExtras(g, c) {   // ภาพสนามตอนเย็น/โดรน: แถวเสาธงสูงหลังโค้งด้านใต้ ป้ายคะแนนโครงเหล็กฝั่งถนน
+  var L = c.l * S, W = c.w * S, cols = ['#7b4bb5', '#e5679b', '#2f7fd0', '#f2c230', '#2f9a56', '#ef7d2a', '#ffffff', '#c8362f'], fx = L / 2 + 0.25;
+  function flagTex(col) {
+    return canvasTex(24, 16, function (x) {
+      if (col === 'th') { [['#c8102e', 0, 3], ['#ffffff', 3, 3], ['#2d2a6e', 6, 4], ['#ffffff', 10, 3], ['#c8102e', 13, 3]].forEach(function (b) { x.fillStyle = b[0]; x.fillRect(0, b[1], 24, b[2]); }); }
+      else { x.fillStyle = col; x.fillRect(0, 0, 24, 16); }
+    });
+  }
+  for (var i = 0; i < 13; i++) {
+    var z = (i - 6) * 0.26, ph = 0.8, col = i === 6 ? 'th' : cols[i % cols.length];
+    post(g, fx, z, ph, 0.012, 0xf1f1ef);
+    var f = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.08), lam({ map: flagTex(col), side: THREE.DoubleSide })); f.position.set(fx, ph - 0.06, z + 0.065); f.rotation.y = Math.PI / 2; g.add(f); decor.push(f);
+  }
+  // ป้ายคะแนนโครงเหล็ก ฝั่งตะวันออก (ติดถนน) ค่อนไปทางเหนือ หันเข้าสนาม
+  var sx = -L * 0.22, sz = -W / 2 - 0.12, bw = 0.5, bh = 0.34, by = 0.12;
+  [-1, 1].forEach(function (k) { post(g, sx + k * bw / 2, sz, by + bh, 0.015, 0x9aa0a6); });
+  var bd = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.02), lam({ map: canvasTex(64, 44, function (x) {
+    x.fillStyle = '#e9e4dc'; x.fillRect(0, 0, 64, 44); x.strokeStyle = '#6d7379'; x.lineWidth = 1.5; x.strokeRect(1, 1, 62, 42);
+    for (var q = 1; q < 4; q++) { x.beginPath(); x.moveTo(q * 16, 2); x.lineTo(q * 16, 42); x.stroke(); } for (var r = 1; r < 3; r++) { x.beginPath(); x.moveTo(2, r * 14.7); x.lineTo(62, r * 14.7); x.stroke(); }
+  }) }));
+  bd.position.set(sx, by + bh / 2, sz); bd.castShadow = true; g.add(bd); decor.push(bd);
 }
 var CURB = null;
 function curbs(g, L, W) {   // ขอบทางทาสีแดง-ขาวสลับ (ภาพโดมและถนนทางเข้า)
@@ -758,7 +793,8 @@ function salas() {   // ศาลาหลังคากระเบื้อ�
 // ประตูหน้า: พิกัดในกรอบของสนามฟุตบอล (ผังทางการ: ประตูอยู่มุมขวาบนของสนาม ถนนเข้าวิ่งไปทางตะวันตก)
 // วัดใหม่ 23 พ.ย.: ถนนอยู่แนว y 897 บนผัง (ฝั่งเหนือของแถบถนน ทางเดินมีหลังคาอยู่ฝั่งใต้ ไม่ทับศาลาครูเวร/นาตรีชน)
 // ปลายถนนไปชนถนนข้างอาคาร 5 (ROADS.lane) · รั้ว = ขอบตะวันออกของผัง · ถนนใหญ่และรั้วยาวตลอดแนวโรงเรียน (hwX/hwLen, fenceA/fenceB ในกรอบของสนาม)
-var GATE = { x: -94.4, fence: -32.2, hw: -47.2, hwW: 22, roadW: 8, roadEnd: 61.5, hwX: -60, hwLen: 500, fenceA: -237, fenceB: 103 };
+// 15 ธ.ค.: สนามขยายตามขนาดจริง (Google Earth) ถนนทางเข้า รั้ว ถนนใหญ่ เลื่อนตาม · ค่าเดิม x -94.4 fence -32.2 hw -47.2 roadEnd 61.5
+var GATE = { x: -107.4, fence: -59.1, hw: -76.8, hwW: 22, roadW: 8, roadEnd: 88.9, hwX: -60, hwLen: 500, fenceA: -237, fenceB: 103 };
 function approach() {
   var c = CAMPUS.filter(function (x) { return x.k === 'sfield'; })[0]; if (!c) return;
   var g = new THREE.Group(); g.position.set(c.x * S, 0, c.z * S); g.rotation.y = -c.r * Math.PI / 180; scene.add(g); g.updateMatrixWorld(true);
@@ -833,7 +869,7 @@ function roads() {
 }
 // โมเดลจาก Blender ใน models/ (โหลดไม่ได้ก็ใช้ของที่สร้างในโค้ดต่อ ไม่กระทบอย่างอื่น)
 // ทางเดินมีหลังคาโค้ง (walkway.glb ยาว 24 ม.) เลียบฝั่งตะวันออกของถนนข้างอาคาร 5 ตั้งแต่มุมทางเข้าโรงเรียนไปถึงอาคาร 4 (ปันขอ) · เสาแถวเดียวฝั่งสนาม หลังคายื่นคลุมทางฝั่งถนน
-var WALK = { x: 53.4, z0: -33, n: 6 };
+var WALK = { x: 53.4, z0: -49.2, n: 5 };   // 15 ธ.ค.: เริ่มที่ขอบถนนทางเข้าใหม่ ไปจบก่อนสนามฟุตซอล (เดิม z0 -33 n 6)
 var ENTRY = null;   // ทางเดินเลียบถนนทางเข้า (ตั้งค่าใน approach())   // เมตร: กึ่งกลางทางเดินในแกน x · เริ่มที่ขอบใต้ของถนนทางเข้า · 6 ชุด = 144 ม. (ลงไปถึงปลายอาคาร 4)
 function loadModels() {
   // กันต้นไม้ขึ้นบนทางเดิน (ต้องทำก่อน plantTrees ไม่รอโหลดโมเดล)
@@ -956,6 +992,22 @@ function loadModels() {
       o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; meshes.push(o);
     });
     w.scale.set(c.l / 14.7 * S, S, c.w / 12.4 * S); g.add(w); scene.updateMatrixWorld(true);
+    solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
+    req();
+  });
+  // อาคารพละ (pe.glb จากภาพที่ปันถ่าย 11 ธ.ค.: ชั้นเดียวโปร่ง ผนังเตี้ยขาว กรุตาข่าย หลังคาเหล็กลอนโค้ง ประตูกระจกกลาง ห้องปิดติดตราฝั่งที่จอดรถ)
+  // หน้าอาคารหันเข้าโรงเรียน (-z) · หน่วยเมตร 38.3 × 17 (ปันวัดจาก Google Earth 15 ธ.ค.)
+  ld.load('models/pe.glb', function (gl) {
+    var c = CAMPUS_BY.spe, g = c && groups.spe; if (!g) return;
+    g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+    var w = gl.scene;
+    w.traverse(function (o) {
+      if (!o.isMesh) return;
+      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff });
+      o.material = mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; meshes.push(o);
+    });
+    w.scale.set(c.l / 38.3 * S, S, c.w / 17 * S); g.add(w); scene.updateMatrixWorld(true);
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
     req();
   });
