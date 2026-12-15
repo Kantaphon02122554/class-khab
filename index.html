@@ -5334,7 +5334,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const row = mk('div', 'gf-res-row');
         const sel = (label, opts) => { const s = mk('select', 'so-in'); s.setAttribute('aria-label', label); s.append(new Option(label, '')); opts.forEach(([v, t]) => s.append(new Option(t, v))); return s; };
         const k = sel('ติด', Object.entries(GF_KIND).map(([v, t]) => [v, 'ติด ' + t])), g = sel('เกรดหลังแก้', GF_GRADES.map((v) => [v, 'เกรด ' + v]));
-        k.onchange = () => { const mp = k.value === 'มผ'; g.replaceChildren(new Option('เกรดหลังแก้', '')); (mp ? [['ผ', 'ผ่าน (ผ)']] : GF_GRADES.map((v) => [v, 'เกรด ' + v])).forEach(([v, t]) => g.append(new Option(t, v))); if (mp) g.value = 'ผ'; tm.disabled = mp; };
+        k.onchange = () => { const mp = k.value === 'มผ'; g.replaceChildren(new Option('เกรดหลังแก้', '')); (mp ? [['ผ', 'ผ่าน (ผ)']] : GF_GRADES.map((v) => [v, 'เกรด ' + v])).forEach(([v, t]) => g.append(new Option(t, v))); if (mp) g.value = 'ผ'; };
         const tm = mk('select', 'so-in'); tm.setAttribute('aria-label', 'ติดในภาคเรียนไหน'); tm.append(new Option('ติดภาคเรียนที่แล้ว', 'prev'), new Option('ติดภาคเรียนนี้', 'cur'));
         const send = mk('button', 'so-btn so-btn-p', 'ส่งผล'); send.type = 'button';
         send.onclick = async () => {
