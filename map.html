@@ -1165,6 +1165,7 @@ function stepWalk(dt) {
     if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; walk.y = B1P; walk.inn = B4I; } else if (!blocked(nx, walk.z)) { walk.x = nx; walk.y = B1P; walk.inn = B4I; } else if (!blocked(walk.x, nz)) { walk.z = nz; walk.y = B1P; walk.inn = B4I; }
     walk.bob += dt * 11;
     var wantH = back ? walk.h : dir, dh = Math.atan2(Math.sin(wantH - walk.bh), Math.cos(wantH - walk.bh)); walk.bh += dh * (1 - Math.exp(-12 * dt));   // ตัวละครหันไปทางที่เดิน
+    if (!back && !walk.looking) { var dc = Math.atan2(Math.sin(dir - walk.h), Math.cos(dir - walk.h)); walk.h += dc * Math.min(1, 1.6 * dt) * mg; }   // กล้องหมุนตามทางที่เดินเอง (ปันขอ 15 ธ.ค.) · ระหว่างลากจอขวาหันมองเองไม่หมุนตาม
   }
   walk.yv += (walk.y - walk.yv) * (1 - Math.exp(-12 * dt));   // พื้นสูงขึ้น/ต่ำลงตามบันได (หน่วย: เมตร)
   var gy = walk.yv * S, inB = walk.y > 2.5 || !!walk.inn;   // ชั้นบน/ในโถงบันไดอาคาร 4 แคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
@@ -1372,7 +1373,7 @@ function bindCtl() {
     var p = ptr[e.pointerId]; if (!p) return; var k = Object.keys(ptr);
     if (view === 'walk' && isGame()) {
       var gdx = e.clientX - p.x; p.mv += Math.abs(gdx) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY;
-      if (p.role === 'joy') joyMove(p); else if (p.mv > 6) { walk.h -= gdx * 0.006; hintOff(); }
+      if (p.role === 'joy') joyMove(p); else if (p.mv > 6) { walk.h -= gdx * 0.006; walk.looking = true; hintOff(); }
       return;
     }
     if (view === 'walk') { moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; if (k.length === 1) joyMove(p); return; }
@@ -1383,11 +1384,11 @@ function bindCtl() {
   });
   function up(e) {
     var pp = ptr[e.pointerId], had = !!pp; delete ptr[e.pointerId];
-    if (view === 'walk' && isGame()) { if (e.pointerId === joyId) joyEnd(); if (had && pp.mv < 6) pick(e); return; }
+    if (view === 'walk' && isGame()) { if (e.pointerId === joyId) joyEnd(); else if (had && pp.role === 'look') walk.looking = Object.keys(ptr).some(function (k2) { return ptr[k2].role === 'look'; }); if (had && pp.mv < 6) pick(e); return; }
     if (view === 'walk') joyEnd();
     if (had && moved < 6 && !Object.keys(ptr).length) { if (view === 'tour') tourPlay(!tour.play); else pick(e); }
   }
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptr[e.pointerId]; if (view === 'walk' && (!isGame() || e.pointerId === joyId)) joyEnd(); });
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptr[e.pointerId]; walk.looking = false; if (view === 'walk' && (!isGame() || e.pointerId === joyId)) joyEnd(); });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); if (view === 'walk') { walk.dist = Math.max(0.3, Math.min(2.5, walk.dist * (e.deltaY < 0 ? 0.9 : 1.1))); return; } if (view !== 'map') return; zoom = Math.max(0.7, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); req(); }, { passive: false });
   $('zin').onclick = function () { zoom = Math.min(3, zoom * 1.25); req(); };
   $('zout').onclick = function () { zoom = Math.max(0.7, zoom / 1.25); req(); };
