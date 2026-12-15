@@ -5289,27 +5289,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const fi = mk('input'); fi.type = 'file'; fi.accept = 'image/*,.pdf,.docx'; fi.className = 'hidden';
         const pick = mk('button', 'gf-file', '📷 เลือกไฟล์ / ถ่ายรูปงาน'); pick.type = 'button'; pick.style.cssText = 'justify-content:center;width:100%;color:inherit'; pick.onclick = () => fi.click();
         fi.onchange = () => { const f = fi.files[0]; pick.textContent = f ? '📎 ' + f.name : '📷 เลือกไฟล์ / ถ่ายรูปงาน'; };
-        const who = mk('div'); who.style.cssText = 'display:flex;gap:0.5rem';
-        const sn = mk('input', 'so-in'); sn.maxLength = 60; sn.placeholder = 'ชื่อ นามสกุล'; sn.setAttribute('aria-label', 'ชื่อ นามสกุล'); sn.autocomplete = 'name'; sn.style.flex = '1';
-        const sno = mk('input', 'so-in'); sno.type = 'number'; sno.min = '1'; sno.max = '99'; sno.inputMode = 'numeric'; sno.placeholder = 'เลขที่'; sno.setAttribute('aria-label', 'เลขที่'); sno.style.width = '5.5rem';
-        try { const m = JSON.parse(localStorage.getItem('ck_gf_me') || '{}'); sn.value = m.n || ''; sno.value = m.no || ''; } catch (e) {}
-        who.append(sn, sno);
         const nt = mk('input', 'so-in'); nt.maxLength = 200; nt.placeholder = 'ข้อความถึงครู (ไม่บังคับ) เช่น ส่งงานบทที่ 3'; nt.setAttribute('aria-label', 'ข้อความถึงครู');
         const go = mk('button', 'so-btn so-btn-p', 'ส่งให้ครู'); go.type = 'button'; go.style.minHeight = '2.75rem';
         const msg = mk('p', 'gf-sub'); msg.style.color = '#dc2626';
         const no = mk('button', 'so-btn', 'ยกเลิก'); no.type = 'button'; no.style.minHeight = '2.75rem';
         no.onclick = () => { fi.value = ''; nt.value = ''; msg.textContent = ''; pick.textContent = '📷 เลือกไฟล์ / ถ่ายรูปงาน'; form.classList.add('hidden'); btn.classList.remove('hidden'); };
         const acts = mk('div'); acts.style.cssText = 'display:flex;gap:0.5rem'; go.style.flex = '1'; acts.append(no, go);
-        form.append(fi, pick, mk('p', 'gf-sub', 'ถ่ายรูปงาน หรือเลือกไฟล์ PDF/Word ไม่เกิน 5 MB · ครูเจ้าของวิชาเห็นคนเดียว เก็บไว้ 120 วัน'), mk('p', 'gf-sub', 'ใส่ชื่อและเลขที่ ให้ครูรู้ว่าใครส่ง'), who, nt, acts, msg);
+        form.append(fi, pick, mk('p', 'gf-sub', 'ถ่ายรูปงาน หรือเลือกไฟล์ PDF/Word ไม่เกิน 5 MB · ครูเจ้าของวิชาเห็นคนเดียว เก็บไว้ 120 วัน'), nt, acts, msg);
         btn.onclick = () => { form.classList.toggle('hidden'); btn.classList.toggle('hidden'); };
         go.onclick = async () => {
           const file = fi.files[0]; if (!file) { msg.textContent = 'เลือกไฟล์หรือถ่ายรูปงานก่อน'; return; }
-          const stuName = sn.value.trim().replace(/\s+/g, ' '), stuNo = Number(sno.value);
-          if (stuName.length < 2 || !Number.isInteger(stuNo) || stuNo < 1 || stuNo > 99) { msg.textContent = 'ใส่ชื่อ นามสกุล และเลขที่ (1–99) ก่อน'; (stuName.length < 2 ? sn : sno).focus(); return; }
-          try { localStorage.setItem('ck_gf_me', JSON.stringify({ n: stuName, no: stuNo })); } catch (e) {}
           go.disabled = true; go.textContent = 'กำลังส่ง…'; msg.textContent = '';
           let f; try { f = await gfFileData(file, true); } catch (e) { go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = (e.message === 'file_type' ? GF_FERR.file_type_work : GF_FERR[e.message]) || 'เปิดไฟล์นี้ไม่ได้'; return; }
-          const r = await gfCall({ action: 'work_send', id: it.id, note: nt.value.trim(), stu_name: stuName, stu_no: stuNo, ...f });
+          const r = await gfCall({ action: 'work_send', id: it.id, note: nt.value.trim(), ...f });
           if (r.ok) { gfLoad(); return; }
           go.disabled = false; go.textContent = 'ส่งให้ครู'; msg.textContent = (r.error === 'file_type' ? GF_FERR.file_type_work : GF_FERR[r.error]) || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง';
         };
