@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ClassKhab · ข้อมูลรวมทุกระบบ</title>
+<link rel="icon" href="icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* หน้าแอดมิน (ส่วนตัว): สำรวจข้อมูลรวมจาก ClassKhab, Smart School, Google Sheets และไฟล์ CSV · ข้อมูลทั้งหมดมาจาก Edge Function ontology-sync ซึ่งตรวจรหัสแอดมินที่เซิร์ฟเวอร์ */
+  :root { --bg: #0b1220; --card: #111a2e; --line: #243152; --t1: #f1f5f9; --t2: #94a3b8; --t3: #64748b; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; --btn: #1e293b; --chip: #1a2540; --chip-b: #93c5fd; --th: #0e1526; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--t1); min-height: 100vh; padding: 16px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 20px; font-weight: 600; } h1 small { color: var(--t3); font-weight: 600; font-size: 13px; margin-left: 6px; }
+  a { color: var(--chip-b); }
+  button { font-family: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: 13px; background: var(--btn); color: var(--t1); }
+  button:hover { filter: brightness(1.1); } button.pri { background: #2563eb; color: #fff; } button.sm { padding: 4px 10px; font-size: 12px; } button:disabled { opacity: .5; cursor: default; }
+  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--t1); border-radius: 10px; padding: 8px 11px; font-size: 14px; font-family: inherit; }
+  textarea { resize: vertical; min-height: 64px; }
+  label.f { display: block; font-size: 12px; color: var(--t2); margin: 10px 0 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+  .card h3 { font-size: 14px; color: var(--t2); font-weight: 600; margin-bottom: 10px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; } .tabs button { flex: none; background: transparent; color: var(--t2); border: 1px solid var(--line); } .tabs button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--t1); }
+  .tile b { display: block; font-size: 22px; font-weight: 600; } .tile span { color: var(--t2); font-size: 12px; } .tile:hover { border-color: #3b82f6; filter: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; } th { color: var(--t2); font-weight: 600; background: var(--th); }
+  td.diff { background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chip { background: var(--chip); border-radius: 99px; padding: 2px 10px; font-size: 12px; white-space: nowrap; } .chip.ck { color: #93c5fd; } .chip.ss { color: #86efac; } .chip.ot { color: #fcd34d; }
+  .muted { color: var(--t3); font-size: 13px; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .lnk { background: none; padding: 0; color: var(--chip-b); font-weight: 600; font-size: inherit; text-align: left; } .lnk:hover { text-decoration: underline; filter: none; }
+  .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .msg { margin-top: 8px; font-size: 13px; } pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; color: var(--t2); }
+  #login { max-width: 360px; margin: 12vh auto; } #login input { margin: 10px 0; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="login" class="card hide">
+    <h3>ข้อมูลรวมทุกระบบ · เข้าสู่ระบบแอดมิน</h3>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="รหัสแอดมิน" required />
+    <label class="muted"><input id="keep" type="checkbox" style="width:auto" /> จำไว้ในเครื่องนี้</label>
+    <div class="bar" style="margin-top:10px"><button class="pri">เข้าสู่ระบบ</button><span id="lmsg" class="muted"></span></div>
+  </form>
+
+  <div id="app" class="hide">
+    <header>
+      <h1>ข้อมูลรวมทุกระบบ <small>ClassKhab · Smart School · ชีท</small></h1>
+      <div class="bar"><a href="admin.html" class="muted">← หน้าแอดมิน</a><button id="logout" class="sm">ออกจากระบบ</button></div>
+    </header>
+    <div class="tabs" id="tabs">
+      <button data-t="ov" class="on">ภาพรวม</button><button data-t="find">ค้นหา</button><button data-t="cf">ข้อมูลไม่ตรงกัน</button><button data-t="gap">ข้อมูลขาดหาย</button><button data-t="src">แหล่งข้อมูล</button>
+    </div>
+
+    <section id="t-ov">
+      <div class="tiles" id="tiles"></div>
+      <div class="card"><h3>ข้อมูลแต่ละชนิดมาจากระบบไหน</h3><div id="cov"></div></div>
+      <div class="card"><h3>รอบดึงข้อมูลล่าสุด</h3><div class="bar" style="margin-bottom:10px"><button class="pri" id="runAll">ดึงข้อมูลทุกระบบตอนนี้</button><span class="muted">ระบบดึงให้เองทุกคืน 03:15 น.</span></div><div id="runs"></div></div>
+    </section>
+
+    <section id="t-find" class="hide">
+      <div class="card">
+        <div class="row2"><input id="q" placeholder="ค้นหาด้วยรหัส ชื่อ หรือห้อง เช่น 12345, ม.3/1, วาสนา" /><select id="qt"><option value="">ทุกชนิด</option></select></div>
+        <div id="results" style="margin-top:10px"></div>
+      </div>
+      <div id="obj"></div>
+    </section>
+
+    <section id="t-cf" class="hide"><div class="card"><h3>ระบบบอกค่าไม่ตรงกัน (ค่าที่ใช้ = ระบบที่น่าเชื่อกว่า)</h3><div id="cfl"></div></div></section>
+
+    <section id="t-gap" class="hide">
+      <div class="card"><h3>มีในระบบหนึ่ง แต่ไม่มีในอีกระบบ</h3>
+        <div class="chips" id="presets"></div>
+        <div id="gapl" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="t-src" class="hide">
+      <div class="card"><h3>แหล่งข้อมูล</h3><div id="srcl"></div></div>
+      <div class="card">
+        <h3>เพิ่ม/แก้แหล่งข้อมูล (Google Sheets หรือไฟล์ CSV)</h3>
+        <p class="muted">Google Sheets ต้องแชร์แบบ "ทุกคนที่มีลิงก์ดูได้" ระบบดึงทุกคืน · ไฟล์ CSV (เช่น ส่งออกจาก DMC) อัปโหลดเองในรายการด้านบน · ใส่เฉพาะคอลัมน์ที่จำเป็น อย่าใส่เลขบัตรประชาชน เบอร์โทร หรือที่อยู่</p>
+        <div class="row2">
+          <div><label class="f">รหัสแหล่ง (a-z 0-9 - _)</label><input id="s_id" placeholder="volunteer" /></div>
+          <div><label class="f">ชื่อที่แสดง</label><input id="s_label" placeholder="ชั่วโมงจิตอาสา" /></div>
+          <div><label class="f">ชนิดแหล่ง</label><select id="s_kind"><option value="gsheet">Google Sheets</option><option value="csv">ไฟล์ CSV (อัปโหลด)</option></select></div>
+          <div><label class="f">ความน่าเชื่อถือ (1 = เชื่อที่สุด)</label><input id="s_pri" type="number" value="50" min="1" max="99" /></div>
+        </div>
+        <label class="f" id="s_urlL">ลิงก์ Google Sheets</label><input id="s_url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0" />
+        <div class="row2">
+          <div><label class="f">แต่ละแถวคือ (ชนิด)</label><input id="s_type" list="types" placeholder="student" /></div>
+          <div><label class="f">คอลัมน์รหัส (ตรงตามหัวตาราง)</label><input id="s_key" placeholder="เลขประจำตัว" /></div>
+          <div><label class="f">คอลัมน์ชื่อ (ไม่บังคับ)</label><input id="s_title" /></div>
+          <div><label class="f">ถ้าเป็นครู หาจากชื่อ</label><select id="s_keyby"><option value="">ไม่ใช่</option><option value="name">ใช่ (คอลัมน์รหัสเป็นชื่อครู)</option></select></div>
+        </div>
+        <label class="f">คอลัมน์ที่เก็บ บรรทัดละ <code>หัวคอลัมน์=ชื่อภาษาอังกฤษ</code> (เว้นว่าง = เก็บทุกคอลัมน์)</label><textarea id="s_props" placeholder="ชั่วโมงจิตอาสา=volunteer_hours"></textarea>
+        <label class="f">ความสัมพันธ์ บรรทัดละ <code>หัวคอลัมน์=ความสัมพันธ์:ชนิด</code></label><textarea id="s_links" placeholder="ห้อง=in_class:classroom&#10;ชมรม=member_of:club"></textarea>
+        <div class="bar" style="margin-top:12px"><button class="pri" id="s_save">บันทึก</button><span id="s_msg" class="msg"></span></div>
+      </div>
+      <div class="card"><h3>ส่งออกข้อมูลรวมเป็น CSV</h3><div class="bar"><select id="ex_t" style="max-width:220px"></select><button id="ex_b">ดาวน์โหลด</button></div></div>
+    </section>
+  </div>
+</div>
+<datalist id="types"></datalist>
+<input id="file" type="file" accept=".csv,text/csv" class="hide" />
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://apolfnkholadtprbyehh.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get: () => { try { return sessionStorage.getItem('ck_admin') || localStorage.getItem('ck_admin'); } catch (e) { return null; } },
+    set: (v, keep) => { try { sessionStorage.setItem('ck_admin', v); if (keep) localStorage.setItem('ck_admin', v); } catch (e) {} },
+    clear: () => { try { sessionStorage.removeItem('ck_admin'); localStorage.removeItem('ck_admin'); } catch (e) {} } };
+  async function call(action, extra = {}, password = store.get()) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/ontology-sync`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password, action, ...extra }) });
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 401) { store.clear(); showLogin('รหัสไม่ถูกต้อง'); throw new Error('auth'); }
+    if (res.status === 429) throw new Error('ลองรหัสผิดหลายครั้ง รอ 10 นาที');
+    return j;
+  }
+
+  const TYPE_TH = { student: 'นักเรียน', teacher: 'ครู', classroom: 'ห้องเรียน', subject: 'วิชา', room: 'ห้อง/สถานที่', slot: 'คาบในตาราง', substitution: 'สอนแทน', school_day: 'วันพิเศษ', school: 'โรงเรียน' };
+  const REL_TH = { in_class: 'อยู่ห้อง', advises: 'ครูที่ปรึกษา', teaches: 'สอนห้อง', of_class: 'คาบของห้อง', subject: 'วิชา', in_room: 'เรียนที่', taught_by: 'ครูผู้สอน', part_of: 'เป็นส่วนของ', covers: 'สอนแทนห้อง', requested_by: 'ผู้ขอ', taken_by: 'ผู้รับสอน' };
+  const tn = (t) => TYPE_TH[t] || t;
+  let srcLabel = { classkhab: 'ClassKhab', smartschool: 'Smart School' };
+  const chip = (s) => `<span class="chip ${s === 'classkhab' ? 'ck' : s === 'smartschool' ? 'ss' : 'ot'}">${esc(srcLabel[s] || s)}</span>`;
+  const when = (t) => t ? new Date(t).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  const show = (v) => v === null || v === undefined ? '<span class="muted">–</span>' : esc(typeof v === 'object' ? JSON.stringify(v) : v);
+
+  function showLogin(m) { $('app').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = m || ''; }
+  $('login').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('lmsg').textContent = 'กำลังตรวจ…';
+    try { const j = await call('overview', {}, $('pw').value); if (j.ok) { store.set($('pw').value, $('keep').checked); start(j); } else $('lmsg').textContent = 'เข้าไม่ได้'; } catch (err) { if (err.message !== 'auth') $('lmsg').textContent = err.message; }
+  });
+  $('logout').onclick = () => { store.clear(); showLogin(); };
+
+  // แท็บ
+  let tab = 'ov';
+  $('tabs').onclick = (e) => { const t = e.target.dataset?.t; if (t) go(t); };
+  function go(t) { tab = t; for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.t === t); for (const s of ['ov', 'find', 'cf', 'gap', 'src']) $('t-' + s).classList.toggle('hide', s !== t); if (t === 'cf') loadConflicts(); if (t === 'gap' && !$('gapl').innerHTML) gap(PRESETS[0]); }
+
+  // ภาพรวม
+  let OV = null;
+  function start(j) { $('login').classList.add('hide'); $('app').classList.remove('hide'); renderOverview(j); }
+  async function reload() { const j = await call('overview'); if (j.ok) renderOverview(j); }
+  function renderOverview(j) {
+    OV = j; srcLabel = Object.fromEntries((j.sources || []).map((s) => [s.id, s.label || s.id]));
+    const types = j.overview?.types || {};
+    const order = ['student', 'teacher', 'classroom', 'subject', 'slot', 'room', 'substitution', 'school_day'];
+    const keys = [...order.filter((t) => t in types), ...Object.keys(types).filter((t) => !order.includes(t) && t !== 'school').sort()];
+    $('tiles').innerHTML = keys.map((t) => `<button class="tile" data-type="${esc(t)}"><b>${(types[t] || 0).toLocaleString()}</b><span>${esc(tn(t))}</span></button>`).join('')
+      + `<button class="tile" data-go="cf"><b class="${Object.keys(j.overview?.conflicts || {}).length ? 'bad' : 'ok'}">${Object.values(j.overview?.conflicts || {}).reduce((a, b) => a + b, 0)}</b><span>ข้อมูลไม่ตรงกัน</span></button>`;
+    $('tiles').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) return go(b.dataset.go); $('qt').value = b.dataset.type; $('q').value = ''; go('find'); search(); };
+    $('qt').innerHTML = '<option value="">ทุกชนิด</option>' + keys.map((t) => `<option value="${esc(t)}">${esc(tn(t))}</option>`).join('');
+    $('ex_t').innerHTML = keys.map((t) => `<option value="${esc(t)}">${esc(tn(t))}</option>`).join('');
+    $('types').innerHTML = [...new Set([...Object.keys(TYPE_TH), ...keys])].map((t) => `<option value="${esc(t)}">${esc(tn(t))}</option>`).join('');
+    const cov = {};
+    for (const c of j.overview?.coverage || []) (cov[c.type] ||= []).push(c);
+    $('cov').innerHTML = keys.length ? `<table><tr><th>ชนิด</th><th>มาจาก</th><th style="text-align:right">จำนวน</th></tr>${keys.flatMap((t) => (cov[t] || []).map((c, i) => `<tr><td>${i ? '' : esc(tn(t))}</td><td><div class="chips">${c.sources.split(' + ').map(chip).join('')}</div></td><td style="text-align:right">${c.n.toLocaleString()}</td></tr>`)).join('')}</table>` : '<p class="muted">ยังไม่มีข้อมูล กด "ดึงข้อมูลทุกระบบตอนนี้"</p>';
+    $('runs').innerHTML = (j.runs || []).length ? `<table><tr><th>เวลา</th><th>แหล่ง</th><th>ผล</th><th>รายละเอียด</th></tr>${j.runs.map((r) => `<tr><td>${when(r.started_at)}</td><td>${chip(r.source)}</td><td>${r.ok ? '<span class="ok">สำเร็จ</span>' : r.finished_at ? '<span class="bad">ไม่สำเร็จ</span>' : 'กำลังทำ'}</td><td class="muted">${r.error ? esc(r.error) : r.stats?.sent ? `${(r.stats.sent.objects || 0).toLocaleString()} รายการ · ${(r.stats.sent.links || 0).toLocaleString()} ความสัมพันธ์${r.stats.dangling ? ` · ชี้ไปที่ไม่มี ${r.stats.dangling}` : ''} · ${Math.round((r.stats.ms || 0) / 100) / 10} วิ` : ''}</td></tr>`).join('')}</table>` : '<p class="muted">ยังไม่เคยดึง</p>';
+    renderSources();
+  }
+  $('runAll').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'กำลังดึง… (อาจใช้เวลาเป็นนาที)'; try { await call('run'); } catch (err) {} e.target.disabled = false; e.target.textContent = 'ดึงข้อมูลทุกระบบตอนนี้'; reload(); };
+
+  // ค้นหา + ดูวัตถุ
+  let qTimer;
+  $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(search, 300); };
+  $('qt').onchange = search;
+  async function search() {
+    const j = await call('search', { q: $('q').value, type: $('qt').value, limit: 100 });
+    $('results').innerHTML = (j.items || []).length ? `<table><tr><th>ชนิด</th><th>รหัส</th><th>ชื่อ</th><th>มาจาก</th></tr>${j.items.map((o) => `<tr><td>${esc(tn(o.type))}</td><td><button class="lnk" data-id="${o.id}">${esc(o.key)}</button></td><td>${show(o.title)}</td><td><div class="chips">${o.sources.map(chip).join('')}</div></td></tr>`).join('')}</table>` : '<p class="muted">ไม่พบ</p>';
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { if (tab !== 'find') go('find'); openObj(+b.dataset.id); } });
+  async function openObj(id) {
+    const j = await call('object', { id });
+    if (!j.ok) { $('obj').innerHTML = '<div class="card muted">ไม่พบข้อมูล</div>'; return; }
+    const o = j.object, facts = j.facts || [];
+    const props = [...new Set([...Object.keys(o.props || {}), ...facts.flatMap((f) => Object.keys(f.props || {}))])];
+    const factRow = (p) => {
+      const vals = facts.map((f) => f.props?.[p]);
+      const set = new Set(vals.filter((v) => v !== null && v !== undefined && v !== '').map((v) => JSON.stringify(v)));
+      return `<tr><th>${esc(p)}</th><td>${show(o.props?.[p])}</td>${vals.map((v) => `<td class="${set.size > 1 && v != null && v !== '' ? 'diff' : ''}">${show(v)}</td>`).join('')}</tr>`;
+    };
+    const group = (list, end) => {
+      const g = {};
+      for (const l of list || []) (g[l.rel + '|' + l[end]?.type] ||= []).push(l);
+      return Object.entries(g).map(([k, ls]) => { const [rel, t] = k.split('|'); return `<tr><th>${esc(REL_TH[rel] || rel)} <span class="muted">(${esc(tn(t))} ${ls.length})</span></th><td><div class="chips">${ls.slice(0, 200).map((l) => `<span class="chip"><button class="lnk" data-id="${l[end].id}">${esc(l[end].title && l[end].title !== l[end].key ? `${l[end].key} · ${l[end].title}` : l[end].key)}</button> <span class="muted">${esc(srcLabel[l.source] || l.source)}</span></span>`).join('')}${ls.length > 200 ? `<span class="muted">… อีก ${ls.length - 200}</span>` : ''}</div></td></tr>`; }).join('');
+    };
+    $('obj').innerHTML = `<div class="card">
+      <h3>${esc(tn(o.type))} · ${esc(o.key)}${o.title && o.title !== o.key ? ' · ' + esc(o.title) : ''}</h3>
+      <div class="chips" style="margin-bottom:10px">${o.sources.map(chip).join('')}${(j.aliases || []).map((a) => `<span class="chip muted">${esc(srcLabel[a.source] || a.source)}: ${esc(a.ext_id)}</span>`).join('')}</div>
+      <table><tr><th>ข้อมูล</th><th>ค่าที่ใช้</th>${facts.map((f) => `<th>${chip(f.source)}<div class="muted">${when(f.seen_at)}</div></th>`).join('')}</tr>${props.map(factRow).join('')}</table>
+      </div>
+      <div class="card"><h3>ความสัมพันธ์</h3><table>${group(j.out, 'dst')}${group(j.in, 'src')}</table>${!(j.out || []).length && !(j.in || []).length ? '<p class="muted">ไม่มี</p>' : ''}</div>`;
+    $('obj').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ไม่ตรงกัน
+  async function loadConflicts() {
+    $('cfl').innerHTML = '<p class="muted">กำลังโหลด…</p>';
+    const j = await call('conflicts');
+    $('cfl').innerHTML = (j.items || []).length ? `<table><tr><th>ชนิด</th><th>รหัส</th><th>ข้อมูล</th><th>แต่ละระบบบอกว่า</th></tr>${j.items.map((c) => `<tr><td>${esc(tn(c.type))}</td><td><button class="lnk" data-id="${c.id}">${esc(c.key)}</button></td><td>${esc(c.prop)}</td><td><div class="chips">${Object.entries(c.vals).map(([s, v]) => `<span class="chip">${esc(srcLabel[s] || s)}: <b>${show(v)}</b></span>`).join('')}</div></td></tr>`).join('')}</table>${j.items.length >= 300 ? '<p class="muted">แสดง 300 รายการแรก</p>' : ''}` : '<p class="ok">ทุกระบบตรงกัน</p>';
+  }
+
+  // ขาดหาย
+  const PRESETS = [
+    { label: 'นักเรียนใน Smart School ที่ยังไม่มีใน ClassKhab', type: 'student', has: 'smartschool', lacks: 'classkhab' },
+    { label: 'นักเรียนใน ClassKhab ที่ไม่มีใน Smart School', type: 'student', has: 'classkhab', lacks: 'smartschool' },
+    { label: 'ครูใน Smart School ที่จับคู่กับ ClassKhab ไม่ได้', type: 'teacher', has: 'smartschool', lacks: 'classkhab' },
+    { label: 'ครูใน ClassKhab ที่ไม่มีใน Smart School', type: 'teacher', has: 'classkhab', lacks: 'smartschool' },
+    { label: 'ห้องที่มีแค่ใน ClassKhab', type: 'classroom', has: 'classkhab', lacks: 'smartschool' },
+    { label: 'ห้องที่มีแค่ใน Smart School', type: 'classroom', has: 'smartschool', lacks: 'classkhab' },
+    { label: 'วันหยุด/สอบใน Smart School ที่ ClassKhab ไม่มี', type: 'school_day', has: 'smartschool', lacks: 'classkhab' },
+  ];
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="sm" data-p="${i}">${esc(p.label)}</button>`).join('');
+  $('presets').onclick = (e) => { const i = e.target.dataset?.p; if (i != null) gap(PRESETS[+i]); };
+  async function gap(p) {
+    $('gapl').innerHTML = '<p class="muted">กำลังโหลด…</p>';
+    const j = await call('gaps', { type: p.type, has: p.has, lacks: p.lacks });
+    const items = j.items || [];
+    const cols = [...new Set(items.flatMap((o) => Object.keys(o.props || {})))].filter((k) => k !== 'title').slice(0, 5);
+    $('gapl').innerHTML = `<h3>${esc(p.label)} · ${items.length}${items.length >= 500 ? '+' : ''} รายการ</h3>` + (items.length ? `<table><tr><th>รหัส</th><th>ชื่อ</th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${items.map((o) => `<tr><td><button class="lnk" data-id="${o.id}">${esc(o.key)}</button></td><td>${show(o.title)}</td>${cols.map((c) => `<td>${show(o.props?.[c])}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="ok">ไม่มี</p>');
+  }
+
+  // แหล่งข้อมูล
+  function renderSources() {
+    const ss = OV?.sources || [];
+    $('srcl').innerHTML = `<table><tr><th>แหล่ง</th><th>ชนิด</th><th>เชื่อ</th><th>ล่าสุด</th><th></th></tr>${ss.map((s) => `<tr>
+      <td>${chip(s.id)}${s.kind === 'smartschool' && !OV.smartschool_configured ? '<div class="bad" style="font-size:12px">ยังไม่ได้ตั้ง SMARTSCHOOL_URL/TOKEN</div>' : ''}${s.config?.url ? `<div class="muted" style="font-size:11px;word-break:break-all">${esc(s.config.url)}</div>` : ''}</td>
+      <td>${esc({ classkhab: 'ระบบ', smartschool: 'ระบบ', gsheet: 'Google Sheets', csv: 'CSV' }[s.kind])}</td><td>${s.priority}</td>
+      <td>${s.last_run_at ? `${when(s.last_run_at)} ${s.last_ok ? '<span class="ok">✓</span>' : `<span class="bad">✗ ${esc(s.last_summary?.error || '')}</span>`}` : '<span class="muted">ยังไม่เคย</span>'}</td>
+      <td><div class="bar">${s.kind === 'csv' ? `<button class="sm pri" data-up="${esc(s.id)}">อัปโหลด CSV</button>` : `<button class="sm" data-run="${esc(s.id)}">ดึงตอนนี้</button>`}
+        <button class="sm" data-tog="${esc(s.id)}" data-on="${s.enabled ? 0 : 1}">${s.enabled ? 'ปิด' : 'เปิด'}</button>
+        ${['gsheet', 'csv'].includes(s.kind) ? `<button class="sm" data-edit="${esc(s.id)}">แก้</button><button class="sm" data-del="${esc(s.id)}">ลบ</button>` : ''}</div></td></tr>`).join('')}</table>`;
+  }
+  let upTarget = null;
+  $('srcl').onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.run) { b.disabled = true; b.textContent = 'กำลังดึง…'; const j = await call('run', { source: d.run }).catch(() => ({})); alertRes(j.results?.[0]); return reload(); }
+    if (d.tog) { await call('source_toggle', { id: d.tog, enabled: d.on === '1' }); return reload(); }
+    if (d.del) { if (prompt(`พิมพ์ ${d.del} เพื่อยืนยันการลบแหล่งนี้และข้อมูลที่มาจากแหล่งนี้`) !== d.del) return; await call('source_delete', { id: d.del }); return reload(); }
+    if (d.edit) return fillForm(OV.sources.find((s) => s.id === d.edit));
+    if (d.up) { upTarget = d.up; $('file').value = ''; $('file').click(); }
+  };
+  $('file').onchange = async () => {
+    const f = $('file').files[0]; if (!f || !upTarget) return;
+    if (f.size > 3_000_000) return alert('ไฟล์ใหญ่เกิน 3 MB');
+    const buf = await f.arrayBuffer();
+    let text = new TextDecoder('utf-8').decode(buf);
+    if (text.includes('�')) text = new TextDecoder('windows-874').decode(buf);   // CSV จาก Excel ภาษาไทยมักเป็น TIS-620
+    const j = await call('upload', { source: upTarget, csv: text }).catch(() => ({}));
+    alertRes(j.result); reload();
+  };
+  function alertRes(r) {
+    if (!r) return alert('ไม่สำเร็จ');
+    const n = r.stats?.notes || {};
+    alert(r.ok ? `สำเร็จ: ${r.stats?.sent?.objects ?? 0} รายการ${n.skipped_no_key ? ` · ข้ามแถวที่ไม่มีรหัส ${n.skipped_no_key}` : ''}${n.missing_columns ? ` · ไม่พบคอลัมน์ ${n.missing_columns.join(', ')}` : ''}${r.stats?.dangling ? ` · ชี้ไปข้อมูลที่ไม่มี ${r.stats.dangling}` : ''}` : `ไม่สำเร็จ: ${r.error || ''}`);
+  }
+  $('s_kind').onchange = () => { const g = $('s_kind').value === 'gsheet'; $('s_url').classList.toggle('hide', !g); $('s_urlL').classList.toggle('hide', !g); };
+  function fillForm(s) {
+    const c = s.config || {};
+    $('s_id').value = s.id; $('s_label').value = s.label || ''; $('s_kind').value = s.kind; $('s_pri').value = s.priority; $('s_url').value = c.url || '';
+    $('s_type').value = c.type || ''; $('s_key').value = c.key || ''; $('s_title').value = c.title || ''; $('s_keyby').value = c.key_by || '';
+    $('s_props').value = Object.entries(c.props || {}).map(([k, v]) => `${k}=${v}`).join('\n');
+    $('s_links').value = (c.links || []).map((l) => `${l.column}=${l.rel}:${l.type}`).join('\n');
+    $('s_kind').onchange(); $('s_id').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+  $('s_save').onclick = async () => {
+    const props = {}; const links = [];
+    for (const l of lines($('s_props').value)) { const i = l.lastIndexOf('='); if (i > 0) props[l.slice(0, i).trim()] = l.slice(i + 1).trim(); }
+    for (const l of lines($('s_links').value)) { const m = l.match(/^(.+)=\s*([a-z_]+)\s*:\s*([a-z_]+)\s*$/); if (m) links.push({ column: m[1].trim(), rel: m[2], type: m[3] }); }
+    const config = { url: $('s_url').value.trim(), type: $('s_type').value.trim(), key: $('s_key').value.trim(), title: $('s_title').value.trim() || undefined, key_by: $('s_keyby').value || undefined, props: Object.keys(props).length ? props : undefined, links: links.length ? links : undefined };
+    const j = await call('source_save', { id: $('s_id').value.trim(), label: $('s_label').value.trim(), kind: $('s_kind').value, priority: +$('s_pri').value, config }).catch(() => ({}));
+    const ERR = { id: 'รหัสแหล่งไม่ถูกต้อง', url: 'ลิงก์ต้องเป็น docs.google.com/spreadsheets', config_type: 'ชนิดต้องเป็นภาษาอังกฤษตัวเล็ก เช่น student, club', config_key: 'ต้องใส่คอลัมน์รหัส', config_props: 'ชื่อภาษาอังกฤษของคอลัมน์ต้องเป็น a-z 0-9 _', config_links: 'ความสัมพันธ์ไม่ถูกต้อง' };
+    $('s_msg').innerHTML = j.ok ? '<span class="ok">บันทึกแล้ว</span>' : `<span class="bad">${esc(ERR[j.error] || 'บันทึกไม่สำเร็จ')}</span>`;
+    if (j.ok) reload();
+  };
+
+  // ส่งออก CSV (เปิดใน Excel ภาษาไทยได้: ใส่ BOM)
+  $('ex_b').onclick = async () => {
+    const t = $('ex_t').value; if (!t) return;
+    const j = await call('export', { type: t });
+    const items = j.items || [];
+    const cols = [...new Set(items.flatMap((o) => Object.keys(o.props || {})))].filter((k) => k !== 'title');
+    const cell = (v) => { const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const csv = [['key', 'title', ...cols, 'sources'], ...items.map((o) => [o.key, o.title, ...cols.map((c) => o.props?.[c]), o.sources.join(' + ')])].map((r) => r.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    a.download = `classkhab-${t}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  };
+
+  if (store.get()) call('overview').then((j) => j.ok ? start(j) : showLogin()).catch((e) => { if (e.message !== 'auth') showLogin(e.message); });
+  else showLogin();
+})();
+</script>
+</body>
+</html>
