@@ -90,6 +90,33 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
 .qz-board .r .rk{width:22px;color:var(--muted)}
 .qz-board .r .nm{flex:1}
 .qz-board .r.me{font-weight:600;color:var(--acc)}
+/* เต็มจอแบบเกม (เดินสำรวจ/ทัวร์ 15 ธ.ค. 2569) · ใช้ CSS ไม่ใช้ Fullscreen API เพราะ iPhone ไม่รองรับ */
+body.game{overflow:hidden;overscroll-behavior:none}
+body.game #stage{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;border:0;border-radius:0;z-index:50}
+body.game #legend,body.game #hint,body.game #gEnter{display:none}
+.gx{display:none}
+body.game .gx{display:flex}
+body.game:not(.gwalk) .gw{display:none}
+.genter{position:absolute;right:8px;bottom:8px;height:40px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 14px 'Anuphan';padding:0 16px;cursor:pointer}
+.gbtn{position:absolute;height:40px;align-items:center;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);font:600 14px 'Anuphan';padding:0 14px 0 10px;cursor:pointer}
+#gExit{left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))}
+#gWhere{right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--acc);color:#fff}
+#mini{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:104px;height:104px;border-radius:50%;border:1px solid var(--line);background:var(--surface);overflow:hidden;pointer-events:none}
+#mini canvas{width:100%;height:100%;display:block}
+#gHint{position:absolute;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:86%;text-align:center;justify-content:center;pointer-events:none;transition:opacity .5s}
+#gHint.off{opacity:0}
+@media (max-height:520px){#gHint{bottom:auto;top:calc(16px + env(safe-area-inset-top))}}
+@media (pointer:fine){#joy.rest{display:none}}
+body.game .tools{right:calc(12px + env(safe-area-inset-right));top:calc(126px + env(safe-area-inset-top))}
+body.game:not(.gwalk) .tools{top:calc(12px + env(safe-area-inset-top))}
+body.game .tools button{width:40px;height:40px;border-radius:12px}
+body.game .hud{left:calc(12px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));right:calc(128px + env(safe-area-inset-right))}
+body.game #cap{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+#joy.rest{left:calc(env(safe-area-inset-left) + 76px)!important;top:calc(100% - env(safe-area-inset-bottom) - 84px)!important;opacity:.55}
+body.game #out:not(:empty){position:fixed;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;max-width:480px;margin:0 auto;max-height:42dvh;overflow:auto;border-radius:14px}
+body.game #out .card{margin-top:0;box-shadow:0 6px 20px rgba(15,23,42,.18)}
+.gclose{display:none}
+body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -6px 0 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:500 20px 'Anuphan';line-height:1;cursor:pointer}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -127,6 +154,11 @@ h2{font-size:14px;font-weight:600;margin:0 0 6px}
   <div id="qzWhere" class="hidden" aria-live="polite"></div>
   <div id="qzFb" class="hidden" role="status"></div>
   <div id="legend" class="legend">ผังโดยประมาณ</div>
+  <button id="gEnter" class="genter" type="button">เข้าเดินในโรงเรียน</button>
+  <button id="gExit" class="gx gbtn" type="button" aria-label="ออกจากเต็มจอ กลับไปมองจากด้านบน">‹ แผนที่</button>
+  <div id="mini" class="gx gw" aria-hidden="true"><canvas id="miniCv"></canvas></div>
+  <div id="gHint" class="gx gw pill"></div>
+  <button id="gWhere" class="gx gw gbtn" type="button">คาบถัดไปอยู่ไหน</button>
 </div>
 <div id="qzPanel" class="hidden"></div>
 <div id="views" class="views" role="group" aria-label="วิธีดูแผนที่">
@@ -592,7 +624,7 @@ function paint() {
   }
   var ground = view !== 'map'; scene.fog.near = ground ? 28 : 1e4; scene.fog.far = ground ? 120 : 2e4;
   meshes.forEach(function (m) {
-    var u = m.userData, hi = selected(m), dim = !!sel && !hi && u.type === 'b' && sel.keys.indexOf(u.key) >= 0;
+    var top = view === 'map', u = m.userData, hi = top && selected(m), dim = top && !!sel && !hi && u.type === 'b' && sel.keys.indexOf(u.key) >= 0;   // สีฟ้าเฉพาะมุมสูง · เดินสำรวจ/ทัวร์ตึกเป็นสีจริง (ปันขอ 15 ธ.ค.)
     var set = night ? u.night : u.day; if (m.material !== set) m.material = set;
     (Array.isArray(set) ? set : [set]).forEach(function (mt) {
       mt.emissive.setHex(hi ? pal.acc : 0x000000); mt.emissiveIntensity = hi ? 0.55 : 1;
@@ -618,7 +650,7 @@ function draw() {
     v.set(L.c.x * S, L.y, L.c.z * S);
     var far = ground ? v.distanceTo(ac.position) : 0;
     v.project(ac); L.e.style.left = ((v.x + 1) / 2 * w) + 'px'; L.e.style.top = ((1 - v.y) / 2 * h) + 'px';
-    var isSel = !!sel && sel.keys.indexOf(L.c.k) >= 0;
+    var isSel = !ground && !!sel && sel.keys.indexOf(L.c.k) >= 0;
     if (ground) {   // มุมพื้น: ซ่อนป้ายที่อยู่หลังกล้อง หรือไกลเกิน (ยกเว้นที่เลือกไว้)
       L.e.textContent = L.c.t === 'b' ? 'อาคาร ' + L.c.id : L.c.n;
       L.e.style.display = v.z > 1 || (!isSel && far > (L.c.t === 'b' ? 30 : 14)) ? 'none' : '';
@@ -635,7 +667,7 @@ function resize() { if (!gl) return; renderer.setSize(stage.clientWidth, stage.c
 var view = 'map', pcam = null, plane = null, loopOn = false, tv = null, rc2 = null, solidMeshes = [], CAMPUS_BY = {};
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 var SOLID = [], BOUNDS = null;     // ตึกที่เดินทะลุไม่ได้ (สนาม ลาน และใต้โดมเดินได้)
-var walk = { y: 0, yv: 0, eyeLast: false, x: 0, z: 0, h: 0, fwd: 0, turn: 0, key: { f: 0, t: 0 }, dist: 0.75, eye: false, body: null, beacon: null, tgt: null, bob: 0, snap: true, txt: '' };
+var walk = { y: 0, yv: 0, eyeLast: false, x: 0, z: 0, h: 0, fwd: 0, turn: 0, side: 0, bh: 0, key: { f: 0, t: 0, s: 0 }, dist: 0.95, eye: false, body: null, beacon: null, tgt: null, bob: 0, snap: true, txt: '' };
 var tour = { i: 0, t: 0, play: true, ang: -0.55, fromP: null, fromL: null, look: null };
 var V3 = function (x, y, z) { return new THREE.Vector3(x, y, z); };
 CAMPUS.forEach(function (c) { CAMPUS_BY[c.k] = c; });
@@ -1124,18 +1156,21 @@ function blocked(x, z) {
 }
 function stepWalk(dt) {
   if (QZ.on) { qzStep(dt); return; }   // ลานควิซ: เดินตามมุมกล้อง กล้องตั้งหลังลาน
-  var f = walk.fwd || walk.key.f, t = walk.turn || walk.key.t;
+  var f = walk.fwd || walk.key.f, sd = walk.side || walk.key.s, t = walk.turn || walk.key.t;
   walk.h -= t * 1.9 * dt;
-  if (f) {
-    var sp = (f > 0 ? 0.5 : 0.3) * f * dt, nx = walk.x + Math.sin(walk.h) * sp, nz = walk.z + Math.cos(walk.h) * sp;   // ~5 ม./วินาที (เร็วกว่าเดินจริง ให้ทั่วโรงเรียนไม่นาน)
+  var mg = Math.min(1, Math.hypot(f, sd)), mvn = mg > 0.05;
+  if (mvn) {   // จอยซ้าย: ขึ้น = เดินหน้า ลง = ถอย ซ้ายขวา = เดินข้าง (เทียบกับทิศกล้อง)
+    var back = f < 0 && Math.abs(sd) < -f * 0.5, dir = walk.h - Math.atan2(sd, f);
+    var sp = (back ? 0.3 : 0.5) * mg * dt, nx = walk.x + Math.sin(dir) * sp, nz = walk.z + Math.cos(dir) * sp;   // ~5 ม./วินาที (เร็วกว่าเดินจริง ให้ทั่วโรงเรียนไม่นาน)
     if (!blocked(nx, nz)) { walk.x = nx; walk.z = nz; walk.y = B1P; walk.inn = B4I; } else if (!blocked(nx, walk.z)) { walk.x = nx; walk.y = B1P; walk.inn = B4I; } else if (!blocked(walk.x, nz)) { walk.z = nz; walk.y = B1P; walk.inn = B4I; }
     walk.bob += dt * 11;
+    var wantH = back ? walk.h : dir, dh = Math.atan2(Math.sin(wantH - walk.bh), Math.cos(wantH - walk.bh)); walk.bh += dh * (1 - Math.exp(-12 * dt));   // ตัวละครหันไปทางที่เดิน
   }
   walk.yv += (walk.y - walk.yv) * (1 - Math.exp(-12 * dt));   // พื้นสูงขึ้น/ต่ำลงตามบันได (หน่วย: เมตร)
   var gy = walk.yv * S, inB = walk.y > 2.5 || !!walk.inn;   // ชั้นบน/ในโถงบันไดอาคาร 4 แคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
   var nr = inB ? 0.006 : 0.02; if (pcam.near !== nr) { pcam.near = nr; pcam.updateProjectionMatrix(); }   // ในทางเดินแคบ ลดระยะตัดภาพใกล้
   var eyeM = walk.eye || inB; if (eyeM !== walk.eyeLast) { walk.snap = true; walk.eyeLast = eyeM; }
-  var b = walk.body; b.position.set(walk.x, gy + (f && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
+  var b = walk.body; b.position.set(walk.x, gy + (mvn && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.bh;
   var fx = Math.sin(walk.h), fz = Math.cos(walk.h);
   if (eyeM) {
     b.visible = false; var fo = inB ? 0 : 0.03; pcam.position.set(walk.x + fx * fo, gy + 0.16, walk.z + fz * fo); pcam.lookAt(walk.x + fx * 5, gy + 0.16, walk.z + fz * 5);
@@ -1145,13 +1180,13 @@ function stepWalk(dt) {
     var dir = want.clone().sub(head), len = dir.length(); dir.normalize(); rc2.set(head, dir); rc2.far = len;
     var hit = rc2.intersectObjects(solidMeshes, false)[0]; if (hit) want = head.clone().addScaledVector(dir, Math.max(0.08, hit.distance - 0.05));   // ตึกบังกล้อง ดึงกล้องเข้ามา
     if (walk.snap) { pcam.position.copy(want); walk.snap = false; } else pcam.position.lerp(want, 1 - Math.exp(-10 * dt));
-    pcam.lookAt(walk.x, gy + 0.13, walk.z);
+    var la = isGame() ? 0.3 : 0; pcam.lookAt(walk.x + fx * la, gy + 0.13, walk.z + fz * la);   // เต็มจอ: มองเลยหัวไปข้างหน้า ตัวละครอยู่ต่ำลง เห็นทางมากขึ้น
   }
   updTarget();
 }
 function setTarget() {
   var c = sel ? CAMPUS_BY[sel.keys[0]] : null; walk.tgt = c || null;
-  walk.beacon.visible = view === 'walk' && !!c; if (c) walk.beacon.position.set(c.x * S, 3, c.z * S);
+  walk.beacon.visible = false;   // ไม่ใส่เสาสีฟ้าที่ตึก บอกทางด้วยป้ายลูกศรและแผนที่ย่อแทน
   $('tgt').classList.toggle('hidden', !c); walk.txt = ''; updTarget();
 }
 function updTarget() {
@@ -1165,23 +1200,36 @@ function updTarget() {
   $('tgtArrow').style.transform = 'rotate(' + (-rel * 180 / Math.PI).toFixed(1) + 'deg)';
   $('tgtArrow').style.visibility = m < 8 ? 'hidden' : '';
 }
-// จอยสติ๊ก: แตะค้างตรงไหนก็ได้ ลากขึ้น = เดินหน้า ลง = ถอย ซ้ายขวา = เลี้ยว
-var joyO = null;
-function joyStart(e) { var r = stage.getBoundingClientRect(); joyO = { x: e.clientX, y: e.clientY }; var j = $('joy'); j.style.left = (e.clientX - r.left) + 'px'; j.style.top = (e.clientY - r.top) + 'px'; j.querySelector('i').style.transform = ''; j.classList.remove('hidden'); }
+// จอยสติ๊ก · เต็มจอ: แตะค้างตรงไหนก็ได้ในครึ่งซ้าย ขึ้น/ลง = เดินหน้า/ถอย ซ้ายขวา = เดินข้าง · ลากครึ่งขวา = หันมอง
+// ควิซ (ไม่เต็มจอ): แตะค้างตรงไหนก็ได้ ซ้ายขวา = เลี้ยว เหมือนเดิม
+var joyO = null, joyId = null;
+function isGame() { return document.body.classList.contains('game'); }
+function joyStart(e) { var r = stage.getBoundingClientRect(); joyO = { x: e.clientX, y: e.clientY }; var j = $('joy'); j.classList.remove('rest'); j.style.left = (e.clientX - r.left) + 'px'; j.style.top = (e.clientY - r.top) + 'px'; j.querySelector('i').style.transform = ''; j.classList.remove('hidden'); }
 function joyMove(p) {
   if (!joyO) return; var dx = p.x - joyO.x, dy = p.y - joyO.y, m = Math.hypot(dx, dy), R = 38; if (m > R) { dx *= R / m; dy *= R / m; }
   $('joy').querySelector('i').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-  var f = -dy / R, t = dx / R; walk.fwd = Math.abs(f) < 0.15 ? 0 : f; walk.turn = Math.abs(t) < 0.15 ? 0 : t;
-  if (walk.fwd || walk.turn) $('hint').classList.add('hidden');
+  var f = -dy / R, t = dx / R; f = Math.abs(f) < 0.15 ? 0 : f; t = Math.abs(t) < 0.15 ? 0 : t;
+  if (isGame()) { walk.fwd = f; walk.side = t; walk.turn = 0; } else { walk.fwd = f; walk.turn = t; }
+  if (f || t) { $('hint').classList.add('hidden'); hintOff(); }
 }
-function joyEnd() { joyO = null; walk.fwd = 0; walk.turn = 0; $('joy').classList.add('hidden'); }
-var KEYS = { ArrowUp: ['f', 1], KeyW: ['f', 1], ArrowDown: ['f', -1], KeyS: ['f', -1], ArrowLeft: ['t', -1], KeyA: ['t', -1], ArrowRight: ['t', 1], KeyD: ['t', 1] };
+function joyEnd() {
+  joyO = null; joyId = null; walk.fwd = walk.turn = walk.side = 0; var j = $('joy'); j.querySelector('i').style.transform = '';
+  if (isGame() && view === 'walk') { j.classList.add('rest'); j.classList.remove('hidden'); } else { j.classList.remove('rest'); j.classList.add('hidden'); }
+}
+var hintT = 0;
+function hintOn() {
+  var h = $('gHint'), touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  h.textContent = touch ? 'แตะค้างจอซ้ายเพื่อเดิน · ลากจอขวาเพื่อหันมอง' : 'W A S D เพื่อเดิน · ลากเมาส์หรือกดลูกศรเพื่อหันมอง';
+  h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(hintOff, 7000);
+}
+function hintOff() { clearTimeout(hintT); $('gHint').classList.add('off'); }
+var KEYS = { ArrowUp: ['f', 1], KeyW: ['f', 1], ArrowDown: ['f', -1], KeyS: ['f', -1], ArrowLeft: ['t', -1], ArrowRight: ['t', 1], KeyA: ['s', -1], KeyD: ['s', 1] };
 window.addEventListener('keydown', function (e) {
   var k = KEYS[e.code]; if (view !== 'walk' || !k || e.altKey || e.ctrlKey || e.metaKey) return;
-  e.preventDefault(); walk.key[k[0]] = k[1]; $('hint').classList.add('hidden');
+  e.preventDefault(); walk.key[k[0]] = k[1]; $('hint').classList.add('hidden'); hintOff();
 });
 window.addEventListener('keyup', function (e) { var k = KEYS[e.code]; if (k && walk.key[k[0]] === k[1]) walk.key[k[0]] = 0; });
-window.addEventListener('blur', function () { walk.key.f = walk.key.t = 0; joyEnd(); });
+window.addEventListener('blur', function () { walk.key.f = walk.key.t = walk.key.s = 0; joyEnd(); });
 
 // ทัวร์: กล้องบินไปทีละจุด หยุดชมแล้วไปต่อเอง (แตะแผนที่ = หยุด/เล่น)
 var STOPS = [
@@ -1236,7 +1284,7 @@ function loop(t) {
   if (document.hidden) { lastT = 0; return; }
   var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016; lastT = t;
   if (view === 'walk') stepWalk(dt); else stepTour(dt);
-  draw();
+  draw(); if (view === 'walk') drawMini();
 }
 function setView(v) {
   if (!gl) return;
@@ -1245,21 +1293,65 @@ function setView(v) {
   var ground = v !== 'map';
   ['zin', 'zout', 'rst'].forEach(function (id) { $(id).classList.toggle('hidden', ground); });
   $('camv').classList.toggle('hidden', v !== 'walk');
-  $('fs').classList.toggle('hidden', !ground || !stage.requestFullscreen);
+  $('fs').classList.toggle('hidden', !ground || !document.documentElement.requestFullscreen);
   $('hud').classList.toggle('hidden', v !== 'walk'); $('cap').classList.toggle('hidden', v !== 'tour'); $('legend').classList.toggle('hidden', v === 'tour');
-  walk.body.visible = v === 'walk'; joyEnd();
-  if (v === 'walk') { walk.snap = true; setTarget(); }
+  walk.body.visible = v === 'walk';
+  setGame(v !== 'map' && !(QZ && QZ.on), v); joyEnd();
+  if (v === 'walk') { walk.snap = true; walk.bh = walk.h; setTarget(); if (isGame()) hintOn(); }
   else walk.beacon.visible = false;
   if (v === 'tour') { if (prev === 'map') { var p0 = stopPose(STOPS[0], -0.55); pcam.position.copy(p0.p); tour.look.copy(p0.l); } tourPlay(true); tourGo(0, prev === 'map'); }
   if (v === 'map' && document.fullscreenElement) document.exitFullscreen().catch(function () {});
   if (ground && !loopOn) { loopOn = true; lastT = 0; requestAnimationFrame(loop); }
   req();
 }
+// เต็มจอแบบเกม: เดินสำรวจ/ทัวร์ใช้ทั้งจอ · ปุ่มย้อนกลับของมือถือ = ออกจากเต็มจอ (ไม่ออกจากหน้า)
+var popSkip = false;
+function setGame(on, v) {
+  var was = isGame();
+  document.body.classList.toggle('game', on); document.body.classList.toggle('gwalk', on && v === 'walk');
+  $('gEnter').classList.toggle('hidden', v !== 'map');
+  if (on && !was) { try { history.pushState({ ckGame: 1 }, ''); } catch (e) { /* ไม่เป็นไร */ } }
+  if (!on && was) { hintOff(); if (history.state && history.state.ckGame) { popSkip = true; history.back(); } }
+  if (on !== was) resize();
+}
+window.addEventListener('popstate', function () { if (popSkip) { popSkip = false; return; } if (isGame()) setView('map'); });
+$('gEnter').onclick = function () { setView('walk'); };
+$('gExit').onclick = function () { setView('map'); };
+$('gWhere').onclick = function () { $('where').onclick.call($('where')); };
+new MutationObserver(function () {   // การ์ดตอนเต็มจอ: ลอยเหนือจอ มีปุ่มปิด
+  var c = out.firstElementChild; if (!c || c.querySelector('.gclose')) return;
+  var b = el('button', 'gclose', '×'); b.type = 'button'; b.setAttribute('aria-label', 'ปิด'); b.onclick = function () { out.replaceChildren(); }; c.insertBefore(b, c.firstChild);
+}).observe($('out'), { childList: true });
+// แผนที่ย่อ (มุมขวาบน): หมุนตามทิศที่มอง ตัวเราอยู่กลาง จุดหมายสีน้ำเงิน
+var MINI_R = 70;   // รัศมีที่เห็น (เมตร)
+function drawMini() {
+  var c = $('miniCv'); if (!document.body.classList.contains('gwalk')) return;
+  var w = c.clientWidth; if (!w) return;
+  var d = Math.min(2, window.devicePixelRatio || 1), n = Math.round(w * d); if (c.width !== n) { c.width = c.height = n; }
+  var x = c.getContext('2d'), k = n / 2 / MINI_R, px = walk.x / S, pz = walk.z / S, sh = Math.sin(walk.h), ch = Math.cos(walk.h), dark = isDark();
+  var P = function (wx, wz) { var dx = wx - px, dz = wz - pz; return [n / 2 + (-dx * ch + dz * sh) * k, n / 2 - (dx * sh + dz * ch) * k]; };
+  x.fillStyle = dark ? '#15233a' : '#e9efe2'; x.fillRect(0, 0, n, n);
+  var tg = walk.tgt;
+  CAMPUS.forEach(function (o) {
+    if (Math.hypot(o.x - px, o.z - pz) > MINI_R * 1.5 + Math.max(o.l, o.w) / 2) return;
+    var a = -o.r * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), on = tg && tg.k === o.k;
+    x.beginPath();
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, i) { var lx = q[0] * o.l / 2, lz = q[1] * o.w / 2, p = P(o.x + lx * ca + lz * sa, o.z - lx * sa + lz * ca); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
+    x.closePath(); x.fillStyle = on ? (dark ? '#60a5fa' : '#2563eb') : o.t === 'b' ? (dark ? '#53627d' : '#a3adbb') : (dark ? '#233650' : '#cfdac4'); x.fill();
+  });
+  if (tg) {   // จุดหมายอยู่นอกกรอบ: ลูกศรที่ขอบ
+    var tp = P(tg.x, tg.z), vx = tp[0] - n / 2, vy = tp[1] - n / 2, m = Math.hypot(vx, vy), R = n / 2 - 7 * d;
+    if (m > R) { x.beginPath(); x.arc(n / 2 + vx / m * R, n / 2 + vy / m * R, 4.5 * d, 0, 7); x.fillStyle = dark ? '#60a5fa' : '#2563eb'; x.fill(); }
+  }
+  var a2 = walk.h - walk.bh, s2 = Math.sin(a2), c2 = Math.cos(a2), T2 = [[0, -7], [5, 5], [0, 2.5], [-5, 5]];   // ตัวเรา: หันตามทิศที่เดิน (ขึ้น = ทิศกล้อง)
+  x.beginPath(); T2.forEach(function (q, i) { var qx = q[0] * d, qy = q[1] * d, rx = n / 2 + qx * c2 - qy * s2, ry = n / 2 + qy * c2 + qx * s2; if (i) x.lineTo(rx, ry); else x.moveTo(rx, ry); });
+  x.closePath(); x.fillStyle = dark ? '#e5ecf6' : '#0f172a'; x.fill();
+}
 $('vMap').onclick = function () { setView('map'); };
 $('vWalk').onclick = function () { setView('walk'); };
 $('vTour').onclick = function () { setView('tour'); };
 $('camv').onclick = function () { walk.eye = !walk.eye; walk.snap = true; this.setAttribute('aria-pressed', walk.eye ? 'true' : 'false'); };
-$('fs').onclick = function () { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else stage.requestFullscreen().catch(function () {}); };
+$('fs').onclick = function () { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else document.documentElement.requestFullscreen().catch(function () {}); };   // ทั้งหน้า (ไม่ใช่แค่ stage) การ์ดที่ลอยอยู่จะได้ยังเห็น
 document.addEventListener('fullscreenchange', function () { resize(); });
 
 // ===== แตะ/ลาก/ซูม =====
@@ -1267,12 +1359,22 @@ var ptr = {}, moved = 0, p0 = 0, z0 = 1, rc, mv;
 function bindCtl() {
   rc = new THREE.Raycaster(); mv = new THREE.Vector2();
   cv.addEventListener('pointerdown', function (e) {
-    cv.setPointerCapture(e.pointerId); ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; moved = 0;
+    cv.setPointerCapture(e.pointerId); ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mv: 0, role: '' }; moved = 0;
+    if (view === 'walk' && isGame()) {
+      var r0 = stage.getBoundingClientRect();
+      if (e.pointerType !== 'mouse' && joyId == null && e.clientX - r0.left < r0.width / 2) { ptr[e.pointerId].role = 'joy'; joyId = e.pointerId; joyStart(e); } else ptr[e.pointerId].role = 'look';
+      return;
+    }
     if (view === 'walk' && Object.keys(ptr).length === 1) joyStart(e);
     var k = Object.keys(ptr); if (k.length === 2) { p0 = Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y); z0 = zoom; }
   });
   cv.addEventListener('pointermove', function (e) {
     var p = ptr[e.pointerId]; if (!p) return; var k = Object.keys(ptr);
+    if (view === 'walk' && isGame()) {
+      var gdx = e.clientX - p.x; p.mv += Math.abs(gdx) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY;
+      if (p.role === 'joy') joyMove(p); else if (p.mv > 6) { walk.h -= gdx * 0.006; hintOff(); }
+      return;
+    }
     if (view === 'walk') { moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; if (k.length === 1) joyMove(p); return; }
     if (view === 'tour') { moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; return; }
     if (k.length === 1) { var dx = e.clientX - p.x; moved += Math.abs(dx) + Math.abs(e.clientY - p.y); yaw -= dx * 0.008; }
@@ -1280,11 +1382,12 @@ function bindCtl() {
     p.x = e.clientX; p.y = e.clientY; req();
   });
   function up(e) {
-    var had = !!ptr[e.pointerId]; delete ptr[e.pointerId];
+    var pp = ptr[e.pointerId], had = !!pp; delete ptr[e.pointerId];
+    if (view === 'walk' && isGame()) { if (e.pointerId === joyId) joyEnd(); if (had && pp.mv < 6) pick(e); return; }
     if (view === 'walk') joyEnd();
     if (had && moved < 6 && !Object.keys(ptr).length) { if (view === 'tour') tourPlay(!tour.play); else pick(e); }
   }
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptr[e.pointerId]; if (view === 'walk') joyEnd(); });
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptr[e.pointerId]; if (view === 'walk' && (!isGame() || e.pointerId === joyId)) joyEnd(); });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); if (view === 'walk') { walk.dist = Math.max(0.3, Math.min(2.5, walk.dist * (e.deltaY < 0 ? 0.9 : 1.1))); return; } if (view !== 'map') return; zoom = Math.max(0.7, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); req(); }, { passive: false });
   $('zin').onclick = function () { zoom = Math.min(3, zoom * 1.25); req(); };
   $('zout').onclick = function () { zoom = Math.max(0.7, zoom / 1.25); req(); };
@@ -1294,7 +1397,7 @@ function pick(e) {
   if (QZ.on) return;
   var r = cv.getBoundingClientRect(); mv.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   rc.setFromCamera(mv, activeCam()); var hit = rc.intersectObjects(meshes, false)[0];
-  if (!hit) { select(null); out.replaceChildren(); return; }
+  if (!hit) { if (!(view === 'walk' && isGame())) select(null); out.replaceChildren(); return; }   // เต็มจอ: แตะที่ว่าง = ปิดการ์ด ยังเก็บจุดหมายไว้
   var u = hit.object.userData;
   if (u.type === 'b') showBuilding(u.id, u.has ? u.level : null); else showPlace(u.id);
 }
@@ -1538,7 +1641,7 @@ function qzScreen() {
 
 // ---- เดินในลาน: ลากนิ้ว/ปุ่มลูกศร = เดินไปทางนั้นตามมุมกล้อง (ขึ้น = ไปทางจอ) กล้องตั้งอยู่หลังลาน ----
 function qzStep(dt) {
-  var A = QZ.A, up = walk.fwd || walk.key.f, rt = walk.turn || walk.key.t;
+  var A = QZ.A, up = walk.fwd || walk.key.f, rt = walk.turn || walk.key.t || walk.key.s;
   if (QZ.phase !== 'q' && QZ.phase !== 'off') up = rt = 0;   // ก่อนเริ่มลองเดินได้ · ระหว่างเฉลย/ส่งคำตอบหยุดเดิน
   var mx = -rt, mz = up, m = Math.hypot(mx, mz);
   if (m > 0.05) {
