@@ -953,7 +953,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .v2-grid .v2-item > svg { width: 24px; height: 24px; } .v2-grid .v2-item > svg ~ svg, .v2-grid .v2-item small { display: none; } .v2-grid .v2-item .grow { flex: none; max-width: 100%; }
       .v2-grid #menuAdminDot { position: absolute; top: 0.5rem; right: 0.5rem; }
       .v2-more { margin-top: 0.9rem; } .v2-more > summary { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; min-height: 3rem; font-weight: 600; cursor: pointer; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; } .v2-more > summary::-webkit-details-marker { display: none; } html.dark .v2-more > summary { background: #111a2e; border-color: #243152; }
-      .v2-more > summary .grow { flex: 1; } .v2-more > summary small { font-weight: 400; color: #64748b; font-size: 0.75rem; } .v2-more > summary svg { width: 20px; height: 20px; flex: none; } .v2-more > summary svg:last-child { transition: transform .2s; } .v2-more[open] > summary svg:last-child { transform: rotate(180deg); } .v2-more > .v2-grid { margin-top: 0.5rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .v2-more > summary .grow { flex: 1; } .v2-more > summary small { font-weight: 400; color: #64748b; font-size: 0.75rem; } .v2-more > summary svg { width: 20px; height: 20px; flex: none; } .v2-more > summary svg:last-child { transition: transform .2s; } .v2-more[open] > summary svg:last-child { transform: rotate(180deg); } .v2-more > .v2-grid { margin-top: 0.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .v2-switch { width: 2.6rem; height: 1.5rem; border-radius: 99px; background: #cbd5e1; position: relative; flex: none; } .v2-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.15s; }
       html.dark .v2-switch { background: #3b82f6; } html.dark .v2-switch::after { left: 23px; }
       /* ตราโรงเรียน: พื้นดำมุมมน เส้นสีขาว (ในไฟล์ SVG) โหมดมืดเพิ่มขอบบางให้เห็นขอบพื้นดำ */
@@ -1510,6 +1510,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
+                <a href="games.html" class="v2-item"><i data-lucide="gamepad-2"></i><span class="grow">เกม</span><small>สั่ง AI ทำเกมเล่นเอง</small></a>
+                <a href="market.html" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านนักเรียน</span><small>เปิดร้านขายของในโรงเรียน</small></a>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1</span><small>รับเลขคิวจากฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="atOpen('a')"><i data-lucide="calendar-check"></i><span class="grow">การมาเรียน & ใบลา</span><small>ดูวันมา สาย ขาด · ยื่นใบลา</small><i data-lucide="chevron-right"></i></button>
@@ -1517,17 +1519,16 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
               </div>
-              <details class="v2-more" ontoggle="moreOpened(this)">
-                <summary><i data-lucide="layout-grid"></i><span class="grow">เพิ่มเติม</span><small>ร้านนักเรียน อาหาร เกม</small><i data-lucide="chevron-down"></i></summary>
+              <details class="v2-more student-only" ontoggle="moreOpened(this)">
+                <summary><i data-lucide="layout-grid"></i><span class="grow">เพิ่มเติม</span><small>สำหรับคนขายและคนส่ง</small><i data-lucide="chevron-down"></i></summary>
                 <div class="v2-grid">
-                  <a href="market.html" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านนักเรียน</span></a>
-                  <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span></button>
+                  <a href="market.html?tab=mine" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านของฉัน</span></a>
                   <a href="delivery.html" id="moreDelivery" class="v2-item student-only" style="display:none"><i data-lucide="bike"></i><span class="grow">ส่งอาหาร</span></a>
-                  <a href="games.html" class="v2-item"><i data-lucide="gamepad-2"></i><span class="grow">เกม</span></a>
                 </div>
               </details>
               <div class="v2-group">ในโรงเรียน</div>
               <div class="v2-grid">
+                <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>สั่งล่วงหน้า</small></button>
                 <button class="v2-item" onclick="frOpen()"><i data-lucide="door-open"></i><span class="grow">ห้องว่างตอนนี้</span><small>ห้องที่ไม่มีคาบเรียน</small></button>
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
