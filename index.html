@@ -369,6 +369,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-st.late { background: #fef3c7; color: #92400e; } .gf-st.lv { background: #e0e7ff; color: #3730a3; } html.dark .gf-st.late { background: #3a3210; color: #fde68a; } html.dark .gf-st.lv { background: #1e1b4b; color: #c7d2fe; }
       #atForm .so-in { width: 100%; margin-top: 0.25rem; } #atReason { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; }
       .at-ok { margin-top: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600; } html.dark .at-ok { background: #12291d; color: #bbf7d0; }
+      /* ห้องว่างตอนนี้ */
+      .fr-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+      .fr-chip { min-width: 2.5rem; padding: 0.4rem 0.65rem; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 500; color: #334155; background: #fff; }
+      .fr-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; } html.dark .fr-chip { background: #111a2e; border-color: #1f2b45; color: #cbd5e1; } html.dark .fr-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .fr-room { padding: 0.35rem 0.6rem; border-radius: 8px; background: #ecfdf5; color: #065f46; font-size: 0.85rem; font-weight: 500; font-variant-numeric: tabular-nums; } html.dark .fr-room { background: #052e22; color: #a7f3d0; }
+      .fr-h { margin-top: 1rem; font-size: 0.8rem; font-weight: 600; color: #64748b; } html.dark .fr-h { color: #94a3b8; }
+      .fr-note { margin-top: 0.9rem; font-size: 0.75rem; color: #64748b; line-height: 1.5; } html.dark .fr-note { color: #94a3b8; }
       /* ของหายได้คืน */
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
@@ -1511,6 +1518,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-group">ในโรงเรียน</div>
               <div class="v2-grid">
                 <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>สั่งล่วงหน้า</small></button>
+                <button class="v2-item" onclick="frOpen()"><i data-lucide="door-open"></i><span class="grow">ห้องว่างตอนนี้</span><small>ห้องที่ไม่มีคาบเรียน</small></button>
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
               </div>
@@ -2056,6 +2064,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <p id="atMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
                 <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">ข้อมูลการมาเรียนและใบลาดึงสดจากระบบ Smart School ของโรงเรียน แอปไม่ได้เก็บไว้ · ใบลาส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม</p>
+              </div>
+            </div>
+            <div id="frSheet" class="pf-sheet hidden" onclick="if(event.target===this)frClose()">
+              <div class="pf-panel" role="dialog" aria-label="ห้องว่าง">
+                <div class="pf-ph"><b>ห้องว่าง</b><button type="button" onclick="frClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="fr-h" style="margin-top:0">วัน</div><div id="frDays" class="fr-row"></div>
+                <div class="fr-h">คาบ</div><div id="frPers" class="fr-row"></div>
+                <div id="frList"></div>
+                <p class="fr-note">ดูจากตารางเรียนของทุกห้องในแอป ห้องที่ว่างตามตารางอาจมีกิจกรรมอื่นหรือถูกจองใช้อยู่ ควรถามครูหรือฝ่ายอาคารก่อนใช้</p>
               </div>
             </div>
             <div id="lfSheet" class="pf-sheet hidden" onclick="if(event.target===this)lfClose()">
@@ -4850,6 +4867,56 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           return await res.json().catch(() => ({ ok: false }));
         } catch (e) { return { ok: false, error: 'net' }; }
       }
+      // ===== ห้องว่างตอนนี้ (16 ธ.ค.): ห้องที่ไม่มีคาบเรียนในตารางของทุกห้อง ณ วัน/คาบที่เลือก (อ่าน schedule_items แบบเดียวกับตารางเรียน) =====
+      let frRows = null, frDay = 1, frPer = 1;
+      const FR_DAYS = ['จ', 'อ', 'พ', 'พฤ', 'ศ'];
+      function frNow() {   // วัน/คาบตอนนี้ (เวลาไทย) · นอกเวลาเรียนใช้คาบถัดไป · หลังเลิกเรียนหรือเสาร์–อาทิตย์ใช้คาบ 1 ของวันเรียนถัดไป
+        const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+        let d = t.getDay(), m = t.getHours() * 60 + t.getMinutes();
+        const ends = periods.map((x) => { const e = x.time.split('-')[1].split(':'); return +e[0] * 60 + +e[1]; });
+        let p = ends.findIndex((e) => m < e) + 1;
+        if (d >= 1 && d <= 5 && p > 0 && p <= 9) return { d, p };
+        return { d: d >= 1 && d <= 4 ? d + 1 : 1, p: 1 };
+      }
+      async function frLoad() {
+        try { const c = JSON.parse(localStorage.getItem('classkhab_fr') || 'null'); if (c && Date.now() - c.at < 6 * 3600000 && Array.isArray(c.rows)) { frRows = c.rows; return true; } } catch (e) { /* ไม่มีแคช */ }
+        const all = [];
+        for (let from = 0; from < 20000; from += 1000) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/schedule_items?select=room,day,period&order=id`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Range: `${from}-${from + 999}` } });
+          if (!r.ok && r.status !== 206) throw new Error('load ' + r.status);
+          const part = await r.json(); all.push(...part.map((x) => [x.room, x.day, x.period])); if (part.length < 1000) break;
+        }
+        frRows = all; try { localStorage.setItem('classkhab_fr', JSON.stringify({ at: Date.now(), rows: all })); } catch (e) { /* พื้นที่เต็ม */ }
+        return true;
+      }
+      function frChips(box, items, cur, pick) {
+        box.textContent = '';
+        items.forEach(([v, label]) => { const b = mk('button', 'fr-chip' + (v === cur ? ' on' : ''), label); b.type = 'button'; b.setAttribute('aria-pressed', v === cur ? 'true' : 'false'); b.onclick = () => pick(v); box.append(b); });
+      }
+      function frRender() {
+        frChips(document.getElementById('frDays'), FR_DAYS.map((n, i) => [i + 1, n]), frDay, (v) => { frDay = v; frRender(); });
+        frChips(document.getElementById('frPers'), periods.filter((x) => x.p <= 9).map((x) => [x.p, String(x.p)]), frPer, (v) => { frPer = v; frRender(); });
+        const list = document.getElementById('frList'); list.textContent = '';
+        if (!frRows) { list.append(mk('p', 'gf-empty', 'กำลังโหลด…')); return; }
+        const rooms = new Set(), used = new Set();
+        frRows.forEach(([r, d, p]) => { r = String(r || '').trim(); if (!r || r === '-' || r === 'IS') return; rooms.add(r); if (d === frDay && p === frPer) used.add(r); });
+        const free = [...rooms].filter((r) => !used.has(r)).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+        const pt = periods.find((x) => x.p === frPer);
+        list.append(mk('p', 'fr-h', `วัน${DAY_NAMES[frDay]} คาบ ${frPer}${pt ? ' (' + pt.time.replace('-', '–') + ')' : ''} · ว่าง ${free.length} จาก ${rooms.size} ห้อง`));
+        if (!free.length) { list.append(mk('p', 'gf-empty', 'ไม่มีห้องว่างในคาบนี้')); return; }
+        const groups = {};
+        free.forEach((r) => { const k = /^[1-6]\d{2,3}$/.test(r) ? 'อาคาร ' + r[0] : 'ห้องพิเศษ สนาม และอื่นๆ'; (groups[k] = groups[k] || []).push(r); });
+        Object.keys(groups).sort((a, b) => (a[0] === 'อ' ? 0 : 1) - (b[0] === 'อ' ? 0 : 1) || a.localeCompare(b, 'th', { numeric: true })).forEach((k) => {
+          list.append(mk('div', 'fr-h', k));
+          const row = mk('div', 'fr-row'); groups[k].forEach((r) => row.append(mk('span', 'fr-room', r))); list.append(row);
+        });
+      }
+      async function frOpen() {
+        const n = frNow(); frDay = n.d; frPer = n.p;
+        document.getElementById('frSheet').classList.remove('hidden'); frRender();
+        if (!frRows) { try { await frLoad(); } catch (e) { const l = document.getElementById('frList'); l.textContent = ''; l.append(mk('p', 'gf-empty', 'โหลดไม่ได้ ลองใหม่อีกครั้ง')); return; } frRender(); }
+      }
+      function frClose() { document.getElementById('frSheet').classList.add('hidden'); }
       function lfOpen() { document.getElementById('lfSheet').classList.remove('hidden'); document.getElementById('lfQ').value = ''; lfFormClose(); lfLoad(); }
       function lfClose() { document.getElementById('lfSheet').classList.add('hidden'); }
       async function lfLoad() {
