@@ -1526,11 +1526,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
               </div>
-              <details class="v2-more student-only" ontoggle="moreOpened(this)">
+              <details class="v2-more student-only">
                 <summary><i data-lucide="layout-grid"></i><span class="grow">เพิ่มเติม</span><small>สำหรับคนขายและคนส่ง</small><i data-lucide="chevron-down"></i></summary>
                 <div class="v2-grid">
                   <a href="market.html?tab=mine" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านของฉัน</span></a>
-                  <a href="delivery.html" id="moreDelivery" class="v2-item student-only" style="display:none"><i data-lucide="bike"></i><span class="grow">ส่งอาหาร</span></a>
+                  <a href="delivery.html" class="v2-item student-only"><i data-lucide="bike"></i><span class="grow">ส่งอาหาร</span></a>
                 </div>
               </details>
               <div class="v2-group">ช่วยเหลือ</div>
@@ -6410,13 +6410,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         document.getElementById('liveSheet').classList.add('hidden'); const box = document.getElementById('liveBox'); box.replaceChildren(); box.style.cssText = '';
       }
       // การ์ดสั่งอาหารบนหน้าตาราง: ถามสถานะร้านเบาๆ (เฉพาะนักเรียนที่ล็อกอินอีเมลแล้ว และเมื่อเปิดระบบ) ไม่ถี่กว่า 1 ครั้ง/นาที
-      // แถบ "เพิ่มเติม" ในหน้าโปรไฟล์: ปุ่มส่งอาหารขึ้นเฉพาะตอนแอดมินเปิดระบบส่งอาหาร
-      async function moreOpened(box) {
-        if (!box.open) return;
-        if (window.lucide) lucide.createIcons();
-        const show = () => { const a = document.getElementById('moreDelivery'); if (a) a.style.display = !teacherMode && window._food && window._food.delivery ? '' : 'none'; };
-        show(); await foodPeek(); show();
-      }
       let foPeekAt = 0;
       async function foodPeek() {
         if (!FOOD_OPEN || !(teacherMode ? teacherToken() : getSid()) || Date.now() - foPeekAt < 60000) return;
