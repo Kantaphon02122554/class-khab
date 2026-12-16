@@ -22,13 +22,13 @@
     'try{if(w.navigation)w.navigation.addEventListener("navigate",function(e){try{e.preventDefault()}catch(x){}})}catch(e){}' +
     'Object.defineProperty(w,"CK",{value:Object.freeze({score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
 
-  function buildDoc(code) {
+  function buildDoc(code, extra) {
     var body = String(code || '').replace(/^\s*<!doctype[^>]*>/i, '');
     return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">' +
       '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}</style>' +
-      BRIDGE + body;
+      BRIDGE + (extra || '') + body;   // extra = สคริปต์ของเราเองเท่านั้น (เช่น CKMap ของเกมในแผนที่)
   }
 
   // วางเกมลงใน host (element) คืนฟังก์ชันหยุดเกม · opts.onScore(n), opts.onKilled(reason)
@@ -51,11 +51,12 @@
     function onMsg(e) {
       if (dead || e.source !== f.contentWindow) return;
       var d = e.data;
+      if (opts.onMessage) opts.onMessage(d);
       if (d && d.ck === 'score' && typeof d.v === 'number' && opts.onScore) opts.onScore(d.v);
     }
     f.addEventListener('load', function () { loads++; if (loads > 1) kill('navigate'); });
     window.addEventListener('message', onMsg);
-    f.srcdoc = buildDoc(code);
+    f.srcdoc = buildDoc(code, opts.extra);
     host.appendChild(f);
     return function stop() { kill('stop'); };
   }

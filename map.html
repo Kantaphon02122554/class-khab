@@ -2,6 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<!-- กันเกมในกรงพาตัวเองไปหน้าอื่น (เหมือน games.html) -->
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f1f5f9">
 <title>แผนที่โรงเรียน · ClassKhab</title>
@@ -173,6 +175,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <div id="list" class="hidden" aria-label="รายการอาคารและสถานที่"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="mapgame.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
@@ -1454,6 +1457,7 @@ function loop(t) {
   if (document.hidden) { lastT = 0; return; }
   var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016; lastT = t;
   if (view === 'walk') stepWalk(dt); else stepTour(dt);
+  if (window.CKMapGame && window.CKMapGame.step) window.CKMapGame.step(dt);
   draw(); if (view === 'walk') drawMini();
 }
 function setView(v) {
@@ -2002,6 +2006,9 @@ gl = typeof THREE !== 'undefined' && init3d();
 if (gl) { initGround(); bindCtl(); window.addEventListener('resize', resize); new MutationObserver(req).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); resize(); }
 var saved = 'ls'; try { saved = localStorage.getItem('classkhab_map_mode') === 'list' ? 'ls' : '3d'; } catch (e) { saved = '3d'; }
 if (!gl) { $('m3d').disabled = true; setMode(false); out.appendChild(el('div', 'card muted', 'เครื่องนี้แสดงแผนที่ 3 มิติไม่ได้ ใช้โหมดรายการแทน')); } else setMode(saved === '3d');
+if (window.CKMapGame && gl) window.CKMapGame.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, CAMPUS_BY: CAMPUS_BY, req: req, scene: function () { return scene; },
+  floorAt: function (x, z) { return blocked(x, z) ? null : (B1P || 0); },
+  enter: function () { var keep = saved === 'ls' ? 'list' : '3d'; setMode(true); try { localStorage.setItem('classkhab_map_mode', keep); } catch (e) { /* ไม่เป็นไร */ } ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); }); setView('walk'); ['tgt', 'gWhere', 'legend'].forEach(function (id) { $(id).classList.add('hidden'); }); walk.beacon.visible = false; } });
 window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
 if (QZ_ID) { QZ.savedMode = saved === 'ls' ? 'list' : '3d'; window.__map.quiz = function () { return { phase: QZ.phase, zone: QZ.zone, q: QZ.q ? QZ.q.i : null, score: QZ.score, x: walk.x, z: walk.z, A: QZ.A ? { x: QZ.A.x, z: QZ.A.z, zones: QZ.A.zones.map(function (Z) { return { x: Z.x, z: Z.z, s: Z.s, v: Z.g.visible }; }) } : null }; }; qzInit(); }
 })();

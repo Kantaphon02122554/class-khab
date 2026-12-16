@@ -877,7 +877,8 @@
     return body;
   }
   let stopAdminGame = null;
-  function adminPlay(stage, code) {
+  function adminPlay(stage, code, kind) {
+    if (kind === 'map') { stage.textContent = ''; const pre = mk('pre', null, code); pre.style.cssText = 'height:100%;overflow:auto;margin:0;padding:12px;color:#e2e8f0;font-size:12px;white-space:pre-wrap'; stage.append(pre); return; }   // เกมในแผนที่: แสดงโค้ดให้ตรวจ (รันได้เฉพาะใน map.html)
     if (stopAdminGame) { stopAdminGame(); stopAdminGame = null; }
     const base = () => { stage.textContent = ''; const f = mk('div', 'stage-frame'); stage.append(f, mk('div', 'stage-bar', 'เกมที่นักเรียนสร้าง · รันในกรง')); return f; };
     const f = base(), m = mk('div', 'stage-msg'), b = mk('button', 'pri', '▶ เล่น'); m.append(b); f.append(m);
@@ -904,7 +905,7 @@
         for (const rp of g.report_list) row.append(mk('div', null, '• ' + (rp.cls || '?') + ' ' + fmt(rp.at) + ': ' + (rp.reason || '(ไม่ระบุเหตุผล)')));
         const act = mk('div'); act.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
         const btn = (t, fn, cls) => { const b = mk('button', cls || null, t); b.onclick = async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }; act.append(b); };
-        btn('ดูเกม', async () => { const x = await gameApi({ action: 'admin_code', id: g.id }); if (!x.ok || !x.code) { alert('โหลดเกมไม่ได้'); return; } stage.style.display = ''; adminPlay(stage, x.code); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        btn('ดูเกม', async () => { const x = await gameApi({ action: 'admin_code', id: g.id }); if (!x.ok || !x.code) { alert('โหลดเกมไม่ได้'); return; } stage.style.display = ''; adminPlay(stage, x.code, x.kind); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
         btn('คืนเกม', async () => { if (!confirm('คืนเกม "' + g.title + '" เป็นฉบับร่างและล้างรายงาน?')) return; const x = await gameApi({ action: 'admin_restore', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         if (g.status !== 'hidden') btn('ซ่อน', async () => { const x = await gameApi({ action: 'admin_hide', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         btn('ลบ', async () => { if (!confirm('ลบเกม "' + g.title + '" ถาวร? ย้อนกลับไม่ได้')) return; const x = await gameApi({ action: 'admin_delete', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });

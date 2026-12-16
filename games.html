@@ -114,7 +114,7 @@
     <main class="mx-auto max-w-3xl px-4 py-5">
       <!-- ยังไม่ได้ล็อกอินด้วยอีเมลโรงเรียน -->
       <section id="vLogin" class="hidden rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#111a2e]">
-        <p class="font-semibold text-slate-900 dark:text-white">ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน</p>
+        <p class="font-semibold text-slate-900 dark:text-white">ต้องเข้าสู่ระบบก่อน (นักเรียนใช้อีเมลโรงเรียน ครูใช้รหัสครู)</p>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">การสร้างเกมใช้ AI ซึ่งมีโควตาต่อคน เลยต้องรู้ว่าเป็นใคร (คนอื่นจะไม่เห็นว่าใครเป็นคนสร้างเกม)</p>
         <a href="./?login=1" class="mt-4 inline-block rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">ไปหน้าเข้าสู่ระบบ</a>
       </section>
@@ -139,6 +139,7 @@
             <input id="newTitle" maxlength="60" placeholder="ตั้งชื่อเกมใหม่ เช่น หลบอุกกาบาต" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
             <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">สร้างเกมใหม่</button>
           </form>
+          <label class="mt-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input id="newMap" type="checkbox" class="h-4 w-4" />เกมในแผนที่โรงเรียน 3 มิติ (เดินเล่นในโรงเรียนจริง)</label>
           <div id="mineList" class="mt-3 space-y-2"></div>
         </div>
       </section>
@@ -209,6 +210,7 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
         const $ = (id) => document.getElementById(id);
         const getToken = () => { try { return localStorage.getItem('classkhab_token'); } catch (e) { return null; } };
+        const getTeacher = () => { try { return (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).token || undefined; } catch (e) { return undefined; } };
         const getSid = () => { try { return (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid || undefined; } catch (e) { return undefined; } };
 
         const FILTER_TH = { contact: 'ห้ามใส่ช่องทางติดต่อ (เบอร์ อีเมล ไอดี)', link: 'ห้ามใส่ลิงก์', word: 'มีคำที่ไม่เหมาะสม', empty: 'ยังไม่ได้พิมพ์อะไร' };
@@ -226,7 +228,7 @@
             const res = await fetch(SUPABASE_URL + '/functions/v1/game-ai', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
-              body: JSON.stringify({ ...body, token: getToken() || undefined, sid: getSid() }),
+              body: JSON.stringify(getToken() && getSid() ? { ...body, token: getToken(), sid: getSid() } : { ...body, ttoken: getTeacher() }),
             });
             const j = await res.json().catch(() => ({}));
             if (res.status === 401) { show('vLogin'); }
@@ -265,9 +267,16 @@
         function stageBase(host) { host.innerHTML = ''; const f = el('div', 'stage-frame'); host.appendChild(f); host.appendChild(el('div', 'stage-bar', BAR)); return f; }
         function stageMsg(host, msg) { if (stopGame) { stopGame(); stopGame = null; } const f = stageBase(host); f.appendChild(el('div', 'stage-msg', msg)); return f; }
         // ไม่เริ่มเกมเองตอนเปิดหน้า: ต้องกด "เล่น" ก่อน (ถ้าเกมวนไม่จบจนแอปค้าง รีโหลดแล้วจะยังกดรายงาน/ลบได้)
-        function runGame(host, code, scoreEl) {
+        // mapId = เกมในแผนที่: ไม่รันในหน้านี้ เปิด map.html ให้แผนที่เป็นคนวาด
+        function runGame(host, code, scoreEl, mapId) {
           scoreEl.textContent = '';
-          if (!code) { stageMsg(host, 'ยังไม่มีเกม พิมพ์บอกช่างเกมในช่องแชทว่าอยากได้เกมแบบไหน'); return; }
+          if (!code) { stageMsg(host, mapId ? 'ยังไม่มีเกม บอกช่างเกมในช่องแชท เช่น "ล่าสมบัติตามอาคาร ตอบคำถามก่อนถึงจะได้แต้ม"' : 'ยังไม่มีเกม พิมพ์บอกช่างเกมในช่องแชทว่าอยากได้เกมแบบไหน'); return; }
+          if (mapId) {
+            const b = stageMsg(host, 'เกมในแผนที่โรงเรียน').firstChild;
+            const go = el('button', '', '▶ เล่นในแผนที่');
+            go.addEventListener('click', () => { location.href = 'map.html?game=' + encodeURIComponent(mapId); });
+            b.appendChild(go); return;
+          }
           const box = stageMsg(host, '').firstChild;
           const btn = el('button', '', '▶ เล่น');
           box.appendChild(btn);
@@ -303,8 +312,8 @@
           for (const g of r.games) {
             const b = el('button', card);
             b.appendChild(el('div', 'font-semibold text-slate-900 dark:text-white', g.title));
-            b.appendChild(el('div', 'mt-1 text-xs text-slate-500 dark:text-slate-400', 'เล่นแล้ว ' + g.plays + ' ครั้ง' + (g.mine ? ' · เกมของเรา' : '')));
-            b.addEventListener('click', () => { location.hash = 'play=' + g.id; });
+            b.appendChild(el('div', 'mt-1 text-xs text-slate-500 dark:text-slate-400', (g.kind === 'map' ? 'ในแผนที่โรงเรียน · ' : '') + 'เล่นแล้ว ' + g.plays + ' ครั้ง' + (g.mine ? ' · เกมของเรา' : '')));
+            b.addEventListener('click', () => { if (g.kind === 'map') location.href = 'map.html?game=' + encodeURIComponent(g.id); else location.hash = 'play=' + g.id; });
             box.appendChild(b);
           }
         }
@@ -318,7 +327,7 @@
           if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกม ตั้งชื่อเกมด้านบนแล้วกดสร้างได้เลย')); return; }
           for (const g of r.games) {
             const b = el('button', card + ' flex items-center justify-between gap-3');
-            b.appendChild(el('span', 'font-semibold text-slate-900 dark:text-white', g.title));
+            b.appendChild(el('span', 'font-semibold text-slate-900 dark:text-white', (g.kind === 'map' ? '🗺️ ' : '') + g.title));
             const s = STATUS[g.status] || STATUS.draft;
             b.appendChild(el('span', 'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + s[1], s[0]));
             b.addEventListener('click', () => { location.hash = 'edit=' + g.id; });
@@ -330,7 +339,7 @@
           e.preventDefault();
           const title = $('newTitle').value.trim();
           if (!title) { toast('ตั้งชื่อเกมก่อนนะ'); return; }
-          const r = await api({ action: 'create', title });
+          const r = await api({ action: 'create', title, kind: $('newMap').checked ? 'map' : '2d' });
           if (!r.ok) { toast(errText(r)); return; }
           $('newTitle').value = '';
           location.hash = 'edit=' + r.id;
@@ -338,6 +347,7 @@
 
         // ---------- แก้เกม ----------
         let cur = null;
+        const mapOf = (g) => (g && g.kind === 'map' ? g.id : null);
         function addBubble(role, text) {
           const wrap = el('div', 'flex ' + (role === 'u' ? 'justify-end' : 'justify-start'));
           wrap.appendChild(el('div', 'bubble rounded-2xl px-3 py-2 ' + (role === 'u' ? 'bg-slate-900 text-white dark:bg-slate-600' : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100'), text));
@@ -365,10 +375,10 @@
           paintEdit();
           if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น "เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"');
           for (const m of r.messages) addBubble(m.role, m.content);
-          runGame($('edStage'), cur.code, $('edScore'));
+          runGame($('edStage'), cur.code, $('edScore'), mapOf(cur));
           loadQuota();
         }
-        $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore')));
+        $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)));
         $('edFull').addEventListener('click', () => full($('edStage')));
 
         let busy = false;
@@ -388,7 +398,7 @@
           if (r.note) toast(r.note);
           if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
           if (r.game_status) cur.status = r.game_status;
-          if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore')); setPane('game'); }
+          if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
         $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
@@ -420,6 +430,7 @@
           $('plTitle').textContent = ''; stageMsg($('plStage'), 'กำลังโหลด…');
           const r = await api({ action: 'play', id });
           if (!r.ok) { stageMsg($('plStage'), errText(r)); playing = null; return; }
+          if (r.kind === 'map') { location.replace('map.html?game=' + encodeURIComponent(id)); return; }
           playing = { id, code: r.code, mine: r.mine };
           $('plTitle').textContent = r.title;
           $('plReport').classList.toggle('hidden', !!r.mine);
@@ -439,7 +450,7 @@
 
         // ---------- เส้นทาง (#gallery, #mine, #edit=<id>, #play=<id>) ----------
         function route() {
-          if (!getToken() || !getSid()) { show('vLogin'); return; }
+          if (!(getToken() && getSid()) && !getTeacher()) { show('vLogin'); return; }
           const h = location.hash.slice(1);
           const m = h.match(/^(edit|play)=([0-9a-f-]{36})$/i);
           if (m) { m[1] === 'edit' ? openEdit(m[2]) : openPlay(m[2]); return; }
