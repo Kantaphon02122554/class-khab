@@ -135,7 +135,7 @@
     <button class="tile" onclick="jumpTo('sec-sub')"><b id="ts-sub">—</b><span>คำขอสอนแทนที่รอคนรับ</span></button>
   </div>
   <nav class="jump" id="jump" aria-label="ไปยังส่วนต่างๆ">
-    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-dl')">ส่งอาหาร</button><button onclick="jumpTo('sec-games')">เกม</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
+    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-dl')">ส่งอาหาร</button><button onclick="jumpTo('sec-games')">เกม</button><button onclick="jumpTo('sec-market')">ร้านนักเรียน</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
   </nav>
 
   <div class="grid">
@@ -225,6 +225,10 @@
       <details class="card fold" id="sec-games"><summary>เกมนักเรียนสร้าง (ถูกรายงาน/ซ่อน)<span class="bd" id="bd-games"></span></summary>
         <p class="sub">นักเรียนสั่ง AI สร้างเกม (games.html) · รายงาน 3 ครั้งจากอย่างน้อย 2 ห้อง ซ่อนอัตโนมัติ · "คืนเกม" = เป็นฉบับร่าง เจ้าของต้องส่ง AI ตรวจใหม่ก่อนขึ้นอีกครั้ง · เกมรันในกรง ต้องกดเล่นเอง</p>
         <div id="gamesBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="card fold" id="sec-market"><summary>ร้านนักเรียน (อนุมัติ / รายงาน)<span class="bd" id="bd-market"></span></summary>
+        <p class="sub">นักเรียนเปิดร้านใน market.html · ต้องอนุมัติก่อนคนอื่นเห็น · แอปไม่แตะเงิน · รายงาน 3 ครั้งจากอย่างน้อย 2 ห้อง ซ่อนร้านอัตโนมัติ · ครูที่เลือกไว้อนุมัติได้จาก market.html</p>
+        <div id="marketBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="card fold" id="sec-sub"><summary>กระดานสอนแทน (ล่าสุด 80 รายการ)<span class="bd" id="bd-sub"></span></summary>
         <p class="sub">ครูที่ไม่อยู่ประกาศคาบที่ต้องการคนสอนแทน ครูท่านอื่นกดรับ · ไม่เก็บเหตุผลการลา · แอดมินยกเลิกได้</p>
@@ -914,6 +918,50 @@
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
 
+  // ---------- ร้านนักเรียน (ฟังก์ชัน market ด้วยรหัสแอดมินเดียวกัน) ----------
+  async function marketApi(extra) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/market`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password: store.get(), ...extra }) });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && body.error === 'admin') { signOut(); throw new Error('auth'); }
+    return body;
+  }
+  let qrLib = null;   // โหลดตัววาด QR เฉพาะตอนมีร้านรออนุมัติ (ตรวจลายนิ้วมือไฟล์ด้วย integrity)
+  const loadQrLib = () => qrLib || (qrLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.integrity = 'sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A='; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.append(s); }));
+  async function loadMarket() {
+    const box = $('marketBox'); if (!box) return;
+    try {
+      const r = await marketApi({ action: 'admin_list' });
+      if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นระบบร้านนักเรียน?)'; setBd('market', ''); return; }
+      box.textContent = '';
+      const q = r.queue, waiting = q.shops.length + q.items.length;
+      setBd('market', (waiting ? waiting + ' รออนุมัติ · ' : '') + (r.reports.length ? r.reports.length + ' รายงาน · ' : '') + (r.enabled ? 'เปิด' : 'ปิด'));
+      const line = () => { const d = mk('div', 'muted'); d.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px solid rgba(128,128,128,.25)'; return d; };
+      const act = (text, body, ask) => { const b = mk('button', null, text); b.type = 'button'; b.onclick = async () => { if (ask && !confirm(ask)) return; const extra = typeof body === 'function' ? body() : body; if (!extra) return; b.disabled = true; try { const x = await marketApi(extra); if (!x.ok) alert(x.error === 'changed' ? 'คนขายเพิ่งแก้ โหลดใหม่แล้วดูอีกครั้ง' : 'ทำรายการไม่สำเร็จ'); loadMarket(); } catch (e) { b.disabled = false; } }; return b; };
+      const top = line(); top.append(mk('b', null, r.enabled ? 'เปิดอยู่' : 'ปิดอยู่'), act(r.enabled ? 'ปิดร้านนักเรียน' : 'เปิดร้านนักเรียน', { action: 'admin_toggle', enabled: !r.enabled }, r.enabled ? 'ปิดร้านนักเรียนทั้งหมดตอนนี้?' : 'เปิดให้นักเรียนใช้ร้าน? ตรวจว่าโรงเรียนอนุญาตแล้ว')); box.append(top);
+
+      box.append(mk('p', 'sub', 'รออนุมัติ (' + waiting + ')'));
+      const decide = (row, what, x) => row.append(act('อนุมัติ', { action: 'admin_review', what, id: x.id, rev: x.rev, approve: true }), act('ไม่ผ่าน', () => { const note = prompt('เหตุผลที่ไม่ให้ผ่าน'); return note === null ? null : { action: 'admin_review', what, id: x.id, rev: x.rev, approve: false, note }; }));
+      for (const x of q.shops) { const row = line(); row.append(mk('span', null, 'ร้าน "' + x.name + '" · ' + x.owner + ' ' + x.owner_class + ' · นัดรับ ' + x.pickup + (x.about ? ' · ' + x.about : '') + (x.qr ? ' · มี QR พร้อมเพย์ สแกนดูชื่อบัญชีก่อนอนุมัติ' : ' · เงินสดอย่างเดียว'))); box.append(row); if (x.qr) { try { await loadQrLib(); const c = window.qrcode(0, 'M'); c.addData(x.qr); c.make(); const im = mk('img'); im.src = c.createDataURL(5, 8); im.alt = 'QR พร้อมเพย์ของร้าน ' + x.name; im.style.cssText = 'background:#fff;border-radius:8px;max-width:200px'; row.append(im); } catch (e) { row.append(mk('span', null, 'โหลด QR ไม่ได้ ยังอนุมัติไม่ได้')); continue; } } decide(row, 'shop', x); }
+      for (const x of q.items) { const row = line(); if (x.photo) { const im = mk('img'); im.src = x.photo; im.alt = ''; im.style.cssText = 'width:96px;height:96px;object-fit:cover;border-radius:8px'; row.append(im); } row.append(mk('span', null, (x.kind === 'food' ? '[อาหาร] ' : '') + x.title + ' · ' + x.price + ' บาท · ' + x.detail + (x.market_shops ? ' · ร้าน ' + x.market_shops.name + ' (' + x.market_shops.owner + ' ' + x.market_shops.owner_class + ')' : ''))); decide(row, 'item', x); box.append(row); }
+
+      box.append(mk('p', 'sub', 'ร้านทั้งหมด (' + r.shops.length + ')'));
+      const ST = { pending: 'รออนุมัติ', approved: 'เปิดขาย', rejected: 'ไม่ผ่าน', hidden: 'ซ่อนอยู่' };
+      const WHY = { not_delivered: 'จ่ายแล้วไม่ได้ของ', bad_item: 'ของไม่ตรง/เสีย', inappropriate: 'ไม่เหมาะสม', other: 'อื่นๆ' };
+      for (const s of r.shops) {
+        const reps = r.reports.filter((x) => x.shop_id === s.id), row = line();
+        row.append(mk('span', null, s.name + ' · ' + s.owner + ' ' + s.owner_class + ' · ' + (ST[s.status] || s.status) + (reps.length ? ' · รายงาน ' + reps.length + ': ' + reps.map((x) => x.reporter + ' ' + (x.reporter_class || '?') + ' ' + (WHY[x.reason] || x.reason)).join(', ') : '')));
+        if (s.status === 'hidden' || reps.length) row.append(act('คืนร้าน', { action: 'admin_restore', id: s.id }, 'คืนร้าน "' + s.name + '" เป็นรออนุมัติและล้างรายงาน?'));
+        if (s.status !== 'hidden') row.append(act('ซ่อน', { action: 'admin_hide', id: s.id }, 'ซ่อนร้าน "' + s.name + '"?'));
+        row.append(act('ระงับคนขาย', { action: 'admin_ban', id: s.id }, 'ระงับไม่ให้ ' + s.owner + ' ขายอีก?'));
+        box.append(row);
+      }
+
+      const pick = mk('details'); pick.append(mk('summary', null, 'ครูที่อนุมัติได้ (' + r.approvers.length + ' คน)'));
+      for (const t of r.teachers) { const row = line(), on = r.approvers.includes(t.code_id); row.append(mk('span', null, (on ? '✓ ' : '') + t.name + ' (' + t.code_id + ')'), act(on ? 'เอาสิทธิ์ออก' : 'ให้สิทธิ์', { action: 'admin_approver', code_id: t.code_id, on: !on })); pick.append(row); }
+      box.append(pick);
+    } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
+  }
+
   async function loadDelivery() {
     const box = $('dlBox'); if (!box) return;
     try {
@@ -1075,7 +1123,7 @@
         tb2.append(tg);
       }
     } catch (e) { if (e.message !== 'auth') tb2.textContent = 'เชื่อมต่อไม่ได้'; }
-    loadFoodShops(); loadDelivery(); loadGames();
+    loadFoodShops(); loadDelivery(); loadGames(); loadMarket();
     const qb = $('quizBox');
     if (qb) try {
       const r = await api({ action: 'quiz_list' });

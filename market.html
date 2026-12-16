@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ร้านนักเรียน · ClassKhab</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=" crossorigin="anonymous" defer></script>
+<style>
+  :root { --bg: #f1f5f9; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ac: #2563eb; --acs: #dbeafe; --ok: #15803d; --oks: #dcfce7; --er: #dc2626; --ers: #fee2e2; --wa: #92400e; --was: #fef3c7; }
+  html.dark { --bg: #0b1220; --card: #111a2e; --tx: #e5ecf6; --mu: #93a1ba; --bd: #243152; --ac: #60a5fa; --acs: #1e3a8a; --ok: #4ade80; --oks: #14352a; --er: #f87171; --ers: #3b1518; --wa: #fbbf24; --was: #3b2a06; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: 'Anuphan', system-ui, sans-serif; background: var(--bg); color: var(--tx); font-size: 16px; padding-bottom: env(safe-area-inset-bottom); }
+  header, main { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+  main { padding-bottom: 5rem; }
+  header { display: flex; align-items: center; gap: .6rem; padding-top: .75rem; padding-bottom: .25rem; }
+  header h1 { flex: 1; margin: 0; font-size: 1.05rem; }
+  header a { color: var(--tx); text-decoration: none; border: 1px solid var(--bd); border-radius: .7rem; padding: .55rem .9rem; font-size: .9rem; font-weight: 600; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { width: 100%; padding: .6rem .75rem; border: 1px solid var(--bd); border-radius: .7rem; background: var(--card); }
+  input[type=file] { padding: .5rem; font-size: .85rem; }
+  label { display: block; margin: .7rem 0 .25rem; font-size: .9rem; font-weight: 600; }
+  button { cursor: pointer; border: 0; border-radius: .7rem; padding: .6rem 1rem; min-height: 2.75rem; background: var(--ac); color: #fff; font-weight: 600; }
+  html.dark button { color: #0b1220; }
+  button.ghost, html.dark button.ghost { background: transparent; color: var(--tx); border: 1px solid var(--bd); }
+  button.er, html.dark button.er { background: transparent; color: var(--er); border: 1px solid var(--er); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .mu { color: var(--mu); font-size: .85rem; margin: .2rem 0; }
+  .err { color: var(--er); font-size: .9rem; margin: .5rem 0 0; } .err:empty { display: none; }
+  .tabs { display: flex; border-bottom: 1px solid var(--bd); margin-top: .5rem; }
+  .tabs button, html.dark .tabs button { flex: 1; background: transparent; color: var(--mu); border-radius: 0; border-bottom: 2px solid transparent; padding: .5rem .2rem; font-size: .92rem; }
+  .tabs button[aria-selected="true"] { color: var(--ac); border-bottom-color: var(--ac); }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 1rem; padding: .9rem; margin: .7rem 0; overflow-wrap: anywhere; }
+  .card h2 { margin: 0; font-size: 1.05rem; }
+  .item { display: flex; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--bd); }
+  .item img, .ph { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: .7rem; background: var(--bd); flex: none; }
+  .item .body { flex: 1; min-width: 0; }
+  .item b { display: block; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
+  .row > button { flex: 1 1 7rem; }
+  .step { display: flex; align-items: center; gap: .4rem; margin-top: .3rem; }
+  .step button { min-height: 2.75rem; width: 2.75rem; padding: 0; }
+  .step span { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: .05rem .55rem; border-radius: 1rem; font-size: .75rem; font-weight: 600; background: var(--acs); }
+  .tag.approved, .tag.done { background: var(--oks); color: var(--ok); }
+  .tag.pending, .tag.new { background: var(--was); color: var(--wa); }
+  .tag.rejected, .tag.hidden-s, .tag.cancelled { background: var(--ers); color: var(--er); }
+  .code { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+  .note { background: var(--was); color: var(--wa); border-radius: .7rem; padding: .6rem .75rem; font-size: .88rem; margin: .6rem 0; }
+  .qr { display: block; width: 14rem; max-width: 100%; margin: .6rem auto; background: #fff; padding: .6rem; border-radius: .7rem; }
+  .empty { text-align: center; color: var(--mu); padding: 2.5rem 1rem; }
+  details summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+  details ul { margin: 0 0 .3rem; padding-left: 1.2rem; font-size: .88rem; }
+</style>
+</head>
+<body>
+<header><h1>ร้านนักเรียน</h1><a href="./">← หน้าตาราง</a></header>
+<main>
+  <div id="msg" class="empty">กำลังโหลด…</div>
+  <div id="app" class="hidden">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <p class="err" id="err" role="alert"></p>
+    <div id="view"></div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  const URL_ = 'https://apolfnkholadtprbyehh.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+  const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const readJson = (k) => { try { return JSON.parse(read(k) || 'null') || {}; } catch (e) { return {}; } };
+  if (read('classkhab_theme') === 'dark') document.documentElement.classList.add('dark');
+  const token = read('classkhab_token'), sid = readJson('classkhab_student').sid, ttoken = readJson('classkhab_teacher').token;
+
+  const ERR = {
+    login: 'ต้องล็อกอินด้วยอีเมลโรงเรียนก่อน', auth: 'ต้องล็อกอินใหม่', off: 'ร้านนักเรียนยังไม่เปิดใช้งาน', not_approver: 'บัญชีครูนี้ยังไม่ได้รับสิทธิ์อนุมัติ แจ้งแอดมิน',
+    banned: 'มีของที่ห้ามขาย', banned_seller: 'บัญชีนี้ถูกระงับการขาย', hidden: 'ร้านนี้ถูกซ่อนอยู่ ติดต่อแอดมิน', filter_contact: 'ห้ามใส่เบอร์โทร ไลน์ หรือช่องทางติดต่อ', filter_link: 'ห้ามใส่ลิงก์', filter_word: 'มีคำไม่สุภาพ', filter_empty: 'ข้อความว่าง',
+    short: 'กรอกข้อมูลให้ครบ', food_detail: 'อาหารต้องบอกส่วนผสมและสิ่งที่อาจแพ้', photo: 'ต้องมีรูปสินค้า หรือรูปนี้ใช้ไม่ได้', max_items: 'ลงสินค้าครบจำนวนแล้ว', rate: 'ทำรายการบ่อยเกินไป ลองใหม่ภายหลัง', own: 'สั่งของร้านตัวเองไม่ได้', sold_out: 'มีบางอย่างหมดแล้ว โหลดใหม่อีกครั้ง',
+    open_orders: 'มีออเดอร์ค้างครบ 3 รายการแล้ว รอให้เสร็จก่อน', max_items_new: 'ร้านที่ยังไม่อนุมัติลงได้ 3 ชิ้นก่อน', open_shop_orders: 'ยังมีออเดอร์ค้าง จัดการให้เสร็จก่อนลบร้าน', reported: 'ร้านมีรายงานค้างอยู่ ติดต่อแอดมินก่อน', recent_sales: 'ร้านเพิ่งมีการขาย ลบได้หลังครบ 14 วัน (ระหว่างนั้นกด "ของหมด" แทนได้)', changed: 'ข้อมูลเปลี่ยนไปแล้ว โหลดใหม่อีกครั้ง', not_found: 'ไม่พบรายการนี้', no_shop: 'ต้องเปิดร้านก่อน', no_qr: 'ร้านนี้รับเงินสดอย่างเดียว',
+    qr_format: 'QR นี้ใช้ไม่ได้ ต้องเป็น QR พร้อมเพย์', qr_type: 'รับเฉพาะ QR พร้อมเพย์แบบเบอร์โทรหรืออีวอลเล็ต', qr_national_id: 'QR นี้ผูกกับเลขบัตรประชาชน ใช้ QR พร้อมเพย์ที่ผูกเบอร์โทรแทน',
+  };
+  const STATUS = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน', hidden: 'ถูกซ่อน', new: 'รอร้านรับ', accepted: 'ร้านรับแล้ว', done: 'รับของแล้ว', cancelled: 'ยกเลิก' };
+  const REASONS = { not_delivered: 'จ่ายแล้วไม่ได้ของ', bad_item: 'ของไม่ตรง / เสีย', inappropriate: 'ไม่เหมาะสม', other: 'อื่นๆ' };
+
+  async function api(body) {
+    const who = body.action.startsWith('review') ? { ttoken } : { token, sid };
+    const res = await fetch(URL_ + '/functions/v1/market', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ ...who, ...body }) });
+    let r = {}; try { r = await res.json(); } catch (e) { /* ไม่ใช่ JSON */ }
+    if (!r.ok) throw new Error(ERR[r.error] || 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง');
+    return r;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter((k) => k !== null && k !== undefined && k !== false)); return n; };
+  const baht = (n) => n.toLocaleString('th-TH') + ' บาท';
+  const tag = (s) => el('span', { className: 'tag ' + (s === 'hidden' ? 'hidden-s' : s), textContent: STATUS[s] || s });
+  const fail = (e) => { $('err').textContent = e.message === 'Failed to fetch' ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' : e.message; $('err').scrollIntoView({ block: 'nearest' }); };
+  // ปุ่มที่เรียกเซิร์ฟเวอร์: ปิดระหว่างรอ กันกดซ้ำ
+  const btn = (text, fn, cls) => el('button', { type: 'button', textContent: text, className: cls || '', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; $('err').textContent = ''; try { await fn(); } catch (e) { fail(e); } b.disabled = false; } });
+  const img = (src) => src ? el('img', { src, alt: '', loading: 'lazy' }) : el('div', { className: 'ph' });
+
+  // ---------- รูปและ QR ----------
+  const loadImage = (file) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('เปิดรูปนี้ไม่ได้')); i.src = URL.createObjectURL(file); });
+  function draw(image, max) {
+    const k = Math.min(1, max / Math.max(image.width, image.height));
+    const c = el('canvas', { width: Math.round(image.width * k), height: Math.round(image.height * k) });
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(image, 0, 0, c.width, c.height);
+    return c;
+  }
+  const photoData = async (file) => draw(await loadImage(file), 640).toDataURL('image/jpeg', 0.76).split(',')[1];   // วาดใหม่ = ข้อมูลตำแหน่งในรูปหายไป
+  async function readQr(file) {
+    if (!window.jsQR) throw new Error('ตัวอ่าน QR ยังโหลดไม่เสร็จ ลองใหม่');
+    const image = await loadImage(file);
+    for (const max of [1200, 800, 500]) {
+      const c = draw(image, max), d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      const hit = window.jsQR(d.data, d.width, d.height);
+      if (hit && hit.data) return hit.data;
+    }
+    throw new Error('อ่าน QR ในรูปไม่ออก ใช้รูป QR ที่ชัดและเห็นครบทั้งรูป');
+  }
+  function qrImage(text) {
+    if (!window.qrcode) return el('p', { className: 'mu', textContent: 'ตัวสร้าง QR ยังโหลดไม่เสร็จ กดโหลดใหม่' });
+    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    return el('img', { className: 'qr', alt: 'QR พร้อมเพย์ของร้าน', src: q.createDataURL(6, 8) });
+  }
+
+  // ---------- แท็บ ----------
+  let current = 'shop';
+  const TABS = [];
+  async function show(name) {
+    current = name;
+    for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+    $('err').textContent = '';
+    $('view').replaceChildren(el('p', { className: 'empty', textContent: 'กำลังโหลด…' }));
+    try { await { shop: gallery, orders: myOrders, mine, review: reviews }[name](); } catch (e) { $('view').replaceChildren(); fail(e); }
+  }
+  const put = (name, ...nodes) => { if (current === name) $('view').replaceChildren(...nodes); };
+
+  const rules = () => el('details', { className: 'card' }, el('summary', { textContent: 'กติกาก่อนซื้อขาย' }), el('ul', {},
+    ...['เงินไม่ผ่านแอป จ่ายเข้าพร้อมเพย์ของคนขายหรือเงินสดตอนรับของ ถ้าโอนแล้วแอปคืนเงินให้ไม่ได้', 'ห้ามขาย: บุหรี่ พอต สุรา กัญชา กระท่อม ยาและอาหารเสริม อาวุธ ประทัด การพนัน งานหรือเฉลยข้อสอบ บัญชีเกม สัตว์มีชีวิต ของผิดกฎหมายหรือของละเมิดลิขสิทธิ์', 'อาหารต้องบอกส่วนผสมและสิ่งที่อาจแพ้', 'ห้ามใส่เบอร์โทร ไลน์ หรือช่องทางติดต่อ นัดรับในโรงเรียนเท่านั้น', 'ทุกร้านและสินค้าต้องผ่านการอนุมัติ เจอปัญหาให้กดรายงาน ร้านที่ผิดกติกาถูกระงับ'].map((t) => el('li', { textContent: t }))));
+
+  // ---------- เลือกซื้อ ----------
+  async function gallery() {
+    const r = await api({ action: 'gallery' });
+    const cards = r.shops.map((s) => {
+      const qty = new Map();
+      const total = el('b'), buy = el('div', { className: 'hidden' });
+      const update = () => {
+        let sum = 0; for (const it of s.items) sum += (qty.get(it.id) || 0) * it.price;
+        total.textContent = 'รวม ' + baht(sum); buy.classList.toggle('hidden', !sum);
+      };
+      const pay = el('select', { ariaLabel: 'วิธีจ่ายเงิน' }, el('option', { value: 'cash', textContent: 'เงินสดตอนรับของ' }), s.qr ? el('option', { value: 'qr', textContent: 'โอนพร้อมเพย์ (หลังร้านรับออเดอร์)' }) : null);
+      buy.append(el('label', { textContent: 'วิธีจ่ายเงิน' }, pay), el('div', { className: 'row' }, total, btn('สั่งซื้อ', async () => {
+        const items = [...qty].filter(([, q]) => q > 0).map(([id, q]) => ({ id, qty: q }));
+        await api({ action: 'order_create', shop_id: s.id, pay: pay.value, items });
+        await show('orders');
+      })));
+      const rows = s.items.map((it) => {
+        const n = el('span', { textContent: '0' });
+        const set = (d) => { const q = Math.max(0, Math.min(20, (qty.get(it.id) || 0) + d)); if (q && !qty.get(it.id) && [...qty.values()].filter(Boolean).length >= 5) return; qty.set(it.id, q); n.textContent = q; update(); };
+        return el('div', { className: 'item' }, img(it.photo), el('div', { className: 'body' },
+          el('b', { textContent: it.title }), it.detail ? el('p', { className: 'mu', textContent: it.detail }) : null, el('div', { textContent: baht(it.price) }),
+          it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : s.mine ? null : el('div', { className: 'step' },
+            el('button', { type: 'button', className: 'ghost', textContent: '−', ariaLabel: 'ลด ' + it.title, onclick: () => set(-1) }), n,
+            el('button', { type: 'button', className: 'ghost', textContent: '+', ariaLabel: 'เพิ่ม ' + it.title, onclick: () => set(1) }))));
+      });
+      const reason = el('select', { ariaLabel: 'เหตุผลที่รายงาน' }, ...Object.entries(REASONS).map(([v, t]) => el('option', { value: v, textContent: t })));
+      const report = s.mine ? null : el('details', {}, el('summary', { className: 'mu', textContent: 'รายงานร้านนี้' }), reason, el('div', { className: 'row' }, btn('ส่งรายงาน', async () => { await api({ action: 'report', shop_id: s.id, reason: reason.value }); report.replaceChildren(el('p', { className: 'mu', textContent: 'ส่งรายงานแล้ว แอดมินจะตรวจ' })); }, 'er')));
+      return el('section', { className: 'card' }, el('h2', { textContent: s.name }), s.about ? el('p', { className: 'mu', textContent: s.about }) : null, el('p', { className: 'mu', textContent: 'นัดรับ: ' + s.pickup }), ...rows, s.mine ? el('p', { className: 'mu', textContent: 'ร้านของคุณ' }) : buy, report);
+    });
+    put('shop', rules(), ...(cards.length ? cards : [el('p', { className: 'empty', textContent: 'ยังไม่มีร้านที่เปิดขาย' })]));
+  }
+
+  // ---------- ออเดอร์ที่ฉันสั่ง ----------
+  const lines = (items) => items.map((l) => l.title + ' × ' + l.qty).join(', ');
+  async function myOrders() {
+    const r = await api({ action: 'my_orders' });
+    const cards = r.orders.map((o) => el('article', { className: 'card' },
+      el('div', { className: 'row' }, el('h2', { textContent: o.shop || 'ร้าน' }), tag(o.status)),
+      el('p', { textContent: lines(o.items) + ' · ' + baht(o.total) + ' · ' + (o.pay === 'qr' ? 'โอน' : 'เงินสด') }),
+      o.status === 'new' || o.status === 'accepted' ? el('div', {}, el('p', { className: 'mu', textContent: 'รหัสรับของ (บอกคนขายตอนรับ)' }), el('div', { className: 'code', textContent: o.code }), el('p', { className: 'mu', textContent: 'นัดรับ: ' + (o.pickup || '') })) : null,
+      o.qr ? el('div', {}, el('p', { className: 'note', textContent: 'โอน ' + baht(o.total) + ' แล้วตรวจชื่อบัญชีในแอปธนาคารก่อนกดยืนยัน แอปคืนเงินให้ไม่ได้' }), qrImage(o.qr)) : null,
+      el('div', { className: 'row' },
+        o.status === 'new' ? btn('ยกเลิก', async () => { await api({ action: 'order_cancel', id: o.id }); await show('orders'); }, 'er') : null,
+        o.status === 'accepted' && o.pay === 'qr' ? (o.paid_claim ? el('span', { className: 'mu', textContent: 'แจ้งร้านแล้วว่าโอนแล้ว' }) : btn('ฉันโอนแล้ว', async () => { await api({ action: 'order_paid', id: o.id }); await show('orders'); })) : null),
+      o.shop_id ? el('details', {}, el('summary', { className: 'mu', textContent: 'มีปัญหากับร้านนี้' }), el('div', { className: 'row' }, ...Object.entries(REASONS).map(([v, t]) => btn(t, async () => { await api({ action: 'report', shop_id: o.shop_id, reason: v }); $('err').textContent = 'ส่งรายงานแล้ว'; }, 'er')))) : null));
+    put('orders', ...(cards.length ? [btn('โหลดใหม่', () => show('orders'), 'ghost'), ...cards] : [el('p', { className: 'empty', textContent: 'ยังไม่เคยสั่งของ' })]));
+  }
+
+  // ---------- ร้านของฉัน ----------
+  const field = (label, node) => el('label', { textContent: label }, node);
+  async function mine() {
+    const [r, o] = await Promise.all([api({ action: 'mine' }), api({ action: 'seller_orders' })]);
+    if (r.banned) { put('mine', el('p', { className: 'note', textContent: ERR.banned_seller })); return; }
+    const s = r.shop, out = [];
+
+    const open = o.orders.filter((x) => x.status === 'new' || x.status === 'accepted');
+    if (s) out.push(el('section', { className: 'card' }, el('div', { className: 'row' }, el('h2', { textContent: 'ออเดอร์เข้า (' + open.length + ')' }), btn('โหลดใหม่', () => show('mine'), 'ghost')),
+      ...(open.length ? open.map((x) => el('div', { className: 'item' }, el('div', { className: 'body' },
+        el('div', { className: 'code', textContent: x.code }),
+        el('b', { textContent: x.buyer_class + ' · ' + baht(x.total) }), el('p', { textContent: lines(x.items) }),
+        el('div', { className: 'row' }, tag(x.status), el('span', { className: 'tag', textContent: x.pay === 'qr' ? 'โอน' : 'เงินสด' }), x.paid_claim ? el('span', { className: 'tag pending', textContent: 'ผู้ซื้อแจ้งว่าโอนแล้ว · เช็กในแอปธนาคาร' }) : null),
+        el('div', { className: 'row' },
+          x.status === 'new' ? btn('รับออเดอร์', async () => { await api({ action: 'seller_set', id: x.id, status: 'accepted' }); await show('mine'); }) : btn('ส่งของแล้ว', async () => { await api({ action: 'seller_set', id: x.id, status: 'done' }); await show('mine'); }),
+          btn('ยกเลิก', async () => { if (!confirm('ยกเลิกออเดอร์ ' + x.code + '?' + (x.paid_claim ? ' ผู้ซื้อแจ้งว่าโอนแล้ว ต้องคืนเงินเอง' : ''))) return; await api({ action: 'seller_set', id: x.id, status: 'cancelled' }); await show('mine'); }, 'er'))))) : [el('p', { className: 'mu', textContent: 'ยังไม่มีออเดอร์' })])));
+
+    // ฟอร์มร้าน
+    const name = el('input', { value: s ? s.name : '', maxLength: 40 }), about = el('textarea', { value: s ? s.about : '', maxLength: 200, rows: 2 }), pickup = el('input', { value: s ? s.pickup : '', maxLength: 100, placeholder: 'เช่น พักกลางวัน หน้าอาคาร 2' });
+    let qr = s ? s.qr : null;
+    const qrState = el('p', { className: 'mu' }), qrFile = el('input', { type: 'file', accept: 'image/*' }), qrBox = el('div', {});
+    const qrShow = () => { qrState.textContent = qr ? 'ตั้ง QR แล้ว สแกนดูชื่อบัญชีให้ตรงก่อนบันทึก' : 'ยังไม่มี QR: รับเงินสดอย่างเดียว'; qrBox.replaceChildren(...(qr ? [qrImage(qr), el('button', { type: 'button', className: 'ghost', textContent: 'เอา QR ออก', onclick: () => { qr = null; qrFile.value = ''; qrShow(); } })] : [])); };
+    qrFile.onchange = async () => { $('err').textContent = ''; try { if (qrFile.files[0]) { qr = await readQr(qrFile.files[0]); qrShow(); } } catch (e) { qrFile.value = ''; fail(e); } };
+    qrShow();
+    out.push(el('section', { className: 'card' }, el('div', { className: 'row' }, el('h2', { textContent: s ? 'ข้อมูลร้าน' : 'เปิดร้าน' }), s ? tag(s.status) : null), s && s.note ? el('p', { className: 'note', textContent: s.note }) : null,
+      field('ชื่อร้าน', name), field('แนะนำร้าน (ไม่บังคับ)', about), field('นัดรับที่ไหน เมื่อไร', pickup), field('รูป QR พร้อมเพย์ของคุณ (ไม่บังคับ)', qrFile), el('p', { className: 'mu', textContent: 'ใช้ QR พร้อมเพย์ที่ไม่ระบุยอดเงิน คนซื้อจะเห็นเมื่อคุณรับออเดอร์แล้ว' }), el('p', { className: 'note', textContent: 'QR แบบเบอร์โทรมีเบอร์ของคุณอยู่ข้างใน คนซื้อและครูที่อนุมัติอ่านได้ ถ้าไม่อยากให้เห็น ใช้ QR อีวอลเล็ตหรือรับเงินสดอย่างเดียว' }), qrState, qrBox,
+      el('p', { className: 'mu', textContent: 'แก้ข้อมูลร้านแล้วต้องรออนุมัติใหม่ ระหว่างนั้นร้านจะไม่แสดง' }),
+      el('div', { className: 'row' }, btn(s ? 'บันทึกและส่งอนุมัติ' : 'ส่งขอเปิดร้าน', async () => { await api({ action: 'shop_save', name: name.value, about: about.value, pickup: pickup.value, qr }); await show('mine'); }), s ? btn('ลบร้าน', async () => { if (!confirm('ลบร้านและสินค้าทั้งหมด? ย้อนกลับไม่ได้')) return; await api({ action: 'shop_delete' }); await show('mine'); }, 'er') : null)));
+
+    if (s) {
+      out.push(itemForm(null));
+      for (const it of r.items) out.push(el('section', { className: 'card' },
+        el('div', { className: 'item' }, img(it.photo), el('div', { className: 'body' }, el('b', { textContent: it.title }), el('div', { textContent: baht(it.price) }), el('div', { className: 'row' }, tag(it.status), it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : null), it.note ? el('p', { className: 'note', textContent: it.note }) : null)),
+        el('div', { className: 'row' }, btn(it.sold_out ? 'มีของแล้ว' : 'ของหมด', async () => { await api({ action: 'item_sold', id: it.id, sold_out: !it.sold_out }); await show('mine'); }, 'ghost'), btn('ลบ', async () => { if (!confirm('ลบ "' + it.title + '"?')) return; await api({ action: 'item_delete', id: it.id }); await show('mine'); }, 'er')),
+        el('details', {}, el('summary', { textContent: 'แก้ไข' }), itemForm(it))));
+    }
+    put('mine', rules(), ...out);
+  }
+  function itemForm(it) {
+    const kind = el('select', {}, el('option', { value: 'other', textContent: 'ของทั่วไป' }), el('option', { value: 'food', textContent: 'อาหาร / ขนม' }));
+    kind.value = it ? it.kind : 'other';
+    const title = el('input', { value: it ? it.title : '', maxLength: 50 }), price = el('input', { type: 'number', min: 1, max: 5000, step: 1, inputMode: 'numeric', value: it ? it.price : '' });
+    const detail = el('textarea', { value: it ? it.detail : '', maxLength: 300, rows: 3, placeholder: 'อาหาร: บอกส่วนผสมและสิ่งที่อาจแพ้' }), file = el('input', { type: 'file', accept: 'image/*' });
+    return el('section', { className: it ? '' : 'card' }, it ? null : el('h2', { textContent: 'ลงสินค้าใหม่' }), field('ประเภท', kind), field('ชื่อสินค้า', title), field('ราคา (บาท)', price), field('รายละเอียด', detail), field(it ? 'เปลี่ยนรูป (ไม่บังคับ)' : 'รูปสินค้า', file),
+      el('div', { className: 'row' }, btn(it ? 'บันทึก' : 'ส่งขออนุมัติ', async () => {
+        const photo = file.files[0] ? await photoData(file.files[0]) : undefined;
+        await api({ action: 'item_save', id: it ? it.id : undefined, kind: kind.value, title: title.value, price: Number(price.value), detail: detail.value, photo });
+        await show('mine');
+      })));
+  }
+
+  // ---------- ครูอนุมัติ ----------
+  async function reviews() {
+    const { queue } = await api({ action: 'review_list' });
+    const card = (what, x, ...body) => {
+      const note = el('input', { maxLength: 120, placeholder: 'เหตุผลถ้าไม่ให้ผ่าน' });
+      const go = (approve) => async () => { await api({ action: 'review', what, id: x.id, rev: x.rev, approve, note: note.value }); await show('review'); };
+      return el('section', { className: 'card' }, ...body, note, el('div', { className: 'row' }, btn('อนุมัติ', go(true)), btn('ไม่ผ่าน', go(false), 'er')));
+    };
+    const out = [
+      ...queue.shops.map((x) => card('shop', x, el('span', { className: 'tag', textContent: 'ร้าน' }), el('h2', { textContent: x.name }), el('p', { textContent: x.about }), el('p', { textContent: 'นัดรับ: ' + x.pickup }), el('p', { className: 'mu', textContent: 'คนขาย: ' + x.owner + ' · ' + x.owner_class }), x.qr ? el('div', {}, el('p', { className: 'mu', textContent: 'QR พร้อมเพย์ สแกนดูชื่อบัญชีได้' }), qrImage(x.qr)) : el('p', { className: 'mu', textContent: 'รับเงินสดอย่างเดียว' }))),
+      ...queue.items.map((x) => card('item', x, el('span', { className: 'tag', textContent: x.kind === 'food' ? 'อาหาร' : 'สินค้า' }), el('div', { className: 'item' }, img(x.photo), el('div', { className: 'body' }, el('b', { textContent: x.title }), el('div', { textContent: baht(x.price) }), el('p', { textContent: x.detail }))), el('p', { className: 'mu', textContent: 'ร้าน ' + (x.market_shops ? x.market_shops.name + ' · คนขาย ' + x.market_shops.owner + ' · ' + x.market_shops.owner_class : '') }))),
+    ];
+    put('review', ...(out.length ? out : [el('p', { className: 'empty', textContent: 'ไม่มีรายการรออนุมัติ' })]));
+  }
+
+  // ---------- เริ่ม ----------
+  if (ttoken) TABS.push(['review', 'รออนุมัติ']);
+  else if (token && sid) TABS.push(['shop', 'เลือกซื้อ'], ['orders', 'ออเดอร์ของฉัน'], ['mine', 'ร้านของฉัน']);
+  if (!TABS.length) {
+    $('msg').replaceChildren(el('p', { textContent: 'ต้องเข้าสู่ระบบก่อน นักเรียนใช้อีเมลโรงเรียน (เข้าด้วยรหัสห้องใช้ไม่ได้)' }), el('a', { href: './?login=1', textContent: 'ไปหน้าเข้าสู่ระบบ' }));
+    return;
+  }
+  $('msg').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('tabs').append(...TABS.map(([id, text]) => { const b = el('button', { type: 'button', textContent: text, role: 'tab', onclick: () => show(id) }); b.dataset.tab = id; return b; }));
+  show(TABS[0][0]);
+})();
+</script>
+</body>
+</html>
