@@ -4103,11 +4103,21 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         setupLineLink();
         initOtpUi();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // แคชไฟล์เว็บให้เปิดออฟไลน์ได้ + รับแจ้งเตือน
-        try { const st = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null'); if (st && st.name) { enterTeacher(st); await refreshTeacher(st); } } catch (e) { /* ล็อกอินครูใหม่ */ }
-        await Promise.all([loadSchedule(currentGrade), loadSubjects(), loadPeriodSchedule()]);
+        let teacherFresh = null;
+        try { const st = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null'); if (st && st.name) { enterTeacher(st); teacherFresh = refreshTeacher(st); } } catch (e) { /* ล็อกอินครูใหม่ */ }
+        // คนที่ล็อกอินอยู่แล้วต้องไม่ติดหน้าล็อกอินตอนเซิร์ฟเวอร์ช้า: ใส่ตารางที่จำไว้ก่อน รอของใหม่ไม่เกิน 0.8 วินาที ที่เหลือวาดทับทีหลัง
+        if (currentGrade && !teacherMode) {
+          try { const saved = JSON.parse(localStorage.getItem('classkhab_sched_' + currentGrade) || 'null'); if (Array.isArray(saved) && saved.length) scheduleData[currentGrade] = saved; } catch (e) { /* รอของใหม่ */ }
+        }
+        if (currentGrade && !scheduleData[currentGrade]) scheduleData[currentGrade] = [];   // ระหว่างรอ ห้ามโชว์ตารางห้องอื่นแทน
+        const loading = Promise.all([teacherFresh, loadSchedule(currentGrade), loadSubjects(), loadPeriodSchedule()]);
         if (currentGrade) {
+          await Promise.race([loading, new Promise((done) => setTimeout(done, 800))]);
           showDashboard();
+          await loading;
+          if (currentGrade) { renderSchedule(); updateTimeTracker(); renderHomeCards(); }
         } else {
+          await loading;
           showAuthScreen();
         }
       });
@@ -4174,6 +4184,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           } else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว เข้าด้วยรหัสห้องไปก่อน แล้วพรุ่งนี้ค่อยล็อกอินอีเมล');
           else if (r.status === 429) otpErr('ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่');
           else if (r.error === 'mail') otpErr('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง หรือเข้าด้วยรหัสห้องแทน');
+          else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วลองใหม่ หรือเข้าด้วยรหัสห้องแทน');
           else otpErr('ขอรหัสไม่สำเร็จ ตรวจเลขประจำตัวหรืออีเมลแล้วลองใหม่');
         } catch (e) { otpErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); }
         btn.disabled = false; btn.textContent = old;
@@ -4202,6 +4213,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             showDashboard();
           } else if (r.status === 429) otpErr('ใส่รหัสผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่');
           else if (r.error === 'wrong') { otpErr(`รหัสไม่ถูกต้อง (เหลืออีก ${r.left} ครั้ง)`); document.getElementById('otpCode').value = ''; }
+          else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วกดยืนยันรหัสเดิมอีกครั้ง (ยังไม่ต้องขอใหม่)');
           else otpErr('รหัสหมดอายุหรือลองผิดเกินกำหนด กด "ขอรหัสใหม่"');
         } catch (e) { otpErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); }
         btn.disabled = false;
@@ -4222,6 +4234,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           showError('ระบบยังไม่ได้ตั้งค่าเซิร์ฟเวอร์');
           return;
         }
+        const btn = document.querySelector('#loginForm button[type="submit"]');
+        if (btn) { if (btn.disabled) return; btn.disabled = true; btn.style.opacity = '.6'; }   // กันกดซ้ำ: รหัสผิดทุกครั้งนับเข้าโควตาของทั้งห้อง
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-class`, {
             method: 'POST',
@@ -4232,9 +4246,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             },
             body: JSON.stringify({ class_id: isTeacher ? '__teacher__' : selectedClass, password: isTeacher ? password.trim() : password }),
           });
-          const result = res.ok ? await res.json() : { ok: false, rate: res.status === 429 };
+          const result = res.ok ? await res.json() : { ok: false, rate: res.status === 429, down: res.status !== 429 };
           if (result.rate) {
             showError('ใส่รหัสผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่');
+          } else if (result.down) {
+            showError('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วลองรหัสเดิมอีกครั้ง');
           } else if (result.ok) {
             errDiv.classList.add('hidden');
             if (result.teacher) {
@@ -4258,6 +4274,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           }
         } catch (err) {
           showError('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง');
+        } finally {
+          if (btn) { btn.disabled = false; btn.style.opacity = ''; }
         }
       }
 
