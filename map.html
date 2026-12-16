@@ -175,7 +175,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <div id="list" class="hidden" aria-label="รายการอาคารและสถานที่"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="build.js"><\/script><script src="mapgame.js"><\/script>');</script>
+<script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="build.js"><\/script><script src="mood.js"><\/script><script src="mapgame.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
@@ -690,7 +690,8 @@ function frontOf1(g0, L, W, n, f) {
 function lab(c, y) { var e = el('div', 'lab', c.t === 'b' ? String(c.id) : c.n); labsEl.appendChild(e); labels.push({ e: e, c: c, y: y }); }
 function selected(m) { return sel && sel.keys.indexOf(m.userData.key) >= 0 && (sel.level == null || m.userData.type !== 'b' || m.userData.level === sel.level); }
 function paint() {
-  var night = isDark(), pal = PAL[night ? 'dark' : 'light'];
+  var mood = window.CKMood, night = mood && mood.dark !== null ? mood.dark : isDark(), pal = PAL[night ? 'dark' : 'light'];
+  if (mood && mood.dirty) { isNight = null; mood.dirty = false; }
   if (isNight !== night) {   // เปลี่ยนกลางวัน/กลางคืน
     isNight = night;
     hemi.color.setHex(pal.hemi[0]); hemi.groundColor.setHex(pal.hemi[1]); hemi.intensity = pal.hemi[2];
@@ -711,6 +712,7 @@ function paint() {
     });
   });
   if (plane) { walk.beacon.material.color.setHex(pal.acc); walk.body.userData.nose.material.color.setHex(pal.acc); }
+  if (window.CKMood) window.CKMood.apply(scene, hemi, sun, walk, view);
 }
 function activeCam() { return view === 'map' ? cam : pcam; }
 function frame() {

@@ -18,6 +18,7 @@
       'remove:function(id){s({ck:"remove",id:String(id)})},' +
       'say:function(t){s({ck:"say",t:String(t)})},' +
       'status:function(t){s({ck:"status",t:String(t)})},' +
+      'mood:function(n){s({ck:"mood",v:String(n||"")})},' +
       'timer:function(sec){s({ck:"timer",v:+sec})},' +
       'end:function(t){s({ck:"end",t:String(t||"")})}};' +
       'Object.defineProperty(window,"CKMap",{value:Object.freeze(M),writable:false,configurable:false});' +
@@ -175,12 +176,14 @@
         else if (d.ck === 'remove') { if (typeof d.id === 'string') { remove('$' + d.id.slice(0, 24)); m.req(); } }
         else if (d.ck === 'say') { var t = text(d.t, 80); if (!t || now - st.sayLast < 500) return; st.sayLast = now; say.replaceChildren(mk('small', null, 'ข้อความจากเกม'), mk('div', null, t)); say.classList.remove('hidden'); st.sayT = 4; }
         else if (d.ck === 'ask') ask(d);
+        else if (d.ck === 'mood') { if (g.CKMood && typeof d.v === 'string' && g.CKMood.set(d.v)) m.req(); }
         else if (d.ck === 'status') { tStat.textContent = text(d.t, 30); }
         else if (d.ck === 'timer') { var v = num(d.v, 3600); st.tEnd = v > 0 ? now + v * 1000 : 0; st.sec = -1; if (!st.tEnd) tTime.textContent = ''; }
         else if (d.ck === 'end') { var msg = text(d.t, 80); stopGame(); clearObjs(); say.classList.add('hidden'); card('จบเกม', (msg ? msg + ' · ' : '') + tScore.textContent, 'เล่นอีกครั้ง', start); m.req(); }
       }
       function start() {
         box.classList.add('hidden'); stopGame(); clearObjs();
+        if (g.CKMood) g.CKMood.set('');
         st.on = true; st.at = null; st.started = false; st.tEnd = 0; st.acc = 0; st.rate = 0; st.search = 0; st.killed = '';
         tTime.textContent = tStat.textContent = ''; tScore.textContent = 'คะแนน 0'; top.classList.remove('hidden');
         var home = places.marble; walk.x = (home.x - 9) * S; walk.z = home.z * S; walk.h = walk.bh = Math.PI / 2; walk.y = 0;
