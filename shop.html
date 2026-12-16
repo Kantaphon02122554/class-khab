@@ -111,7 +111,7 @@
     <!-- เมนู -->
     <div id="p-menu" class="hidden">
       <div class="card"><div id="menu"></div><button id="addItem" class="ghost" type="button" style="width:100%;margin-top:0.5rem">+ เพิ่มเมนู</button></div>
-      <p class="mu">ติ๊ก "ขายอยู่" ปิดไว้ = เมนูหมด นักเรียนจะไม่เห็น · "สูงสุด" ว่างไว้ = ราคาตายตัว ถ้าใส่ นักเรียนเลือกราคาจานเองทีละ 5 บาทจากราคาเริ่มต้นถึงสูงสุด · "ตามสั่ง" = นักเรียนพิมพ์ชื่อเมนูและราคาเอง (ไม่เกิน 500 บาท) ให้ตรวจยอดเงินเข้าให้ตรงกับออเดอร์ก่อนกดเสร็จ · เพิ่มได้สูงสุด 8 เมนู</p>
+      <p class="mu">ติ๊ก "ขายอยู่" ปิดไว้ = เมนูหมด นักเรียนจะไม่เห็น · "สูงสุด" ว่างไว้ = ราคาตายตัว ถ้าใส่ นักเรียนเลือกราคาจานเองทีละ 5 บาทจากราคาเริ่มต้นถึงสูงสุด · "ตามสั่ง" = นักเรียนพิมพ์ชื่อเมนูและราคาเอง (ไม่เกิน 500 บาท) ให้ตรวจยอดเงินเข้าให้ตรงกับออเดอร์ก่อนกดเสร็จ · เพิ่มได้สูงสุด 20 เมนู</p>
       <div class="savebar"><button id="saveMenu" type="button">บันทึกเมนู</button></div>
     </div>
 
@@ -310,7 +310,7 @@
     dirty = false; await load(false);
   }
   $('menu').addEventListener('input', () => { dirty = true; });
-  $('addItem').onclick = () => { if ($('menu').querySelectorAll('.mi').length >= 8) { toast('เพิ่มได้สูงสุด 8 เมนู'); return; } $('menu').append(menuRow({ id: 'm' + Math.random().toString(36).slice(2, 8), name: '', price: 25, on: true })); dirty = true; $('menu').lastChild.querySelector('input').focus(); };
+  $('addItem').onclick = () => { if ($('menu').querySelectorAll('.mi').length >= 20) { toast('เพิ่มได้สูงสุด 20 เมนู'); return; } $('menu').append(menuRow({ id: 'm' + Math.random().toString(36).slice(2, 8), name: '', price: 25, on: true })); dirty = true; $('menu').lastChild.querySelector('input').focus(); };
   $('saveMenu').onclick = async () => {
     const items = readItems(); if (!items.length) { $('err').textContent = 'ต้องมีเมนูอย่างน้อย 1 รายการ'; return; }
     const r = await call({ action: 'menu', items });
