@@ -79,7 +79,7 @@
   const token = read('classkhab_token'), sid = readJson('classkhab_student').sid, ttoken = readJson('classkhab_teacher').token;
 
   const ERR = {
-    login: 'ต้องล็อกอินด้วยอีเมลโรงเรียนก่อน', auth: 'ต้องล็อกอินใหม่', off: 'ร้านนักเรียนยังไม่เปิดใช้งาน', not_approver: 'บัญชีครูนี้ยังไม่ได้รับสิทธิ์อนุมัติ แจ้งแอดมิน',
+    login: 'ต้องล็อกอินด้วยอีเมลโรงเรียนก่อน', not_selling: 'ยังไม่เปิดให้ซื้อ', auth: 'ต้องล็อกอินใหม่', off: 'ร้านนักเรียนยังไม่เปิดใช้งาน', not_approver: 'บัญชีครูนี้ยังไม่ได้รับสิทธิ์อนุมัติ แจ้งแอดมิน',
     banned: 'มีของที่ห้ามขาย', banned_seller: 'บัญชีนี้ถูกระงับการขาย', hidden: 'ร้านนี้ถูกซ่อนอยู่ ติดต่อแอดมิน', filter_contact: 'ห้ามใส่เบอร์โทร ไลน์ หรือช่องทางติดต่อ', filter_link: 'ห้ามใส่ลิงก์', filter_word: 'มีคำไม่สุภาพ', filter_empty: 'ข้อความว่าง',
     short: 'กรอกข้อมูลให้ครบ', food_detail: 'อาหารต้องบอกส่วนผสมและสิ่งที่อาจแพ้', photo: 'ต้องมีรูปสินค้า หรือรูปนี้ใช้ไม่ได้', max_items: 'ลงสินค้าครบจำนวนแล้ว', rate: 'ทำรายการบ่อยเกินไป ลองใหม่ภายหลัง', own: 'สั่งของร้านตัวเองไม่ได้', sold_out: 'มีบางอย่างหมดแล้ว โหลดใหม่อีกครั้ง',
     open_orders: 'มีออเดอร์ค้างครบ 3 รายการแล้ว รอให้เสร็จก่อน', max_items_new: 'ร้านที่ยังไม่อนุมัติลงได้ 3 ชิ้นก่อน', open_shop_orders: 'ยังมีออเดอร์ค้าง จัดการให้เสร็จก่อนลบร้าน', reported: 'ร้านมีรายงานค้างอยู่ ติดต่อแอดมินก่อน', recent_sales: 'ร้านเพิ่งมีการขาย ลบได้หลังครบ 14 วัน (ระหว่างนั้นกด "ของหมด" แทนได้)', changed: 'ข้อมูลเปลี่ยนไปแล้ว โหลดใหม่อีกครั้ง', not_found: 'ไม่พบรายการนี้', no_shop: 'ต้องเปิดร้านก่อน', no_qr: 'ร้านนี้รับเงินสดอย่างเดียว',
@@ -174,7 +174,7 @@
       const report = s.mine ? null : el('details', {}, el('summary', { className: 'mu', textContent: 'รายงานร้านนี้' }), reason, el('div', { className: 'row' }, btn('ส่งรายงาน', async () => { await api({ action: 'report', shop_id: s.id, reason: reason.value }); report.replaceChildren(el('p', { className: 'mu', textContent: 'ส่งรายงานแล้ว แอดมินจะตรวจ' })); }, 'er')));
       return el('section', { className: 'card' }, el('h2', { textContent: s.name }), s.about ? el('p', { className: 'mu', textContent: s.about }) : null, el('p', { className: 'mu', textContent: 'นัดรับ: ' + s.pickup }), ...rows, s.mine ? el('p', { className: 'mu', textContent: 'ร้านของคุณ' }) : buy, report);
     });
-    put('shop', rules(), ...(cards.length ? cards : [el('p', { className: 'empty', textContent: 'ยังไม่มีร้านที่เปิดขาย' })]));
+    put('shop', rules(), ...(cards.length ? cards : [el('p', { className: 'empty', textContent: r.selling ? 'ยังไม่มีร้านที่เปิดขาย' : 'ยังไม่เปิดให้ซื้อ ตอนนี้รับเปิดร้านและลงสินค้าก่อน ไปที่แท็บ "ร้านของฉัน" ได้เลย' })]));
   }
 
   // ---------- ออเดอร์ที่ฉันสั่ง ----------

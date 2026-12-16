@@ -934,10 +934,11 @@
       if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นระบบร้านนักเรียน?)'; setBd('market', ''); return; }
       box.textContent = '';
       const q = r.queue, waiting = q.shops.length + q.items.length;
-      setBd('market', (waiting ? waiting + ' รออนุมัติ · ' : '') + (r.reports.length ? r.reports.length + ' รายงาน · ' : '') + (r.enabled ? 'เปิด' : 'ปิด'));
+      setBd('market', (waiting ? waiting + ' รออนุมัติ · ' : '') + (r.reports.length ? r.reports.length + ' รายงาน · ' : '') + (r.selling && r.enabled ? 'เปิดขาย' : r.enabled ? 'รับเปิดร้าน' : 'ปิด'));
       const line = () => { const d = mk('div', 'muted'); d.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px solid rgba(128,128,128,.25)'; return d; };
       const act = (text, body, ask) => { const b = mk('button', null, text); b.type = 'button'; b.onclick = async () => { if (ask && !confirm(ask)) return; const extra = typeof body === 'function' ? body() : body; if (!extra) return; b.disabled = true; try { const x = await marketApi(extra); if (!x.ok) alert(x.error === 'changed' ? 'คนขายเพิ่งแก้ โหลดใหม่แล้วดูอีกครั้ง' : 'ทำรายการไม่สำเร็จ'); loadMarket(); } catch (e) { b.disabled = false; } }; return b; };
-      const top = line(); top.append(mk('b', null, r.enabled ? 'เปิดอยู่' : 'ปิดอยู่'), act(r.enabled ? 'ปิดร้านนักเรียน' : 'เปิดร้านนักเรียน', { action: 'admin_toggle', enabled: !r.enabled }, r.enabled ? 'ปิดร้านนักเรียนทั้งหมดตอนนี้?' : 'เปิดให้นักเรียนใช้ร้าน? ตรวจว่าโรงเรียนอนุญาตแล้ว')); box.append(top);
+      const top = line(); top.append(mk('b', null, 'รับเปิดร้าน: ' + (r.enabled ? 'เปิดอยู่' : 'ปิดอยู่')), act(r.enabled ? 'ปิดรับเปิดร้าน' : 'เปิดรับเปิดร้าน', { action: 'admin_toggle', enabled: !r.enabled }, r.enabled ? 'ปิดร้านนักเรียนทั้งหมดตอนนี้? (ซื้อขายไม่ได้ด้วย)' : 'เปิดให้นักเรียนเปิดร้านและลงสินค้า? (ยังซื้อไม่ได้จนกว่าจะเปิดให้ซื้อ)')); box.append(top);
+      const sell = line(); sell.append(mk('b', null, 'เปิดให้ซื้อ: ' + (r.selling ? 'เปิดอยู่' : 'ปิดอยู่')), act(r.selling ? 'ปิดการซื้อ' : 'เปิดให้ซื้อ', { action: 'admin_toggle', selling: !r.selling }, r.selling ? 'ปิดการซื้อ? คนซื้อจะไม่เห็นร้าน ออเดอร์ที่ค้างยังจัดการต่อได้' : 'เปิดให้ซื้อขาย? ตรวจว่าโรงเรียนอนุญาตแล้ว')); box.append(sell);
 
       box.append(mk('p', 'sub', 'รออนุมัติ (' + waiting + ')'));
       const decide = (row, what, x) => row.append(act('อนุมัติ', { action: 'admin_review', what, id: x.id, rev: x.rev, approve: true }), act('ไม่ผ่าน', () => { const note = prompt('เหตุผลที่ไม่ให้ผ่าน'); return note === null ? null : { action: 'admin_review', what, id: x.id, rev: x.rev, approve: false, note }; }));
