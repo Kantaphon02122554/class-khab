@@ -139,7 +139,6 @@
             <input id="newTitle" maxlength="60" placeholder="ตั้งชื่อเกมใหม่ เช่น หลบอุกกาบาต" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
             <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">สร้างเกมใหม่</button>
           </form>
-          <label class="mt-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input id="newMap" type="checkbox" class="h-4 w-4" />เกมในแผนที่โรงเรียน 3 มิติ (เดินเล่นในโรงเรียนจริง)</label>
           <div id="mineList" class="mt-3 space-y-2"></div>
         </div>
       </section>
@@ -201,6 +200,15 @@
         </div>
       </section>
 
+      <!-- เลือกชนิดเกมหลังกด "สร้างเกมใหม่" -->
+      <div id="pickKind" class="fixed inset-0 z-20 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+        <div class="w-full max-w-sm rounded-3xl border border-white/60 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e]">
+          <p id="pickTitle" class="text-center text-lg font-bold text-slate-900 dark:text-white">อยากสร้างเกมแบบไหน</p>
+          <button type="button" data-kind="2d" class="mt-4 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="block text-slate-900 dark:text-white">🎮 เกมบนหน้าจอ</b><span class="text-sm text-slate-600 dark:text-slate-400">เกมแบบ 2 มิติ เช่น หลบ เก็บ ปริศนา</span></button>
+          <button type="button" data-kind="map" class="mt-2 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="block text-slate-900 dark:text-white">🗺️ เกมในแผนที่โรงเรียน 3 มิติ</b><span class="text-sm text-slate-600 dark:text-slate-400">เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม</span></button>
+          <button type="button" data-kind="" class="mt-3 w-full py-1.5 text-sm font-semibold text-slate-500">ยกเลิก</button>
+        </div>
+      </div>
       <p id="toast" class="fixed inset-x-4 bottom-4 z-20 mx-auto hidden max-w-md rounded-xl bg-slate-900 px-4 py-3 text-center text-sm text-white shadow-lg"></p>
     </main>
 
@@ -245,6 +253,7 @@
         let stopGame = null;
         function show(v) {
           if (stopGame) { stopGame(); stopGame = null; }
+          $('pickKind').classList.add('hidden'); $('pickKind').classList.remove('flex');
           VIEWS.forEach((x) => $(x).classList.toggle('hidden', x !== v));
           document.body.classList.toggle('editing', v === 'vEdit');
           window.scrollTo(0, 0);
@@ -339,11 +348,24 @@
           e.preventDefault();
           const title = $('newTitle').value.trim();
           if (!title) { toast('ตั้งชื่อเกมก่อนนะ'); return; }
-          const r = await api({ action: 'create', title, kind: $('newMap').checked ? 'map' : '2d' });
+          showPick(true);
+        });
+        function showPick(on) { $('pickKind').classList.toggle('hidden', !on); $('pickKind').classList.toggle('flex', on); if (on) $('pickKind').querySelector('[data-kind="2d"]').focus(); }
+        let creating = false;
+        $('pickKind').addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-kind]');
+          if (!b) { if (e.target === $('pickKind')) showPick(false); return; }
+          const kind = b.dataset.kind;
+          if (!kind) { showPick(false); return; }
+          if (creating) return;
+          creating = true;
+          const r = await api({ action: 'create', title: $('newTitle').value.trim(), kind });
+          creating = false; showPick(false);
           if (!r.ok) { toast(errText(r)); return; }
           $('newTitle').value = '';
           location.hash = 'edit=' + r.id;
         });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showPick(false); });
 
         // ---------- แก้เกม ----------
         let cur = null;
