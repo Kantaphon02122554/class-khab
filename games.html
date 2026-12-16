@@ -77,18 +77,21 @@
       header { border-width: 0 0 1px 0 !important; }
       #edChatPane, #vLogin { border-radius: 1.75rem !important; }
       #galleryList > button, #mineList > button { border-radius: 1.25rem !important; }
-      .ed-switch, div[role="tablist"] { border-radius: 999px !important; }
-      .ed-switch button, .tab { border-radius: 999px !important; }
+      .ed-switch, div[role="tablist"] { border-radius: 16px !important; }
+      .ed-switch button, .tab { border-radius: 12px !important; }
       #edChatPane > div:first-child, #chatForm { border-color: rgba(255,255,255,.55) !important; }
 
       .stage { border-radius: 1.75rem; box-shadow: 0 0 0 6px rgba(255,255,255,.4), 0 18px 40px -16px rgba(40,60,110,.45); }
       .stage:fullscreen { border-radius: 0; box-shadow: none; }
-      .stage-msg button { border-radius: 999px; }
+      .stage-msg button { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; }
+      .ic { width: 18px; height: 18px; flex: none; }
+      .stage-frame.map-cover { background: linear-gradient(180deg, rgba(2,6,23,.15), rgba(2,6,23,.65)), url(map-cover.jpg) center / cover; }
+      .stage-frame.map-cover .stage-msg { justify-content: flex-end; padding-bottom: 2rem; color: #fff; font-weight: 600; }
 
-      #vEdit button:not([role="tab"]), #vPlay button:not([data-back]):not(#plReport), #newForm button, header a.rounded-xl { border-radius: 999px !important; }
+      #vEdit button:not([role="tab"]), #vPlay button:not([data-back]):not(#plReport), #newForm button, header a.rounded-xl { border-radius: 12px !important; }
       #edRestart, #edFull, #plRestart, #plFull { background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.75) !important;
         -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px -6px rgba(40,60,110,.3); }
-      #chatIn, #newTitle { border-radius: 1.25rem !important; background: rgba(255,255,255,.6) !important; border-color: rgba(255,255,255,.75) !important; font-size: 16px; }
+      #chatIn, #newTitle { border-radius: 12px !important; background: rgba(255,255,255,.6) !important; border-color: rgba(255,255,255,.75) !important; font-size: 16px; }
       #chat .bubble { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); border-radius: 1.25rem; }
       #chat .justify-start .bubble { background: rgba(255,255,255,.72) !important; }
       p.text-xs { color: #334155; }
@@ -136,7 +139,7 @@
 
         <div id="pMine" class="mt-4 hidden">
           <form id="newForm" class="flex gap-2">
-            <input id="newTitle" maxlength="60" placeholder="ตั้งชื่อเกมใหม่ เช่น หลบอุกกาบาต" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
+            <input id="newTitle" maxlength="60" placeholder="ตั้งชื่อเกมใหม่" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
             <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">สร้างเกมใหม่</button>
           </form>
           <div id="mineList" class="mt-3 space-y-2"></div>
@@ -150,7 +153,7 @@
           <h1 id="edTitle" class="min-w-0 truncate text-lg font-bold text-slate-900 dark:text-white"></h1>
           <span id="edStatus" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
           <span class="flex-1"></span>
-          <button id="edPublish" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white">เผยแพร่</button>
+          <button id="edPublish" class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white dark:bg-slate-600">เผยแพร่</button>
           <button id="edDelete" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-600">ลบ</button>
         </div>
         <p id="edNote" class="mt-1 hidden text-sm text-amber-700 dark:text-amber-400"></p>
@@ -204,8 +207,8 @@
       <div id="pickKind" class="fixed inset-0 z-20 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
         <div class="w-full max-w-sm rounded-3xl border border-white/60 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e]">
           <p id="pickTitle" class="text-center text-lg font-bold text-slate-900 dark:text-white">อยากสร้างเกมแบบไหน</p>
-          <button type="button" data-kind="2d" class="mt-4 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="block text-slate-900 dark:text-white">🎮 เกมบนหน้าจอ</b><span class="text-sm text-slate-600 dark:text-slate-400">เกมแบบ 2 มิติ เช่น หลบ เก็บ ปริศนา</span></button>
-          <button type="button" data-kind="map" class="mt-2 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="block text-slate-900 dark:text-white">🗺️ เกมในแผนที่โรงเรียน 3 มิติ</b><span class="text-sm text-slate-600 dark:text-slate-400">เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม</span></button>
+          <button type="button" data-kind="2d" class="mt-4 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="flex items-center gap-2 text-slate-900 dark:text-white"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>เกมบนหน้าจอ</b><span class="text-sm text-slate-600 dark:text-slate-400">เกมแบบ 2 มิติ เช่น หลบ เก็บ ปริศนา</span></button>
+          <button type="button" data-kind="map" class="mt-2 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="flex items-center gap-2 text-slate-900 dark:text-white"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>เกมในแผนที่โรงเรียน 3 มิติ</b><span class="text-sm text-slate-600 dark:text-slate-400">เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม</span></button>
           <button type="button" data-kind="" class="mt-3 w-full py-1.5 text-sm font-semibold text-slate-500">ยกเลิก</button>
         </div>
       </div>
@@ -266,6 +269,10 @@
         document.querySelectorAll('[data-pane-btn]').forEach((b) => b.addEventListener('click', () => setPane(b.dataset.paneBtn)));
         $('edStage').addEventListener('click', () => setPane('game'));   // กด ▶ บนจอกว้างแล้วหมุนเป็นแนวตั้ง จะยังเห็นเกม
 
+        // ไอคอนเส้นชุดเดียว (ค่าคงที่ของเราเองเท่านั้น) · หมุด = เครื่องหมายเกมในแผนที่
+        const PATHS = { pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', play: '<path d="M7 4v16l13-8Z"/>' };
+        function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const [k, v] of Object.entries({ class: 'ic', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v); s.innerHTML = PATHS[n]; return s; }
+        function playButton(label) { const b = el('button'); b.type = 'button'; b.append(icon('play'), el('span', '', label)); return b; }
         function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
         const fmtQuota = (q) => !q ? '' : !q.enabled ? 'ปิดการสร้างเกมชั่วคราว' : q.poolEmpty ? 'งบ AI เดือนนี้หมดแล้ว' : 'โควตาเดือนนี้เหลือ ' + q.pct + '% · แก้ได้อีกราว ' + q.edits + ' ครั้ง';
         async function loadQuota() { const r = await api({ action: 'quota' }); if (r.ok) { $('quotaLine').textContent = fmtQuota(r); $('edQuota').textContent = fmtQuota(r); } }
@@ -281,13 +288,14 @@
           scoreEl.textContent = '';
           if (!code) { stageMsg(host, mapId ? 'ยังไม่มีเกม บอกช่างเกมในช่องแชท เช่น "ล่าสมบัติตามอาคาร ตอบคำถามก่อนถึงจะได้แต้ม"' : 'ยังไม่มีเกม พิมพ์บอกช่างเกมในช่องแชทว่าอยากได้เกมแบบไหน'); return; }
           if (mapId) {
-            const b = stageMsg(host, 'เกมในแผนที่โรงเรียน').firstChild;
-            const go = el('button', '', '▶ เล่นในแผนที่');
+            const b = stageMsg(host, 'เกมในแผนที่โรงเรียนท่าบ่อ').firstChild;
+            b.parentNode.classList.add('map-cover');
+            const go = playButton('เล่นในแผนที่');
             go.addEventListener('click', () => { location.href = 'map.html?game=' + encodeURIComponent(mapId); });
             b.appendChild(go); return;
           }
           const box = stageMsg(host, '').firstChild;
-          const btn = el('button', '', '▶ เล่น');
+          const btn = playButton('เล่น');
           box.appendChild(btn);
           btn.addEventListener('click', () => {
             const f = stageBase(host);
@@ -336,7 +344,10 @@
           if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกม ตั้งชื่อเกมด้านบนแล้วกดสร้างได้เลย')); return; }
           for (const g of r.games) {
             const b = el('button', card + ' flex items-center justify-between gap-3');
-            b.appendChild(el('span', 'font-semibold text-slate-900 dark:text-white', (g.kind === 'map' ? '🗺️ ' : '') + g.title));
+            const name = el('span', 'flex min-w-0 items-center gap-2 font-semibold text-slate-900 dark:text-white');
+            if (g.kind === 'map') name.appendChild(icon('pin'));
+            name.appendChild(el('span', 'truncate', g.title));
+            b.appendChild(name);
             const s = STATUS[g.status] || STATUS.draft;
             b.appendChild(el('span', 'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + s[1], s[0]));
             b.addEventListener('click', () => { location.hash = 'edit=' + g.id; });
@@ -395,7 +406,8 @@
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
           cur = r.game;
           paintEdit();
-          if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น "เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"');
+          $('edRestart').classList.toggle('hidden', cur.kind === 'map'); $('edFull').classList.toggle('hidden', cur.kind === 'map');
+          if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น ' + (cur.kind === 'map' ? '"ล่าสมบัติตามอาคาร 4 จุด ตอบคำถามถูกถึงจะได้แต้ม"' : '"เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"'));
           for (const m of r.messages) addBubble(m.role, m.content);
           runGame($('edStage'), cur.code, $('edScore'), mapOf(cur));
           loadQuota();
