@@ -229,7 +229,7 @@
         el('div', { className: 'row' }, btn(it.sold_out ? 'มีของแล้ว' : 'ของหมด', async () => { await api({ action: 'item_sold', id: it.id, sold_out: !it.sold_out }); await show('mine'); }, 'ghost'), btn('ลบ', async () => { if (!confirm('ลบ "' + it.title + '"?')) return; await api({ action: 'item_delete', id: it.id }); await show('mine'); }, 'er')),
         el('details', {}, el('summary', { textContent: 'แก้ไข' }), itemForm(it))));
     }
-    put('mine', rules(), ...out);
+    put('mine', rules(), el('p', { className: 'mu', textContent: 'อยากได้แจ้งเตือนเมื่อมีออเดอร์: กด "แจ้งเตือน" ในหน้าโปรไฟล์ของแอป' }), ...out);
   }
   function itemForm(it) {
     const kind = el('select', {}, el('option', { value: 'other', textContent: 'ของทั่วไป' }), el('option', { value: 'food', textContent: 'อาหาร / ขนม' }));
@@ -268,7 +268,8 @@
   }
   $('msg').classList.add('hidden'); $('app').classList.remove('hidden');
   $('tabs').append(...TABS.map(([id, text]) => { const b = el('button', { type: 'button', textContent: text, role: 'tab', onclick: () => show(id) }); b.dataset.tab = id; return b; }));
-  show(TABS[0][0]);
+  const want = new URLSearchParams(location.search).get('tab');   // จากการกดแจ้งเตือน
+  show(TABS.some((t) => t[0] === want) ? want : TABS[0][0]);
 })();
 </script>
 </body>
