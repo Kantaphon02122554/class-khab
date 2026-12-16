@@ -30,8 +30,77 @@
       .bubble { max-width: 85%; white-space: pre-wrap; word-break: break-word; }
       .tab[aria-selected="true"] { background: #0f172a; color: #fff; }
       html.dark .tab[aria-selected="true"] { background: #e2e8f0; color: #0f172a; }
+      /* หน้าแก้เกม: มือถือ = สลับแท็บ แชท/เกม · จอกว้าง = แชทซ้าย เกมขวา (สลับด้วยคลาสเท่านั้น ห้ามย้าย #edStage ไม่งั้น iframe โหลดใหม่) */
+      #vEdit { display: flex; flex-direction: column; }
+      #vEdit.hidden { display: none; }
+      .ed-switch button[aria-selected="true"] { background: #0f172a; color: #fff; }
+      html.dark .ed-switch button[aria-selected="true"] { background: #e2e8f0; color: #0f172a; }
+      .ed-grid { margin-top: .75rem; }
+      .ed-pane { display: flex; flex-direction: column; min-width: 0; }
+      #edChatPane { height: calc(100vh - 250px); height: calc(100dvh - 250px); min-height: 380px; }
+      #chat { flex: 1; min-height: 0; }
+      #edStage { height: calc(100vh - 290px); height: calc(100dvh - 290px); min-height: 360px; }
+      #edStage:fullscreen { height: 100%; }
+      @media (max-width: 899px) {
+        .ed-grid[data-pane="chat"] #edGamePane { display: none; }
+        .ed-grid[data-pane="game"] #edChatPane { display: none; }
+      }
+      @media (min-width: 900px) {
+        body.editing main, body.editing header > div { max-width: 80rem; }
+        #vEdit .ed-switch { display: none; }
+        .ed-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 1rem; }
+        #edChatPane { height: calc(100vh - 180px); height: calc(100dvh - 180px); min-height: 420px; }
+        #edStage { height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 370px; }
+      }
       .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
       @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    </style>
+    <style id="glass">
+      /* ต้นแบบ Liquid Glass: ฉากสีนุ่มอยู่ด้านหลังให้กระจกมีอะไรหักเห ตัวกระจก = เบลอ + อิ่มสี + ขอบสว่างด้านบน */
+      body { background: #e9eef7 !important; }
+      body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+        radial-gradient(38rem 30rem at 8% 12%, #9cc7ff 0%, transparent 65%),
+        radial-gradient(34rem 28rem at 92% 22%, #c9b8ff 0%, transparent 65%),
+        radial-gradient(40rem 32rem at 55% 105%, #a8ead9 0%, transparent 65%),
+        radial-gradient(22rem 18rem at 35% 55%, #ffd9c2 0%, transparent 65%); }
+      html.dark body { background: #0a0f1c !important; }
+      html.dark body::before { background:
+        radial-gradient(38rem 30rem at 8% 12%, #1d4a8f 0%, transparent 65%),
+        radial-gradient(34rem 28rem at 92% 22%, #4a2f8a 0%, transparent 65%),
+        radial-gradient(40rem 32rem at 55% 105%, #115e54 0%, transparent 65%); }
+
+      header, #edChatPane, #vLogin, #galleryList > button, #mineList > button, .ed-switch, div[role="tablist"] {
+        background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.32)) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255,255,255,.65) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 30px -12px rgba(40,60,110,.28); }
+      header { border-width: 0 0 1px 0 !important; }
+      #edChatPane, #vLogin { border-radius: 1.75rem !important; }
+      #galleryList > button, #mineList > button { border-radius: 1.25rem !important; }
+      .ed-switch, div[role="tablist"] { border-radius: 999px !important; }
+      .ed-switch button, .tab { border-radius: 999px !important; }
+      #edChatPane > div:first-child, #chatForm { border-color: rgba(255,255,255,.55) !important; }
+
+      .stage { border-radius: 1.75rem; box-shadow: 0 0 0 6px rgba(255,255,255,.4), 0 18px 40px -16px rgba(40,60,110,.45); }
+      .stage:fullscreen { border-radius: 0; box-shadow: none; }
+      .stage-msg button { border-radius: 999px; }
+
+      #vEdit button:not([role="tab"]), #vPlay button:not([data-back]):not(#plReport), #newForm button, header a.rounded-xl { border-radius: 999px !important; }
+      #edRestart, #edFull, #plRestart, #plFull { background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.75) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px -6px rgba(40,60,110,.3); }
+      #chatIn, #newTitle { border-radius: 1.25rem !important; background: rgba(255,255,255,.6) !important; border-color: rgba(255,255,255,.75) !important; font-size: 16px; }
+      #chat .bubble { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); border-radius: 1.25rem; }
+      #chat .justify-start .bubble { background: rgba(255,255,255,.72) !important; }
+      p.text-xs { color: #334155; }
+
+      html.dark header, html.dark #edChatPane, html.dark #vLogin, html.dark #galleryList > button, html.dark #mineList > button, html.dark .ed-switch, html.dark div[role="tablist"] {
+        background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.04)) !important; border-color: rgba(255,255,255,.14) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 14px 34px -14px rgba(0,0,0,.6); }
+      html.dark .stage { box-shadow: 0 0 0 6px rgba(255,255,255,.08), 0 18px 40px -16px rgba(0,0,0,.7); }
+      html.dark #edRestart, html.dark #edFull, html.dark #plRestart, html.dark #plFull, html.dark #chatIn, html.dark #newTitle { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.16) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+      html.dark #chat .justify-start .bubble { background: rgba(255,255,255,.1) !important; }
+      html.dark p.text-xs { color: #94a3b8; }
+      @media (prefers-reduced-transparency: reduce) { header, #edChatPane, .ed-switch { background: #fff !important; } html.dark header, html.dark #edChatPane, html.dark .ed-switch { background: #111a2e !important; } }
     </style>
   </head>
   <body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-[#0b1220] dark:text-slate-200">
@@ -74,35 +143,44 @@
         </div>
       </section>
 
-      <!-- แก้เกม: เล่น + แชทกับช่างเกม -->
+      <!-- แก้เกม: แชทกับช่างเกม + หน้าจอเกม (ห้ามย้ายโหนด #edStage) -->
       <section id="vEdit" class="hidden">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button data-back class="text-sm font-semibold text-slate-600 dark:text-slate-300">← เกมของฉัน</button>
+          <h1 id="edTitle" class="min-w-0 truncate text-lg font-bold text-slate-900 dark:text-white"></h1>
           <span id="edStatus" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
+          <span class="flex-1"></span>
+          <button id="edPublish" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white">เผยแพร่</button>
+          <button id="edDelete" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-600">ลบ</button>
         </div>
-        <h1 id="edTitle" class="mt-2 text-xl font-bold text-slate-900 dark:text-white"></h1>
         <p id="edNote" class="mt-1 hidden text-sm text-amber-700 dark:text-amber-400"></p>
 
-        <div id="edStage" class="stage mt-3"></div>
-        <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <button id="edRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
-          <button id="edFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
-          <span id="edScore" class="text-slate-500 dark:text-slate-400"></span>
-          <span class="flex-1"></span>
-          <button id="edPublish" class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white">เผยแพร่</button>
-          <button id="edDelete" class="rounded-lg px-3 py-1.5 font-semibold text-rose-600">ลบ</button>
+        <div class="ed-switch mt-3 flex gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
+          <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="chat" role="tab">แชท</button>
+          <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="game" role="tab">เกม</button>
         </div>
 
-        <div class="mt-4 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#111a2e]">
-          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-700">
-            <span class="text-sm font-semibold text-slate-900 dark:text-white">คุยกับช่างเกม</span>
-            <span id="edQuota" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        <div id="edGrid" class="ed-grid" data-pane="chat">
+          <div id="edChatPane" class="ed-pane rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#111a2e]">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5 dark:border-slate-700">
+              <span class="shrink-0 text-sm font-semibold text-slate-900 dark:text-white">คุยกับช่างเกม</span>
+              <span id="edQuota" class="text-right text-xs text-slate-500 dark:text-slate-400"></span>
+            </div>
+            <div id="chat" class="space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
+            <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
+              <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
+              <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
+            </form>
           </div>
-          <div id="chat" class="max-h-80 space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
-          <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
-            <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
-            <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
-          </form>
+
+          <div id="edGamePane" class="ed-pane">
+            <div id="edStage" class="stage"></div>
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <button id="edRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
+              <button id="edFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
+              <span id="edScore" class="text-slate-500 dark:text-slate-400"></span>
+            </div>
+          </div>
         </div>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">ช่างเกมเป็น AI อาจทำผิดได้ เกมรันในกล่องปิดที่ต่อเน็ตไม่ได้และแตะข้อมูลในแอปไม่ได้ ห้ามใส่ชื่อจริงหรือข้อมูลส่วนตัวของใครในเกม</p>
       </section>
@@ -166,8 +244,16 @@
         function show(v) {
           if (stopGame) { stopGame(); stopGame = null; }
           VIEWS.forEach((x) => $(x).classList.toggle('hidden', x !== v));
+          document.body.classList.toggle('editing', v === 'vEdit');
           window.scrollTo(0, 0);
         }
+        // มือถือ: สลับแชท/เกมด้วยแอตทริบิวต์เท่านั้น (เกมที่เล่นอยู่ไม่โหลดใหม่)
+        function setPane(p) {
+          $('edGrid').dataset.pane = p;
+          document.querySelectorAll('[data-pane-btn]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.paneBtn === p)));
+        }
+        document.querySelectorAll('[data-pane-btn]').forEach((b) => b.addEventListener('click', () => setPane(b.dataset.paneBtn)));
+        $('edStage').addEventListener('click', () => setPane('game'));   // กด ▶ บนจอกว้างแล้วหมุนเป็นแนวตั้ง จะยังเห็นเกม
 
         function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
         const fmtQuota = (q) => !q ? '' : !q.enabled ? 'ปิดการสร้างเกมชั่วคราว' : q.poolEmpty ? 'งบ AI เดือนนี้หมดแล้ว' : 'โควตาเดือนนี้เหลือ ' + q.pct + '% · แก้ได้อีกราว ' + q.edits + ' ครั้ง';
@@ -181,7 +267,7 @@
         // ไม่เริ่มเกมเองตอนเปิดหน้า: ต้องกด "เล่น" ก่อน (ถ้าเกมวนไม่จบจนแอปค้าง รีโหลดแล้วจะยังกดรายงาน/ลบได้)
         function runGame(host, code, scoreEl) {
           scoreEl.textContent = '';
-          if (!code) { stageMsg(host, 'ยังไม่มีเกม พิมพ์บอกช่างเกมด้านล่างว่าอยากได้เกมแบบไหน'); return; }
+          if (!code) { stageMsg(host, 'ยังไม่มีเกม พิมพ์บอกช่างเกมในช่องแชทว่าอยากได้เกมแบบไหน'); return; }
           const box = stageMsg(host, '').firstChild;
           const btn = el('button', '', '▶ เล่น');
           box.appendChild(btn);
@@ -271,6 +357,7 @@
         }
         async function openEdit(id) {
           show('vEdit');
+          setPane('chat');
           $('chat').innerHTML = ''; stageMsg($('edStage'), 'กำลังโหลด…'); $('edTitle').textContent = '';
           const r = await api({ action: 'get', id });
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
@@ -301,7 +388,7 @@
           if (r.note) toast(r.note);
           if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
           if (r.game_status) cur.status = r.game_status;
-          if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore')); }
+          if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore')); setPane('game'); }
           paintEdit();
         });
         $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
