@@ -2108,6 +2108,20 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
             </div>
 
+            <!-- เลือกกลุ่มภาษา (16 ธ.ค.): นักเรียน ม.4/9, ม.5/9 ที่รายชื่อโรงเรียนไม่ได้ระบุกลุ่ม เลือกเองครั้งเดียว -->
+            <div id="lgSheet" class="pf-sheet hidden">
+              <div class="pf-panel" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+                <div class="pf-ph"><b id="lgTitle">เลือกกลุ่มภาษาของเรา</b></div>
+                <p class="ct-lead"><span id="lgRoom"></span> แยกตารางตามภาษาที่สาม เลือกให้ตรงกับที่เรียนจริง เลือกแล้วเปลี่ยนเองไม่ได้</p>
+                <div class="ct-list">
+                  <button class="ct-row" onclick="pickLangGroup('JAP')"><i data-lucide="languages"></i><span class="ct-t"><b>ญี่ปุ่น (JAP)</b><small>อังกฤษ-ญี่ปุ่น</small></span></button>
+                  <button class="ct-row" onclick="pickLangGroup('KOR')"><i data-lucide="languages"></i><span class="ct-t"><b>เกาหลี (KOR)</b><small>อังกฤษ-เกาหลี</small></span></button>
+                  <button class="ct-row" onclick="pickLangGroup('CHI')"><i data-lucide="languages"></i><span class="ct-t"><b>จีน (CHI)</b><small>อังกฤษ-จีน</small></span></button>
+                </div>
+                <p id="lgErr" class="ct-lead hidden" style="color:#e11d48;margin:0.75rem 0 0"></p>
+              </div>
+            </div>
+
             <!-- ติดต่อ: รวมช่องทางที่มีอยู่แล้ว (แชตแอดมิน / แจ้งตารางผิด / เรื่องไม่สบายใจ) ไว้ที่เดียว ไม่มีช่องทางใหม่ที่ผมเดาเอง -->
             <div id="ctSheet" class="pf-sheet hidden" onclick="if(event.target===this)closeContact()">
               <div class="pf-panel" role="dialog" aria-label="ติดต่อ">
@@ -8619,6 +8633,35 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         livePeek();
         if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); }
         else { loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
+        langGroupCheck();
+      }
+
+      // ม.4/9, ม.5/9 ที่ยังไม่ได้เลือกกลุ่มภาษา: ตารางแยกเป็น (JAP)/(KOR)/(CHI) จึงให้เลือกก่อน (ฟังก์ชัน pick-group ย้ายห้องให้ครั้งเดียว)
+      const LANG_BASE = /^ม\.[45]\/9$/;
+      function langGroupCheck() {
+        const need = !teacherMode && LANG_BASE.test(currentGrade || '');
+        const el = document.getElementById('lgSheet'); if (!el) return;
+        if (need) { document.getElementById('lgRoom').textContent = currentGrade; document.getElementById('lgErr').classList.add('hidden'); el.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+        else el.classList.add('hidden');
+      }
+      async function pickLangGroup(g) {
+        const name = { JAP: 'ญี่ปุ่น', KOR: 'เกาหลี', CHI: 'จีน' }[g];
+        if (!confirm(`ยืนยันว่าเรียนกลุ่มภาษา${name} (${currentGrade}(${g}))? เลือกแล้วเปลี่ยนเองไม่ได้`)) return;
+        const err = document.getElementById('lgErr'); err.classList.add('hidden');
+        const btns = document.querySelectorAll('#lgSheet .ct-row'); btns.forEach((b) => { b.disabled = true; });
+        let sid; try { sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; } catch (e) { sid = undefined; }
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/pick-group`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ sid, group: g }) });
+          const r = await res.json().catch(() => ({}));
+          if (r.ok && r.class_id && r.token) {
+            localStorage.setItem('classkhab_token', r.token); localStorage.setItem('classkhab_grade', r.class_id);
+            currentGrade = r.class_id; await loadSchedule(r.class_id);
+            document.getElementById('lgSheet').classList.add('hidden');
+            showDashboard();
+          } else if (res.status === 401) { err.textContent = 'ต้องเข้าด้วยอีเมลโรงเรียนก่อน ออกจากระบบแล้วเข้าใหม่ด้วยอีเมล'; err.classList.remove('hidden'); }
+          else { err.textContent = 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'; err.classList.remove('hidden'); }
+        } catch (e) { err.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'; err.classList.remove('hidden'); }
+        btns.forEach((b) => { b.disabled = false; });
       }
 
       function selectDay(dayName) {
