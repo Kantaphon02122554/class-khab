@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ปั้นโมเดล · ClassKhab</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#fff;--soft:#f3f4f6;--accent:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:Anuphan,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+body{display:grid;grid-template-columns:1fr 280px;grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin-right:8px}
+button{font:inherit;font-weight:500;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.group{display:flex;gap:4px}
+#stage{position:relative;min-height:0;min-width:0;background:#3b3f46}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;left:8px;bottom:8px;right:8px;color:#d1d5db;font-size:12px;pointer-events:none}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+#views button{min-height:32px;padding:0 8px;font-size:12px}
+#msg{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;max-width:90%;width:max-content}
+#msg:empty{display:none}
+#touchhint{display:none;position:absolute;left:8px;right:8px;bottom:8px;color:#d1d5db;font-size:12px;pointer-events:none}
+aside{border-left:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:16px;min-height:0}
+h2{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:8px}
+.add{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.swatches button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.row{display:grid;grid-template-columns:48px repeat(3,1fr);gap:4px;align-items:center;margin-bottom:4px}
+.row input{width:100%;min-width:0;min-height:32px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:0 4px;text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:4px}
+#lib{list-style:none;display:flex;flex-direction:column;gap:4px}
+#lib li{display:flex;gap:4px}
+#lib button:first-child{flex:1;text-align:left}
+#list{list-style:none;display:flex;flex-direction:column;gap:2px}
+#list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border-color:transparent}
+#list button[aria-pressed="true"]{background:var(--soft);color:var(--ink);border-color:var(--accent)}
+#list i{width:12px;height:12px;border-radius:3px;border:1px solid #9ca3af;flex:none}
+.empty{color:var(--mute)}
+@media (max-width:720px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,55%) minmax(0,1fr)}
+  header{flex-wrap:nowrap;overflow-x:auto}
+  header h1{display:none}
+  header button{white-space:nowrap}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  #hint{display:none}
+  #touchhint{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ปั้นโมเดล</h1>
+  <button id="home">หน้าเกม</button>
+  <div class="group">
+    <button id="undo">ย้อน</button>
+    <button id="redo">ทำซ้ำ</button>
+  </div>
+  <div class="group" id="modes">
+    <button data-mode="translate" aria-pressed="true">ย้าย (G)</button>
+    <button data-mode="rotate" aria-pressed="false">หมุน (R)</button>
+    <button data-mode="scale" aria-pressed="false">ขนาด (S)</button>
+  </div>
+  <button id="snap" aria-pressed="true">ดูดเข้าตาราง</button>
+  <div class="group">
+    <button id="export">บันทึกเป็นไฟล์</button>
+    <button id="import">เปิดไฟล์</button>
+    <button id="clear">เริ่มใหม่</button>
+    <button id="try">ลองในแผนที่</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+
+<main id="stage">
+  <div id="views">
+    <button data-view="front">หน้า</button>
+    <button data-view="side">ข้าง</button>
+    <button data-view="top">บน</button>
+    <button data-view="free">มุมเฉียง</button>
+  </div>
+  <div id="touchhint">แตะเพื่อเลือก · นิ้วเดียวหมุน · สองนิ้วเลื่อนและซูม</div>
+  <div id="msg" role="status"></div>
+  <div id="hint">ลากพื้นว่างเพื่อหมุนมุมมอง · คลิกขวาลากเพื่อเลื่อน · ล้อเมาส์ซูม · Shift+D ก๊อป · X ลบ · M พลิกคู่ · F มองชิ้นที่เลือก · 1 3 7 มุมหน้า ข้าง บน</div>
+</main>
+
+<aside>
+  <section>
+    <h2>เพิ่มชิ้นส่วน <span id="count"></span></h2>
+    <div class="add">
+      <button data-add="box">กล่อง</button>
+      <button data-add="sphere">ลูกบอล</button>
+      <button data-add="cylinder">ทรงกระบอก</button>
+      <button data-add="cone">กรวย</button>
+      <button data-add="torus">ห่วง</button>
+      <button data-add="hemi">ครึ่งทรงกลม</button>
+    </div>
+  </section>
+  <section>
+    <h2>สี</h2>
+    <div class="swatches" id="colors"></div>
+  </section>
+  <section id="props">
+    <h2>ชิ้นที่เลือก</h2>
+    <p class="empty" id="none">แตะชิ้นส่วนในฉากเพื่อเลือก</p>
+    <div id="fields" hidden>
+      <div class="row"><span>ตำแหน่ง</span><input type="number" step="0.25" data-k="p" data-i="0" aria-label="ตำแหน่ง X"><input type="number" step="0.25" data-k="p" data-i="1" aria-label="ตำแหน่ง Y"><input type="number" step="0.25" data-k="p" data-i="2" aria-label="ตำแหน่ง Z"></div>
+      <div class="row"><span>หมุน</span><input type="number" step="15" data-k="r" data-i="0" aria-label="หมุน X"><input type="number" step="15" data-k="r" data-i="1" aria-label="หมุน Y"><input type="number" step="15" data-k="r" data-i="2" aria-label="หมุน Z"></div>
+      <div class="row"><span>ขนาด</span><input type="number" step="0.25" min="0.1" data-k="s" data-i="0" aria-label="กว้าง"><input type="number" step="0.25" min="0.1" data-k="s" data-i="1" aria-label="สูง"><input type="number" step="0.25" min="0.1" data-k="s" data-i="2" aria-label="ลึก"></div>
+      <div class="actions">
+        <button id="dup">ก๊อป</button>
+        <button id="mirror">พลิกคู่ซ้ายขวา</button>
+        <button id="del">ลบ</button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>คลังโมเดล</h2>
+    <div class="actions" style="margin-bottom:8px"><button id="keep">เก็บเข้าคลัง</button><button id="build">สร้างแมพ</button></div>
+    <ul id="lib"></ul>
+  </section>
+  <section>
+    <h2>รายการชิ้นส่วน</h2>
+    <ul id="list"></ul>
+  </section>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+<script>
+'use strict';
+var MAX = 50, KEY = 'ck-modeler-draft';
+var NAMES = { box: 'กล่อง', sphere: 'ลูกบอล', cylinder: 'ทรงกระบอก', cone: 'กรวย', torus: 'ห่วง', hemi: 'ครึ่งทรงกลม' };
+var COLORS = ['#f4f4f5', '#9ca3af', '#374151', '#111111', '#ef4444', '#f97316', '#facc15', '#22c55e', '#15803d', '#38bdf8', '#2563eb', '#7c3aed', '#ec4899', '#fbcfa8', '#a16207', '#5b3a1a'];
+var $ = function (id) { return document.getElementById(id); };
+var stage = $('stage');
+
+var renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setClearColor(0x3b3f46);
+stage.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555a66, 0.7));
+var sun = new THREE.DirectionalLight(0xffffff, 0.4); sun.position.set(4, 8, 6); scene.add(sun);
+scene.add(new THREE.GridHelper(16, 32, 0x8b919c, 0x555b66));
+var axisLine = function (to, color) { scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([to.clone().negate(), to]), new THREE.LineBasicMaterial({ color: color }))); };
+axisLine(new THREE.Vector3(8, 0.002, 0), 0xe5484d);
+axisLine(new THREE.Vector3(0, 0.002, 8), 0x3b82f6);
+
+var GEO = {
+  box: new THREE.BoxGeometry(1, 1, 1),
+  sphere: new THREE.SphereGeometry(0.5, 24, 16),
+  cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 24),
+  cone: new THREE.ConeGeometry(0.5, 1, 24),
+  torus: new THREE.TorusGeometry(0.375, 0.125, 12, 32),
+  hemi: new THREE.SphereGeometry(0.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)
+};
+// กรอบเลือก = กล่องครอบชิ้น (ทรงกลมไม่มีสันให้ตีเส้น)
+var EDGE = {}; Object.keys(GEO).forEach(function (k) {
+  GEO[k].computeBoundingBox();
+  var size = new THREE.Vector3(), mid = new THREE.Vector3();
+  GEO[k].boundingBox.getSize(size); GEO[k].boundingBox.getCenter(mid);
+  EDGE[k] = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x * 1.02, size.y * 1.02, size.z * 1.02)).translate(mid.x, mid.y, mid.z);
+});
+var outlineMat = new THREE.LineBasicMaterial({ color: 0xffa02e });
+
+var orbit = new THREE.OrbitControls(camera, renderer.domElement);
+var tc = new THREE.TransformControls(camera, renderer.domElement);
+tc.setSize(0.9); scene.add(tc);
+
+var parts = [], sel = null, color = COLORS[10], steps = [], at = -1, snap = true;
+
+function render() { renderer.render(scene, camera); }
+orbit.addEventListener('change', render);
+tc.addEventListener('change', render);
+tc.addEventListener('dragging-changed', function (e) { orbit.enabled = !e.value; if (!e.value) { tidy(sel); commit(); } });
+tc.addEventListener('objectChange', fillFields);
+
+function round(n) { return Math.round(n * 1000) / 1000; }
+function clamp(n, a, b) { n = Number(n); return isFinite(n) ? Math.min(b, Math.max(a, n)) : a > 0 ? a : 0; }
+function tidy(m) {
+  if (!m) return;
+  ['x', 'y', 'z'].forEach(function (a) {
+    m.scale[a] = clamp(Math.abs(m.scale[a]), 0.1, 16);
+    m.position[a] = clamp(m.position[a], -16, 16);
+  });
+}
+function toData(m) {
+  var d = THREE.MathUtils.radToDeg;
+  return { t: m.userData.t, c: m.userData.c,
+    p: [round(m.position.x), round(m.position.y), round(m.position.z)],
+    r: [round(d(m.rotation.x)), round(d(m.rotation.y)), round(d(m.rotation.z))],
+    s: [round(m.scale.x), round(m.scale.y), round(m.scale.z)] };
+}
+function make(d) {
+  var mat = new THREE.MeshStandardMaterial({ color: d.c, roughness: 0.7, side: d.t === 'hemi' ? THREE.DoubleSide : THREE.FrontSide });
+  var m = new THREE.Mesh(GEO[d.t], mat);
+  var rad = THREE.MathUtils.degToRad;
+  m.userData = { t: d.t, c: d.c };
+  m.position.set(d.p[0], d.p[1], d.p[2]);
+  m.rotation.set(rad(d.r[0]), rad(d.r[1]), rad(d.r[2]));
+  m.scale.set(d.s[0], d.s[1], d.s[2]);
+  scene.add(m); parts.push(m);
+  return m;
+}
+// ข้อมูลจากไฟล์/เครื่อง: รับเฉพาะชนิด สี และตัวเลขที่อยู่ในช่วง
+function clean(raw) {
+  if (!raw || !Array.isArray(raw.parts)) return null;
+  var three = function (a, lo, hi) { return [0, 1, 2].map(function (i) { return clamp(Array.isArray(a) ? a[i] : 0, lo, hi); }); };
+  return raw.parts.slice(0, MAX).filter(function (d) { return d && Object.prototype.hasOwnProperty.call(NAMES, d.t); }).map(function (d) {
+    return { t: d.t, c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : COLORS[1], p: three(d.p, -16, 16), r: three(d.r, -360, 360), s: three(d.s, 0.1, 16) };
+  });
+}
+function snapshot() { return JSON.stringify({ v: 1, parts: parts.map(toData) }); }
+function load(list) {
+  select(null);
+  parts.forEach(function (m) { scene.remove(m); m.material.dispose(); });
+  parts = [];
+  list.forEach(make);
+}
+function save() { try { localStorage.setItem(KEY, snapshot()); } catch (e) { say('บันทึกในเครื่องไม่ได้ ให้กดบันทึกเป็นไฟล์แทน'); } }
+function commit() {
+  var s = snapshot();
+  if (steps[at] !== s) { steps.length = at + 1; steps.push(s); if (steps.length > 100) steps.shift(); at = steps.length - 1; save(); }
+  refresh();
+}
+function go(step) {
+  if (!steps[at + step]) return;
+  at += step;
+  var i = parts.indexOf(sel);
+  load(JSON.parse(steps[at]).parts);
+  select(parts[i] || null); save(); refresh();
+}
+function select(m) {
+  if (sel) sel.children.slice().forEach(function (c) { sel.remove(c); });
+  sel = m;
+  if (m) { m.add(new THREE.LineSegments(EDGE[m.userData.t], outlineMat)); tc.attach(m); color = m.userData.c; }
+  else tc.detach();
+  refresh();
+}
+function fillFields() {
+  if (!sel) return;
+  var d = toData(sel);
+  document.querySelectorAll('#fields input').forEach(function (el) { if (el !== document.activeElement) el.value = d[el.dataset.k][el.dataset.i]; });
+}
+function refresh() {
+  $('none').hidden = !!sel; $('fields').hidden = !sel;
+  $('count').textContent = parts.length + '/' + MAX;
+  $('undo').disabled = at <= 0; $('redo').disabled = at >= steps.length - 1;
+  document.querySelectorAll('[data-add]').forEach(function (b) { b.disabled = parts.length >= MAX; });
+  $('dup').disabled = $('mirror').disabled = parts.length >= MAX;
+  document.querySelectorAll('#colors button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === color)); });
+  var list = $('list'); list.textContent = '';
+  if (!parts.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = 'ยังไม่มีชิ้นส่วน'; list.appendChild(li); }
+  parts.forEach(function (m, i) {
+    var li = document.createElement('li'), b = document.createElement('button'), dot = document.createElement('i');
+    dot.style.background = m.userData.c;
+    b.appendChild(dot); b.appendChild(document.createTextNode(NAMES[m.userData.t] + ' ' + (i + 1)));
+    b.setAttribute('aria-pressed', String(m === sel));
+    b.onclick = function () { select(m); render(); };
+    li.appendChild(b); list.appendChild(li);
+  });
+  fillFields(); render();
+}
+var sayTimer;
+function say(text) { $('msg').textContent = text; clearTimeout(sayTimer); sayTimer = setTimeout(function () { $('msg').textContent = ''; }, 2600); }
+function full() { if (parts.length < MAX) return false; say('ครบ ' + MAX + ' ชิ้นแล้ว ลบบางชิ้นก่อน'); return true; }
+function add(t) {
+  if (full()) return;
+  var target = sel ? sel.position : null;
+  var p = target ? [target.x, clamp(target.y + 1, -16, 16), target.z] : [0, t === 'hemi' ? 0 : 0.5, 0];
+  var m = make({ t: t, c: color, p: p, r: [0, 0, 0], s: [1, 1, 1] });
+  select(m); commit();
+}
+function duplicate(flip) {
+  if (!sel || full()) return;
+  var d = toData(sel);
+  if (flip) {
+    if (Math.abs(d.p[0]) < 0.001) return say('เลื่อนชิ้นออกจากเส้นกลาง (ซ้ายหรือขวา) ก่อน แล้วค่อยพลิกคู่');
+    d.p[0] = -d.p[0]; d.r[1] = -d.r[1]; d.r[2] = -d.r[2];
+  } else d.p[0] = clamp(d.p[0] + 0.5, -16, 16);
+  select(make(d)); commit();
+}
+function remove() {
+  if (!sel) return;
+  var m = sel; select(null);
+  scene.remove(m); m.material.dispose(); parts.splice(parts.indexOf(m), 1); commit();
+}
+function setMode(mode) {
+  tc.setMode(mode);
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
+}
+function setSnap(on) {
+  snap = on;
+  tc.setTranslationSnap(on ? 0.25 : null);
+  tc.setRotationSnap(on ? THREE.MathUtils.degToRad(15) : null);
+  tc.setScaleSnap(on ? 0.25 : null);
+  $('snap').setAttribute('aria-pressed', String(on));
+}
+function view(name) {
+  var t = orbit.target, d = camera.position.distanceTo(t) || 9;
+  var dir = { front: [0, 0, 1], side: [1, 0, 0], top: [0, 1, 0.0001], free: [0.6, 0.45, 0.7] }[name];
+  camera.position.set(dir[0], dir[1], dir[2]).normalize().multiplyScalar(d).add(t);
+  orbit.update(); render();
+}
+
+COLORS.forEach(function (c) {
+  var b = document.createElement('button');
+  b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'สี ' + c);
+  b.onclick = function () {
+    color = c;
+    if (sel) { sel.userData.c = c; sel.material.color.set(c); commit(); } else refresh();
+  };
+  $('colors').appendChild(b);
+});
+document.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { add(b.dataset.add); }; });
+document.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
+document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { view(b.dataset.view); }; });
+document.querySelectorAll('#fields input').forEach(function (el) {
+  el.onchange = function () {
+    if (!sel) return;
+    var d = toData(sel), k = el.dataset.k;
+    if (el.value !== '') d[k][el.dataset.i] = clamp(el.value, k === 's' ? 0.1 : k === 'r' ? -360 : -16, k === 'r' ? 360 : 16);
+    var rad = THREE.MathUtils.degToRad;
+    sel.position.fromArray(d.p); sel.rotation.set(rad(d.r[0]), rad(d.r[1]), rad(d.r[2])); sel.scale.fromArray(d.s);
+    el.blur(); commit();
+  };
+});
+$('snap').onclick = function () { setSnap(!snap); };
+$('undo').onclick = function () { go(-1); };
+$('redo').onclick = function () { go(1); };
+$('dup').onclick = function () { duplicate(false); };
+$('mirror').onclick = function () { duplicate(true); };
+$('del').onclick = remove;
+$('clear').onclick = function () {
+  if (!parts.length) return;
+  load([]); commit(); say('ล้างแล้ว กดย้อนเพื่อเอาคืน');
+};
+$('export').onclick = function () {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' }));
+  a.download = 'ck-model.json'; a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+};
+$('try').onclick = function () {
+  if (!parts.length) return say('ปั้นอย่างน้อยหนึ่งชิ้นก่อน');
+  save(); location.href = 'map.html?game=demo';
+};
+// คลังโมเดล: เก็บหลายตัวไว้ใช้ในโหมดสร้างแมพ
+var LIB = 'ck-models';
+function library() { try { var a = JSON.parse(localStorage.getItem(LIB)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function writeLibrary(a) { try { localStorage.setItem(LIB, JSON.stringify(a)); } catch (e) { say('บันทึกในเครื่องไม่ได้'); } showLibrary(); }
+function showLibrary() {
+  var ul = $('lib'), a = library(); ul.textContent = '';
+  if (!a.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = 'กด เก็บเข้าคลัง เพื่อเก็บตัวที่ปั้น'; ul.appendChild(li); }
+  a.forEach(function (m, i) {
+    var li = document.createElement('li'), open = document.createElement('button'), del = document.createElement('button');
+    open.textContent = String(m.name).slice(0, 30);
+    open.onclick = function () { var list = clean(m); if (!list) return; load(list); commit(); say('เปิดแล้ว กดย้อนเพื่อกลับไปตัวเดิม'); };
+    del.textContent = 'ลบ';
+    del.onclick = function () { if (del.textContent === 'ลบ') { del.textContent = 'กดอีกครั้ง'; return; } a.splice(i, 1); writeLibrary(a); };
+    li.appendChild(open); li.appendChild(del); ul.appendChild(li);
+  });
+}
+$('keep').onclick = function () {
+  if (!parts.length) return say('ปั้นอย่างน้อยหนึ่งชิ้นก่อน');
+  var a = library(); if (a.length >= 20) return say('คลังเต็ม 20 ตัวแล้ว ลบบางตัวก่อน');
+  var n = 1; while (a.some(function (m) { return m.name === 'โมเดล ' + n; })) n++;
+  a.push({ id: 'm' + Date.now().toString(36), name: 'โมเดล ' + n, parts: parts.map(toData) }); writeLibrary(a); say('เก็บเป็น โมเดล ' + n + ' แล้ว');
+};
+$('build').onclick = function () { save(); location.href = 'build.html'; };
+showLibrary();
+$('home').onclick = function () { save(); location.href = 'games.html'; };
+$('import').onclick = function () { $('file').click(); };
+$('file').onchange = function () {
+  var f = this.files[0]; this.value = '';
+  if (!f) return;
+  if (f.size > 100000) return say('ไฟล์ใหญ่เกินไป');
+  f.text().then(function (text) {
+    var list = null; try { list = clean(JSON.parse(text)); } catch (e) { /* ไฟล์ไม่ใช่ JSON */ }
+    if (!list) return say('เปิดไม่ได้ ไฟล์นี้ไม่ใช่โมเดลจากหน้านี้');
+    load(list); commit();
+  });
+};
+
+// แตะ/คลิกสั้นๆ = เลือก · ลาก = หมุนมุมมอง · แตะบนแกนจับ = ไม่เปลี่ยนการเลือก
+var ray = new THREE.Raycaster(), down = null;
+renderer.domElement.addEventListener('pointerdown', function (e) {
+  if (document.activeElement) document.activeElement.blur();
+  down = e.button === 0 && !tc.axis ? { x: e.clientX, y: e.clientY } : null;
+});
+renderer.domElement.addEventListener('pointerup', function (e) {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+  var r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, camera);
+  var hit = ray.intersectObjects(parts, false)[0];
+  select(hit ? hit.object : null);
+});
+
+// ใช้ e.code เพื่อให้ปุ่มลัดทำงานแม้แป้นเป็นภาษาไทย
+addEventListener('keydown', function (e) {
+  if (e.target.tagName === 'INPUT') return;
+  var c = e.code, ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && c === 'KeyZ') { e.preventDefault(); return go(e.shiftKey ? 1 : -1); }
+  if (ctrl && c === 'KeyY') { e.preventDefault(); return go(1); }
+  if (ctrl || e.altKey) return;
+  if (c === 'KeyG') setMode('translate');
+  else if (c === 'KeyR') setMode('rotate');
+  else if (c === 'KeyS') setMode('scale');
+  else if (c === 'KeyD' && e.shiftKey) duplicate(false);
+  else if (c === 'KeyM') duplicate(true);
+  else if (c === 'KeyX' || c === 'Delete') remove();
+  else if (c === 'KeyF' && sel) { var off = camera.position.clone().sub(orbit.target); orbit.target.copy(sel.position); camera.position.copy(sel.position).add(off); orbit.update(); render(); }
+  else if (c === 'Digit1' || c === 'Numpad1') view('front');
+  else if (c === 'Digit3' || c === 'Numpad3') view('side');
+  else if (c === 'Digit7' || c === 'Numpad7') view('top');
+});
+
+function resize() {
+  var w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); render();
+}
+new ResizeObserver(resize).observe(stage);
+
+orbit.target.set(0, 1, 0);
+camera.position.set(4.5, 4, 5.5);
+orbit.update();
+setSnap(true);
+var saved = null; try { saved = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* เริ่มใหม่ */ }
+load(saved || []);
+commit();
+</script>
+</body>
+</html>

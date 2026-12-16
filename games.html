@@ -143,6 +143,7 @@
             <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">สร้างเกมใหม่</button>
           </form>
           <div id="mineList" class="mt-3 space-y-2"></div>
+          <a href="modeler.html" class="mt-4 block rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-900 dark:border-slate-600 dark:text-white">ปั้นโมเดลและสร้างแมพ</a>
         </div>
       </section>
 
@@ -157,6 +158,12 @@
           <button id="edDelete" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-600">ลบ</button>
         </div>
         <p id="edNote" class="mt-1 hidden text-sm text-amber-700 dark:text-amber-400"></p>
+        <div id="edScene" class="mt-2 hidden flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <span id="edSceneText"></span>
+          <button type="button" id="edSceneUse" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600"></button>
+          <button type="button" id="edSceneOff" class="rounded-lg px-3 py-1.5 font-semibold text-rose-600">เอาฉากออก</button>
+          <a href="build.html" class="font-semibold underline">ไปจัดฉาก</a>
+        </div>
 
         <div class="ed-switch mt-3 flex gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
           <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="chat" role="tab">แชท</button>
@@ -405,13 +412,38 @@
           const r = await api({ action: 'get', id });
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
           cur = r.game;
-          paintEdit();
+          paintEdit(); paintScene();
           $('edRestart').classList.toggle('hidden', cur.kind === 'map'); $('edFull').classList.toggle('hidden', cur.kind === 'map');
           if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น ' + (cur.kind === 'map' ? '"ล่าสมบัติตามอาคาร 4 จุด ตอบคำถามถูกถึงจะได้แต้ม"' : '"เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"'));
           for (const m of r.messages) addBubble(m.role, m.content);
           runGame($('edStage'), cur.code, $('edScore'), mapOf(cur));
           loadQuota();
         }
+        // ฉากจากโหมดสร้างแมพ (แผนที่โรงเรียน) อยู่ในเครื่อง กดใช้แล้วคัดลอกขึ้นไปเก็บกับเกมนี้
+        const localScene = () => { try { const s = JSON.parse(localStorage.getItem('ck-scene-school') || 'null'); return s && Array.isArray(s.items) && s.items.length ? s : null; } catch (e) { return null; } };
+        function paintScene() {
+          const map = cur && cur.kind === 'map', local = localScene(), n = (cur && cur.scene_items) || 0;
+          $('edScene').classList.toggle('hidden', !map); $('edScene').classList.toggle('flex', !!map);
+          if (!map) return;
+          $('edSceneText').textContent = n ? 'เกมนี้ใช้ฉากของคุณ ' + n + ' ชิ้น (เห็นเฉพาะคุณ)' : local ? 'คุณมีฉากที่สร้างไว้' : 'ยังไม่มีฉากที่สร้างเอง';
+          $('edSceneUse').textContent = n ? 'อัปเดตฉาก' : 'ใช้ฉากของฉัน';
+          $('edSceneUse').classList.toggle('hidden', !local);
+          $('edSceneOff').classList.toggle('hidden', !n);
+        }
+        async function setScene(scene) {
+          if (!cur || busy) return;
+          if (scene && cur.status === 'published' && !confirm('เกมที่ใช้ฉากของตัวเองเห็นได้เฉพาะคุณ จะเอาเกมนี้ออกจากหน้าเกมทั้งหมด ตกลงไหม')) return;
+          busy = true;
+          const r = await api({ action: 'scene_set', id: cur.id, scene });
+          busy = false;
+          if (!r.ok) { toast(errText(r)); return; }
+          cur.scene_items = r.scene_items; if (r.game_status) cur.status = r.game_status;
+          toast(scene ? 'ใช้ฉากแล้ว บอกช่างเกมได้เลยว่าอยากได้กติกาอะไร' : 'เอาฉากออกแล้ว');
+          paintEdit(); paintScene();
+        }
+        $('edSceneUse').addEventListener('click', () => setScene(localScene()));
+        $('edSceneOff').addEventListener('click', () => setScene(null));
+
         $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)));
         $('edFull').addEventListener('click', () => full($('edStage')));
 

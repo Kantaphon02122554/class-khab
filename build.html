@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สร้างแมพ · ClassKhab</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:Anuphan,system-ui,sans-serif;color:#111827;background:#fff}
+#menu{max-width:360px;margin:0 auto;padding:64px 16px;display:flex;flex-direction:column;gap:8px}
+#menu h1{font-size:20px;margin-bottom:8px}
+#menu a{display:block;padding:16px;border:1px solid #e5e7eb;border-radius:8px;color:inherit;text-decoration:none;font-weight:700}
+#menu a span{display:block;font-weight:400;font-size:13px;color:#6b7280}
+#walk{position:fixed;inset:0;display:none}
+#walk canvas{display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<nav id="menu">
+  <h1>สร้างแมพจากอะไร</h1>
+  <a href="map.html?game=build">แผนที่โรงเรียน<span>วางโมเดลเพิ่มลงในโรงเรียนของเรา</span></a>
+  <a href="build.html?base=blank">พื้นว่าง<span>สร้างฉากใหม่เองทั้งหมด</span></a>
+  <a href="modeler.html">กลับไปหน้าปั้น<span>ปั้นโมเดลแล้วกด เก็บเข้าคลัง</span></a>
+  <a href="games.html">ไปหน้าสร้างเกม<span>ให้ช่างเกมคิดกติกาในฉากแผนที่โรงเรียน</span></a>
+</nav>
+<div id="walk"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="build.js"></script>
+<script>
+'use strict';
+if (/[?&]base=blank/.test(location.search)) (function () {
+  var S = 0.1, HALF = 60;   // พื้น 120 x 120 เมตร
+  document.getElementById('menu').hidden = true;
+  var scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 0.8));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(4, 8, 3); scene.add(sun);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 * S, HALF * 2 * S), new THREE.MeshLambertMaterial({ color: 0x8fbf6a }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  var grid = new THREE.GridHelper(HALF * 2 * S, 24, 0x6f9a52, 0x7dab5d); grid.position.y = 0.002; scene.add(grid);
+
+  // ตัวผู้เล่น
+  var me = new THREE.Group();
+  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.11, 12), new THREE.MeshLambertMaterial({ color: 0x2563eb })); body.position.y = 0.055;
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), new THREE.MeshLambertMaterial({ color: 0xf5c9a0 })); head.position.y = 0.155;
+  me.add(body, head); me.visible = false; scene.add(me);
+
+  var host = document.getElementById('walk'), renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setClearColor(0xbfdbfe); host.appendChild(renderer.domElement);
+  var walls = null;
+  var cam = new THREE.PerspectiveCamera(60, 1, 0.05, 100), pos = { x: 0, z: 0, h: Math.PI }, keys = {}, joy = null, on = false, last = 0;
+  function frame(t) {
+    if (!on) return;
+    requestAnimationFrame(frame);
+    var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+    var fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + (joy ? joy.f : 0);
+    var turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) + (joy ? joy.t : 0);
+    pos.h += turn * 2.2 * dt;
+    var nx = Math.max(-HALF, Math.min(HALF, pos.x + Math.sin(pos.h) * fwd * 6 * dt)), nz = Math.max(-HALF, Math.min(HALF, pos.z + Math.cos(pos.h) * fwd * 6 * dt));
+    var step = walls.slide(pos.x, pos.z, nx, nz); pos.x = step[0]; pos.z = step[1];
+    var x = pos.x * S, z = pos.z * S;
+    me.position.set(x, 0, z); me.rotation.y = pos.h;
+    cam.position.set(x - Math.sin(pos.h) * 0.8, 0.5, z - Math.cos(pos.h) * 0.8); cam.lookAt(x, 0.15, z);
+    var w = host.clientWidth, h = host.clientHeight, size = renderer.getSize(new THREE.Vector2());
+    if (size.x !== w || size.y !== h) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    renderer.render(scene, cam);
+  }
+  // ลากนิ้ว/เมาส์เป็นจอย: ขึ้นลงเดิน ซ้ายขวาหัน
+  var cv = renderer.domElement;
+  cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); joy = { id: e.pointerId, x: e.clientX, y: e.clientY, f: 0, t: 0 }; });
+  cv.addEventListener('pointermove', function (e) { if (!joy || e.pointerId !== joy.id) return; var c = function (v) { return Math.max(-1, Math.min(1, v / 60)); }; joy.f = c(joy.y - e.clientY); joy.t = c(joy.x - e.clientX); });
+  cv.addEventListener('pointerup', function () { joy = null; }); cv.addEventListener('pointercancel', function () { joy = null; });
+  addEventListener('keydown', function (e) { keys[e.code] = true; }); addEventListener('keyup', function (e) { keys[e.code] = false; });
+  addEventListener('blur', function () { keys = {}; joy = null; });
+
+  window.CKBuild.api = window.CKBuild.editor({
+    key: 'ck-scene-blank', scene: scene, sky: 0xbfdbfe, start: { x: 0, z: 0 },
+    floor: function (x, z) { return Math.abs(x) <= HALF * S && Math.abs(z) <= HALF * S ? 0 : null; },
+    walk: function (x, z) { pos.x = Math.max(-HALF, Math.min(HALF, x)); pos.z = Math.max(-HALF, Math.min(HALF, z)); host.style.display = 'block'; me.visible = true; on = true; last = 0; requestAnimationFrame(frame); },
+    stopWalk: function () { on = false; joy = null; keys = {}; me.visible = false; host.style.display = 'none'; }
+  });
+  walls = window.CKBuild.api.walls;
+})();
+</script>
+</body>
+</html>

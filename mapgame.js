@@ -37,6 +37,7 @@
       var T = g.THREE, S = m.S, walk = m.walk;
       var id = (/[?&]game=([\w-]{1,40})/.exec(location.search) || [])[1];
       var $ = function (x) { return document.getElementById(x); };
+      if (id === 'build') { g.CKBuild.school(m); return; }   // โหมดสร้างแมพ (build.js)
       function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
       var places = {}, list = [];
       Object.keys(m.CAMPUS_BY).forEach(function (k) { var c = m.CAMPUS_BY[k], pid = c.t === 'b' ? 'b' + c.id : c.id; places[pid] = c; list.push({ id: pid, name: c.t === 'b' ? 'อาคาร ' + c.id : c.n, x: c.x, z: c.z }); });
@@ -62,20 +63,67 @@
       function remove(k) { var o = st.objs[k]; if (!o) return; m.scene().remove(o.g); o.g.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete st.objs[k]; st.n--; }
       function stopGame() { st.on = false; if (st.stop) { st.stop(); st.stop = null; } st.frame = null; host.replaceChildren(); }
       function kill(why) { stopGame(); clearObjs(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, 'กลับไปหน้าเกม', back); m.req(); }
-      function back() { location.href = 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
+      function back() { location.href = id === 'demo' ? 'modeler.html' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
       function send(ev, a) { if (st.frame && st.frame.contentWindow) st.frame.contentWindow.postMessage({ ev: ev, a: a }, '*'); }
       function text(v, max) { if (typeof v !== 'string') return ''; var t = v.slice(0, 400).normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim(); if (BAD.test(t)) return '(ข้อความถูกกรอง)'; return t.slice(0, max); }
       function num(v, lim) { return typeof v === 'number' && isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0; }
 
+      // ต้นแบบ: โมเดลจากหน้าปั้น (localStorage) ใช้แทนของชนิดที่เลือก
+      // รวมทุกชิ้นเป็นรูปเดียว (สีติดจุดยอด) จะได้วาดครั้งเดียวต่อหนึ่งตัว มือถือไม่กระตุก
+      var custom = null, useKind = '', walls = null;
+      function loadModel() {
+        var raw; try { raw = JSON.parse(localStorage.getItem('ck-modeler-draft')); } catch (e) { return null; }
+        if (!raw || !Array.isArray(raw.parts) || !raw.parts.length) return null;
+        var make = {
+          box: function () { return new T.BoxGeometry(1, 1, 1); },
+          sphere: function () { return new T.SphereGeometry(0.5, 16, 12); },
+          cylinder: function () { return new T.CylinderGeometry(0.5, 0.5, 1, 16); },
+          cone: function () { return new T.ConeGeometry(0.5, 1, 16); },
+          torus: function () { return new T.TorusGeometry(0.375, 0.125, 8, 20); },
+          hemi: function () { return new T.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); }
+        };
+        var three = function (a, lo, hi) { return [0, 1, 2].map(function (i) { var v = Number(Array.isArray(a) ? a[i] : 0); v = isFinite(v) ? v : 0; return Math.max(lo, Math.min(hi, v)); }); };
+        var pos = [], nor = [], col = [], rad = Math.PI / 180;
+        raw.parts.slice(0, 50).forEach(function (d) {
+          if (!d || !Object.prototype.hasOwnProperty.call(make, d.t)) return;
+          var p = three(d.p, -16, 16), r = three(d.r, -360, 360), s = three(d.s, 0.1, 16);
+          var base = make[d.t](), geo = base.toNonIndexed();
+          geo.applyMatrix4(new T.Matrix4().compose(new T.Vector3(p[0], p[1], p[2]), new T.Quaternion().setFromEuler(new T.Euler(r[0] * rad, r[1] * rad, r[2] * rad)), new T.Vector3(s[0], s[1], s[2])));
+          var c = new T.Color(/^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#9ca3af'), a = geo.attributes.position.array, n = geo.attributes.normal.array;
+          for (var i = 0; i < a.length; i += 3) { pos.push(a[i], a[i + 1], a[i + 2]); nor.push(n[i], n[i + 1], n[i + 2]); col.push(c.r, c.g, c.b); }
+          base.dispose(); geo.dispose();
+        });
+        if (!pos.length) return null;
+        var out = new T.BufferGeometry();
+        out.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        out.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+        out.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+        out.computeBoundingBox();
+        var bb = out.boundingBox, k = 0.24 / Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z);
+        out.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+        out.scale(k, k, k); out.translate(0, -0.12, 0);
+        return out;
+      }
+      var KIND_TH = { star: 'ดาว', coin: 'เหรียญ', gem: 'อัญมณี', box: 'กล่อง', flag: 'ธง', ghost: 'ผี', orb: 'ลูกแก้ว', person: 'คน' };
+      function pickModel() {
+        if (!custom || !box.firstChild) return;
+        var row = mk('label', null, 'ใช้โมเดลของฉันแทน '), sel = mk('select');
+        [''].concat(Object.keys(KIND_TH)).forEach(function (k) { var o = mk('option', null, k ? KIND_TH[k] : 'ไม่ใช้'); o.value = k; sel.appendChild(o); });
+        sel.value = useKind; sel.onchange = function () { useKind = sel.value; };
+        row.style.cssText = 'display:block;margin-top:12px'; sel.style.cssText = 'font:inherit;padding:4px 8px;border-radius:8px';
+        row.appendChild(sel); box.firstChild.insertBefore(row, box.firstChild.querySelector('button'));
+      }
+
       // จุดวาง: ถ้าทับตึก/นอกแผนที่ หาที่ว่างที่ใกล้ที่สุด
       function free(x, z) {
-        var n = 0; for (var r = 0; r <= 30; r += 3) for (var a = 0; a < 6.28; a += r ? Math.max(0.5, 3 / r) : 7) { if (++n > 80) return null; var px = x + Math.cos(a) * r * S, pz = z + Math.sin(a) * r * S, h = m.floorAt(px, pz); if (h !== null) return [px, pz, h]; }
+        var n = 0; for (var r = 0; r <= 30; r += 3) for (var a = 0; a < 6.28; a += r ? Math.max(0.5, 3 / r) : 7) { if (++n > 80) return null; var px = x + Math.cos(a) * r * S, pz = z + Math.sin(a) * r * S, h = m.floorAt(px, pz); if (h !== null && !(walls && walls.hit(px / S, pz / S))) return [px, pz, h]; }
         return null;
       }
       function shape(kind, col) {
         var g3 = new T.Group(), mat = function (c) { return new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.35 }); };
         var add = function (geo, c, y) { var o = new T.Mesh(geo, mat(c)); o.position.y = y || 0; g3.add(o); return o; };
-        if (kind === 'coin') add(new T.CylinderGeometry(0.07, 0.07, 0.016, 18), col || 0xfacc15).rotation.x = Math.PI / 2;
+        if (custom && kind === useKind) g3.add(new T.Mesh(custom.clone(), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x222222 })));
+        else if (kind === 'coin') add(new T.CylinderGeometry(0.07, 0.07, 0.016, 18), col || 0xfacc15).rotation.x = Math.PI / 2;
         else if (kind === 'star') { var sh = new T.Shape(); for (var i = 0; i < 10; i++) { var rr = i % 2 ? 0.038 : 0.09, an = Math.PI / 2 + i * Math.PI / 5; sh[i ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); } add(new T.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: false }), col || 0xfbbf24); }
         else if (kind === 'box') add(new T.BoxGeometry(0.11, 0.11, 0.11), col || 0xb45309);
         else if (kind === 'flag') { add(new T.CylinderGeometry(0.006, 0.006, 0.22, 6), 0xe2e8f0); add(new T.BoxGeometry(0.1, 0.06, 0.008), col || 0xe11d48, 0.08).position.x = 0.05; }
@@ -145,9 +193,12 @@
       }
       g.CKMapGame.step = function (dt) {
         var now = Date.now();
+        if (walls) walls.walk(walk);
         if (st.sayT > 0) { st.sayT -= dt; if (st.sayT <= 0) say.classList.add('hidden'); }
         Object.keys(st.objs).forEach(function (k) {
-          var o = st.objs[k]; o.g.rotation.y += dt * 1.6; o.g.position.y = o.y + Math.sin(now / 300) * 0.012;
+          var o = st.objs[k];
+          if (custom && o.kind === useKind && (o.kind === 'ghost' || o.kind === 'person')) o.g.rotation.y = Math.atan2(walk.x - o.x, walk.z - o.z);   // หน้าโมเดล (+Z) หันหาผู้เล่น
+          else o.g.rotation.y += dt * 1.6; o.g.position.y = o.y + Math.sin(now / 300) * 0.012;
           var near = Math.hypot(walk.x - o.x, walk.z - o.z) < TOUCH_M * S && Math.abs((walk.y || 0) - (o.y - 0.14)) < 0.25;
           if (near && !o.near && st.on) send('touch', o.id);
           o.near = near;
@@ -164,7 +215,8 @@
       m.enter();
       $('gExit').onclick = back;
       var HOW = 'เดินด้วยจอยซ้าย หรือปุ่มลูกศร / WASD';
-      function intro(extra) { card(game.title, extra || HOW, '▶ เล่น', start); }
+      function intro(extra) { card(game.title, extra || HOW, '▶ เล่น', start); pickModel(); }
+      custom = loadModel(); useKind = '';
       if (id === 'demo') { intro(HOW + ' เดินชนดาวเพื่อเก็บ'); return; }
       card('กำลังโหลดเกม…', '', 'กลับไปหน้าเกม', back);
       var tok = null, sid; try { tok = localStorage.getItem('classkhab_token'); sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; } catch (e) { tok = null; }
@@ -175,6 +227,7 @@
       fetch(SB + '/functions/v1/game-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify(Object.assign({ action: 'play', id: id }, who)) })
         .then(function (r) { return r.json(); }).then(function (r) {
           if (!r.ok || r.kind !== 'map') { card('เปิดเกมนี้ไม่ได้', 'อาจถูกลบ ซ่อน หรือยังไม่ได้เผยแพร่', 'กลับไปหน้าเกม', back); return; }
+          if (r.scene && g.CKBuild) walls = g.CKBuild.mount(m, r.scene, places, list);
           game = { id: id, title: String(r.title).slice(0, 60), code: String(r.code), mine: !!r.mine }; intro();
         }).catch(function () { card('เชื่อมต่อไม่ได้', 'ตรวจอินเทอร์เน็ตแล้วลองใหม่', 'กลับไปหน้าเกม', back); });
     }
