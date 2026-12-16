@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- กันเกมในกรงพาตัวเองไปหน้าอื่น (ส่งข้อมูลออกทาง URL): frame-src ของหน้าแม่บล็อกทุกการนำทางของ iframe ก่อนส่งคำขอ (ทดสอบ 16 ธ.ค. 2026) -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
+    <title>สร้างเกม · ClassKhab</title>
+    <link rel="icon" href="icon-192.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Sarabun', 'sans-serif'] } } } };
+    </script>
+    <script>
+      try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
+    <script src="game-sandbox.js"></script>
+    <style>
+      body { font-family: 'Sarabun', sans-serif; }
+      html.dark .crest { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); border-radius: 22%; }
+      .stage { position: relative; width: 100%; height: min(62vh, 560px); background: #000; border-radius: 1rem; overflow: hidden; }
+      .stage:fullscreen { height: 100%; border-radius: 0; }
+      .stage-msg { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .75rem; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; color: #cbd5e1; font-size: .9rem; }
+      .stage-msg button { border-radius: .75rem; background: #fff; color: #0f172a; padding: .6rem 1.4rem; font-weight: 700; font-size: 1rem; }
+      .stage-frame { position: absolute; inset: 0 0 28px 0; }
+      .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #fbbf24; font-size: .72rem; line-height: 1; padding: 0 .5rem; text-align: center; pointer-events: none; }
+      .bubble { max-width: 85%; white-space: pre-wrap; word-break: break-word; }
+      .tab[aria-selected="true"] { background: #0f172a; color: #fff; }
+      html.dark .tab[aria-selected="true"] { background: #e2e8f0; color: #0f172a; }
+      .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+      @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    </style>
+  </head>
+  <body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-[#0b1220] dark:text-slate-200">
+    <header class="sticky top-0 z-10 border-b border-slate-200/70 bg-white/85 backdrop-blur dark:border-slate-700/60 dark:bg-[#0b1220]/85">
+      <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+        <a href="./" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"><img src="crest.svg" alt="" class="crest h-8 w-8" />ClassKhab <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">· สร้างเกม</span></a>
+        <a href="./" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:opacity-90 dark:bg-slate-700">← กลับหน้าตาราง</a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 py-5">
+      <!-- ยังไม่ได้ล็อกอินด้วยอีเมลโรงเรียน -->
+      <section id="vLogin" class="hidden rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#111a2e]">
+        <p class="font-semibold text-slate-900 dark:text-white">ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">การสร้างเกมใช้ AI ซึ่งมีโควตาต่อคน เลยต้องรู้ว่าเป็นใคร (คนอื่นจะไม่เห็นว่าใครเป็นคนสร้างเกม)</p>
+        <a href="./?login=1" class="mt-4 inline-block rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">ไปหน้าเข้าสู่ระบบ</a>
+      </section>
+
+      <!-- รายการ: เกมทั้งหมด / เกมของฉัน -->
+      <section id="vList" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div class="flex gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
+            <button class="tab whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold" data-tab="gallery" role="tab">เกมทั้งหมด</button>
+            <button class="tab whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold" data-tab="mine" role="tab">เกมของฉัน</button>
+          </div>
+          <span id="quotaLine" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        </div>
+
+        <div id="pGallery" class="mt-4">
+          <p class="text-sm text-slate-600 dark:text-slate-400">เกมที่เพื่อนๆ สร้างด้วยช่างเกม AI ผ่านการตรวจแล้ว</p>
+          <div id="galleryList" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
+        </div>
+
+        <div id="pMine" class="mt-4 hidden">
+          <form id="newForm" class="flex gap-2">
+            <input id="newTitle" maxlength="60" placeholder="ตั้งชื่อเกมใหม่ เช่น หลบอุกกาบาต" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
+            <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">สร้างเกมใหม่</button>
+          </form>
+          <div id="mineList" class="mt-3 space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- แก้เกม: เล่น + แชทกับช่างเกม -->
+      <section id="vEdit" class="hidden">
+        <div class="flex items-center justify-between gap-2">
+          <button data-back class="text-sm font-semibold text-slate-600 dark:text-slate-300">← เกมของฉัน</button>
+          <span id="edStatus" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
+        </div>
+        <h1 id="edTitle" class="mt-2 text-xl font-bold text-slate-900 dark:text-white"></h1>
+        <p id="edNote" class="mt-1 hidden text-sm text-amber-700 dark:text-amber-400"></p>
+
+        <div id="edStage" class="stage mt-3"></div>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <button id="edRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
+          <button id="edFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
+          <span id="edScore" class="text-slate-500 dark:text-slate-400"></span>
+          <span class="flex-1"></span>
+          <button id="edPublish" class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white">เผยแพร่</button>
+          <button id="edDelete" class="rounded-lg px-3 py-1.5 font-semibold text-rose-600">ลบ</button>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#111a2e]">
+          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-700">
+            <span class="text-sm font-semibold text-slate-900 dark:text-white">คุยกับช่างเกม</span>
+            <span id="edQuota" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div id="chat" class="max-h-80 space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
+          <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
+            <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
+            <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
+          </form>
+        </div>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">ช่างเกมเป็น AI อาจทำผิดได้ เกมรันในกล่องปิดที่ต่อเน็ตไม่ได้และแตะข้อมูลในแอปไม่ได้ ห้ามใส่ชื่อจริงหรือข้อมูลส่วนตัวของใครในเกม</p>
+      </section>
+
+      <!-- เล่นเกมของคนอื่น -->
+      <section id="vPlay" class="hidden">
+        <div class="flex items-center justify-between gap-2">
+          <button data-back class="text-sm font-semibold text-slate-600 dark:text-slate-300">← เกมทั้งหมด</button>
+          <button id="plReport" class="text-sm font-semibold text-rose-600">รายงานเกมนี้</button>
+        </div>
+        <h1 id="plTitle" class="mt-2 text-xl font-bold text-slate-900 dark:text-white"></h1>
+        <div id="plStage" class="stage mt-3"></div>
+        <div class="mt-2 flex items-center gap-2 text-sm">
+          <button id="plRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
+          <button id="plFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
+          <span id="plScore" class="text-slate-500 dark:text-slate-400"></span>
+        </div>
+      </section>
+
+      <p id="toast" class="fixed inset-x-4 bottom-4 z-20 mx-auto hidden max-w-md rounded-xl bg-slate-900 px-4 py-3 text-center text-sm text-white shadow-lg"></p>
+    </main>
+
+    <script>
+      (function () {
+        const SUPABASE_URL = 'https://apolfnkholadtprbyehh.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+        const $ = (id) => document.getElementById(id);
+        const getToken = () => { try { return localStorage.getItem('classkhab_token'); } catch (e) { return null; } };
+        const getSid = () => { try { return (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid || undefined; } catch (e) { return undefined; } };
+
+        const FILTER_TH = { contact: 'ห้ามใส่ช่องทางติดต่อ (เบอร์ อีเมล ไอดี)', link: 'ห้ามใส่ลิงก์', word: 'มีคำที่ไม่เหมาะสม', empty: 'ยังไม่ได้พิมพ์อะไร' };
+        function errText(r) {
+          if (r.message) return r.message;
+          if (r.error && r.error.startsWith('filter_')) return FILTER_TH[r.error.slice(7)] || 'ข้อความไม่ผ่านตัวกรอง';
+          if (r.error === 'max_games') return 'สร้างได้สูงสุด ' + (r.max || 10) + ' เกม ลบเกมเก่าก่อนนะ';
+          if (r.error === 'empty') return 'ยังไม่ได้พิมพ์อะไร';
+          if (r.error === 'not_found') return 'ไม่พบเกมนี้ (อาจถูกลบหรือซ่อนแล้ว)';
+          return 'ใช้งานไม่ได้ตอนนี้ ลองใหม่อีกครั้ง';
+        }
+
+        async function api(body) {
+          try {
+            const res = await fetch(SUPABASE_URL + '/functions/v1/game-ai', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+              body: JSON.stringify({ ...body, token: getToken() || undefined, sid: getSid() }),
+            });
+            const j = await res.json().catch(() => ({}));
+            if (res.status === 401) { show('vLogin'); }
+            return { ...j, status: res.status };
+          } catch (e) {
+            return { ok: false, error: 'network', message: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' };
+          }
+        }
+
+        let toastT;
+        function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3500); }
+
+        const VIEWS = ['vLogin', 'vList', 'vEdit', 'vPlay'];
+        let stopGame = null;
+        function show(v) {
+          if (stopGame) { stopGame(); stopGame = null; }
+          VIEWS.forEach((x) => $(x).classList.toggle('hidden', x !== v));
+          window.scrollTo(0, 0);
+        }
+
+        function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        const fmtQuota = (q) => !q ? '' : !q.enabled ? 'ปิดการสร้างเกมชั่วคราว' : q.poolEmpty ? 'งบ AI เดือนนี้หมดแล้ว' : 'โควตาเดือนนี้เหลือ ' + q.pct + '% · แก้ได้อีกราว ' + q.edits + ' ครั้ง';
+        async function loadQuota() { const r = await api({ action: 'quota' }); if (r.ok) { $('quotaLine').textContent = fmtQuota(r); $('edQuota').textContent = fmtQuota(r); } }
+
+        // ---------- เล่นเกมในกรง ----------
+        // แถบเตือนถาวรนอกกรง (เห็นแม้ตอนเต็มจอ) กันเกมวาดหน้า ClassKhab ปลอมมาขอรหัส
+        const BAR = 'เกมที่นักเรียนสร้าง · ClassKhab ไม่มีวันขอรหัส OTP หรือรหัสผ่านในเกม';
+        function stageBase(host) { host.innerHTML = ''; const f = el('div', 'stage-frame'); host.appendChild(f); host.appendChild(el('div', 'stage-bar', BAR)); return f; }
+        function stageMsg(host, msg) { if (stopGame) { stopGame(); stopGame = null; } const f = stageBase(host); f.appendChild(el('div', 'stage-msg', msg)); return f; }
+        // ไม่เริ่มเกมเองตอนเปิดหน้า: ต้องกด "เล่น" ก่อน (ถ้าเกมวนไม่จบจนแอปค้าง รีโหลดแล้วจะยังกดรายงาน/ลบได้)
+        function runGame(host, code, scoreEl) {
+          scoreEl.textContent = '';
+          if (!code) { stageMsg(host, 'ยังไม่มีเกม พิมพ์บอกช่างเกมด้านล่างว่าอยากได้เกมแบบไหน'); return; }
+          const box = stageMsg(host, '').firstChild;
+          const btn = el('button', '', '▶ เล่น');
+          box.appendChild(btn);
+          btn.addEventListener('click', () => {
+            const f = stageBase(host);
+            let best = null;
+            stopGame = CKSandbox.mount(f, code, {
+              onScore: (v) => { best = best === null ? v : Math.max(best, v); scoreEl.textContent = 'คะแนนล่าสุด ' + v + ' · ดีที่สุด ' + best; },
+              onKilled: (why) => { if (why === 'navigate') { stopGame = null; stageMsg(host, 'เกมนี้พยายามเปิดหน้าอื่น ระบบเลยปิดเกมไว้เพื่อความปลอดภัย'); } },
+            });
+          });
+        }
+        function full(host) { (host.requestFullscreen ? host.requestFullscreen() : Promise.reject()).catch(() => toast('เครื่องนี้เปิดเต็มจอไม่ได้')); }
+
+        // ---------- รายการ ----------
+        let tab = 'gallery';
+        function setTab(t) {
+          tab = t;
+          document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+          $('pGallery').classList.toggle('hidden', t !== 'gallery');
+          $('pMine').classList.toggle('hidden', t !== 'mine');
+          if (t === 'gallery') loadGallery(); else loadMine();
+        }
+        document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.tab; }));
+
+        const card = 'w-full rounded-2xl border border-slate-200 bg-white p-4 text-left dark:border-slate-700 dark:bg-[#111a2e]';
+        async function loadGallery() {
+          const box = $('galleryList'); box.innerHTML = ''; box.appendChild(el('p', 'text-sm text-slate-500', 'กำลังโหลด…'));
+          const r = await api({ action: 'gallery' });
+          box.innerHTML = '';
+          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-600', errText(r))); return; }
+          if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกมที่เผยแพร่ ลองเป็นคนแรกที่สร้างเกมดูไหม')); return; }
+          for (const g of r.games) {
+            const b = el('button', card);
+            b.appendChild(el('div', 'font-semibold text-slate-900 dark:text-white', g.title));
+            b.appendChild(el('div', 'mt-1 text-xs text-slate-500 dark:text-slate-400', 'เล่นแล้ว ' + g.plays + ' ครั้ง' + (g.mine ? ' · เกมของเรา' : '')));
+            b.addEventListener('click', () => { location.hash = 'play=' + g.id; });
+            box.appendChild(b);
+          }
+        }
+
+        const STATUS = { draft: ['ยังไม่เผยแพร่', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'], published: ['เผยแพร่แล้ว', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'], hidden: ['ถูกซ่อน', 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'] };
+        async function loadMine() {
+          const box = $('mineList'); box.innerHTML = ''; box.appendChild(el('p', 'text-sm text-slate-500', 'กำลังโหลด…'));
+          const r = await api({ action: 'mine' });
+          box.innerHTML = '';
+          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-600', errText(r))); return; }
+          if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกม ตั้งชื่อเกมด้านบนแล้วกดสร้างได้เลย')); return; }
+          for (const g of r.games) {
+            const b = el('button', card + ' flex items-center justify-between gap-3');
+            b.appendChild(el('span', 'font-semibold text-slate-900 dark:text-white', g.title));
+            const s = STATUS[g.status] || STATUS.draft;
+            b.appendChild(el('span', 'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ' + s[1], s[0]));
+            b.addEventListener('click', () => { location.hash = 'edit=' + g.id; });
+            box.appendChild(b);
+          }
+        }
+
+        $('newForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = $('newTitle').value.trim();
+          if (!title) { toast('ตั้งชื่อเกมก่อนนะ'); return; }
+          const r = await api({ action: 'create', title });
+          if (!r.ok) { toast(errText(r)); return; }
+          $('newTitle').value = '';
+          location.hash = 'edit=' + r.id;
+        });
+
+        // ---------- แก้เกม ----------
+        let cur = null;
+        function addBubble(role, text) {
+          const wrap = el('div', 'flex ' + (role === 'u' ? 'justify-end' : 'justify-start'));
+          wrap.appendChild(el('div', 'bubble rounded-2xl px-3 py-2 ' + (role === 'u' ? 'bg-slate-900 text-white dark:bg-slate-600' : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100'), text));
+          $('chat').appendChild(wrap);
+          $('chat').scrollTop = $('chat').scrollHeight;
+          return wrap;
+        }
+        function paintEdit() {
+          $('edTitle').textContent = cur.title;
+          const s = STATUS[cur.status] || STATUS.draft;
+          $('edStatus').textContent = s[0]; $('edStatus').className = 'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + s[1];
+          $('edPublish').textContent = cur.status === 'published' ? 'เลิกเผยแพร่' : 'เผยแพร่';
+          $('edPublish').classList.toggle('hidden', cur.status === 'hidden');
+          const note = cur.status === 'hidden' || cur.review_note ? (cur.review_note || '') : '';
+          $('edNote').textContent = note ? 'หมายเหตุจากการตรวจ: ' + note : '';
+          $('edNote').classList.toggle('hidden', !note);
+        }
+        async function openEdit(id) {
+          show('vEdit');
+          $('chat').innerHTML = ''; stageMsg($('edStage'), 'กำลังโหลด…'); $('edTitle').textContent = '';
+          const r = await api({ action: 'get', id });
+          if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
+          cur = r.game;
+          paintEdit();
+          if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น "เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"');
+          for (const m of r.messages) addBubble(m.role, m.content);
+          runGame($('edStage'), cur.code, $('edScore'));
+          loadQuota();
+        }
+        $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore')));
+        $('edFull').addEventListener('click', () => full($('edStage')));
+
+        let busy = false;
+        $('chatForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (busy || !cur) return;
+          const msg = $('chatIn').value.trim();
+          if (msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
+          busy = true; $('chatSend').disabled = true; $('edPublish').disabled = true;
+          addBubble('u', msg); $('chatIn').value = '';
+          const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
+          wait.firstChild.classList.add('dots');
+          const r = await api({ action: 'chat', id: cur.id, message: msg });
+          wait.remove(); busy = false; $('chatSend').disabled = false; $('edPublish').disabled = false;
+          if (!r.ok) { addBubble('a', errText(r)); if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
+          addBubble('a', r.reply);
+          if (r.note) toast(r.note);
+          if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
+          if (r.game_status) cur.status = r.game_status;
+          if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore')); }
+          paintEdit();
+        });
+        $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
+
+        $('edPublish').addEventListener('click', async () => {
+          if (!cur || busy) return;
+          const btn = $('edPublish'); btn.disabled = true;
+          if (cur.status === 'published') {
+            const r = await api({ action: 'unpublish', id: cur.id });
+            if (r.ok) { cur.status = 'draft'; toast('เอาออกจากหน้าเกมทั้งหมดแล้ว'); } else toast(errText(r));
+          } else {
+            btn.textContent = 'กำลังตรวจ…';
+            const r = await api({ action: 'publish', id: cur.id });
+            if (r.ok) { cur.status = 'published'; cur.review_note = null; toast('เผยแพร่แล้ว เพื่อนๆ เล่นได้ในหน้าเกมทั้งหมด'); }
+            else { cur.review_note = r.message || null; toast(errText(r)); }
+          }
+          btn.disabled = false; paintEdit();
+        });
+        $('edDelete').addEventListener('click', async () => {
+          if (!cur || !confirm('ลบเกม "' + cur.title + '" ใช่ไหม ลบแล้วกู้คืนไม่ได้')) return;
+          const r = await api({ action: 'delete', id: cur.id });
+          if (r.ok) { toast('ลบแล้ว'); location.hash = 'mine'; } else toast(errText(r));
+        });
+
+        // ---------- เล่นเกมคนอื่น ----------
+        let playing = null;
+        async function openPlay(id) {
+          show('vPlay');
+          $('plTitle').textContent = ''; stageMsg($('plStage'), 'กำลังโหลด…');
+          const r = await api({ action: 'play', id });
+          if (!r.ok) { stageMsg($('plStage'), errText(r)); playing = null; return; }
+          playing = { id, code: r.code, mine: r.mine };
+          $('plTitle').textContent = r.title;
+          $('plReport').classList.toggle('hidden', !!r.mine);
+          runGame($('plStage'), r.code, $('plScore'));
+        }
+        $('plRestart').addEventListener('click', () => playing && runGame($('plStage'), playing.code, $('plScore')));
+        $('plFull').addEventListener('click', () => full($('plStage')));
+        $('plReport').addEventListener('click', async () => {
+          if (!playing) return;
+          const reason = prompt('รายงานเกมนี้เพราะอะไร (เช่น ไม่เหมาะสม ล้อเพื่อน)');
+          if (reason === null) return;
+          const r = await api({ action: 'report', id: playing.id, reason: reason.slice(0, 200) });
+          toast(r.ok ? 'ส่งรายงานแล้ว ขอบคุณที่ช่วยดูแล' : errText(r));
+        });
+
+        document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { location.hash = b.closest('#vEdit') ? 'mine' : 'gallery'; }));
+
+        // ---------- เส้นทาง (#gallery, #mine, #edit=<id>, #play=<id>) ----------
+        function route() {
+          if (!getToken() || !getSid()) { show('vLogin'); return; }
+          const h = location.hash.slice(1);
+          const m = h.match(/^(edit|play)=([0-9a-f-]{36})$/i);
+          if (m) { m[1] === 'edit' ? openEdit(m[2]) : openPlay(m[2]); return; }
+          show('vList'); setTab(h === 'mine' ? 'mine' : 'gallery'); loadQuota();
+        }
+        window.addEventListener('hashchange', route);
+        route();
+      })();
+    </script>
+  </body>
+</html>
