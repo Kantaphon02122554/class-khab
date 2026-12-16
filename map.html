@@ -317,9 +317,9 @@ var SPEC = {
 };
 function specOf(c) { return c.t === 'b' ? SPEC['b' + c.id] || SPEC.b : SPEC[c.id] || (/^wc\d$/.test(c.id) ? SPEC.wc : { wall: CREAM, roof: 0x7d8792, rt: 'gable', rise: 2, front: 1 }); }
 var COURT = {   // สนาม: [พื้น, เส้น, แบบเส้น]
-  field: ['#8d9a5c', '#ffffff', 'field'], futsal: ['#4f8d58', '#ffffff', 'court'], basket: ['#c8613f', '#ffffff', 'court'],
-  takraw: ['#4b8a5c', '#ffffff', 'court'], petang1: ['#d4bf96', '#b8a175', 'sand'], petang2: ['#d4bf96', '#b8a175', 'sand'], park: ['#bdbab3', '#9d9a93', 'slots'],
-  open: ['#cfcac0', '#bdb7ab', 'plain'], vball2: ['#d6c39b', '#ffffff', 'court'], spark: ['#bdbab3', '#9d9a93', 'slots'],
+  field: ['#8d9a5c', '#ffffff', 'field'], futsal: ['#4a7f66', '#f2f2ee', 'court'], basket: ['#c8613f', '#ffffff', 'court'],
+  takraw: ['#7f9a88', '#f2f2ee', 'court'], petang1: ['#bcab8e', '#a8977a', 'sand'], petang2: ['#bcab8e', '#a8977a', 'sand'], park: ['#bdbab3', '#9d9a93', 'slots'],
+  open: ['#b09a7c', '#a08a6c', 'plain'], vball2: ['#d6c39b', '#ffffff', 'court'], spark: ['#bdbab3', '#9d9a93', 'slots'],
   plaza6: ['#d9d4c8', '#c9c3b5', 'plain'], marble: ['#e8e5df', '#d3cec4', 'plain']
 };
 var hemi, sun, isNight = null, decor = [], fontTex = [];
@@ -465,7 +465,47 @@ function init3d() {
         if (id === 'field') { goals(g, c); fieldExtras(g, c); }
         if (id === 'basket') [-1, 1].forEach(function (s) { hoop(g, s * L * 0.44, 0, s); });
         if (id === 'vball2') { [-1, 1].forEach(function (s) { post(g, 0, s * W * 0.42, 0.26, 0.012, 0xffffff); }); bar(g, 0.01, 0.07, W * 0.84, 0, 0.2, 0, 0xf2f2f2); }   // เสาและตาข่ายวอลเลย์สีขาว
-        if (id === 'park') { [-0.45, 0, 0.45].forEach(function (a) { post(g, a * L, -W * 0.2, 0.28); post(g, a * L, W * 0.2, 0.28); }); var rf = new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, W * 0.55), lam({ color: 0x8a9bb0 })); rf.position.y = 0.3; rf.castShadow = true; g.add(rf); decor.push(rf); }
+        if (id === 'park') {   // 16 ธ.ค. ตามรูป ที่จอดรถคณะครู: โรงจอดยาวหลังคาเพิงเมทัลชีทสีน้ำตาล ลาดลงด้านหลัง เสาเหล็กน้ำตาลบนตอม่อปูน ผนังปูนเตี้ยที่หัวท้าย · ฝั่งเหนือเป็นถนนคอนกรีต
+          var PD = 6.5 * S, pz = W / 2 - PD / 2, hF = 0.27, hB = 0.23, brn = 0x5c4130;
+          for (var px2 = -L / 2 + 0.2 * S; px2 <= L / 2 - 0.1 * S; px2 += 3.6 * S) [-1, 1].forEach(function (s2) {
+            var zz = pz + s2 * (PD / 2 - 0.25 * S), hh = s2 < 0 ? hF : hB;
+            bar(g, 0.035, 0.06, 0.035, px2, 0.03, zz, 0xb7b2a8); post(g, px2, zz, hh, 0.011, brn);
+          });
+          [-1, 1].forEach(function (s2) { bar(g, L, 0.02, 0.012, 0, (s2 < 0 ? hF : hB) - 0.01, pz + s2 * (PD / 2 - 0.25 * S), 0x6e4e3a); });
+          [-1, 1].forEach(function (s2) { bar(g, 0.02, 0.1, PD - 0.5 * S, s2 * (L / 2 - 0.1 * S), 0.05, pz, 0xcfcac0); });   // ผนังปูนเตี้ยหัวท้าย
+          var rtx = canvasTex(64, 16, function (x) { x.fillStyle = '#6a4836'; x.fillRect(0, 0, 64, 16); x.fillStyle = '#82593f'; for (var k = 0; k < 64; k += 8) x.fillRect(k, 0, 4, 16); });
+          rtx.repeat.set(Math.round(L / S / 1.6), 1);
+          var rf = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4 * S, 0.006, PD + 0.8 * S), lam({ map: rtx, side: THREE.DoubleSide }));
+          rf.rotation.x = Math.atan2(hF - hB, PD); rf.position.set(0, (hF + hB) / 2 + 0.006, pz); rf.castShadow = true; rf.receiveShadow = true; g.add(rf); decor.push(rf);
+        }
+        if (id === 'futsal' || id === 'open') {   // 16 ธ.ค. ตามรูป: ประตูฟุตซอลเหล็ก (กว้าง 3 สูง 2 ม.) หัวท้ายสนาม · ฟุตซอลมีแถบขอบฟ้ากับรั้วตาข่ายสูงสองด้านยาว
+          var lng = L >= W, half = (lng ? L : W) / 2 - (id === 'open' ? 2 * S : 0.1 * S);
+          [-1, 1].forEach(function (s2) {
+            var gx = lng ? s2 * half : 0, gz = lng ? 0 : s2 * half, ox = lng ? 0 : 0.15, oz = lng ? 0.15 : 0;
+            post(g, gx - ox, gz - oz, 0.2, 0.006, 0xe8e8e4); post(g, gx + ox, gz + oz, 0.2, 0.006, 0xe8e8e4);
+            bar(g, lng ? 0.012 : 0.3, 0.012, lng ? 0.3 : 0.012, gx, 0.2, gz, 0xe8e8e4);
+          });
+          if (id === 'futsal') {
+            [-1, 1].forEach(function (s2) {
+              if (lng) { bar(g, L, 0.004, 0.06, 0, 0.042, s2 * (W / 2 - 0.03), 0x4f7fc0); bar(g, 0.06, 0.004, W, s2 * (L / 2 - 0.03), 0.042, 0, 0x4f7fc0); }
+              else { bar(g, 0.06, 0.004, W, s2 * (L / 2 - 0.03), 0.042, 0, 0x4f7fc0); bar(g, L, 0.004, 0.06, 0, 0.042, s2 * (W / 2 - 0.03), 0x4f7fc0); }
+              var fx = lng ? 0 : s2 * (L / 2 + 0.1 * S), fz = lng ? s2 * (W / 2 + 0.1 * S) : 0, fl = lng ? L : W;
+              var fn = new THREE.Mesh(new THREE.PlaneGeometry(fl, 0.4), lam({ color: 0x6d747a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+              fn.position.set(fx, 0.2, fz); if (!lng) fn.rotation.y = Math.PI / 2; g.add(fn); decor.push(fn);
+              for (var q = 0; q <= Math.round(fl / S / 3); q++) { var t = (q / Math.round(fl / S / 3) - 0.5) * fl; post(g, lng ? t : fx, lng ? fz : t, 0.4, 0.006, 0x6d747a); }
+            });
+          }
+        }
+        if (id === 'takraw') {   // 16 ธ.ค. ตามรูป สนามตะกร้อ: เสาตาข่ายบนฐานปูน + อัฒจันทร์เหล็กเตี้ยข้างสนาม
+          var tl = L >= W;
+          [-1, 1].forEach(function (s2) { var px = tl ? 0 : s2 * L * 0.32, pz = tl ? s2 * W * 0.32 : 0; bar(g, 0.06, 0.03, 0.06, px, 0.015, pz, 0xa9a49a); post(g, px, pz, 0.155, 0.006, 0xdcdcd6); });
+          var nt = new THREE.Mesh(new THREE.PlaneGeometry((tl ? W : L) * 0.64, 0.07), lam({ color: 0xf4f4f0, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+          nt.position.set(0, 0.12, 0); if (tl) nt.rotation.y = Math.PI / 2; g.add(nt); decor.push(nt);
+          for (var r2 = 0; r2 < 3; r2++) bar(g, tl ? L * 0.6 : 0.06, 0.015, tl ? 0.06 : W * 0.6, tl ? 0 : -(L / 2 + 0.06 + r2 * 0.06), 0.03 + r2 * 0.04, tl ? -(W / 2 + 0.06 + r2 * 0.06) : 0, 0x6a6e72);
+        }
+        if (id === 'petang1' || id === 'petang2') [-1, 1].forEach(function (s2) {   // 16 ธ.ค. ตามรูป สนามเปตอง: ลานดินมีขอบปูนเตี้ยรอบสนาม
+          bar(g, L, 0.018, 0.015, 0, 0.009, s2 * (W / 2 - 0.0075), 0xcfc9bd); bar(g, 0.015, 0.018, W, s2 * (L / 2 - 0.0075), 0.009, 0, 0xcfc9bd);
+        });
         lab(c, 0.4);
       } else if (kind === 'sala' || kind === 'hexes' || kind === 'poly9') {
         // ศาลาโล่ง: พื้น + เสาส้มอิฐ + หลังคากระเบื้องแดง (ภาพซุ้มสิบเซียน/ศาลาในแฟ้มฝึกสอน) · ซุ้มสิบเซียน = หกเหลี่ยม 10 หลัง 2 แถว × 5 ตามผังทางการ
@@ -898,9 +938,25 @@ function loadModels() {
     req();
   });
   // ศาลาหลังคาแดง (sala.glb โมดูล 6×6 ม.): ใช้แทนศาลาที่สร้างในโค้ด วางต่อกันตามความยาว ยืดให้พอดีขนาดแต่ละหลัง
+  // ศาลาจากภาพที่ปันถ่าย 11 ธ.ค. (ทำ 16 ธ.ค.): sala2.glb ข้างสนามฟุตซอล (พื้นยก 0.45 ม. กระเบื้องครีมขอบฟ้า เสาอิฐ ราวเหล็ก หลังคาปั้นหยามีจั่วขวาง) 16×7 ม.
+  // sala1.glb ตรงลานโล่ง (ฐานยก 1.1 ม. พื้นกระเบื้องครีมขอบแดง ราวสแตนเลส บันได 2 ชุด หลังคาจั่วกระเบื้อง) 14×9 ม. · เดินขึ้นได้ด้วย platH()
+  [['ssala2', 'models/sala2.glb', 16, 7], ['ssala1', 'models/sala1.glb', 14, 9]].forEach(function (a) {
+    ld.load(a[1], function (gl) {
+      var c = CAMPUS_BY[a[0]], g = groups[a[0]]; if (!c || !g) return;
+      g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+      var w = gl.scene;
+      w.traverse(function (o) {
+        if (!o.isMesh) return;
+        var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, side: THREE.DoubleSide });
+        o.material = mt; o.castShadow = true; o.receiveShadow = true;
+        o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; meshes.push(o);
+      });
+      w.scale.set(c.l * S / a[2], S, c.w * S / a[3]); g.add(w); scene.updateMatrixWorld(true); req();
+    });
+  });
   ld.load('models/sala.glb', function (gl) {
     CAMPUS.forEach(function (c) {
-      if (KIND[c.id] !== 'sala' || c.t !== 's') return;
+      if (KIND[c.id] !== 'sala' || c.t !== 's' || c.id === 'sala2' || c.id === 'sala1') return;   // ศาลาที่มีโมเดลของตัวเอง (sala1/sala2.glb)
       var g = groups[c.k]; if (!g) return;
       g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
       var n = Math.max(1, Math.round(c.l / 6)), sx = c.l * S / n / 6, sz = c.w * S / 6;
@@ -977,7 +1033,7 @@ function loadModels() {
       if (HQ && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/flag_court.jpg');
       o.material = mt; o.castShadow = true; o.receiveShadow = true; decor.push(o);
     });
-    w.scale.set(S, S, S); w.position.set(0, 0, c.w * S / 2); fr.add(w); scene.updateMatrixWorld(true);
+    w.scale.set(S, S, S); w.position.set(0, 0, c.w * S / 2); fr.add(w); scene.updateMatrixWorld(true); g0.userData.flagW = HQ ? w : null;   // เดินบนลานเสาธง: flagH()
     req();
   });
   // เรือนพยาบาล (nurse.glb จากภาพที่ปันถ่าย 9 ธ.ค.: ชั้นเดียว ผนังขาว หลังคาจั่วกระเบื้องลอนเทา หน้าร้านกระจกกรอบน้ำตาล ม่านฟ้า) โมเดล 14.7 × 12.4 ม. หน้าอาคารฝั่ง +z
@@ -1126,15 +1182,16 @@ function plantTrees() {   // ต้นไม้ตามช่องว่าง
 // ===== เดินในอาคาร 1, 2, 3 (เฉพาะ ?hq=1 · ต้นแบบ 9–10 ธ.ค.) =====
 // สามอาคารโครงเดียวกัน (b2/b3 สร้างจาก b1) พิกัดโมเดล (เมตร): bx ตามความยาว −39.5..39.5 · by ความลึก −9 = แนวเสาหน้า/ระเบียง ... +9 = ผนังหลัง · ระเบียงอยู่ฝั่ง by ลบ
 // ใต้ถุน พื้น 0 (ชนเสา 3 แถว ผนังหลัง ผนังหัวท้าย + ของเฉพาะอาคาร) · ชั้น 1 พื้น 3.1 ม. เดินได้เฉพาะทางเดินหน้าห้อง
-// ขึ้นชั้น 1 ทางมุขบันได 2 จุด (bx = ±30) บันไดยาว 4.8 ม. สูง 3.1 ม. ต่อชานแล้วผ่านช่องในราวเข้าทางเดิน · ชั้น 2 ไม่มีบันไดให้ขึ้น (ปันให้คงแบบเดิม)
+// ขึ้นชั้น 1 ทางมุขบันได 2 จุด (bx = ±30) บันไดยาว 4.8 ม. สูง 3.1 ม. ต่อชานแล้วผ่านช่องในราวเข้าทางเดิน · อาคาร 1 ขึ้นชั้น 2 ได้ทางโถงบันไดหลังมุข (16 ธ.ค.) อาคาร 2/3 ยังไม่มี
 var BW = {}, B1P = 0;   // BW[key] = true เมื่อโมเดลคุณภาพสูงของอาคารนั้นโหลดแล้ว (ถึงเดินเข้าได้)
-if (/[?&]dbg=1/.test(location.search)) window.ckDebug = function () { return { walk: walk, CAMPUS_BY: CAMPUS_BY, groups: groups, S: S, faceDome: faceDome, THREE: THREE, bProbe: bProbe, b4Probe: b4Probe, pcam: pcam, scene: scene, meshes: meshes }; };   // ใช้ทดสอบเท่านั้น
-var B_PORCH = [-30, 30], B_ROWS = [-8.75, 0, 8.6], B_KEYS = ['b1', 'b2', 'b3'];
+if (/[?&]dbg=1/.test(location.search)) window.ckDebug = function () { return { walk: walk, CAMPUS_BY: CAMPUS_BY, groups: groups, S: S, faceDome: faceDome, THREE: THREE, bProbe: bProbe, b4Probe: b4Probe, blocked: blocked, b1p: function () { return B1P; }, pcam: pcam, scene: scene, meshes: meshes }; };   // ใช้ทดสอบเท่านั้น
+var B_SW = [-29.625, 29.625], B_PORCH = [-30, 30], B_ROWS = [-8.75, 0, 8.6], B_KEYS = ['b1', 'b2', 'b3'];
 function bProbe(key, x, z) {   // → undefined = นอกพื้นที่อาคารนี้ (ใช้กติกาปกติ) · null = ชน · เลข = ความสูงพื้น (ม.) ที่ยืนได้
   var c = CAMPUS_BY[key], g = groups[key]; if (!c || !g) return undefined;
   tv.set(x, 0, z); g.worldToLocal(tv);
   var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
   var bx = lx / (c.l / 79 * S), by = -lz / (c.w / 18 * S), cur = walk.y;
+  if (key === 'b1') { var fh = flagH(x, z); if (fh !== undefined) return fh === null || Math.abs(fh - cur) > 0.6 ? null : fh; }   // ลานเสาธงหน้าอาคาร
   if (Math.abs(bx) > 41 || by < -16.6 || by > 9.5) return undefined;
   var k, near = null;
   for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 2.45) near = B_PORCH[k];
@@ -1142,6 +1199,20 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
     if (Math.abs(bx - near) > 2.2) return null;
     var h = Math.max(0, Math.min(3.1, 3.1 * (by + 16.2) / 4.8));
     return Math.abs(cur - h) < 0.8 ? h : null;          // เข้าได้เฉพาะจากปลายล่างหรือจากทางเดินชั้นบน (ไม่เดินทะลุข้าม)
+  }
+  if (cur >= 2.5 && key === 'b1') {                      // อาคาร 1 (16 ธ.ค.): ทางเดินชั้น 1 และ 2 + โถงบันไดหลังมุขทั้ง 2 จุด (b1.py: SWC ±29.625)
+    var best = null, bd = 0.6;                           // เลือกระดับพื้นที่ใกล้ความสูงตอนนี้ที่สุด (ชั้น 1 กับชั้น 2 ซ้อนกันในแนวเดียว)
+    var can = function (h) { var d = Math.abs(h - cur); if (d < bd) { bd = d; best = h; } };
+    if (Math.abs(bx) <= 39.0 && by >= -8.1 && by <= -6.8) { can(3.1); can(6.6); }
+    for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 1.3 && by > -9.1 && by < -8.1) can(3.1);
+    for (k = 0; k < 2; k++) {
+      var u = bx - B_SW[k], au = Math.abs(u);
+      if (au < 1.65 && by > -6.8 && by <= -5.7) { can(3.1); if (by < -5.85 || u < -0.3) can(6.6); }   // หน้าโถง (ชั้น 1) · ปลายบนช่วง B (ชั้น 2)
+      if (u > 0.3 && u < 1.65 && by > -5.7 && by < -2.2) can(3.1 + 1.75 * (by + 5.7) / 3.5);           // ช่วง A ขึ้น
+      if (u < -0.3 && u > -1.65 && by > -5.7 && by < -2.2) can(6.6 - 1.75 * (by + 5.7) / 3.5);         // ช่วง B ขึ้น (วกกลับ)
+      if (au < 1.65 && by >= -2.2 && by < -0.45) can(4.85);                                           // ชานพัก
+    }
+    return best;
   }
   if (cur >= 2.5) {                                      // อยู่ชั้น 1: ทางเดิน + ช่องผ่านราวที่มุข
     if (Math.abs(bx) > 39.0) return null;
@@ -1159,6 +1230,18 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
     if (Math.abs(d - Math.round(d)) * 3.95 < 0.55) for (k = 0; k < 3; k++) if (Math.abs(by - B_ROWS[k]) < 0.55) return null;   // เสา
   }
   return 0;
+}
+function flagH(x, z) {   // ลานเสาธงหน้าอาคาร 1 (flag_hq.py 16 ธ.ค. รอบ 2): ลานยก 0.9 ม. · ทางขึ้น 2 ทางที่ x ±5.5 (บันได 3 ขั้น → ชานพัก 0.36 → 1 ขั้น → ทางเดินปูน) · แปลงสวนเดินไม่ได้ · undefined = นอกลาน
+  var w = groups.b1 && groups.b1.userData.flagW; if (!w) return undefined;
+  tv.set(x, 0, z); w.worldToLocal(tv);
+  var mx = Math.abs(tv.x), my = -tv.z;
+  if (mx > 13 || my > 0 || my < -13) return undefined;
+  if (my >= -7) return mx < 3 && my > -2.8 && my < -0.4 ? null : 0.9;                 // ลาน (ฐานเสาธงชน)
+  if (Math.abs(mx - 5.5) > 1.1) return null;                                         // แปลงสวน
+  if (my >= -8.05) return 0.36 + 0.54 * (my + 8.05) / 1.05;                          // บันได 3 ขั้น
+  if (my >= -10) return 0.36;                                                        // ชานพักกรวด
+  if (my >= -10.35) return 0.18;                                                     // ขั้นลง
+  return 0.02;                                                                       // ทางเดินปูนถึงถนน
 }
 // อาคาร 4 (เฉพาะโหมดคุณภาพสูง · 14 ธ.ค. รอบ 5 จากรูปที่ปันถ่าย): เดินได้ทุกชั้น ขึ้นบันไดในโถงหลังประตูม้วนใต้ปีกทั้งสองข้าง
 // พิกัดโมเดล b4_r5.py (เมตร): ยาว 80 · แนวเสาระเบียง by = −11.5 · ผนังห้อง −8.5 · ผนังหลัง 0.5 · ปีกยื่น |bx| 14..24 หน้าปีก −14 · กลางโถงบันได |bx| = 19 กว้าง 5.2
@@ -1196,10 +1279,32 @@ function b4Probe(x, z) {
   if (by > -11.6 ? ax < 40.1 : au < 5.1 ? by > -14 : bx < 0 ? bx > -40.6 && bx < -24.6 && by > -16.8 : bx > 24.3 && bx < 30.4 && by > -15.2) return 0.3;
   return 0;
 }
+function platH(x, z) {   // พื้นยกของศาลา (sala1.py / sala2.py) · null = ชนขอบฐาน · 0 = ไม่อยู่บนศาลา
+  var c = CAMPUS_BY.ssala2, g = c && groups.ssala2, u, v;
+  if (g) {
+    tv.set(x, 0, z); g.worldToLocal(tv); u = Math.abs(tv.x) / S * 16 / c.l; v = Math.abs(tv.z) / S * 7 / c.w;
+    if (u <= 8.3 && v <= 3.8) return 0.45;
+    if (u <= 1.2 && v <= 4.5) return v <= 4.15 ? 0.3 : 0.15;
+  }
+  c = CAMPUS_BY.ssala1; g = c && groups.ssala1;
+  if (g) {
+    tv.set(x, 0, z); g.worldToLocal(tv); u = tv.x / S * 14 / c.l; v = -tv.z / S * 9 / c.w;
+    if (Math.abs(u) <= 7.05 && Math.abs(v) <= 4.55) return walk.y >= 0.75 ? 1.1 : null;
+    for (var k = -1; k <= 1; k += 2) if (Math.abs(u - k * 5.8) < 0.6 && k * v > 4.55 && k * v <= 6.35) return Math.max(0, 1.1 * (6.35 - k * v) / 1.8);
+  }
+  return 0;
+}
+function domeH(x, z) {   // พื้นโดมยกสูง 0.6 ม. + ขั้นเขียว 2 ขั้น กว้างขั้นละ 0.5 ม. (dome.py 16 ธ.ค.: พื้น 64 × 66 ม. ในพิกัดโมเดล)
+  var c = CAMPUS_BY.sdome, g = c && groups.sdome; if (!c || !g) return 0;
+  tv.set(x, 0, z); g.worldToLocal(tv);
+  var d = Math.max(Math.abs(tv.x) / S * 62 / c.l - 32, Math.abs(tv.z) / S * 66 / c.w - 33);
+  return d <= 0 ? 0.6 : d <= 0.5 ? 0.4 : d <= 1.0 ? 0.2 : 0;
+}
 function blocked(x, z) {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return true;
   for (var bi = 0; bi < 4; bi++) { var kk = bi < 3 ? B_KEYS[bi] : 'b4'; if (!BW[kk]) continue; var r1 = bi < 3 ? bProbe(kk, x, z) : b4Probe(x, z); if (r1 !== undefined) { B1P = r1; return r1 === null; } }
-  B1P = 0; B4I = false;
+  var ph = platH(x, z); if (ph === null) return true;
+  B1P = domeH(x, z) || ph; B4I = false;
   for (var i = 0; i < SOLID.length; i++) {
     var c = SOLID[i]; tv.set(x, 0, z); groups[c.k].worldToLocal(tv);
     if (Math.abs(tv.x) < c.l * S / 2 + 0.04 && Math.abs(tv.z) < c.w * S / 2 + 0.04) return true;
