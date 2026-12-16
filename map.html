@@ -1390,11 +1390,23 @@ window.addEventListener('keyup', function (e) { var k = KEYS[e.code]; if (k && w
 window.addEventListener('blur', function () { walk.key.f = walk.key.t = walk.key.s = 0; joyEnd(); });
 
 // ทัวร์: กล้องบินไปทีละจุด หยุดชมแล้วไปต่อเอง (แตะแผนที่ = หยุด/เล่น)
-var STOPS = [
-  { k: null, t: 'โรงเรียนท่าบ่อ', s: 'ภาพรวม · ผังโดยประมาณจากผังทางการของโรงเรียน' },
+var STOPS = [   // 16 ธ.ค.: ทัวร์แนะนำโรงเรียน (วันรับสมัคร/แขก) · คำบรรยายร่างจากข้อมูลที่มี รอปันตรวจ · เปิดตรงได้ด้วย map.html?tour=1
+  { k: null, t: 'โรงเรียนท่าบ่อ', s: 'ภาพรวมจากด้านบน · กด › ไปจุดถัดไป กด ‹ ย้อนกลับ' },
   { k: 'gate', t: 'ประตูโรงเรียน', s: 'ติดถนนสาย 2020 ฝั่งสนามฟุตบอล · ถนนทางเข้าตรงไปถึงหน้าห้องสมุด' },
-  { k: 'b2', s: 'อาคารแรกที่เจอเมื่อเดินเข้าจากป้ายโรงเรียน' }, { k: 'b1' }, { k: 'sdome' }, { k: 'b4' }, { k: 'spe' }, { k: 'sfield' },
-  { k: 'sfutsal' }, { k: 'slibrary' }, { k: 'b3' }, { k: 'b6' }, { k: 'b5' }, { k: 'svball' }, { k: 'scan1' }, { k: 'shomec', s: 'อยู่ติดกับเกษตรและโรงฝึก' }
+  { k: 'b1', s: 'อาคารหน้าเสาธง · หน้าอาคารเป็นลานเสาธง มีทางขึ้น 2 ทาง และสวนลดหลั่น' },
+  { k: 'b2', s: 'อาคารแรกที่เจอเมื่อเดินเข้าจากป้ายโรงเรียน' },
+  { k: 'b3' },
+  { k: 'b4', s: 'ชั้นล่างเป็นห้องฝ่ายต่างๆ ของโรงเรียน' },
+  { k: 'b5' }, { k: 'b6' },
+  { k: 'slibrary', s: 'อ่านหนังสือ ยืมหนังสือ และนั่งทำงาน' },
+  { k: 'snurse', s: 'ไม่สบายหรือบาดเจ็บ มาที่นี่ได้' },
+  { k: 'scan1', s: 'ซื้ออาหารและนั่งทานช่วงพักกลางวัน' }, { k: 'scan2' },
+  { k: 'scoop' }, { k: 'scopy', s: 'ถ่ายเอกสาร ใบงาน และชีทสรุป' },
+  { k: 'spav9' }, { k: 'smarble' }, { k: 'sten' },
+  { k: 'sdome', s: 'ใช้จัดกิจกรรมของโรงเรียนและเล่นกีฬาในร่ม' },
+  { k: 'svball' }, { k: 'spe' },
+  { k: 'sfield', s: 'สนามฟุตบอลและลู่วิ่งสีแดง' }, { k: 'sfutsal' }, { k: 'sbasket' }, { k: 'stakraw' },
+  { k: 'smusic' }, { k: 'shomec', s: 'อยู่ติดกับเกษตรและโรงฝึก' }, { k: 'sagri' }
 ].filter(function (st) { return !st.k || CAMPUS_BY[st.k] || (st.k === 'gate' && CAMPUS_BY.sfield); });
 var MOVE_S = 2.4, STAY_S = 4.2;
 var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -1419,7 +1431,7 @@ function stopPose(st, ang) {
 function tourGo(i, instant) {
   tour.i = (i + STOPS.length) % STOPS.length; tour.t = instant || RM ? MOVE_S : 0; tour.ang = -0.55;
   tour.fromP = pcam.position.clone(); tour.fromL = tour.look.clone();
-  var st = STOPS[tour.i], inf = stopInfo(st); $('capT').textContent = inf.t; $('capS').textContent = inf.s || '';
+  var st = STOPS[tour.i], inf = stopInfo(st); $('capT').textContent = inf.t; $('capS').textContent = (tour.i + 1) + '/' + STOPS.length + (inf.s ? ' · ' + inf.s : '');
   select(st.k && CAMPUS_BY[st.k] ? [st.k] : null);
   if (instant || RM) { var p = stopPose(st, tour.ang); pcam.position.copy(p.p); tour.look.copy(p.l); tour.fromP = p.p.clone(); tour.fromL = p.l.clone(); }
 }
@@ -1474,6 +1486,7 @@ function setGame(on, v) {
 }
 window.addEventListener('popstate', function () { if (popSkip) { popSkip = false; return; } if (isGame()) setView('map'); });
 $('gEnter').onclick = function () { setView('walk'); };
+if (/[?&]tour=1/.test(location.search)) (function waitTour(n) { if (gl && STOPS.length && n > 8) setView('tour'); else if (n < 200) setTimeout(function () { waitTour(n + 1); }, 150); })(0);   // ลิงก์ทัวร์ตรง (วันรับสมัคร/แขก)
 $('gExit').onclick = function () { setView('map'); };
 $('gWhere').onclick = function () { $('where').onclick.call($('where')); };
 new MutationObserver(function () {   // การ์ดตอนเต็มจอ: ลอยเหนือจอ มีปุ่มปิด
