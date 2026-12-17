@@ -244,7 +244,8 @@
         <div id="plStage" class="stage mt-3"></div>
         <div id="plRoomBar" class="mt-2 hidden flex-wrap items-center gap-2 text-sm">
           <label for="plMax" class="font-semibold">เล่นกับเพื่อน</label>
-          <select id="plMax" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600 bg-white dark:bg-[#111a2e]"></select>
+          <input id="plMax" type="text" inputmode="numeric" maxlength="2" autocomplete="off" class="w-16 text-center rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600 bg-white dark:bg-[#111a2e]" />
+          <span id="plMaxHint" class="text-slate-500 dark:text-slate-400"></span>
           <button type="button" id="plRoom" class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white dark:bg-slate-600">สร้างห้อง</button>
         </div>
         <button type="button" id="plLeave" class="mt-2 hidden rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600 text-sm">ออกจากห้อง</button>
@@ -555,9 +556,7 @@
         function roomBar(max) {
           const bar = $('plRoomBar'); bar.classList.toggle('hidden', !max); bar.classList.toggle('flex', !!max);
           if (!max) return;
-          const sel = $('plMax'); sel.replaceChildren();
-          for (let n = 2; n <= max; n++) { const o = el('option', null, 'ไม่เกิน ' + n + ' คน'); o.value = n; sel.appendChild(o); }
-          sel.value = max;
+          $('plMax').value = max; $('plMax').dataset.max = max; $('plMaxHint').textContent = 'คน (2–' + max + ')';
         }
         const inRoom = (on) => { $('plLeave').classList.toggle('hidden', !on); $('plLobby').classList.add('hidden'); $('plRestart').classList.toggle('hidden', on); if (on) roomBar(0); };
         function openRoom(join, done) {
@@ -573,7 +572,13 @@
             onEnd: (text) => { inRoom(false); stageMsg($('plStage'), text); done && done(); },
           });
         }
-        $('plRoom').addEventListener('click', () => playing && openRoom({ mode: 'new', game: playing.id, max: Number($('plMax').value) }, () => roomBar(CKRoom.detect(playing.code))));
+        $('plMax').addEventListener('input', () => { $('plMax').value = $('plMax').value.replace(/\D/g, ''); });
+        $('plRoom').addEventListener('click', () => {
+          if (!playing) return;
+          const n = Number($('plMax').value), top = Number($('plMax').dataset.max);
+          if (!Number.isInteger(n) || n < 2 || n > top) { toast('พิมพ์จำนวนคนตั้งแต่ 2 ถึง ' + top); $('plMax').focus(); return; }
+          openRoom({ mode: 'new', game: playing.id, max: n }, () => roomBar(CKRoom.detect(playing.code)));
+        });
         $('plLeave').addEventListener('click', () => { CKRoom.close(); inRoom(false); if (playing) { roomBar(playing.published ? CKRoom.detect(playing.code) : 0); runGame($('plStage'), playing.code, $('plScore')); } else location.hash = 'gallery'; });
         $('plLobby').addEventListener('click', () => CKRoom.lobby());
         $('edRoom').addEventListener('click', () => { if (cur) location.hash = 'play=' + cur.id; });
