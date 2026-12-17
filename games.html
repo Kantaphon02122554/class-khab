@@ -178,7 +178,13 @@
               <span id="edQuota" class="text-right text-xs text-slate-500 dark:text-slate-400"></span>
             </div>
             <div id="chat" class="space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
-            <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
+            <div id="pasteBox" class="border-t border-slate-200 px-3 pt-2 dark:border-slate-700">
+              <button type="button" id="pasteBtn" aria-expanded="false" aria-controls="pasteWrap" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200">วางโค้ด</button>
+              <div id="pasteWrap" class="hidden">
+                <textarea id="pasteIn" rows="5" spellcheck="false" aria-label="โค้ดเกมที่จะวาง" placeholder="วางโค้ดเกมที่นี่ แล้วกดส่ง ช่างเกมจะตรวจและเขียนใหม่ให้เล่นได้" class="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
+              </div>
+            </div>
+            <form id="chatForm" class="flex items-end gap-2 p-3">
               <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
               <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
             </form>
@@ -413,6 +419,8 @@
           const r = await api({ action: 'get', id });
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
           cur = r.game;
+          $('pasteIn').value = ''; $('pasteWrap').classList.add('hidden'); $('pasteBtn').textContent = 'วางโค้ด'; $('pasteBtn').setAttribute('aria-expanded', 'false');
+          $('pasteBox').classList.toggle('hidden', cur.kind === 'map');
           paintEdit(); paintScene();
           $('edRestart').classList.toggle('hidden', cur.kind === 'map'); $('edFull').classList.toggle('hidden', cur.kind === 'map');
           if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น ' + (cur.kind === 'map' ? '"ล่าสมบัติตามอาคาร 4 จุด ตอบคำถามถูกถึงจะได้แต้ม"' : '"เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"'));
@@ -453,12 +461,15 @@
           e.preventDefault();
           if (busy || !cur) return;
           const msg = $('chatIn').value.trim();
-          if (msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
+          const paste = cur.kind === 'map' ? '' : $('pasteIn').value.trim();
+          if (!paste && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
+          if (paste.length > 30000) { toast('โค้ดยาวเกิน 30,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
           busy = true; $('chatSend').disabled = true; $('edPublish').disabled = true;
-          addBubble('u', msg); $('chatIn').value = '';
+          addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg); $('chatIn').value = '';
           const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
           wait.firstChild.classList.add('dots');
-          const r = await api({ action: 'chat', id: cur.id, message: msg });
+          const r = await api({ action: 'chat', id: cur.id, message: msg, paste: paste || undefined });
+          if (r.ok && r.code && paste) showPaste(false, true);
           wait.remove(); busy = false; $('chatSend').disabled = false; $('edPublish').disabled = false;
           if (!r.ok) { addBubble('a', errText(r)); if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
           addBubble('a', r.reply);
@@ -468,6 +479,8 @@
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
+        const showPaste = (open, wipe) => { $('pasteWrap').classList.toggle('hidden', !open); $('pasteBtn').setAttribute('aria-expanded', open); $('pasteBtn').textContent = open ? 'ปิดช่องวางโค้ด' : 'วางโค้ด'; if (wipe) $('pasteIn').value = ''; };
+        $('pasteBtn').addEventListener('click', () => { const open = $('pasteWrap').classList.contains('hidden'); showPaste(open, !open); if (open) $('pasteIn').focus(); });
         $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
 
         $('edPublish').addEventListener('click', async () => {
