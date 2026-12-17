@@ -14,6 +14,7 @@
     return fetch(SB + '/functions/v1/game-ticket', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify(body) })
       .then(function (r) { if (r.status === 401) return null; return r.json().then(function (j) { if (!j.ok) throw new Error(j.error || r.status); return j.ticket; }); });
   }
+  g.CKNetTicket = askTicket;   // chess.html ใช้ตั๋วแบบเดียวกัน
   g.CKMapNet = {
     init: function (m) {
       if (!g.THREE || !g.WebSocket) return;

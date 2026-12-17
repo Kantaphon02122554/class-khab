@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>หมากรุกออนไลน์ · ClassKhab</title>
+<link rel="icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<script>try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+<style>
+  :root { --bg: #eef2f8; --card: #fff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --btn: #0f172a; --btnink: #fff; }
+  html.dark { --bg: #0a0f1c; --card: #111827; --ink: #f1f5f9; --muted: #94a3b8; --line: #243044; --btn: #e2e8f0; --btnink: #0f172a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 520px; margin: 0 auto; padding: 12px; }
+  header .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: inherit; text-decoration: none; }
+  header img { width: 32px; height: 32px; border-radius: 22%; }
+  a.back, button { font: inherit; font-weight: 600; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 16px; text-decoration: none; cursor: pointer; min-height: 44px; }
+  button.main { background: var(--btn); color: var(--btnink); border-color: var(--btn); }
+  button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 12px calc(24px + env(safe-area-inset-bottom)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  .hidden { display: none !important; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 0; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  input { font: inherit; font-size: 1.25rem; letter-spacing: .25em; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); padding: 8px; width: 100%; }
+  #msg { min-height: 1.5em; margin-top: 12px; text-align: center; color: #e11d48; font-weight: 600; }
+  .code { font-size: 2.6rem; font-weight: 800; letter-spacing: .2em; text-align: center; margin: 12px 0; font-variant-numeric: tabular-nums; }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 4px; font-weight: 700; min-height: 40px; }
+  .who small { color: var(--muted); font-weight: 600; }
+  .board { container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; max-width: min(100%, calc(100vh - 250px), 496px); max-width: min(100%, calc(100dvh - 250px), 496px); min-width: 280px; margin: 0 auto; border-radius: 12px; overflow: hidden; touch-action: manipulation; }
+  .sq { all: unset; position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', sans-serif; font-size: min(9vw, 46px); font-size: 9.6cqw; line-height: 1; user-select: none; }
+  .sq:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
+  .light { background: #ecdfc4; } .dk { background: #a97c56; }
+  .sq.last { box-shadow: inset 0 0 0 100px rgba(250, 204, 21, .38); }
+  .sq.sel { box-shadow: inset 0 0 0 100px rgba(37, 99, 235, .45); }
+  .sq.check { background: #ef4444; }
+  .sq.to::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(15, 23, 42, .35); }
+  .sq.to.take::after { width: 86%; height: 86%; background: none; border: 4px solid rgba(15, 23, 42, .35); }
+  .pw { color: #fff; text-shadow: -1px 0 #1f2937, 1px 0 #1f2937, 0 -1px #1f2937, 0 1px #1f2937, 0 2px 3px rgba(0,0,0,.35); }
+  .pb { color: #111827; text-shadow: 0 1px 1px rgba(255,255,255,.35); }
+  #state { text-align: center; font-weight: 700; min-height: 1.6em; margin: 8px 0; }
+  #promo { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+  #promo button { font-size: 2rem; width: 60px; padding: 4px; }
+  .foot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="crest.svg" alt="" />ClassKhab</a>
+  <a class="back" href="games.html">← เกม</a>
+</header>
+<main>
+  <section id="vMenu" class="card">
+    <h1>หมากรุกออนไลน์</h1>
+    <p>เล่น 2 คนกับเพื่อนในโรงเรียน</p>
+    <div class="stack">
+      <button id="bQuick" class="main" type="button">จับคู่เลย</button>
+      <button id="bNew" type="button">สร้างห้อง แล้วบอกรหัสเพื่อน</button>
+      <form id="fCode" class="row">
+        <input id="code" inputmode="numeric" maxlength="5" placeholder="รหัสห้อง" aria-label="รหัสห้อง 5 หลัก" autocomplete="off" />
+        <button type="submit" style="flex: 0 0 auto">เข้าห้อง</button>
+      </form>
+    </div>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section id="vWait" class="card hidden" style="text-align: center">
+    <h1 id="waitTitle">รอคู่แข่ง</h1>
+    <div id="waitCode" class="code"></div>
+    <p id="waitHint"></p>
+    <div class="stack"><button id="bCancel" type="button">ยกเลิก</button></div>
+  </section>
+
+  <section id="vGame" class="hidden">
+    <div class="who"><span id="foe"></span><small id="foeState"></small></div>
+    <div id="board" class="board"></div>
+    <div class="who"><span id="me"></span><small id="myColor"></small></div>
+    <div id="state" role="status"></div>
+    <div id="promo" class="hidden"></div>
+    <div class="foot">
+      <button id="bAgain" class="main hidden" type="button">เล่นอีกตา</button>
+      <button id="bResign" type="button">ยอมแพ้</button>
+      <button id="bLeave" type="button">ออกจากห้อง</button>
+    </div>
+  </section>
+</main>
+<script src="mapnet.js?v=2"></script>
+<script src="chess-rules.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+var dev = window.CKNET_DEV || {}, URL_ = dev.url || 'wss://play.classkhab.com';
+var getTicket = dev.ticket || function () { return window.CKNetTicket(SUPABASE_ANON_KEY); };
+var R = window.CKChess, $ = function (x) { return document.getElementById(x); };
+var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, NAME = { k: 'ขุน', q: 'ควีน', r: 'เรือ', b: 'บิชอป', n: 'ม้า', p: 'เบี้ย' };
+var WHY = { mate: 'รุกจน', stalemate: 'อับ', fifty: 'ครบ 50 ตาไม่มีการกิน', repeat: 'ตำแหน่งซ้ำสามครั้ง', material: 'ตัวไม่พอจะรุกจน', resign: 'อีกฝ่ายยอมแพ้', timeout: 'อีกฝ่ายหลุดไปนานเกิน', left: 'อีกฝ่ายออกจากห้อง' };
+var ERR = { no_room: 'ไม่พบห้องนี้ หรือห้องเต็มแล้ว', full: 'ห้องเต็ม ลองใหม่อีกสักครู่', idle: 'ปิดห้องเพราะไม่มีการเดินนานเกินไป' };
+var ws = null, gen = 0, st = null, sel = -1, moves = [], inRoom = false, tries = 0, timer = 0, pending = false;
+
+function show(v) { ['vMenu', 'vWait', 'vGame'].forEach(function (x) { $(x).classList.toggle('hidden', x !== v); }); }
+function remember(on) { inRoom = on; try { on ? sessionStorage.setItem('ck_chess', '1') : sessionStorage.removeItem('ck_chess'); } catch (e) { /* ไม่เป็นไร */ } }
+function busy(on) { pending = on; ['bQuick', 'bNew'].forEach(function (x) { $(x).disabled = on; }); }
+function menu(text) {
+  gen++; clearTimeout(timer); var s = ws; ws = null; if (s) s.close(1000);
+  remember(false); st = null; sel = -1; busy(false); $('msg').textContent = text || ''; show('vMenu');
+}
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+
+function connect(mode, code) {
+  var my = ++gen; busy(true); $('msg').textContent = '';
+  var old = ws; ws = null; if (old) old.close(1000);
+  getTicket().then(function (t) {
+    if (my !== gen) return;
+    if (!t) { menu('เข้าสู่ระบบด้วยอีเมลโรงเรียนในแอปก่อนนะ'); return; }
+    var s = new WebSocket(URL_); ws = s;
+    s.onopen = function () { s.send(JSON.stringify({ t: 'join', app: 'chess', ticket: t, mode: mode, code: code })); };
+    s.onmessage = function (ev) {
+      if (my !== gen) return;
+      var d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+      busy(false); tries = 0;
+      if (d.t === 'wait') { remember(true); show('vWait'); $('waitTitle').textContent = d.quick ? 'กำลังหาคู่…' : 'รอเพื่อนเข้าห้อง'; $('waitCode').textContent = d.quick ? '' : d.code; $('waitHint').textContent = d.quick ? 'ถ้ามีคนกดจับคู่ จะเริ่มทันที' : 'ให้เพื่อนใส่รหัสนี้ในหน้าหมากรุก'; }
+      else if (d.t === 'state') { remember(true); if (!st || st.b !== d.b) sel = -1; st = d; show('vGame'); draw(); }
+      else if (d.t === 'left') menu();
+      else if (d.t === 'err') menu(ERR[d.e] || '');
+    };
+    s.onclose = function (ev) {
+      if (my !== gen) return;
+      ws = null;
+      if (ev.code === 4001) { menu('เปิดหมากรุกในจออื่นแล้ว'); return; }
+      if (ev.code === 4005 || ev.code === 4006) return;
+      if (inRoom) retry(); else menu('ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง');
+    };
+  }).catch(function () { if (my !== gen) return; if (inRoom) retry(); else menu('ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); });
+}
+function retry() {
+  if (++tries > 6) { menu('ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); return; }
+  $('state').textContent = 'หลุดการเชื่อมต่อ กำลังต่อใหม่…';
+  timer = setTimeout(function () { connect('resume'); }, Math.min(10000, 1500 * tries));
+}
+
+function draw() {
+  var s = { b: st.b, turn: st.turn, c: st.c, ep: st.ep, half: 0 };
+  var mine = !st.over && st.turn === st.you;
+  moves = mine ? R.legal(s) : [];
+  var board = $('board'); board.replaceChildren(); $('promo').classList.add('hidden');
+  var kingAt = st.check ? st.b.indexOf(st.turn === 'w' ? 'K' : 'k') : -1;
+  for (var n = 0; n < 64; n++) {
+    var i = st.you === 'b' ? 63 - n : n, p = st.b[i], x = i % 8, y = (i / 8) | 0;
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+    var cls = 'sq ' + ((x + y) % 2 ? 'dk' : 'light');
+    if (st.last && st.last.indexOf(i) >= 0) cls += ' last';
+    if (i === sel) cls += ' sel';
+    if (i === kingAt) cls += ' check';
+    if (moves.some(function (m) { return m.from === sel && m.to === i; })) cls += ' to' + (p !== '.' ? ' take' : '');
+    b.className = cls;
+    var label = 'abcdefgh'[x] + (8 - y);
+    if (p !== '.') {
+      var span = document.createElement('span'); span.className = R.color(p) === 'w' ? 'pw' : 'pb'; span.textContent = GLYPH[p.toLowerCase()] + '︎'; b.appendChild(span);
+      label += ' ' + NAME[p.toLowerCase()] + (R.color(p) === 'w' ? 'ขาว' : 'ดำ');
+    }
+    b.setAttribute('aria-label', label);
+    board.appendChild(b);
+  }
+  $('foe').textContent = st.foe || 'คู่แข่ง';
+  $('foeState').textContent = st.foe ? (st.online ? '' : 'หลุด รอกลับมา…') : 'ออกไปแล้ว';
+  $('me').textContent = st.me;
+  $('myColor').textContent = st.you === 'w' ? 'คุณเป็นฝ่ายขาว' : 'คุณเป็นฝ่ายดำ';
+  var o = st.over;
+  $('state').textContent = o ? (o.res === 'd' ? 'เสมอ' : o.res === st.you ? 'คุณชนะ' : 'คุณแพ้') + (o.why === 'resign' && o.res !== st.you ? ' · คุณยอมแพ้' : ' · ' + (WHY[o.why] || '')) : (mine ? 'ตาคุณ' : 'รออีกฝ่ายเดิน') + (st.check ? ' · รุก!' : '');
+  $('bResign').classList.toggle('hidden', !!o); disarm();
+  $('bAgain').classList.toggle('hidden', !o || !st.foe);
+  $('bAgain').disabled = st.again.you;
+  $('bAgain').textContent = st.again.you ? 'รออีกฝ่ายตอบ…' : st.again.foe ? 'อีกฝ่ายขอเล่นอีก · ตกลง' : 'เล่นอีกตา';
+}
+
+$('board').onclick = function (ev) {
+  var b = ev.target.closest('.sq'); if (!b || !st || st.over || st.turn !== st.you) return;
+  var i = Number(b.dataset.i), pick = moves.filter(function (m) { return m.from === sel && m.to === i; });
+  if (pick.length) {
+    if (pick[0].promo) return askPromo(sel, i);
+    send({ t: 'mv', from: sel, to: i }); sel = -1; return;
+  }
+  sel = R.color(st.b[i]) === st.you && i !== sel ? i : -1;
+  draw();
+};
+function askPromo(from, to) {
+  var box = $('promo'); box.replaceChildren(); box.classList.remove('hidden');
+  ['q', 'r', 'b', 'n'].forEach(function (p) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = GLYPH[p] + '︎'; b.setAttribute('aria-label', 'เลื่อนเป็น' + NAME[p]);
+    b.onclick = function () { send({ t: 'mv', from: from, to: to, promo: p }); box.classList.add('hidden'); sel = -1; };
+    box.appendChild(b);
+  });
+}
+
+// ปุ่มที่ต้องแตะสองครั้งกันพลาด
+var armed = null;
+function disarm() { if (armed) { armed.el.textContent = armed.text; armed = null; } }
+function twice(el, fn) {
+  if (armed && armed.el === el) { disarm(); fn(); return; }
+  disarm(); armed = { el: el, text: el.textContent }; el.textContent = 'แตะอีกครั้งเพื่อยืนยัน';
+  setTimeout(function () { if (armed && armed.el === el) disarm(); }, 3000);
+}
+$('bResign').onclick = function () { twice(this, function () { send({ t: 'resign' }); }); };
+$('bLeave').onclick = function () {
+  var go = function () { if (ws && ws.readyState === 1) send({ t: 'leave' }); else menu(); };
+  if (st && !st.over) twice(this, go); else go();
+};
+$('bAgain').onclick = function () { send({ t: 'again' }); };
+$('bCancel').onclick = function () { if (ws && ws.readyState === 1) send({ t: 'leave' }); else menu(); };
+$('bQuick').onclick = function () { if (!pending) { tries = 0; connect('quick'); } };
+$('bNew').onclick = function () { if (!pending) { tries = 0; connect('new'); } };
+$('fCode').onsubmit = function (ev) {
+  ev.preventDefault();
+  var c = $('code').value.trim();
+  if (!/^\d{5}$/.test(c)) { $('msg').textContent = 'รหัสห้องมี 5 หลัก'; return; }
+  if (!pending) { tries = 0; connect('code', c); }
+};
+var back = false; try { back = sessionStorage.getItem('ck_chess') === '1'; } catch (e) { back = false; }
+if (back) { inRoom = true; connect('resume'); }
+})();
+</script>
+</body>
+</html>
