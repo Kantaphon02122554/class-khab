@@ -4,7 +4,7 @@
 // · CSP ในหัวเอกสาร: ปิดการโหลด/ส่งข้อมูลออกเน็ตทั้งหมด (fetch, รูป, ฟอนต์, สคริปต์ภายนอก)
 // · ถ้าเกมพาตัวเองไปหน้าอื่น (โหลดครั้งที่ 2) → ปิดเกมทิ้ง แต่ปิดได้หลังคำขอออกไปแล้ว: สิ่งที่พิมพ์ในเกมยังรั่วทาง URL ได้
 //   (ไม่มีโทเค็น/ข้อมูลล็อกอินให้รั่ว) ด่านกันจริงของเรื่องนี้คือ AI เขียนโค้ดเอง + gamescan + ตรวจเนื้อหาก่อนเผยแพร่ + ปุ่มรายงาน
-// · ช่องทางเดียวที่คุยกับแอปได้คือ CK.score(n) ส่งตัวเลขคะแนนออกมา ไม่มีอะไรส่งเข้าไป (ไม่ส่งโทเค็น/ชื่อ/เลขประจำตัว)
+// · ช่องทางที่คุยกับแอปได้: CK.score(n) และ CK.net (เล่นหลายคน) ส่งออกได้แค่ตัวเลข ส่วนที่เข้าไปมีแค่ตัวเลขกับชื่อเล่นในห้อง (ไม่ส่งโทเค็น/เลขประจำตัว)
 (function (g) {
   var CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'";
   // สคริปต์แรกในกรง (ก่อนโค้ดเกม):
@@ -20,7 +20,13 @@
     'try{["getSVGDocument"].forEach(function(k){Object.defineProperty(HTMLIFrameElement.prototype,k,{value:function(){return null},configurable:false})})}catch(e){}' +
     'try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(/^(IFRAME|FRAME|OBJECT|EMBED)$/.test(n.tagName))n.remove();else if(n.querySelectorAll)n.querySelectorAll("iframe,frame,object,embed").forEach(function(x){x.remove()})}})})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}' +
     'try{if(w.navigation)w.navigation.addEventListener("navigate",function(e){try{e.preventDefault()}catch(x){}})}catch(e){}' +
-    'Object.defineProperty(w,"CK",{value:Object.freeze({score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
+    // CK.net: ส่งได้เฉพาะอาร์เรย์ตัวเลข 1–8 ตัว · send = สถานะล่าสุด (ส่งจริงไม่เกิน 10 ครั้ง/วินาที) · emit = เหตุการณ์
+    'var h={},last=null,timer=0,at=0,cnt=0;function nums(a){return Array.isArray(a)&&a.length>0&&a.length<9&&a.every(function(x){return typeof x==="number"&&isFinite(x)})?a.slice():null}' +
+    'w.addEventListener("message",function(e){if(e.source!==p)return;var d=e.data||{},f=h[d.ckNet];if(f)f(d.a)});' +
+    'function flush(){timer=0;if(last){p.postMessage({ck:"net",k:"s",v:last},"*");last=null;timer=setTimeout(flush,100)}}' +
+    'var net=Object.freeze({max:function(){},on:function(n,f){if(typeof f!=="function")return;h[n]=f;if(n==="start")p.postMessage({ck:"netready"},"*")},' +
+    'send:function(a){var v=nums(a);if(!v)return;last=v;if(!timer)flush()},emit:function(a){var v=nums(a),t=Date.now();if(t-at>1000){at=t;cnt=0}if(v&&++cnt<=10)p.postMessage({ck:"net",k:"e",v:v},"*")}});' +
+    'Object.defineProperty(w,"CK",{value:Object.freeze({net:net,score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
 
   function buildDoc(code, extra) {
     var body = String(code || '').replace(/^\s*<!doctype[^>]*>/i, '');
@@ -51,7 +57,7 @@
     function onMsg(e) {
       if (dead || e.source !== f.contentWindow) return;
       var d = e.data;
-      if (opts.onMessage) opts.onMessage(d);
+      if (opts.onMessage) opts.onMessage(d, function (m) { if (!dead && f.contentWindow) f.contentWindow.postMessage(m, '*'); });
       if (d && d.ck === 'score' && typeof d.v === 'number' && opts.onScore) opts.onScore(d.v);
     }
     f.addEventListener('load', function () { loads++; if (loads > 1) kill('navigate'); });

@@ -17,7 +17,9 @@
     <script>
       try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
-    <script src="game-sandbox.js"></script>
+    <script src="game-sandbox.js?v=3"></script>
+    <script src="mapnet.js?v=3"></script>
+    <script src="room.js?v=2"></script>
     <style>
       body { font-family: 'Sarabun', sans-serif; }
       html.dark .crest { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); border-radius: 22%; }
@@ -150,6 +152,11 @@
           <span id="quotaLine" class="text-xs text-slate-500 dark:text-slate-400"></span>
         </div>
 
+        <form id="joinForm" class="mt-4 flex gap-2">
+          <input id="joinCode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="รหัสห้อง 5 หลัก" aria-label="รหัสห้อง 5 หลัก" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#111a2e]" />
+          <button class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white dark:bg-slate-700">เข้าห้องเพื่อน</button>
+        </form>
+
         <div id="pGallery" class="mt-4">
           <p class="text-sm text-slate-600 dark:text-slate-400">เกมที่เพื่อนๆ สร้างด้วยช่างเกม AI ผ่านการตรวจแล้ว</p>
           <div id="galleryList" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
@@ -217,6 +224,7 @@
           <div id="edGamePane" class="ed-pane">
             <div id="edStage" class="stage"></div>
             <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <button type="button" id="edRoom" class="hidden rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white dark:bg-slate-600">เล่นกับเพื่อน</button>
               <button id="edRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
               <button id="edFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
               <span id="edScore" class="text-slate-500 dark:text-slate-400"></span>
@@ -234,6 +242,13 @@
         </div>
         <h1 id="plTitle" class="mt-2 text-xl font-bold text-slate-900 dark:text-white"></h1>
         <div id="plStage" class="stage mt-3"></div>
+        <div id="plRoomBar" class="mt-2 hidden flex-wrap items-center gap-2 text-sm">
+          <label for="plMax" class="font-semibold">เล่นกับเพื่อน</label>
+          <select id="plMax" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600 bg-white dark:bg-[#111a2e]"></select>
+          <button type="button" id="plRoom" class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white dark:bg-slate-600">สร้างห้อง</button>
+        </div>
+        <button type="button" id="plLeave" class="mt-2 hidden rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600 text-sm">ออกจากห้อง</button>
+        <button type="button" id="plLobby" class="mt-2 hidden rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold dark:border-slate-600">กลับห้องรอ (เล่นรอบใหม่)</button>
         <div class="mt-2 flex items-center gap-2 text-sm">
           <button id="plRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
           <button id="plFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
@@ -323,6 +338,7 @@
         // ไม่เริ่มเกมเองตอนเปิดหน้า: ต้องกด "เล่น" ก่อน (ถ้าเกมวนไม่จบจนแอปค้าง รีโหลดแล้วจะยังกดรายงาน/ลบได้)
         // mapId = เกมในแผนที่: ไม่รันในหน้านี้ เปิด map.html ให้แผนที่เป็นคนวาด
         function runGame(host, code, scoreEl, mapId) {
+          if (scoreEl.id === 'edScore') $('edRoom').classList.toggle('hidden', !!mapId || !CKRoom.detect(code) || !(cur && cur.status === 'published'));
           scoreEl.textContent = '';
           if (!code) { stageMsg(host, mapId ? 'ยังไม่มีเกม บอกช่างเกมในช่องแชท เช่น "ล่าสมบัติตามอาคาร ตอบคำถามก่อนถึงจะได้แต้ม"' : 'ยังไม่มีเกม พิมพ์บอกช่างเกมในช่องแชทว่าอยากได้เกมแบบไหน'); return; }
           if (mapId) {
@@ -339,6 +355,7 @@
             const f = stageBase(host);
             let best = null;
             stopGame = CKSandbox.mount(f, code, {
+              onMessage: CKRoom.solo,
               onScore: (v) => { best = best === null ? v : Math.max(best, v); scoreEl.textContent = 'คะแนนล่าสุด ' + v + ' · ดีที่สุด ' + best; },
               onKilled: (why) => { if (why === 'navigate') { stopGame = null; stageMsg(host, 'เกมนี้พยายามเปิดหน้าอื่น ระบบเลยปิดเกมไว้เพื่อความปลอดภัย'); } },
             });
@@ -432,6 +449,7 @@
           $('edStatus').textContent = s[0]; $('edStatus').className = 'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + s[1];
           $('edPublish').textContent = cur.status === 'published' ? 'เลิกเผยแพร่' : 'เผยแพร่';
           $('edPublish').classList.toggle('hidden', cur.status === 'hidden');
+          $('edRoom').classList.toggle('hidden', cur.kind === 'map' || cur.status !== 'published' || !CKRoom.detect(cur.code));
           const note = cur.status === 'hidden' || cur.review_note ? (cur.review_note || '') : '';
           $('edNote').textContent = note ? 'หมายเหตุจากการตรวจ: ' + note : '';
           $('edNote').classList.toggle('hidden', !note);
@@ -534,15 +552,53 @@
 
         // ---------- เล่นเกมคนอื่น ----------
         let playing = null;
+        function roomBar(max) {
+          const bar = $('plRoomBar'); bar.classList.toggle('hidden', !max); bar.classList.toggle('flex', !!max);
+          if (!max) return;
+          const sel = $('plMax'); sel.replaceChildren();
+          for (let n = 2; n <= max; n++) { const o = el('option', null, 'ไม่เกิน ' + n + ' คน'); o.value = n; sel.appendChild(o); }
+          sel.value = max;
+        }
+        const inRoom = (on) => { $('plLeave').classList.toggle('hidden', !on); $('plLobby').classList.add('hidden'); $('plRestart').classList.toggle('hidden', on); if (on) roomBar(0); };
+        function openRoom(join, done) {
+          if (stopGame) { stopGame(); stopGame = null; }
+          inRoom(true); $('plScore').textContent = ''; stageMsg($('plStage'), 'กำลังเข้าห้อง…');
+          CKRoom.open({
+            join, anonKey: SUPABASE_ANON_KEY, el,
+            stage: () => stageBase($('plStage')),
+            load: async (gameId) => { const r = await api({ action: 'play', id: gameId }); if (!r.ok) return { error: r.error === 'not_found' ? 'เกมของห้องนี้ยังไม่ได้เผยแพร่ เจ้าของต้องกดเผยแพร่ก่อน' : errText(r) }; return { title: r.title, code: r.code }; },
+            onTitle: (t) => { $('plTitle').textContent = t; },
+            onRoom: (rm) => $('plLobby').classList.toggle('hidden', !(rm.started && rm.you === rm.host)),
+            onScore: (v) => { $('plScore').textContent = 'คะแนนล่าสุด ' + v; },
+            onEnd: (text) => { inRoom(false); stageMsg($('plStage'), text); done && done(); },
+          });
+        }
+        $('plRoom').addEventListener('click', () => playing && openRoom({ mode: 'new', game: playing.id, max: Number($('plMax').value) }, () => roomBar(CKRoom.detect(playing.code))));
+        $('plLeave').addEventListener('click', () => { CKRoom.close(); inRoom(false); if (playing) { roomBar(playing.published ? CKRoom.detect(playing.code) : 0); runGame($('plStage'), playing.code, $('plScore')); } else location.hash = 'gallery'; });
+        $('plLobby').addEventListener('click', () => CKRoom.lobby());
+        $('edRoom').addEventListener('click', () => { if (cur) location.hash = 'play=' + cur.id; });
+        $('joinForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = $('joinCode').value.trim();
+          if (!/^\d{5}$/.test(code)) { toast('รหัสห้องมี 5 หลัก'); return; }
+          $('joinCode').value = ''; location.hash = 'room=' + code;
+        });
+        function joinRoom(code) {
+          show('vPlay'); playing = null; $('plTitle').textContent = ''; $('plReport').classList.add('hidden');
+          openRoom({ mode: 'code', code });
+        }
+
         async function openPlay(id) {
           show('vPlay');
+          inRoom(false); roomBar(0);
           $('plTitle').textContent = ''; stageMsg($('plStage'), 'กำลังโหลด…');
           const r = await api({ action: 'play', id });
           if (!r.ok) { stageMsg($('plStage'), errText(r)); playing = null; return; }
           if (r.kind === 'map') { location.replace('map.html?game=' + encodeURIComponent(id)); return; }
-          playing = { id, code: r.code, mine: r.mine };
+          playing = { id, code: r.code, mine: r.mine, published: r.published };
           $('plTitle').textContent = r.title;
           $('plReport').classList.toggle('hidden', !!r.mine);
+          roomBar(r.published ? CKRoom.detect(r.code) : 0);
           runGame($('plStage'), r.code, $('plScore'));
         }
         $('plRestart').addEventListener('click', () => playing && runGame($('plStage'), playing.code, $('plScore')));
@@ -561,6 +617,9 @@
         function route() {
           if (!(getToken() && getSid()) && !getTeacher()) { show('vLogin'); return; }
           const h = location.hash.slice(1);
+          CKRoom.close(); inRoom(false);
+          const rm = h.match(/^room=(\d{5})$/);
+          if (rm) { joinRoom(rm[1]); return; }
           const m = h.match(/^(edit|play)=([0-9a-f-]{36})$/i);
           if (m) { m[1] === 'edit' ? openEdit(m[2]) : openPlay(m[2]); return; }
           show('vList'); setTab(h === 'mine' ? 'mine' : 'gallery'); loadQuota();
