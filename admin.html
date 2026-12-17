@@ -8,289 +8,478 @@
 <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
 <title>ClassKhab · แอดมิน</title>
 <link rel="icon" href="icon-192.png" />
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  /* หน้าแอดมิน (ส่วนตัว): ดูสถานะระบบ ClassKhab ได้ทุกเมื่อ — ข้อมูลทั้งหมดมาจาก Edge Function admin-status ซึ่งตรวจรหัสแอดมินที่เซิร์ฟเวอร์ */
-  :root { --bg: #0b1220; --card: #111a2e; --line: #243152; --t1: #f1f5f9; --t2: #94a3b8; --t3: #64748b; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
-    --btn: #1e293b; --chip: #1a2540; --chip-b: #93c5fd; --th: #0e1526; --prev: #1b2236; --prev-line: #2b3552; --prev-t: #cbd5e1; --ap: #334155;
-    --kd: #172554; --kd-t: #bfdbfe; --kd-hw: #3b2a06; --kd-hw-t: #fde68a; --kd-ex: #3b0d0d; --kd-ex-t: #fecaca;
-    --al-red-t: #fecaca; --al-yel-t: #fde68a; --msg-ok: #bbf7d0; --msg-bad: #fecaca; --shadow: none; --backdrop: rgba(2, 6, 14, 0.72); }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--t1); min-height: 100vh; padding: 16px; }
-  .wrap { max-width: 1040px; margin: 0 auto; }
-  .gstage { position: relative; width: 100%; max-width: 420px; aspect-ratio: 3 / 4; background: #000; border-radius: 12px; overflow: hidden; margin: 8px 0; }
-  .gstage .stage-frame { position: absolute; inset: 0 0 26px 0; }
-  .gstage .stage-msg { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: #cbd5e1; text-align: center; padding: 16px; }
-  .gstage .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #fbbf24; font-size: 12px; pointer-events: none; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  h1 { font-size: 20px; font-weight:600; } h1 small { color: var(--t3); font-weight: 600; font-size: 13px; margin-left: 6px; }
-  .tools { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--t2); }
-  button { font-family: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 8px 14px; font-weight:600; font-size: 13px; background: var(--btn); color: var(--t1); }
-  button:hover { filter: brightness(0.96); } button.pri { background: #2563eb; color: #fff; }
+/* แอดมิน ClassKhab: ขาวเรียบแบบเดียวกับแอป (Anuphan) · สีน้ำเงินสีเดียวสำหรับสิ่งที่กดได้หลัก */
+:root {
+  --bg: #ffffff; --surface: #f7f8fa; --card: #ffffff; --line: #e4e7ed; --t1: #0f172a; --t2: #475569; --t3: #64748b;
+  --acc: #2563eb; --acc-soft: #e8effd; --bar: #a9c1f5; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  --chip: #f0f2f6; --chip-b: #1d4ed8; --th: #f7f8fa; --prev: #f7f8fa; --prev-line: #e4e7ed; --prev-t: #334155;
+  --kd: #e8effd; --kd-t: #1d4ed8; --kd-hw: #fdf3dc; --kd-hw-t: #92400e; --kd-ex: #fdeaea; --kd-ex-t: #991b1b;
+  --backdrop: rgba(15, 23, 42, 0.45);
+}
+html.dark {
+  --bg: #0b1220; --surface: #0e1729; --card: #111a2e; --line: #223050; --t1: #f1f5f9; --t2: #cbd5e1; --t3: #94a3b8;
+  --acc: #3b82f6; --acc-soft: #172554; --bar: #31548f; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+  --chip: #1a2540; --chip-b: #93c5fd; --th: #0e1729; --prev: #16203a; --prev-line: #2b3552; --prev-t: #cbd5e1;
+  --kd: #172554; --kd-t: #bfdbfe; --kd-hw: #3b2a06; --kd-hw-t: #fde68a; --kd-ex: #3b0d0d; --kd-ex-t: #fecaca;
+  --backdrop: rgba(2, 6, 14, 0.7); color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Anuphan', 'Sarabun', sans-serif; background: var(--bg); color: var(--t1); font-size: 14px; line-height: 1.55; min-height: 100vh; }
+a { color: var(--acc); text-underline-offset: 2px; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hidden { display: none !important; }
 
-  .hero { border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--line); background: var(--card); margin-bottom: 14px; }
-  .hero .dot { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; }
-  .hero.ok .dot { background: rgba(34, 197, 94, 0.18); box-shadow: 0 0 22px rgba(34, 197, 94, 0.35); } .hero.warn .dot { background: rgba(245, 158, 11, 0.18); box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); } .hero.bad .dot { background: rgba(239, 68, 68, 0.2); box-shadow: 0 0 22px rgba(239, 68, 68, 0.4); }
-  .hero h2 { font-size: 20px; font-weight:600; } .hero p { color: var(--t2); font-size: 13px; margin-top: 2px; }
-  .alerts { margin-bottom: 14px; display: grid; gap: 8px; }
-  .alert { border-radius: 12px; padding: 10px 14px; font-size: 14px; border: 1px solid; }
-  .alert.red { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.5); color: var(--al-red-t); } .alert.yellow { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.45); color: var(--al-yel-t); }
+/* ปุ่มและช่องกรอก */
+button { font: 500 13px/1.4 'Anuphan', 'Sarabun', sans-serif; cursor: pointer; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--t1); transition: background-color .12s, border-color .12s; }
+button:hover { background: var(--chip); }
+button.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+button.pri:hover { filter: brightness(0.95); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+input[type=text], input[type=password], input:not([type]), textarea, select { font: inherit; font-size: 14px; color: var(--t1); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 36px; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--acc); flex: none; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-  .card h3 { font-size: 14px; color: var(--t2); font-weight:600; margin-bottom: 12px; letter-spacing: 0.02em; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .row:last-child { border-bottom: 0; } .row span:first-child { color: var(--t2); } .row b { font-weight:600; text-align: right; }
-  .big { font-size: 30px; font-weight:600; letter-spacing: -0.02em; line-height: 1.1; } .sub { color: var(--t3); font-size: 12px; }
-  .chk { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .chk:last-child { border-bottom: 0; }
-  .chk i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); } .chk.fail i { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
-  .chk .nm { flex: 1; min-width: 0; } .chk .dt { color: var(--t3); font-size: 12px; } .chk .ms { color: var(--t2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 6px; } .bars div { flex: 1; background: #3b82f6; border-radius: 4px 4px 0 0; min-height: 3px; position: relative; } .bars div span { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 10px; color: var(--t3); }
-  .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin: 8px 0 24px; } .chart .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; } .chart .bar { background: #3b82f6; border-radius: 3px 3px 0 0; min-height: 2px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; } .chart .bar.g { background: #22c55e; } .chart .bar i { display: block; background: #f59e0b; } .chart .col span { position: absolute; left: -4px; right: -4px; bottom: -18px; text-align: center; font-size: 10px; color: var(--t3); } .chart .col.today .bar { filter: brightness(1.25); }
-  .stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 2px; } .stats div { font-size: 12px; color: var(--t3); } .stats b { display: block; font-size: 20px; color: var(--t1); letter-spacing: -0.01em; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chip { background: var(--chip); border-radius: 99px; padding: 3px 11px; font-size: 13px; } .chip b { margin-left: 6px; color: var(--chip-b); }
-  .muted { color: var(--t3); font-size: 13px; }
+/* โครงหน้า: เมนูซ้าย + เนื้อหา */
+.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 16px; padding: 16px 12px; background: var(--surface); border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+.brand img { width: 32px; height: 32px; border-radius: 8px; }
+.brand b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.brand span { display: block; font-size: 12px; color: var(--t3); line-height: 1.25; }
+.nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border-color: transparent; background: transparent; color: var(--t2); font-size: 14px; white-space: nowrap; }
+.nav button:hover { background: var(--chip); }
+.nav button.on { background: var(--acc-soft); color: var(--t1); font-weight: 600; }
+.nav .n { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+html.dark .nav .n { color: #0b1220; }
+.side-foot { margin-top: auto; display: grid; gap: 2px; }
+.side-foot a, .side-foot button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--t3); text-decoration: none; font: 500 13px 'Anuphan', sans-serif; text-align: left; cursor: pointer; }
+.side-foot a:hover, .side-foot button:hover { background: var(--chip); color: var(--t1); }
 
-  /* ตัวเลขสรุปด้านบน + เมนูลัด + กล่องพับได้ */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .tile { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--t1); }
-  .tile b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; } .tile span { color: var(--t2); font-size: 12px; } .tile:hover { border-color: #3b82f6; filter: none; }
-  .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin-bottom: 10px; background: var(--bg); }
-  .jump button { flex: none; background: transparent; color: var(--t2); border: 1px solid var(--line); padding: 5px 12px; font-size: 12px; }
-  .card, details.fold { scroll-margin-top: 56px; }
-  details.fold { padding: 0; } details.fold > summary { cursor: pointer; list-style: none; padding: 14px 18px; font-size: 14px; font-weight: 600; color: var(--t2); display: flex; align-items: center; gap: 10px; }
-  details.fold > summary::-webkit-details-marker { display: none; } details.fold > summary::before { content: '▸'; color: var(--t3); } details.fold[open] > summary::before { content: '▾'; }
-  details.fold > *:not(summary) { margin: 0 18px 14px; } .bd { margin-left: auto; font-weight: 400; color: var(--chip-b); font-size: 12px; text-align: right; }
-  /* แท็บ + รายห้อง */
-  .tabs { display: flex; gap: 6px; margin-bottom: 14px; } .tabs button { background: transparent; color: var(--t2); border: 1px solid var(--line); } .tabs button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .room { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--t1); position: relative; }
-  .room:hover { border-color: #3b82f6; filter: none; } .room b { font-size: 17px; display: block; margin-bottom: 6px; }
-  .room small { display: block; color: var(--t2); font-size: 12px; line-height: 1.6; } .room .wdot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-  .back { margin-bottom: 12px; } .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
-  .tt { width: 100%; border-collapse: collapse; font-size: 12px; } .tt th, .tt td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; white-space: nowrap; } .tt th { color: var(--t2); font-weight:600; background: var(--th); }
-  .post { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; } .post .meta { color: var(--t3); font-size: 11px; margin-top: 4px; }
-  .post .top { display: flex; gap: 8px; align-items: flex-start; } .post .top b { flex: 1; word-break: break-word; } .x { background: transparent; color: var(--t3); padding: 0 4px; } .x:hover { color: var(--bad); }
-  .kd { font-size: 11px; font-weight:600; padding: 1px 8px; border-radius: 99px; background: var(--kd); color: var(--kd-t); white-space: nowrap; } .kd.homework { background: var(--kd-hw); color: var(--kd-hw-t); } .kd.exam { background: var(--kd-ex); color: var(--kd-ex-t); }
-  /* ปุ่มแชทลอย + หน้าต่างส่งข้อความ */
-  #fab { position: fixed; right: 18px; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; font-size: 26px; padding: 0; background: #2563eb; color: #fff; box-shadow: 0 6px 24px rgba(37, 99, 235, 0.55); z-index: 20; }
-  #modal { position: fixed; inset: 0; background: var(--backdrop); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 0; } @media (min-width: 640px) { #modal { align-items: center; padding: 20px; } }
-  #modal .box { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 20px; } @media (min-width: 640px) { #modal .box { border-radius: 20px; } }
-  #modal h2 { font-size: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-  #modal label.f { display: block; font-size: 12px; color: var(--t2); margin: 12px 0 5px; }
-  #modal input[type=text], #modal textarea, #modal select { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--t1); border-radius: 10px; padding: 9px 12px; font-size: 14px; font-family: inherit; }
-  #modal textarea { resize: vertical; min-height: 70px; } .cnt { text-align: right; font-size: 11px; color: var(--t3); }
-  .aud { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .aud button { background: var(--chip); font-size: 12px; padding: 5px 11px; } .aud button.on { background: #2563eb; color: #fff; }
-  .preview { margin-top: 14px; background: var(--prev); border: 1px solid var(--prev-line); border-radius: 14px; padding: 11px 13px; display: flex; gap: 10px; } .preview .ap { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--ap); display: grid; place-items: center; }
-  .preview b { display: block; font-size: 14px; } .preview span { font-size: 13px; color: var(--prev-t); word-break: break-word; } .preview small { color: var(--t3); font-size: 11px; }
-  .hist { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; } .hist div { font-size: 12px; color: var(--t2); padding: 4px 0; } .hist b { color: var(--t1); }
-  .msg { margin-top: 12px; font-size: 13px; padding: 9px 12px; border-radius: 10px; background: rgba(34, 197, 94, 0.12); color: var(--msg-ok); } .msg.err { background: rgba(239, 68, 68, 0.12); color: var(--msg-bad); }
+.main { min-width: 0; padding: 24px 32px 104px; }
+.inner { max-width: 960px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.top h1 { font-size: 20px; font-weight: 600; margin-right: auto; }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--t3); }
+.check { display: flex; align-items: center; gap: 6px; }
 
-  #login { max-width: 360px; margin: 14vh auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; text-align: center; }
-  #login h1 { margin-bottom: 6px; } #login p { color: var(--t2); font-size: 13px; margin-bottom: 16px; }
-  #login input { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--t1); border-radius: 12px; padding: 11px 14px; font-size: 15px; margin-bottom: 12px; font-family: inherit; }
-  #login .err { color: var(--bad); font-size: 13px; margin-bottom: 10px; min-height: 18px; }
-  #login label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--t2); justify-content: center; margin-bottom: 14px; }
-  .hidden { display: none !important; }
-  @media (max-width: 520px) { body { padding: 12px; } .big { font-size: 26px; } }
+.stack { display: grid; gap: 16px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+.card h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.card h4 { font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+.sub { color: var(--t3); font-size: 12px; }
+.muted { color: var(--t3); font-size: 13px; }
+
+/* สถานะระบบ */
+.hero { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; background: var(--card); }
+.hero .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; font-size: 0; background: var(--t3); }
+.hero.ok .dot { background: var(--ok); } .hero.warn .dot { background: var(--warn); } .hero.bad .dot { background: var(--bad); }
+.hero.bad { border-color: var(--bad); }
+.hero h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.hero p { color: var(--t3); font-size: 13px; }
+.alerts { display: grid; gap: 8px; }
+.alerts:empty { display: none; }
+.alert { border-radius: 8px; padding: 12px 16px; font-size: 14px; border: 1px solid var(--line); border-left: 4px solid var(--warn); }
+.alert.red { border-left-color: var(--bad); }
+
+/* เรื่องค้าง + ทำด่วน: รายการแถวเดียวกันทุกแถว */
+.list { list-style: none; display: grid; }
+.list li + li { border-top: 1px solid var(--line); }
+.list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: 14px; font-weight: 400; }
+.list button:hover { background: var(--chip); }
+.list .num { min-width: 28px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.list svg.i { color: var(--t3); }
+.list .go { margin-left: auto; color: var(--t3); }
+.empty { color: var(--t3); font-size: 13px; padding: 4px 0; }
+
+/* ตัวเลขสรุป */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tile { border: 0; border-radius: 0; background: var(--card); text-align: left; padding: 16px; min-height: 0; }
+.tile + .tile { border-left: 1px solid var(--line); }
+.tile b { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile span { display: block; font-size: 12px; color: var(--t3); font-weight: 400; }
+
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.row:last-child { border-bottom: 0; }
+.row span:first-child { color: var(--t2); min-width: 0; }
+.row b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.row button { flex: none; }
+.big { font-size: 28px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-bottom: 8px; }
+.stats div { font-size: 12px; color: var(--t3); }
+.stats b { display: block; font-size: 20px; font-weight: 600; color: var(--t1); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.chip { background: var(--chip); border-radius: 4px; padding: 2px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.chip b { margin-left: 6px; font-weight: 600; color: var(--chip-b); }
+
+/* เช็กสุขภาพ */
+.chk { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.chk:last-child { border-bottom: 0; }
+.chk i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.chk.fail i { background: var(--bad); }
+.chk .nm { flex: 1; min-width: 0; }
+.chk .dt { color: var(--t3); font-size: 12px; }
+.chk .ms { color: var(--t3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* กราฟ */
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 56px; margin: 8px 0 24px; }
+.bars div { flex: 1; background: var(--bar); border-radius: 3px 3px 0 0; min-height: 3px; position: relative; }
+.bars div:last-child { background: var(--acc); }
+.bars div span { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 11px; color: var(--t3); }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 144px; margin: 12px 0 28px; border-bottom: 1px solid var(--line); }
+.chart .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.chart .bar { background: var(--bar); border-radius: 3px 3px 0 0; min-height: 2px; display: flex; flex-direction: column; overflow: hidden; }
+.chart .col.today .bar { background: var(--acc); }
+.chart .bar i { display: block; background: #d97706; }
+.chart .col span { position: absolute; left: -6px; right: -6px; bottom: -20px; text-align: center; font-size: 11px; color: var(--t3); }
+
+/* กล่องพับได้ */
+details.fold { border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0; }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 56px; padding: 12px 20px; font-weight: 600; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; width: 8px; height: 8px; border-right: 1.5px solid var(--t3); border-bottom: 1.5px solid var(--t3); transform: rotate(-45deg); transition: transform .12s; margin-right: 4px; }
+details.fold[open] > summary::after { transform: rotate(45deg); }
+details.fold > *:not(summary) { margin: 0 20px 16px; }
+.bd { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--t3); text-align: right; }
+details.fold .sub { margin-bottom: 8px; }
+details details > summary { cursor: pointer; font-weight: 500; padding: 8px 0; }
+
+/* ห้องและรายการโพสต์ */
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 16px; }
+.room { text-align: left; border-radius: 12px; padding: 12px 16px; position: relative; font-weight: 400; }
+.room b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.room small { display: block; color: var(--t3); font-size: 12px; }
+.room .wdot { position: absolute; top: 14px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+#roomGrid > .card { margin-bottom: 16px; }
+.back { margin-bottom: 12px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.tt { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tt th, .tt td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; white-space: nowrap; }
+.tt th { color: var(--t2); font-weight: 600; background: var(--th); }
+.post { border-top: 1px solid var(--line); padding: 12px 0; font-size: 14px; }
+.post .meta { color: var(--t3); font-size: 12px; margin-top: 2px; }
+.post .top, .top.row-actions { display: flex; gap: 8px; align-items: flex-start; }
+.post .top b { flex: 1; min-width: 0; font-weight: 500; word-break: break-word; }
+.x { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+.x[title^="ลบ"] { color: var(--bad); }
+.kd { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--kd); color: var(--kd-t); white-space: nowrap; }
+.kd.homework { background: var(--kd-hw); color: var(--kd-hw-t); } .kd.exam { background: var(--kd-ex); color: var(--kd-ex-t); }
+.gstage { position: relative; width: 100%; max-width: 420px; aspect-ratio: 3 / 4; background: #000; border-radius: 12px; overflow: hidden; margin: 8px 0; }
+.gstage .stage-frame { position: absolute; inset: 0 0 26px 0; }
+.gstage .stage-msg { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: #cbd5e1; text-align: center; padding: 16px; }
+.gstage .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #fbbf24; font-size: 12px; pointer-events: none; }
+pre { font-family: inherit; }
+code { font-size: 12px; }
+
+/* ส่งข้อความหาทุกคน */
+#fab { position: fixed; right: 24px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--acc); border-color: var(--acc); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18); }
+#fab:hover { filter: brightness(0.95); background: var(--acc); }
+#modal { position: fixed; inset: 0; background: var(--backdrop); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+#modal .box { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px 16px 0 0; padding: 20px; }
+@media (min-width: 640px) { #modal { align-items: center; padding: 20px; } #modal .box { border-radius: 16px; } }
+#modal h2 { font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#modal label.f { display: block; font-size: 13px; color: var(--t2); margin: 12px 0 4px; }
+#modal label.f.check { display: flex; flex-wrap: wrap; }
+#modal input[type=text], #modal textarea { width: 100%; }
+#modal textarea { resize: vertical; min-height: 72px; }
+.cnt { text-align: right; font-size: 11px; color: var(--t3); }
+.aud { display: flex; flex-wrap: wrap; gap: 4px; }
+.aud button { min-height: 32px; padding: 4px 10px; font-weight: 400; }
+.aud button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.preview { margin-top: 12px; background: var(--prev); border: 1px solid var(--prev-line); border-radius: 12px; padding: 12px; display: flex; gap: 12px; }
+.preview img { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+.preview b { display: block; font-size: 14px; }
+.preview span { font-size: 13px; color: var(--prev-t); word-break: break-word; }
+.preview small { color: var(--t3); font-size: 11px; }
+.hist { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.hist div { font-size: 12px; color: var(--t2); padding: 2px 0; }
+.msg { margin-top: 12px; font-size: 13px; padding: 12px; border-radius: 8px; border: 1px solid var(--line); border-left: 4px solid var(--ok); }
+.msg.err { border-left-color: var(--bad); }
+
+/* ล็อกอิน */
+#login { max-width: 360px; margin: 16vh auto 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
+#login img { width: 40px; height: 40px; border-radius: 10px; margin-bottom: 12px; }
+#login h1 { font-size: 20px; font-weight: 600; }
+#login p { color: var(--t3); font-size: 13px; margin-bottom: 16px; }
+#login input[type=password] { width: 100%; margin-bottom: 8px; }
+#login .err { color: var(--bad); font-size: 13px; min-height: 20px; }
+#login label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--t2); margin-bottom: 16px; }
+#login button { width: 100%; }
+@media (max-width: 400px) { #login { margin: 8vh 16px 0; } }
+
+/* จอแคบ: เมนูเป็นแถบเลื่อนด้านบน */
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .side { position: sticky; top: 0; z-index: 25; height: auto; gap: 8px; padding: 8px 12px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand { padding: 0; }
+  .nav { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 8px; scrollbar-width: none; }
+  .nav button { width: auto; flex: none; min-height: 40px; }
+  .nav .n { margin-left: 4px; }
+  .side-foot { display: none; }
+  .main { padding: 16px 16px 104px; }
+  .foot-mobile { display: flex !important; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile:nth-child(3) { border-left: 0; }
+  .tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .card { padding: 16px; }
+  details.fold > summary { padding: 12px 16px; }
+  details.fold > *:not(summary) { margin: 0 16px 16px; }
+  .chart { gap: 2px; }
+}
+.foot-mobile { display: none; gap: 16px; justify-content: center; margin-top: 32px; font-size: 13px; }
+.foot-mobile button { border: 0; background: transparent; color: var(--t3); min-height: 32px; padding: 4px; }
 </style>
+<script>try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-rooms" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
 <div id="login">
-  <h1>ClassKhab · แอดมิน</h1>
-  <p>เฉพาะผู้ดูแลระบบ ใส่รหัสแอดมิน</p>
+  <img src="icon-192.png" alt="" />
+  <h1>ClassKhab แอดมิน</h1>
+  <p>เฉพาะผู้ดูแลระบบ</p>
   <form onsubmit="signIn(event)">
-    <input id="pw" type="password" autocomplete="current-password" placeholder="รหัสแอดมิน" required />
+    <input id="pw" type="password" autocomplete="current-password" placeholder="รหัสแอดมิน" aria-label="รหัสแอดมิน" required />
     <div class="err" id="loginErr"></div>
-    <label><input type="checkbox" id="remember" style="width:auto;margin:0" /> จำไว้ในเครื่องนี้</label>
-    <button class="pri" type="submit" id="loginBtn" style="width:100%">เข้าสู่ระบบ</button>
+    <label><input type="checkbox" id="remember" /> จำไว้ในเครื่องนี้</label>
+    <button class="pri" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
   </form>
 </div>
 
-<div class="wrap hidden" id="app">
-  <header>
-    <h1>ClassKhab · แอดมิน<small id="ver"></small></h1>
-    <div class="tools">
-      <span id="stamp">—</span>
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="auto" checked /> รีเฟรชอัตโนมัติ 30 วิ</label>
-      <button onclick="pushBtnToggle()" id="pushBtn" title="รับแจ้งเตือนเข้าเครื่องนี้เมื่อระบบมีปัญหาหรือมีข้อความ/รายงานใหม่">รับแจ้งเตือนแอดมิน: …</button>
-      <button onclick="window.open('map.html', '_blank', 'noopener')" title="เปิดแผนที่โรงเรียน (เห็นตารางการใช้ห้องเมื่อล็อกอินแอดมินแล้ว)">แผนที่</button>
-      <button onclick="refresh()" id="refBtn">รีเฟรช</button>
-      <button onclick="signOut()">ออก</button>
+<div class="shell hidden" id="app">
+  <aside class="side">
+    <div class="brand"><img src="icon-192.png" alt="" /><div><b>ClassKhab</b><span>แอดมิน <small id="ver"></small></span></div></div>
+    <nav class="nav" id="nav" aria-label="เมนูแอดมิน">
+      <button id="tabOverview" class="on" aria-current="page" onclick="tab('overview')"><svg class="i"><use href="#i-home"/></svg>ภาพรวม</button>
+      <button id="tabRooms" onclick="tab('rooms')"><svg class="i"><use href="#i-rooms"/></svg>ห้องและข้อความ<span class="n hidden" id="roomsCount"></span></button>
+      <button id="tabSchool" onclick="tab('school')"><svg class="i"><use href="#i-cal"/></svg>โรงเรียน</button>
+      <button id="tabCommunity" onclick="tab('community')"><svg class="i"><use href="#i-msg"/></svg>ชุมชน<span class="n hidden" id="commCount"></span></button>
+      <button id="tabFood" onclick="tab('food')"><svg class="i"><use href="#i-bag"/></svg>อาหาร<span class="n hidden" id="foodCount"></span></button>
+      <button id="tabUsers" onclick="tab('users')"><svg class="i"><use href="#i-chart"/></svg>ผู้ใช้</button>
+      <button id="tabBans" onclick="tab('bans')"><svg class="i"><use href="#i-ban"/></svg>ผู้ถูกระงับ<span class="n hidden" id="bansCount"></span></button>
+      <button id="tabSystem" onclick="tab('system')"><svg class="i"><use href="#i-pulse"/></svg>ระบบ</button>
+    </nav>
+    <div class="side-foot">
+      <a href="./" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>เปิดเว็บ</a>
+      <button onclick="window.open('map.html', '_blank', 'noopener')" title="เปิดแผนที่โรงเรียน (เห็นตารางการใช้ห้องเมื่อล็อกอินแอดมินแล้ว)"><svg class="i"><use href="#i-map"/></svg>แผนที่</button>
+      <button onclick="signOut()"><svg class="i"><use href="#i-out"/></svg>ออกจากระบบ</button>
     </div>
-  </header>
+  </aside>
 
-  <div class="tabs"><button class="on" id="tabOverview" onclick="tab('overview')">ภาพรวม</button><button id="tabRooms" onclick="tab('rooms')">ห้อง</button><button id="tabBans" onclick="tab('bans')">ผู้ถูกระงับ<span id="bansCount" class="hidden" style="margin-left:6px;background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;font-size:11px"></span></button></div>
-  <div id="viewOverview">
-  <div class="hero" id="hero"><div class="dot" id="heroDot">…</div><div><h2 id="heroT">กำลังตรวจ…</h2><p id="heroP"></p></div></div>
-  <div class="alerts" id="alerts"></div>
-  <div class="tiles" id="tiles">
-    <button class="tile" onclick="jumpTo('sec-push')"><b id="ts-push">—</b><span>เครื่องที่เปิดแจ้งเตือน</span></button>
-    <button class="tile" onclick="jumpTo('sec-visits')"><b id="ts-visit">—</b><span>เปิดเว็บวันนี้ (เครื่อง)</span></button>
-    <button class="tile" onclick="jumpTo('sec-logins')"><b id="ts-login">—</b><span>บัญชีที่ล็อกอินแล้ว</span></button>
-    <button class="tile" onclick="jumpTo('sec-food')"><b id="ts-food">—</b><span>ออเดอร์อาหารวันนี้</span></button>
-    <button class="tile" onclick="jumpTo('sec-tutor')"><b id="ts-tutor">—</b><span>คำถามเพื่อนติววันนี้</span></button>
-    <button class="tile" onclick="jumpTo('sec-appt')"><b id="ts-appt">—</b><span>นัดครูที่ยังไม่ถึง</span></button>
-    <button class="tile" onclick="jumpTo('sec-sub')"><b id="ts-sub">—</b><span>คำขอสอนแทนที่รอคนรับ</span></button>
-  </div>
-  <nav class="jump" id="jump" aria-label="ไปยังส่วนต่างๆ">
-    <button onclick="jumpTo('sec-status')">สถานะระบบ</button><button onclick="jumpTo('sec-push')">ผู้ใช้</button><button onclick="jumpTo('sec-visits')">กราฟ</button><button onclick="jumpTo('sec-cmd')">คำสั่งด่วน</button><button onclick="jumpTo('sec-open')">โอเพ่นแชท</button><button onclick="jumpTo('sec-tchat')">แชตครู</button><button onclick="jumpTo('sec-appt')">นัดหมาย</button><button onclick="jumpTo('sec-tutor')">เพื่อนติว</button><button onclick="jumpTo('sec-food')">สั่งอาหาร</button><button onclick="jumpTo('sec-dl')">ส่งอาหาร</button><button onclick="jumpTo('sec-games')">เกม</button><button onclick="jumpTo('sec-market')">ร้านนักเรียน</button><button onclick="jumpTo('sec-sub')">สอนแทน</button><button onclick="jumpTo('sec-quiz')">ควิซ</button><button onclick="jumpTo('sec-ss')">Smart School</button><button onclick="jumpTo('sec-ava')">รูปโปรไฟล์</button><button onclick="jumpTo('sec-content')">เนื้อหา</button>
-  </nav>
-
-  <div class="grid">
-    <div class="card" id="sec-status"><h3>เช็กสดทุกส่วน</h3><div id="checks"></div></div>
-
-    <div class="card"><h3>ตัวส่งแจ้งเตือน (cron ทุกนาที)</h3>
-      <div class="row"><span>รันล่าสุด</span><b id="cLast">—</b></div>
-      <div class="row"><span>รันสำเร็จ 60 นาทีที่แล้ว</span><b id="cRuns">—</b></div>
-      <div class="row"><span>ล้มเหลว 24 ชม.</span><b id="cFail">—</b></div>
-      <div class="row"><span>ตอบผิดปกติ 60 นาที</span><b id="cBad">—</b></div>
-      <div class="row"><span>แจ้งเตือนส่งไปล่าสุด</span><b id="nLast">—</b></div>
-      <div class="row"><span>ประมวลผลห้อง×คาบ 24 ชม.</span><b id="n24">—</b></div>
-      <div class="row"><span>ส่งถึงเครื่องจริง 24 ชม.</span><b id="nDev">—</b></div>
-      <p class="sub" id="nDevNote" style="margin:-2px 0 8px"></p>
-      <div class="row"><span>งบ AI เดือนนี้</span><b id="aiB">—</b></div>
-      <p class="sub" id="aiBNote" style="margin:-2px 0 8px"></p>
-      <p class="sub" style="margin-top:12px">แจ้งเตือนส่ง 7 วันล่าสุด (จำนวนห้อง×คาบ ต่อวัน)</p>
-      <div class="bars" id="bars" style="margin-bottom:22px"></div>
-    </div>
-
-    <div class="card" id="sec-push"><h3>ผู้ใช้แจ้งเตือน</h3>
-      <div class="big" id="pushTotal">—</div><div class="sub">เครื่องที่เปิดแจ้งเตือน (Web Push) · เพิ่มใหม่ 24 ชม.: <b id="pushNew">—</b></div>
-      <div class="chips" id="byClass" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:12px"><span>ผู้ใช้บอตไลน์ (จำห้อง)</span><b id="lineUsers">—</b></div>
-    </div>
-
-    <div class="card" id="sec-logins" style="grid-column:1/-1"><h3>บัญชีที่ล็อกอินแล้ว</h3>
-      <div class="stats" id="lStats"></div>
-      <p class="sub" id="lNote"></p>
-      <div class="chips" id="lClass" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card" id="sec-visits" style="grid-column:1/-1"><h3>ผู้ใช้ต่อวัน — เครื่องที่เปิดเว็บ (30 วันล่าสุด)</h3>
-      <div class="stats" id="vStats"></div>
-      <div class="chart" id="vChart"></div>
-      <p class="sub" id="vNote">ส้ม = เครื่องที่เข้าโหมดครู · นับ 1 ครั้งต่อเครื่องต่อวัน (เครื่องที่ล้างข้อมูลเบราว์เซอร์จะถูกนับเป็นเครื่องใหม่)</p>
-      <div class="chips" id="vClass" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card" style="grid-column:1/-1"><h3>เครื่องที่เปิดแจ้งเตือนสะสม (30 วันล่าสุด)</h3>
-      <div class="stats" id="pStats"></div>
-      <div class="chart" id="pChart"></div>
-      <p class="sub">คำนวณจากวันที่เครื่องสมัครแจ้งเตือน (เครื่องที่ถูกลบออกเพราะหมดอายุจะไม่ถูกนับย้อนหลัง)</p>
-    </div>
-
-    <div class="card" id="sec-cmd" style="grid-column:1/-1"><h3>คำสั่งด่วน (ตั้งวันหยุด / กิจกรรม)</h3>
-      <p class="sub" style="margin-bottom:8px">พิมพ์คำสั่งแล้วกด Enter ระบบจะแสดงตัวอย่างให้ยืนยันก่อนบันทึกเสมอ พิมพ์ <b>ช่วย</b> เพื่อดูคำสั่งทั้งหมด</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="cmdIn" maxlength="200" autocomplete="off" placeholder="เช่น หยุด 10/12/2569 วันรัฐธรรมนูญ" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter'){event.preventDefault();cmdRun()}" /><button class="pri" onclick="cmdRun()">ตรวจคำสั่ง</button></div>
-      <pre id="cmdOut" class="muted" style="white-space:pre-wrap;margin:10px 0 0;font:inherit;display:none"></pre>
-      <div id="cmdOk" style="display:none;gap:8px;margin-top:8px"><button class="pri" onclick="cmdConfirm()">✓ ยืนยันบันทึก</button><button onclick="cmdCancel()">ยกเลิก</button></div>
-    </div>
-
-    <div class="card" id="sec-live" style="grid-column:1/-1"><h3>ถ่ายทอดสด (ฝังในแอป)</h3>
-      <p class="sub" style="margin-bottom:8px">วางลิงก์ไลฟ์ YouTube หรือ Facebook แล้วกดเปิดถ่ายทอด ทุกคนจะเห็นการ์ด "กำลังถ่ายทอดสด" ในหน้าตารางและหน้าโซเชียล กดปิดเมื่อจบ YouTube ต้องเป็นลิงก์วิดีโอ/ไลฟ์ (ไม่ใช่ลิงก์ @ชื่อช่อง) และเปิด "อนุญาตให้ฝัง"</p>
-      <div style="display:grid;gap:8px">
-        <input type="text" id="liveUrl" maxlength="300" autocomplete="off" placeholder="https://www.youtube.com/watch?v=… หรือ https://www.facebook.com/…/videos/…" />
-        <input type="text" id="liveTitle" maxlength="60" autocomplete="off" placeholder="ชื่อไลฟ์ (ไม่ใส่ก็ได้) เช่น ศึกชิงสี วันสุดท้าย" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;width:100%"><input type="checkbox" id="liveLink" /> ไม่ฝังในแอป (ให้ผู้ชมกดไปดูที่ Facebook/YouTube) ใช้เมื่อฝังไม่ได้ เช่น ไลฟ์จากโปรไฟล์ส่วนตัว หรือลิงก์แบบแชร์ /share/…</label>
-        <button class="pri" id="liveOn" onclick="liveSet(true)">เปิดถ่ายทอด</button><button id="liveOff" onclick="liveSet(false)">ปิดถ่ายทอด</button><span id="liveMsg" class="muted" style="align-self:center"></span></div>
+  <main class="main"><div class="inner">
+    <header class="top">
+      <h1 id="pageTitle">ภาพรวม</h1>
+      <div class="tools">
+        <span id="stamp">—</span>
+        <label class="check"><input type="checkbox" id="auto" checked /> รีเฟรชเอง</label>
+        <button onclick="refresh()" id="refBtn">รีเฟรช</button>
+        <button onclick="pushBtnToggle()" id="pushBtn" title="รับแจ้งเตือนเข้าเครื่องนี้เมื่อระบบมีปัญหาหรือมีข้อความ/รายงานใหม่">แจ้งเตือน: …</button>
       </div>
-    </div>
+    </header>
 
-    <div style="grid-column:1/-1;display:grid;gap:10px">
-      <details class="card fold" id="sec-open"><summary>โอเพ่นแชท (ทุกห้องคุยรวมกัน)<span class="bd" id="bd-open"></span></summary>
-        <p class="sub">ต้องล็อกอินอีเมลโรงเรียน + ผ่านกติกา/ชื่อเล่นก่อนเข้า · ข้อความผ่าน Haiku ตรวจทุกข้อความ · ผิดกติกา 3 ครั้งใน 30 นาที ระงับ 24 ชม. ซ้ำเพิ่มเป็นสองเท่า สูงสุด 7 วัน</p>
-        <div id="openBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-tchat"><summary>ห้องแชตครู (เฉพาะครู)<span class="bd" id="bd-tchat"></span></summary>
-        <div id="tchatBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-appt"><summary>นัดหมายของครู (ล่าสุด 80 รายการ)<span class="bd" id="bd-appt"></span></summary>
-        <p class="sub">ครูนัดนักเรียนรายคน/ทั้งห้อง ได้เฉพาะสถานที่ในโรงเรียน วันจันทร์–ศุกร์ 07:00–17:00 วันละไม่เกิน 20 นัด · แอดมินยกเลิกได้</p>
+    <section id="viewOverview" data-view="overview" class="stack">
+      <div class="hero" id="hero"><div class="dot" id="heroDot"></div><div><h2 id="heroT">กำลังตรวจ…</h2><p id="heroP"></p></div></div>
+      <div class="alerts" id="alerts"></div>
+      <div class="cols">
+        <div class="card"><h2>ควรเปิดดู</h2><ul class="list" id="todo"><li class="empty">กำลังดู…</li></ul></div>
+        <div class="card"><h2>ทำด่วน</h2>
+          <ul class="list">
+            <li><button onclick="openChat()"><svg class="i"><use href="#i-msg"/></svg>ส่งข้อความหาทุกคน<svg class="i go"><use href="#i-next"/></svg></button></li>
+            <li><button onclick="jumpTo('sec-cmd'); $('cmdIn').focus()"><svg class="i"><use href="#i-cal"/></svg>ตั้งวันหยุดหรือกิจกรรม<svg class="i go"><use href="#i-next"/></svg></button></li>
+            <li><button onclick="jumpTo('sec-live')"><svg class="i"><use href="#i-live"/></svg>เปิดถ่ายทอดสด<svg class="i go"><use href="#i-next"/></svg></button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="tiles" id="tiles">
+        <button class="tile" onclick="jumpTo('sec-visits')"><b id="ts-visit">—</b><span>เครื่องที่เปิดเว็บวันนี้</span></button>
+        <button class="tile" onclick="jumpTo('sec-logins')"><b id="ts-login">—</b><span>บัญชีที่ล็อกอินแล้ว</span></button>
+        <button class="tile" onclick="jumpTo('sec-push')"><b id="ts-push">—</b><span>เครื่องที่เปิดแจ้งเตือน</span></button>
+        <button class="tile" onclick="jumpTo('sec-food')"><b id="ts-food">—</b><span>ออเดอร์อาหารวันนี้</span></button>
+      </div>
+      <div class="card" id="sec-visits"><h2>เครื่องที่เปิดเว็บต่อวัน (30 วันล่าสุด)</h2>
+        <div class="stats" id="vStats"></div>
+        <div class="chart" id="vChart"></div>
+        <p class="sub" id="vNote">ส้ม = เครื่องที่เข้าโหมดครู · นับ 1 ครั้งต่อเครื่องต่อวัน</p>
+        <div class="chips" id="vClass" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="viewRooms" data-view="rooms" class="hidden">
+      <div id="roomGrid"><p class="muted">กำลังโหลด…</p></div>
+      <div id="roomDetail" class="hidden"></div>
+    </section>
+
+    <section id="viewSchool" data-view="school" class="stack hidden">
+      <div class="card" id="sec-cmd"><h2>ตั้งวันหยุดหรือกิจกรรม</h2>
+        <p class="sub" style="margin-bottom:8px">พิมพ์คำสั่งแล้วกด Enter จะมีตัวอย่างให้ยืนยันก่อนบันทึก พิมพ์ <b>ช่วย</b> เพื่อดูคำสั่งทั้งหมด</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="cmdIn" maxlength="200" autocomplete="off" placeholder="เช่น หยุด 10/12/2569 วันรัฐธรรมนูญ" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter'){event.preventDefault();cmdRun()}" /><button class="pri" onclick="cmdRun()">ตรวจคำสั่ง</button></div>
+        <pre id="cmdOut" class="muted" style="white-space:pre-wrap;margin:12px 0 0;display:none"></pre>
+        <div id="cmdOk" style="display:none;gap:8px;margin-top:8px"><button class="pri" onclick="cmdConfirm()">ยืนยันบันทึก</button><button onclick="cmdCancel()">ยกเลิก</button></div>
+      </div>
+      <div class="card" id="sec-live"><h2>ถ่ายทอดสด (ฝังในแอป)</h2>
+        <p class="sub" style="margin-bottom:8px">วางลิงก์ไลฟ์ YouTube หรือ Facebook ทุกคนจะเห็นการ์ด "กำลังถ่ายทอดสด" ในหน้าตารางและโซเชียล YouTube ต้องเป็นลิงก์วิดีโอหรือไลฟ์ และเปิด "อนุญาตให้ฝัง"</p>
+        <div style="display:grid;gap:8px">
+          <input type="text" id="liveUrl" maxlength="300" autocomplete="off" placeholder="https://www.youtube.com/watch?v=… หรือ https://www.facebook.com/…/videos/…" aria-label="ลิงก์ไลฟ์" />
+          <input type="text" id="liveTitle" maxlength="60" autocomplete="off" placeholder="ชื่อไลฟ์ (ไม่ใส่ก็ได้)" aria-label="ชื่อไลฟ์" />
+          <label class="check"><input type="checkbox" id="liveLink" /> ไม่ฝังในแอป ให้กดไปดูที่ Facebook หรือ YouTube (ใช้เมื่อฝังไม่ได้)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="liveOn" onclick="liveSet(true)">เปิดถ่ายทอด</button><button id="liveOff" onclick="liveSet(false)">ปิดถ่ายทอด</button><span id="liveMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <details class="fold" id="sec-appt"><summary>นัดหมายของครู<span class="bd" id="bd-appt"></span></summary>
+        <p class="sub">ครูนัดนักเรียนรายคนหรือทั้งห้อง เฉพาะสถานที่ในโรงเรียน จันทร์–ศุกร์ 07:00–17:00 วันละไม่เกิน 20 นัด</p>
         <div id="apptBox" class="muted">กำลังโหลด…</div>
       </details>
-      <details class="card fold" id="sec-tutor"><summary>แชตบอท "เพื่อนติว" (AI)<span class="bd" id="bd-tutor"></span></summary>
-        <p class="sub">นักเรียนที่ล็อกอินอีเมลถามเรื่องเรียนได้ 4 ครั้ง/คน/วัน ระบบรวมไม่เกิน 300 ครั้ง/วัน และใช้ได้ไม่เกินครึ่งหนึ่งของงบ AI รายเดือน · ไม่เก็บเนื้อหาบทสนทนา</p>
-        <div id="tutorBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-food"><summary>ร้านอาหาร (สั่ง/จองในแอป)<span class="bd" id="bd-food"></span></summary>
-        <p class="sub">แต่ละร้านเข้า shop.html ด้วยรหัสของตัวเอง เห็นเฉพาะออเดอร์ร้านตัวเอง · แอปไม่แตะเงิน นักเรียนโอนเข้า QR ของร้าน · ร้านใหม่ต้องอัป QR ที่นี่ และให้ร้านตั้งเมนูก่อนเปิดรับ</p>
-        <div id="foodBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-dl"><summary>ให้นักเรียนส่งอาหาร (delivery)<span class="bd" id="bd-dl"></span></summary>
-        <p class="sub">ผู้สั่งติ๊ก "ให้นักเรียนส่ง" ในหน้าสั่งอาหาร · คนส่งใช้แอป delivery.html · แอปไม่แตะเงิน (QR ร้าน = ค่าอาหาร, QR คนส่ง = ค่าส่ง) · ค่าเริ่มต้นปิด เปิดเมื่อโรงเรียนอนุญาต · คนส่งรับงานได้เฉพาะตอนห้องตัวเองไม่มีคาบ</p>
-        <div id="dlBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-games"><summary>เกมนักเรียนสร้าง (ถูกรายงาน/ซ่อน)<span class="bd" id="bd-games"></span></summary>
-        <p class="sub">นักเรียนสั่ง AI สร้างเกม (games.html) · รายงาน 3 ครั้งจากอย่างน้อย 2 ห้อง ซ่อนอัตโนมัติ · "คืนเกม" = เป็นฉบับร่าง เจ้าของต้องส่ง AI ตรวจใหม่ก่อนขึ้นอีกครั้ง · เกมรันในกรง ต้องกดเล่นเอง</p>
-        <div id="gamesBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-market"><summary>ร้านนักเรียน (อนุมัติ / รายงาน)<span class="bd" id="bd-market"></span></summary>
-        <p class="sub">นักเรียนเปิดร้านใน market.html · ต้องอนุมัติก่อนคนอื่นเห็น · แอปไม่แตะเงิน · รายงาน 3 ครั้งจากอย่างน้อย 2 ห้อง ซ่อนร้านอัตโนมัติ · ครูที่เลือกไว้อนุมัติได้จาก market.html</p>
-        <div id="marketBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="card fold" id="sec-sub"><summary>กระดานสอนแทน (ล่าสุด 80 รายการ)<span class="bd" id="bd-sub"></span></summary>
-        <p class="sub">ครูที่ไม่อยู่ประกาศคาบที่ต้องการคนสอนแทน ครูท่านอื่นกดรับ · ไม่เก็บเหตุผลการลา · แอดมินยกเลิกได้</p>
+      <details class="fold" id="sec-sub"><summary>กระดานสอนแทน<span class="bd" id="bd-sub"></span></summary>
+        <p class="sub">ครูที่ไม่อยู่ประกาศคาบที่ต้องการคนสอนแทน ครูท่านอื่นกดรับ ไม่เก็บเหตุผลการลา</p>
         <div id="subBox" class="muted">กำลังโหลด…</div>
       </details>
-      <details class="card fold" id="sec-quiz"><summary>ควิซจากครู (ล่าสุด 60 รายการ)<span class="bd" id="bd-quiz"></span></summary>
-        <p class="sub">ครูสร้างควิซปรนัยให้ห้องที่เลือก นักเรียนเล่นจับเวลา · แอดมินปิดควิซที่ไม่เหมาะสมได้</p>
+      <details class="fold" id="sec-quiz"><summary>ควิซจากครู<span class="bd" id="bd-quiz"></span></summary>
+        <p class="sub">ครูสร้างควิซให้ห้องที่เลือก ปิดควิซที่ไม่เหมาะสมได้ที่นี่</p>
         <div id="quizBox" class="muted">กำลังโหลด…</div>
       </details>
-      <details class="card fold" id="sec-ss"><summary>Smart School (ส่งตาราง/ครู · คำขอ ปพ.1 · คำร้อง 0 ร มส.)<span class="bd" id="bd-ss"></span></summary>
-        <p class="sub">ClassKhab เป็นต้นฉบับตาราง: ส่งครู (รหัส ชื่อ hash อีเมล) + ตารางเรียนไป Smart School ทางเดียว ไม่ดึงกลับมาทับ · ครั้งแรกให้กด "ตรวจก่อนส่ง" แล้วดูว่าครูจับคู่ถูก ค่อยกด "ส่งจริง" · ปุ่ม "ส่งอัตโนมัติทุกคืน" เปิดหลังตรวจแล้ว</p>
+      <details class="fold" id="sec-tchat"><summary>ห้องแชตครู<span class="bd" id="bd-tchat"></span></summary>
+        <div id="tchatBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-ss"><summary>Smart School<span class="bd" id="bd-ss"></span></summary>
+        <p class="sub">ClassKhab เป็นต้นฉบับตาราง ส่งครูและตารางไป Smart School ทางเดียว ครั้งแรกกด "ตรวจก่อนส่ง" ดูว่าจับคู่ครูถูก แล้วค่อยกด "ส่งจริง"</p>
         <div id="ssBox" class="muted">เปิดกล่องนี้เพื่อโหลด</div>
       </details>
-      <details class="card fold" id="sec-ava"><summary>รูปถ่ายโปรไฟล์ล่าสุด<span class="bd" id="bd-ava"></span></summary>
+      <div class="card" id="sec-content"><h2>ข้อมูลในระบบ</h2>
+        <div class="row"><span>ห้องในระบบ</span><b id="classes">—</b></div>
+        <div class="row"><span>คาบเรียนทั้งหมด</span><b id="items">—</b></div>
+        <div class="row"><span>ประกาศและการบ้าน 7 วัน</span><b id="ann">—</b></div>
+        <div class="row"><span>กิจกรรมที่กำลังจะมา</span><b id="ev">—</b></div>
+        <div class="row"><span>วันหยุดที่กำลังจะมา</span><b id="hol">—</b></div>
+        <p class="muted" style="margin-top:8px" id="contentNote"></p>
+      </div>
+    </section>
+
+    <section id="viewCommunity" data-view="community" class="stack hidden">
+      <details class="fold" id="sec-market" open><summary>ร้านนักเรียน<span class="bd" id="bd-market"></span></summary>
+        <p class="sub">ต้องอนุมัติก่อนคนอื่นเห็น แอปไม่แตะเงิน รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนร้านอัตโนมัติ</p>
+        <div id="marketBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-open"><summary>โอเพ่นแชท<span class="bd" id="bd-open"></span></summary>
+        <p class="sub">ต้องล็อกอินอีเมลโรงเรียน ทุกข้อความผ่าน Haiku ตรวจ ผิดกติกา 3 ครั้งใน 30 นาทีระงับ 24 ชม. ซ้ำเพิ่มเป็นสองเท่า สูงสุด 7 วัน</p>
+        <div id="openBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-games"><summary>เกมนักเรียนสร้าง<span class="bd" id="bd-games"></span></summary>
+        <p class="sub">รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนอัตโนมัติ "คืนเกม" จะกลับเป็นฉบับร่าง เจ้าของต้องส่ง AI ตรวจใหม่</p>
+        <div id="gamesBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-ava"><summary>รูปโปรไฟล์ล่าสุด<span class="bd" id="bd-ava"></span></summary>
         <div id="avaBox" class="muted">กำลังโหลด…</div>
       </details>
-    </div>
+    </section>
 
-    <div class="card" id="sec-content"><h3>เนื้อหา</h3>
-      <div class="row"><span>ห้องในระบบ</span><b id="classes">—</b></div>
-      <div class="row"><span>คาบเรียนทั้งหมด</span><b id="items">—</b></div>
-      <div class="row"><span>ประกาศ/การบ้าน 7 วัน</span><b id="ann">—</b></div>
-      <div class="row"><span>กิจกรรมที่กำลังจะมา</span><b id="ev">—</b></div>
-      <div class="row"><span>วันหยุดที่กำลังจะมา</span><b id="hol">—</b></div>
-      <p class="muted" style="margin-top:10px" id="contentNote"></p>
-    </div>
-  </div>
-  </div>
+    <section id="viewFood" data-view="food" class="stack hidden">
+      <details class="fold" id="sec-food" open><summary>ร้านอาหาร<span class="bd" id="bd-food"></span></summary>
+        <p class="sub">แต่ละร้านเข้า shop.html ด้วยรหัสของตัวเอง แอปไม่แตะเงิน ร้านใหม่ต้องอัป QR ที่นี่ และตั้งเมนูก่อนเปิดรับ</p>
+        <div id="foodBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-dl"><summary>ให้นักเรียนส่งอาหาร<span class="bd" id="bd-dl"></span></summary>
+        <p class="sub">ผู้สั่งติ๊ก "ให้นักเรียนส่ง" คนส่งใช้ delivery.html ค่าเริ่มต้นปิด เปิดเมื่อโรงเรียนอนุญาต</p>
+        <div id="dlBox" class="muted">กำลังโหลด…</div>
+      </details>
+    </section>
 
-  <div id="viewRooms" class="hidden">
-    <div id="roomGrid"><p class="muted">กำลังโหลด…</p></div>
-    <div id="roomDetail" class="hidden"></div>
-  </div>
-  <div id="viewBans" class="hidden">
-    <div class="card" style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="flex:1;margin:0">ผู้ถูกระงับอยู่ (ทุกห้อง)</h3><button id="bansRef" onclick="loadBans()">รีเฟรช</button><button id="bansAll" class="pri hidden" onclick="unbanAll()">ปลดระงับทั้งหมด</button></div>
-      <p class="sub" style="margin-top:6px">รวมแชตห้อง โซเชียล (ใช้ตารางระงับร่วมกัน) และโอเพ่นแชท · กดปลดแล้วมีผลทันที · แสดงเฉพาะที่ยังไม่หมดเวลา</p>
+    <section id="viewUsers" data-view="users" class="stack hidden">
+      <div class="card" id="sec-logins"><h2>บัญชีที่ล็อกอินแล้ว</h2>
+        <div class="stats" id="lStats"></div>
+        <p class="sub" id="lNote"></p>
+        <div class="chips" id="lClass" style="margin-top:12px"></div>
+      </div>
+      <div class="card" id="sec-push"><h2>เครื่องที่เปิดแจ้งเตือน</h2>
+        <div class="big" id="pushTotal">—</div><div class="sub">เพิ่มใหม่ 24 ชม. <b id="pushNew">—</b></div>
+        <div class="chips" id="byClass" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><span>ผู้ใช้บอตไลน์ (จำห้อง)</span><b id="lineUsers">—</b></div>
+      </div>
+      <div class="card"><h2>เครื่องแจ้งเตือนสะสม (30 วันล่าสุด)</h2>
+        <div class="stats" id="pStats"></div>
+        <div class="chart" id="pChart"></div>
+        <p class="sub">คำนวณจากวันที่เครื่องสมัคร เครื่องที่หมดอายุแล้วถูกลบจะไม่ถูกนับย้อนหลัง</p>
+      </div>
+    </section>
+
+    <section id="viewBans" data-view="bans" class="stack hidden">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">ผู้ถูกระงับอยู่ (ทุกห้อง)</h2><button id="bansRef" onclick="loadBans()">โหลดใหม่</button><button id="bansAll" class="pri hidden" onclick="unbanAll()">ปลดระงับทั้งหมด</button></div>
+        <p class="sub" style="margin-top:8px">แชตห้อง โซเชียล และโอเพ่นแชท กดปลดแล้วมีผลทันที</p>
+      </div>
+      <div class="card"><h2>แชตห้องและโซเชียล</h2><div id="bansRoom"><p class="muted">กำลังโหลด…</p></div></div>
+      <div class="card"><h2>โอเพ่นแชท</h2><div id="bansOpen"><p class="muted">กำลังโหลด…</p></div></div>
+    </section>
+
+    <section id="viewSystem" data-view="system" class="stack hidden">
+      <div class="cols">
+        <div class="card" id="sec-status"><h2>เช็กสดทุกส่วน</h2><div id="checks"></div></div>
+        <div class="card"><h2>ตัวส่งแจ้งเตือน (ทุกนาที)</h2>
+          <div class="row"><span>รันล่าสุด</span><b id="cLast">—</b></div>
+          <div class="row"><span>รันสำเร็จ 60 นาทีที่แล้ว</span><b id="cRuns">—</b></div>
+          <div class="row"><span>ล้มเหลว 24 ชม.</span><b id="cFail">—</b></div>
+          <div class="row"><span>ตอบผิดปกติ 60 นาที</span><b id="cBad">—</b></div>
+          <div class="row"><span>แจ้งเตือนส่งไปล่าสุด</span><b id="nLast">—</b></div>
+          <div class="row"><span>ประมวลผลห้อง×คาบ 24 ชม.</span><b id="n24">—</b></div>
+          <div class="row"><span>ส่งถึงเครื่องจริง 24 ชม.</span><b id="nDev">—</b></div>
+          <p class="sub" id="nDevNote"></p>
+          <div class="row"><span>งบ AI เดือนนี้</span><b id="aiB">—</b></div>
+          <p class="sub" id="aiBNote"></p>
+          <p class="sub" style="margin-top:12px">ส่งแจ้งเตือน 7 วันล่าสุด (ห้อง×คาบต่อวัน)</p>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+      <details class="fold" id="sec-tutor"><summary>แชตบอทเพื่อนติว (AI)<span class="bd" id="bd-tutor"></span></summary>
+        <p class="sub">นักเรียนถามได้ 4 ครั้ง/คน/วัน ทั้งระบบไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
+        <div id="tutorBox" class="muted">กำลังโหลด…</div>
+      </details>
+    </section>
+
+    <div class="foot-mobile">
+      <a href="./" target="_blank" rel="noopener">เปิดเว็บ</a>
+      <button onclick="window.open('map.html', '_blank', 'noopener')">แผนที่</button>
+      <button onclick="signOut()">ออกจากระบบ</button>
     </div>
-    <div class="card" style="margin-bottom:12px"><h3>แชตห้อง / โซเชียล</h3><div id="bansRoom" style="margin-top:8px"><p class="muted">กำลังโหลด…</p></div></div>
-    <div class="card"><h3>โอเพ่นแชท</h3><div id="bansOpen" style="margin-top:8px"><p class="muted">กำลังโหลด…</p></div></div>
-  </div>
-  <p class="muted" style="margin-top:16px;text-align:center">เปิดเว็บ: <a style="color:#93c5fd" href="./" target="_blank" rel="noopener">ClassKhab</a> · หน้านี้เปลี่ยนข้อมูลได้ (ปิดเปิดโซเชียล ซ่อน/ลบโพสต์ ตั้งวันหยุด) ทุกอย่างต้องล็อกอินแอดมิน</p>
+  </div></main>
 </div>
 
-<button id="fab" class="hidden" title="ส่งข้อความหาทุกคน" onclick="openChat()" aria-label="ส่งข้อความหาทุกคน"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<button id="fab" class="hidden" onclick="openChat()"><svg class="i"><use href="#i-msg"/></svg>ส่งข้อความ</button>
 
 <div id="modal" class="hidden" onclick="if(event.target===this)closeChat()">
   <div class="box">
-    <h2>ส่งข้อความหาทุกคน <button class="x" onclick="closeChat()" style="font-size:22px">✕</button></h2>
+    <h2>ส่งข้อความหาทุกคน <button onclick="closeChat()">ปิด</button></h2>
     <label class="f">ส่งถึง</label>
     <div class="aud" id="audBtns"></div>
-    <label class="f">หัวข้อ (แสดงเป็นตัวหนา)</label>
+    <label class="f" for="mTitle">หัวข้อ</label>
     <input type="text" id="mTitle" maxlength="60" placeholder="เช่น พรุ่งนี้หยุดเรียน" oninput="preview()" />
     <div class="cnt"><span id="cT">0</span>/60</div>
-    <label class="f">ข้อความ (ไม่บังคับ)</label>
+    <label class="f" for="mBody">ข้อความ (ไม่บังคับ)</label>
     <textarea id="mBody" maxlength="200" placeholder="รายละเอียด" oninput="preview()"></textarea>
     <div class="cnt"><span id="cB">0</span>/200</div>
-    <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="mTeachers" checked style="width:auto" /> ส่งถึงครูที่เปิดแจ้งเตือนด้วย (ไม่ผูกกับห้องที่เลือก)</label>
-    <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="mBanner" style="width:auto" /> ขึ้นแถบประกาศบนเว็บด้วย (สำหรับคนที่ไม่ได้เปิดแจ้งเตือน) นาน
-      <select id="mHours" style="width:auto"><option value="6">6 ชม.</option><option value="24" selected>24 ชม.</option><option value="72">3 วัน</option><option value="168">7 วัน</option></select></label>
-    <div class="preview"><div class="ap">🔔</div><div><b id="pvT">📢 หัวข้อ</b><span id="pvB">ข้อความจะแสดงตรงนี้</span><br><small>ClassKhab · ตอนนี้</small></div></div>
-    <div style="display:flex;gap:10px;margin-top:16px"><button class="pri" id="sendBtn" onclick="sendMsg()" style="flex:1">ตรวจจำนวนผู้รับ แล้วส่ง</button></div>
+    <label class="f check"><input type="checkbox" id="mTeachers" checked /> ส่งถึงครูที่เปิดแจ้งเตือนด้วย</label>
+    <label class="f check"><input type="checkbox" id="mBanner" /> ขึ้นแถบประกาศบนเว็บด้วย นาน
+      <select id="mHours"><option value="6">6 ชม.</option><option value="24" selected>24 ชม.</option><option value="72">3 วัน</option><option value="168">7 วัน</option></select></label>
+    <div class="preview"><img src="icon-192.png" alt="" /><div><b id="pvT">📢 หัวข้อ</b><span id="pvB">ข้อความจะแสดงตรงนี้</span><br><small>ClassKhab · ตอนนี้</small></div></div>
+    <div style="display:flex;margin-top:16px"><button class="pri" id="sendBtn" onclick="sendMsg()" style="flex:1">ตรวจจำนวนผู้รับ แล้วส่ง</button></div>
     <div id="mMsg"></div>
     <div class="hist"><b style="font-size:13px">ส่งล่าสุด</b><div id="mHist" class="muted">…</div></div>
   </div>
@@ -304,9 +493,9 @@
   // ตัวเลขสรุปด้านบน / ป้ายในหัวกล่อง / เมนูลัด (กล่องที่พับไว้จำสถานะในเครื่องนี้)
   const setTile = (k, v) => { const e = document.getElementById('ts-' + k); if (e) e.textContent = v; };
   const setBd = (k, t) => { const e = document.getElementById('bd-' + k); if (e) e.textContent = t; };
-  function jumpTo(id) { const e = document.getElementById(id); if (!e) return; if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function jumpTo(id) { const e = document.getElementById(id); if (!e) return; const v = e.closest('[data-view]'); if (v) tab(v.dataset.view); if (e.tagName === 'DETAILS') e.open = true; requestAnimationFrame(() => e.scrollIntoView({ behavior: 'smooth', block: 'center' })); }
   document.querySelectorAll('details.fold').forEach((d) => {
-    try { if (localStorage.getItem('adm_fold_' + d.id) === '1') d.open = true; } catch (e) { /* ไม่มี localStorage */ }
+    try { const s = localStorage.getItem('adm_fold_' + d.id); if (s) d.open = s === '1'; } catch (e) { /* ไม่มี localStorage */ }
     d.addEventListener('toggle', () => { try { localStorage.setItem('adm_fold_' + d.id, d.open ? '1' : '0'); } catch (e) { /* ข้าม */ } });
   });
   const store = { get: () => { try { return sessionStorage.getItem('ck_admin') || localStorage.getItem('ck_admin'); } catch (e) { return null; } },
@@ -344,7 +533,7 @@
     const sub = await currentSub();
     let on = false;
     if (sub) { try { const r = await call(store.get(), { action: 'admin_push_status', endpoint: sub.endpoint }); on = !!(r.body && r.body.subscribed); } catch (e) { /* ไม่รู้สถานะ */ } }
-    b.textContent = on ? 'รับแจ้งเตือนแอดมิน: เปิด' : 'รับแจ้งเตือนแอดมิน: ปิด'; b.dataset.on = on ? '1' : '';
+    b.textContent = on ? 'แจ้งเตือน: เปิด' : 'แจ้งเตือน: ปิด'; b.dataset.on = on ? '1' : '';
   }
   async function pushBtnToggle() {
     const b = $('pushBtn'); b.disabled = true;
@@ -416,7 +605,7 @@
     $('contentNote').textContent = (h.content.events_upcoming + h.content.holidays_upcoming === 0) ? 'ยังไม่มีกิจกรรม/วันหยุดในปฏิทิน (เพิ่มด้วย scripts/add-event.mjs และ add-holiday.mjs)' : '';
     $('stamp').textContent = 'อัปเดต ' + fmt(d.generatedAt).split(' ').slice(-1)[0] + ' น.';
     document.title = (red ? '🔴 ' : yel ? '🟡 ' : '🟢 ') + 'ClassKhab · แอดมิน';
-    loadStats(); loadOpen(); if ($('sec-ss') && $('sec-ss').open && !ssBusy) loadSS();
+    loadStats(); loadTodo(); loadOpen(); if ($('sec-ss') && $('sec-ss').open && !ssBusy) loadSS();
   }
 
   // ---------- กราฟผู้ใช้ต่อวัน (ดึงทุก 5 นาทีพอ ไม่ต้องทุกครั้งที่รีเฟรช) ----------
@@ -556,7 +745,7 @@
     if (!cmdPending) return; const call = cmdPending; cmdPending = null; $('cmdOk').style.display = 'none';
     try {
       const r = await api(call);
-      if (r.body.ok) { $('cmdOut').textContent = '✓ บันทึกแล้ว' + (r.body.n ? ` (${r.body.n} วัน)` : '') + ' · พิมพ์ "รายการ" เพื่อตรวจ'; $('cmdIn').value = ''; }
+      if (r.body.ok) { $('cmdOut').textContent = 'บันทึกแล้ว' + (r.body.n ? ` (${r.body.n} วัน)` : '') + ' · พิมพ์ "รายการ" เพื่อตรวจ'; $('cmdIn').value = ''; }
       else $('cmdOut').textContent = 'บันทึกไม่สำเร็จ' + (r.body.error === 'date' ? ' (วันที่ไม่ถูกต้อง)' : ' ลองใหม่อีกครั้ง');
     } catch (e) { /* ล็อกเอาต์ */ }
   }
@@ -612,17 +801,55 @@
   const DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'], KIND = { announce: 'ประกาศ', homework: 'การบ้าน', exam: 'สอบ/ทดสอบ' };
   let ROOMS = [];
 
+  const VIEWS = { overview: 'ภาพรวม', rooms: 'ห้องและข้อความ', school: 'โรงเรียน', community: 'ชุมชน', food: 'อาหาร', users: 'ผู้ใช้', bans: 'ผู้ถูกระงับ', system: 'ระบบ' };
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
   function tab(name) {
-    $('viewOverview').classList.toggle('hidden', name !== 'overview'); $('viewRooms').classList.toggle('hidden', name !== 'rooms'); $('viewBans').classList.toggle('hidden', name !== 'bans');
-    $('tabOverview').classList.toggle('on', name === 'overview'); $('tabRooms').classList.toggle('on', name === 'rooms'); $('tabBans').classList.toggle('on', name === 'bans');
+    for (const k in VIEWS) {
+      const on = k === name, b = $('tab' + cap(k));
+      $('view' + cap(k)).classList.toggle('hidden', !on); b.classList.toggle('on', on);
+      if (on) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current');
+    }
+    $('pageTitle').textContent = VIEWS[name]; history.replaceState(null, '', '#' + name); window.scrollTo(0, 0);
     if (name === 'bans') loadBans();
     if (name === 'rooms') { $('roomDetail').classList.add('hidden'); $('roomGrid').classList.remove('hidden'); loadRooms(); }
+  }
+  // ---------- "ควรเปิดดู": รวมเรื่องที่ต้องกดจากทุกส่วนไว้หน้าแรก ----------
+  const TODO = {};
+  const TODO_AT = { msg: ['ข้อความจากนักเรียนที่ยังไม่อ่าน', 'rooms'], posts: ['โพสต์ที่ถูกรายงาน', 'rooms'], sched: ['คาบที่มีคนแจ้งว่าตารางผิด', 'rooms'],
+    market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], games: ['เกมที่ถูกรายงานหรือซ่อน', 'community', 'sec-games'],
+    open: ['ข้อความในโอเพ่นแชทที่ถูกรายงาน', 'community', 'sec-open'], dl: ['ข้อความแชทส่งอาหารที่ถูกรายงาน', 'food', 'sec-dl'] };
+  function todo(key, n) {
+    TODO[key] = n || 0;
+    const ul = $('todo'); ul.textContent = '';
+    for (const k in TODO_AT) {
+      if (!TODO[k]) continue;
+      const [text, view, sec] = TODO_AT[k], li = mk('li'), b = mk('button');
+      b.append(mk('span', 'num', TODO[k]), mk('span', null, text));
+      b.insertAdjacentHTML('beforeend', '<svg class="i go"><use href="#i-next"/></svg>');
+      b.onclick = () => (sec ? jumpTo(sec) : tab(view)); li.append(b); ul.append(li);
+    }
+    if (!ul.children.length) ul.append(mk('li', 'empty', 'ไม่มีเรื่องให้ดู'));
+    const badge = (id, sum) => { const e = $(id); e.textContent = sum; e.classList.toggle('hidden', !sum); };
+    badge('roomsCount', (TODO.msg || 0) + (TODO.posts || 0) + (TODO.sched || 0));
+    badge('commCount', (TODO.market || 0) + (TODO.games || 0) + (TODO.open || 0));
+    badge('foodCount', TODO.dl || 0);
+  }
+  let todoAt = 0;
+  async function loadTodo() {
+    if (Date.now() - todoAt < 120000) return; todoAt = Date.now();
+    try {
+      const [a, p, s] = await Promise.all([api({ action: 'achat_threads' }), api({ action: 'reports' }), api({ action: 'schedule_reports' })]);
+      if (a.body.ok) todo('msg', a.body.unread);
+      if (p.body.ok) todo('posts', p.body.items.length);
+      if (s.body.ok) todo('sched', s.body.items.length);
+    } catch (e) { todoAt = 0; }
   }
   async function loadRooms() {
     try {
       const r = await api({ action: 'rooms' }); if (!r.body.ok) return; ROOMS = r.body.rooms.sort(natural);
       const g = $('roomGrid'); g.textContent = '';
       const rp = await api({ action: 'reports' });   // โพสต์ที่ถูกรายงาน
+      if (rp.body.ok) todo('posts', rp.body.items.length);
       if (rp.body.ok && rp.body.items.length) {
         const cf = mk('div', 'card'); cf.append(mk('h3', null, `โพสต์ที่ถูกรายงาน (${rp.body.items.length})`));
         rp.body.items.forEach((a) => {
@@ -634,13 +861,14 @@
         g.append(cf);
       }
       const sr = await api({ action: 'schedule_reports' });   // รายงานตารางผิด
+      if (sr.body.ok) todo('sched', sr.body.items.length);
       if (sr.body.ok && sr.body.items.length) {
         const cs = mk('div', 'card'); cs.append(mk('h3', null, `รายงานตารางผิด (${sr.body.items.length} คาบ)`));
         sr.body.items.forEach((g) => {
           const p = mk('div', 'post'), top = mk('div', 'top');
           top.append(mk('b', null, `[${g.class_id}] วัน${DAYS[g.day - 1]} คาบ ${g.period} · ${g.ids.length} คนแจ้ง`));
           const open = mk('button', 'x', 'ดู'); open.title = 'ดูตารางห้องนี้'; open.onclick = () => openRoom(g.class_id);
-          const ok = mk('button', 'x', '✓'); ok.title = 'ปิดรายงาน (แก้แล้ว/ไม่ใช่ข้อผิดพลาด)'; ok.onclick = async () => { await api({ action: 'resolve_reports', ids: g.ids }); loadRooms(); };
+          const ok = mk('button', 'x', 'ปิดรายงาน'); ok.title = 'ปิดรายงาน (แก้แล้ว/ไม่ใช่ข้อผิดพลาด)'; ok.onclick = async () => { await api({ action: 'resolve_reports', ids: g.ids }); loadRooms(); };
           top.append(open, ok); p.append(top);
           if (g.notes.length) p.append(mk('div', 'muted', g.notes.slice(0, 3).join(' | ')));
           cs.append(p);
@@ -648,6 +876,7 @@
         g.append(cs);
       }
       const at = await api({ action: 'achat_threads' });   // กล่องข้อความจากนักเรียนถึงแอดมิน
+      if (at.body.ok) todo('msg', at.body.unread);
       if (at.body.ok && at.body.threads.length) {
         const ca = mk('div', 'card'); ca.append(mk('h3', null, `ข้อความถึงแอดมิน (${at.body.unread} ยังไม่อ่าน)`));
         at.body.threads.forEach((t) => {
@@ -675,7 +904,7 @@
     const ov = mk('div'); ov.style.cssText = 'position:fixed;inset:0;background:var(--backdrop);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px';
     const box = mk('div', 'card'); box.style.cssText = 'width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;gap:8px';
     const hd = mk('div', 'top'); const ttl = mk('h3', null, `[${cls}] ${nick || 'ไม่มีชื่อเล่น'} #${thread}`); ttl.style.cssText = 'flex:1;margin:0';
-    const close = mk('button', 'x', '✕'); close.onclick = () => { ov.remove(); loadRooms(); }; hd.append(ttl, close);
+    const close = mk('button', 'x', 'ปิด'); close.onclick = () => { ov.remove(); loadRooms(); }; hd.append(ttl, close);
     const list = mk('div'); list.style.cssText = 'overflow-y:auto;flex:1;min-height:120px;max-height:50vh';
     r.body.messages.forEach((m) => { const d = mk('div', 'post'); if (m.from_admin) d.style.background = 'var(--chip)'; d.append(mk('b', null, (m.from_admin ? 'แอดมิน: ' : 'นักเรียน: ') + m.body), mk('div', 'meta', fmt(m.created_at))); list.append(d); });
     const ta = mk('textarea'); ta.maxLength = 500; ta.placeholder = 'พิมพ์ตอบ… (ส่งถึงเครื่องนี้เครื่องเดียว)';
@@ -692,7 +921,7 @@
     const head = mk('div', 'hero ok'); head.style.cssText = 'margin-bottom:0;justify-content:space-between;flex-wrap:wrap';
     const hl = mk('div'); hl.append(mk('h2', null, 'ห้อง ' + d.class), mk('p', null, `${d.devices.length} เครื่องแจ้งเตือน · ${d.line} ผู้ใช้ไลน์ · รหัสห้อง ${d.has_pw ? 'ตั้งแล้ว' : 'ยังไม่ตั้ง'} · ${d.schedule.length} คาบ`));
     const send = mk('button', 'pri', 'ส่งข้อความหาห้องนี้'); send.onclick = () => openChat([d.class]);
-    const ver = mk('button', null, d.verified_at ? `✓ ตรวจแล้ว ${fmt(d.verified_at)} (กดเพื่อยกเลิก)` : '☐ ทำเครื่องหมายว่าตารางตรวจแล้ว');
+    const ver = mk('button', null, d.verified_at ? `ตรวจตารางแล้ว ${fmt(d.verified_at)} (กดเพื่อยกเลิก)` : 'ทำเครื่องหมายว่าตรวจตารางแล้ว');
     ver.onclick = async () => { await api({ action: 'verify_class', class_id: d.class, verified: !d.verified_at }); openRoom(id); };
     head.append(hl, send, ver);
     box.append(back, head);
@@ -885,7 +1114,7 @@
     if (kind === 'map') { stage.textContent = ''; const pre = mk('pre', null, code); pre.style.cssText = 'height:100%;overflow:auto;margin:0;padding:12px;color:#e2e8f0;font-size:12px;white-space:pre-wrap'; stage.append(pre); return; }   // เกมในแผนที่: แสดงโค้ดให้ตรวจ (รันได้เฉพาะใน map.html)
     if (stopAdminGame) { stopAdminGame(); stopAdminGame = null; }
     const base = () => { stage.textContent = ''; const f = mk('div', 'stage-frame'); stage.append(f, mk('div', 'stage-bar', 'เกมที่นักเรียนสร้าง · รันในกรง')); return f; };
-    const f = base(), m = mk('div', 'stage-msg'), b = mk('button', 'pri', '▶ เล่น'); m.append(b); f.append(m);
+    const f = base(), m = mk('div', 'stage-msg'), b = mk('button', 'pri', 'เล่น'); m.append(b); f.append(m);
     b.onclick = () => { const g = base(); stopAdminGame = CKSandbox.mount(g, code, { onKilled: (why) => { if (why === 'navigate') { stopAdminGame = null; const x = base(); x.append(mk('div', 'stage-msg', 'เกมนี้พยายามเปิดหน้าอื่น ระบบปิดไว้แล้ว — ควรลบ')); } } }); };
   }
   async function loadGames() {
@@ -896,6 +1125,7 @@
       box.textContent = '';
       const s = r.stats || {};
       setBd('games', (r.games.length ? r.games.length + ' รอตรวจ · ' : '') + (s.enabled ? 'เปิด' : 'ปิด'));
+      todo('games', r.games.length);
       const top = mk('div', 'muted'); top.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
       top.append(mk('span', null, 'เผยแพร่ ' + (s.published ?? 0) + ' เกม · ทั้งหมด ' + (s.total ?? 0) + ' เกม · งบเกมเดือนนี้ $' + ((s.month_micro || 0) / 1e6).toFixed(3) + ' / $' + ((s.cap_micro || 0) / 1e6).toFixed(2) + ' · สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' '));
       const tg = mk('button', null, s.enabled ? 'ปิดการสร้าง/แก้เกม' : 'เปิดการสร้าง/แก้เกม');
@@ -934,6 +1164,7 @@
       if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นระบบร้านนักเรียน?)'; setBd('market', ''); return; }
       box.textContent = '';
       const q = r.queue, waiting = q.shops.length + q.items.length;
+      todo('market', waiting + r.reports.length);
       setBd('market', (waiting ? waiting + ' รออนุมัติ · ' : '') + (r.reports.length ? r.reports.length + ' รายงาน · ' : '') + (r.selling && r.enabled ? 'เปิดขาย' : r.enabled ? 'รับเปิดร้าน' : 'ปิด'));
       const line = () => { const d = mk('div', 'muted'); d.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px solid rgba(128,128,128,.25)'; return d; };
       const act = (text, body, ask) => { const b = mk('button', null, text); b.type = 'button'; b.onclick = async () => { if (ask && !confirm(ask)) return; const extra = typeof body === 'function' ? body() : body; if (!extra) return; b.disabled = true; try { const x = await marketApi(extra); if (!x.ok) alert(x.error === 'changed' ? 'คนขายเพิ่งแก้ โหลดใหม่แล้วดูอีกครั้ง' : 'ทำรายการไม่สำเร็จ'); loadMarket(); } catch (e) { b.disabled = false; } }; return b; };
@@ -996,6 +1227,7 @@
       if (!od.length) box.append(mk('div', 'muted', 'วันนี้ยังไม่มีงานส่ง'));
       // แชทคนสั่ง–คนส่ง (migration 0079): ข้อความที่ถูกรายงาน + คนที่ถูกระงับแชท
       const rp = r.body.chat_reports || [], cb = r.body.chat_bans || [];
+      todo('dl', rp.length);
       box.append(mk('p', 'sub', 'แชทส่งอาหารที่ถูกรายงาน (' + rp.length + ')'));
       for (const m of rp) box.append(line(mk('span', null, '#' + (m.order_id % 1000) + ' · ' + (m.role === 'c' ? 'คนส่ง ' : 'คนสั่ง ') + m.sender + ' · ' + new Date(m.created_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) + ' · “' + m.body + '”'),
         btn('ซ่อนข้อความ', () => act({ action: 'dl_chat_mod', id: m.id, op: 'hide' })),
@@ -1059,6 +1291,7 @@
     try {
       const r = await api({ action: 'open_room' }); if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ'; throw new Error('skip'); }   // ไม่ return: กล่องอื่นด้านล่างต้องโหลดต่อ
       const s = r.body; box.textContent = ''; setBd('open', (s.enabled ? 'เปิด' : 'ปิด') + ' · สมาชิก ' + s.members + ' คน');
+      todo('open', s.messages.filter((m) => m.reports && !m.hidden).length);
       const hd = mk('div', 'top'); hd.style.cssText = 'align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px';
       hd.append(mk('span', null, 'สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' · สมาชิก ' + s.members + ' คน · ถูกระงับอยู่ ' + s.bans.length + ' คน'));
       const tg = mk('button', s.enabled ? null : 'pri', s.enabled ? 'ปิดโอเพ่นแชท' : 'เปิดโอเพ่นแชท');
@@ -1177,14 +1410,14 @@
       L.push('ครู: จับคู่ ' + (s.matched ?? '—') + ' · แก้ข้อมูล ' + (s.updated ?? '—') + ' · สร้างใหม่ ' + ((s.created || []).length) + ' · ใน Smart School แต่ไม่มีใน ClassKhab ' + (s.not_in_classkhab ?? '—'));
       if (s.matched_by) L.push('จับคู่ด้วย: ' + Object.entries(s.matched_by).map(([k, v]) => k + ' ' + v).join(' · '));
       if (loc.teachers_total != null) L.push('ฝั่ง ClassKhab: ครู ' + loc.teachers_total + ' คน ส่ง ' + loc.teachers_sent + ' (มี hash อีเมล ' + loc.teachers_with_hash + ') · ข้ามเพราะยังไม่มีชื่อ ' + loc.teachers_skipped_no_name);
-      if ((s.not_matched_by_code_or_hash || []).length) L.push('⚠ จับคู่ด้วยชื่อ/สร้างใหม่ (ควรตรวจ): ' + s.not_matched_by_code_or_hash.map((x) => x.name + ' [' + x.matched_by + ']').join(', '));
+      if ((s.not_matched_by_code_or_hash || []).length) L.push('ควรตรวจ: จับคู่ด้วยชื่อ/สร้างใหม่ (ควรตรวจ): ' + s.not_matched_by_code_or_hash.map((x) => x.name + ' [' + x.matched_by + ']').join(', '));
     } else if (kind === 'timetable') {
       const sl = s.slots || {};
       L.push('ตาราง: ' + (Array.isArray(s.classes) ? s.classes.length : s.classes ?? '—') + ' ห้อง · คาบ เพิ่ม ' + (sl.added ?? '—') + ' แก้ ' + (sl.updated ?? '—') + ' ลบ ' + (sl.removed ?? '—') + ' เหมือนเดิม ' + (sl.unchanged ?? '—'));
       if ((s.created_classes || []).length) L.push('สร้างห้องใหม่: ' + s.created_classes.join(', '));
       if ((s.created_subjects || []).length) L.push('สร้างวิชาใหม่ ' + s.created_subjects.length + ' วิชา');
-      if ((s.unknown_teachers || []).length) L.push('⚠ ครูที่จับคู่ไม่ได้: ' + s.unknown_teachers.map((x) => typeof x === 'string' ? x : (x.name || x.teacher || JSON.stringify(x))).join(', '));
-      if ((s.warnings || []).length) L.push('⚠ ' + s.warnings.slice(0, 20).map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' · '));
+      if ((s.unknown_teachers || []).length) L.push('ควรตรวจ: ครูที่จับคู่ไม่ได้: ' + s.unknown_teachers.map((x) => typeof x === 'string' ? x : (x.name || x.teacher || JSON.stringify(x))).join(', '));
+      if ((s.warnings || []).length) L.push('ควรตรวจ: ' + s.warnings.slice(0, 20).map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' · '));
       if (loc.classes_sent != null) L.push('ฝั่ง ClassKhab: ส่ง ' + loc.classes_sent + ' ห้อง ' + loc.slots_sent + ' คาบ · คาบที่หารหัสครูไม่เจอ (ส่งแค่ชื่อ) ' + loc.slots_without_teacher_code);
       if ((loc.skipped_classes || []).length) L.push('ไม่ได้ส่ง: ' + loc.skipped_classes.map((x) => x.class + ' (' + x.why + ')').join(', '));
     } else if (kind === 'test') L.push(s.message ? 'ข้อความ: ' + s.message : '');
@@ -1264,7 +1497,7 @@
   }
   if ($('sec-ss')) $('sec-ss').addEventListener('toggle', () => { if ($('sec-ss').open && !ssBusy && store.get()) loadSS(); });
 
-  if (store.get()) { show(); refresh(); }
+  if (store.get()) { const h = location.hash.slice(1); show(); refresh(); if (VIEWS[h] && h !== 'overview') tab(h); }
   setInterval(() => { if ($('auto').checked && !document.hidden) refresh(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
