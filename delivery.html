@@ -10,67 +10,77 @@
 <link rel="apple-touch-icon" href="delivery-apple.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ส่งอาหาร">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
 <!-- แอปของนักเรียนที่รับส่งอาหาร (ฟีเจอร์ข้อ 7) · ใช้ล็อกอินเดิมของ ClassKhab (อีเมลโรงเรียน OTP) และฐานข้อมูลเดียวกัน ผ่านฟังก์ชัน food action dl_*
      แอปไม่แตะเงิน: ผู้สั่งจ่ายค่าอาหารให้ร้าน และโอนค่าส่งให้คนส่งตาม QR พร้อมเพย์ของคนส่งเอง · ข้อความทั้งหมดใส่ด้วย textContent -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #f8fafc; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ok: #16a34a; --wa: #b45309; --er: #be123c; --soft: #f1f5f9; color-scheme: light; }
-  html.dark { --bg: #0b1220; --card: #111a2e; --tx: #e5ecf6; --mu: #93a1ba; --bd: #243152; --ok: #4ade80; --wa: #fbbf24; --er: #fda4af; --soft: #172036; color-scheme: dark; }
+  /* สไตล์เดียวกับแอป ClassKhab: ขาวเรียบ Anuphan ปุ่มหลักสีกรมเข้ม แถบล่างแบบลอย */
+  :root { --bg: #fff; --card: #fff; --tx: #0f172a; --mu: #64748b; --bd: #e2e8f0; --ok: #15803d; --wa: #b45309; --er: #be123c; --soft: #f1f5f9; --ac: #2563eb; --navbg: rgba(255,255,255,.92); --navbd: rgba(15,23,42,.08); --navsh: 0 8px 24px rgba(15,23,42,.12); color-scheme: light; }
+  html.dark { --bg: #0b1220; --card: #111a2e; --tx: #e5ecf6; --mu: #93a1ba; --bd: #243152; --ok: #4ade80; --wa: #fbbf24; --er: #fda4af; --soft: #1a2540; --ac: #60a5fa; --navbg: rgba(17,26,46,.92); --navbd: rgba(255,255,255,.1); --navsh: 0 8px 24px rgba(0,0,0,.45); color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--tx); font-family: 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; }
-  body { padding: env(safe-area-inset-top) 0 calc(5rem + env(safe-area-inset-bottom)); }
-  main { max-width: 32rem; margin: 0 auto; padding: 0 1rem; }
-  header { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 0 0.5rem; }
+  html, body { margin: 0; background: var(--bg); color: var(--tx); font-family: 'Anuphan', 'Sarabun', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; }
+  body { padding: env(safe-area-inset-top) 0 calc(112px + env(safe-area-inset-bottom)); }
+  main { max-width: 32rem; margin: 0 auto; padding: 0 16px; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bd); margin: 0 -16px 4px; padding-left: 16px; padding-right: 16px; }
   header img { width: 40px; height: 40px; border-radius: 10px; }
-  header b { display: block; font-size: 1.1rem; } header small { color: var(--mu); font-size: 0.8rem; }
-  h2 { font-size: 0.85rem; color: var(--mu); font-weight: 600; margin: 1.25rem 0 0.5rem; }
-  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 1rem; margin-top: 0.75rem; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 2.75rem; padding: 0 1rem; font-weight: 600; background: var(--tx); color: var(--bg); }
+  header b { display: block; font-size: 1.05rem; font-weight: 600; line-height: 1.35; } header small { color: var(--mu); font-size: 0.8rem; }
+  h2 { font-size: 0.95rem; font-weight: 600; margin: 24px 0 4px; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .card > b { font-weight: 600; }
+  button { font: inherit; cursor: pointer; border: 1px solid transparent; border-radius: 12px; min-height: 2.75rem; padding: 0 16px; font-weight: 600; background: var(--tx); color: var(--bg); }
   button:disabled { opacity: 0.4; cursor: default; }
-  button.sec { background: transparent; color: var(--tx); border: 1px solid var(--bd); font-weight: 500; }
-  button.link { background: transparent; color: var(--mu); min-height: 2.5rem; padding: 0; font-weight: 500; text-decoration: underline; }
-  input[type=text], input[type=email], input:not([type]), input[inputmode] { font: inherit; width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--bd); border-radius: 12px; background: var(--card); color: var(--tx); font-size: 1rem; }
-  label.chk { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.75rem; font-size: 0.9rem; }
+  button.sec { background: transparent; color: var(--tx); border-color: var(--bd); font-weight: 500; }
+  button.link { background: transparent; color: var(--mu); min-height: 2.75rem; padding: 0; font-weight: 500; text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  input[type=text], input[type=email], input:not([type]), input[inputmode] { font: inherit; width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid var(--bd); border-radius: 12px; background: var(--card); color: var(--tx); font-size: 1rem; }
+  label.chk { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 0.9rem; }
   label.chk input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex: none; accent-color: var(--tx); }
-  .note { font-size: 0.82rem; color: var(--mu); margin: 0.5rem 0 0; }
-  .err { color: var(--er); font-size: 0.88rem; margin: 0.6rem 0 0; } .okmsg { color: var(--ok); font-size: 0.88rem; margin: 0.6rem 0 0; font-weight: 600; }
-  ul.rules { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; } ul.rules li + li { margin-top: 0.3rem; }
+  .note { font-size: 0.82rem; color: var(--mu); margin: 8px 0 0; }
+  .err { color: var(--er); font-size: 0.88rem; margin: 10px 0 0; } .okmsg { color: var(--ok); font-size: 0.88rem; margin: 10px 0 0; font-weight: 600; }
+  ul.rules { margin: 8px 0 0; padding-left: 1.2rem; font-size: 0.88rem; } ul.rules li + li { margin-top: 4px; }
   .hidden { display: none !important; }
-  .row { display: flex; gap: 0.5rem; align-items: center; } .row > * { flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; } .row > * { flex: 1; }
   /* สวิตช์พร้อมรับงาน */
-  .ready { display: flex; align-items: center; gap: 0.9rem; }
-  .ready .t { flex: 1; } .ready b { display: block; font-size: 1.05rem; } .ready small { color: var(--mu); font-size: 0.82rem; }
-  .sw { position: relative; width: 4rem; height: 2.4rem; flex: none; padding: 0; border-radius: 2rem; background: var(--bd); }
+  .ready { display: flex; align-items: center; gap: 12px; }
+  .ready .t { flex: 1; } .ready b { display: block; font-size: 1.05rem; font-weight: 600; } .ready small { color: var(--mu); font-size: 0.82rem; }
+  .sw { position: relative; width: 4rem; height: 2.4rem; min-height: 2.4rem; flex: none; padding: 0; border: 0; border-radius: 2rem; background: var(--bd); }
   .sw::after { content: ''; position: absolute; top: 0.25rem; left: 0.25rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
   .sw[aria-checked="true"] { background: var(--ok); } .sw[aria-checked="true"]::after { transform: translateX(1.6rem); }
-  .pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--soft); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: var(--soft); }
   .pill.ok { color: var(--ok); } .pill.w { color: var(--wa); } .pill.er { color: var(--er); }
   /* งาน */
-  .job { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center; }
-  .job .q { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .job { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .job .q { font-weight: 600; font-variant-numeric: tabular-nums; }
   .job .m { font-size: 0.85rem; color: var(--mu); }
-  .job .fee { font-size: 1.25rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-  .job .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; } .job .acts button { flex: 1; } .job .acts button:first-child:not(.sec) { flex: 1 1 100%; }
-  .steps { display: flex; gap: 0.35rem; margin: 0.5rem 0 0; grid-column: 1 / -1; } .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--bd); } .steps span.on { background: var(--tx); }
-  .empty { text-align: center; color: var(--mu); font-size: 0.9rem; padding: 1.25rem 0.5rem; }
+  .job .fee { font-size: 1.4rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .job .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .job .acts button { flex: 1 1 calc(50% - 4px); } .job .acts button:first-child:not(.sec) { flex: 1 1 100%; }
+  .steps { display: flex; gap: 6px; margin: 8px 0 0; grid-column: 1 / -1; } .steps span { flex: 1; height: 6px; border-radius: 3px; background: var(--soft); } .steps span.on { background: var(--ac); }
+  .empty { text-align: center; color: var(--mu); font-size: 0.9rem; padding: 20px 8px; }
   /* การ์ดเด้งงานใหม่ */
-  .pop { position: fixed; inset: 0; z-index: 20; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-  .pop > div { width: 100%; max-width: 26rem; background: var(--card); border-radius: 22px; padding: 1.25rem; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .pop { position: fixed; inset: 0; z-index: 20; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .pop > div { width: 100%; max-width: 26rem; background: var(--card); border-radius: 16px; padding: 20px; text-align: center; }
   .pop .lbl { font-size: 0.85rem; color: var(--mu); font-weight: 600; }
-  .pop .shop { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
-  .pop .to { font-size: 1.05rem; margin-top: 0.15rem; }
-  .pop .fee { font-size: 2.6rem; font-weight: 800; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
-  .pop .ring { width: 4.2rem; height: 4.2rem; margin: 0.5rem auto 0; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; background: conic-gradient(var(--tx) var(--p, 100%), var(--bd) 0); }
+  .pop .shop { font-size: 1.35rem; font-weight: 600; margin-top: 4px; }
+  .pop .to { font-size: 1.05rem; margin-top: 2px; }
+  .pop .fee { font-size: 2.6rem; font-weight: 600; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .pop .ring { width: 4.2rem; height: 4.2rem; margin: 8px auto 0; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 1.2rem; font-variant-numeric: tabular-nums; background: conic-gradient(var(--ac) var(--p, 100%), var(--bd) 0); }
   .pop .ring span { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
-  .pop .take { width: 100%; min-height: 4rem; font-size: 1.35rem; margin-top: 1rem; border-radius: 16px; }
-  .pop .sec { width: 100%; margin-top: 0.5rem; }
-  /* แถบล่าง */
-  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--bd); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-  nav button { flex: 1; max-width: 10rem; background: transparent; color: var(--mu); border-radius: 0; min-height: 3.5rem; font-weight: 600; font-size: 0.85rem; }
-  nav button[aria-current="page"] { color: var(--tx); box-shadow: inset 0 3px 0 var(--tx); }
-  .qrimg { display: block; width: 100%; max-width: 14rem; margin: 0.5rem auto; border-radius: 12px; background: #fff; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; } td { padding: 0.45rem 0.25rem; border-bottom: 1px solid var(--bd); vertical-align: top; } td:last-child { text-align: right; white-space: nowrap; }
-  .toast { position: fixed; left: 50%; bottom: calc(4.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 0.6rem 1rem; border-radius: 12px; font-size: 0.9rem; z-index: 30; max-width: 90vw; }
+  .pop .take { width: 100%; min-height: 4rem; font-size: 1.35rem; margin-top: 16px; }
+  .pop .sec { width: 100%; margin-top: 8px; }
+  /* แถบล่างแบบลอย */
+  nav { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 22rem); display: flex; gap: 2px; padding: 6px; border: 1px solid var(--navbd); border-radius: 22px; background: var(--navbg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--navsh); z-index: 10; }
+  nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 0; border: 0; border-radius: 16px; background: transparent; color: var(--mu); font-size: 12px; font-weight: 600; line-height: 1.3; }
+  nav button[aria-current="page"] { background: var(--soft); color: var(--tx); }
+  nav button::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+  nav button:nth-child(1) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E"); }
+  nav button:nth-child(2) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+  nav button:nth-child(3) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E"); }
+  .qrimg { display: block; width: 100%; max-width: 14rem; margin: 8px auto; border-radius: 12px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; } td { padding: 8px 4px; border-bottom: 1px solid var(--bd); vertical-align: top; } td:last-child { text-align: right; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 30; max-width: 90vw; width: max-content; }
   @media (prefers-reduced-motion: reduce) { .sw::after { transition: none; } }
 </style>
 <script>try { var t = localStorage.getItem('classkhab_theme'); if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}</script>
