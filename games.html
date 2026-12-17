@@ -41,17 +41,34 @@
       #chat { flex: 1; min-height: 0; }
       #edStage { height: calc(100vh - 290px); height: calc(100dvh - 290px); min-height: 360px; }
       #edStage:fullscreen { height: 100%; }
+      #edCodePane { height: calc(100vh - 250px); height: calc(100dvh - 250px); min-height: 380px; }
+      #pasteIn { flex: 1; min-height: 0; tab-size: 2; }
       @media (max-width: 899px) {
-        .ed-grid[data-pane="chat"] #edGamePane { display: none; }
-        .ed-grid[data-pane="game"] #edChatPane { display: none; }
+        .ed-grid[data-pane="chat"] #edGamePane, .ed-grid[data-pane="chat"] #edCodePane,
+        .ed-grid[data-pane="code"] #edChatPane, .ed-grid[data-pane="code"] #edGamePane,
+        .ed-grid[data-pane="game"] #edChatPane, .ed-grid[data-pane="game"] #edCodePane { display: none; }
       }
       @media (min-width: 900px) {
         body.editing main, body.editing header > div { max-width: 80rem; }
-        #vEdit .ed-switch { display: none; }
         .ed-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 1rem; }
-        #edChatPane { height: calc(100vh - 180px); height: calc(100dvh - 180px); min-height: 420px; }
+        #edChatPane, #edCodePane { height: calc(100vh - 180px); height: calc(100dvh - 180px); min-height: 420px; }
         #edStage { height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 370px; }
+        #vEdit [data-pane-btn="game"] { display: none; }
+        #vEdit.nocode .ed-switch { display: none; }
       }
+      /* จอกลาง: ซ้ายสลับแชท/โค้ด ขวาเป็นเกม */
+      @media (min-width: 900px) and (max-width: 1199px) {
+        .ed-grid[data-pane="code"] #edChatPane, .ed-grid:not([data-pane="code"]) #edCodePane { display: none; }
+        #vEdit:not(.nocode) #edChatPane, #edCodePane { height: calc(100vh - 230px); height: calc(100dvh - 230px); }
+      }
+      /* จอกว้าง: แชท · โค้ด · เกม */
+      @media (min-width: 1200px) {
+        body.editing main, body.editing header > div { max-width: 96rem; }
+        #vEdit .ed-switch { display: none; }
+        .ed-grid { grid-template-columns: minmax(270px, 320px) minmax(300px, 400px) minmax(0, 1fr); }
+        #vEdit.nocode .ed-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+      }
+      #vEdit.nocode #edCodePane, #vEdit.nocode [data-pane-btn="code"] { display: none; }
       .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
       @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
     </style>
@@ -69,13 +86,13 @@
         radial-gradient(34rem 28rem at 92% 22%, #4a2f8a 0%, transparent 65%),
         radial-gradient(40rem 32rem at 55% 105%, #115e54 0%, transparent 65%); }
 
-      header, #edChatPane, #vLogin, #galleryList > button, #mineList > button, .ed-switch, div[role="tablist"] {
+      header, #edChatPane, #edCodePane, #vLogin, #galleryList > button, #mineList > button, .ed-switch, div[role="tablist"] {
         background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.32)) !important;
         -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
         border: 1px solid rgba(255,255,255,.65) !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 30px -12px rgba(40,60,110,.28); }
       header { border-width: 0 0 1px 0 !important; }
-      #edChatPane, #vLogin { border-radius: 1.75rem !important; }
+      #edChatPane, #edCodePane, #vLogin { border-radius: 1.75rem !important; }
       #galleryList > button, #mineList > button { border-radius: 1.25rem !important; }
       .ed-switch, div[role="tablist"] { border-radius: 16px !important; }
       .ed-switch button, .tab { border-radius: 12px !important; }
@@ -168,6 +185,7 @@
 
         <div class="ed-switch mt-3 flex gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
           <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="chat" role="tab">แชท</button>
+          <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="code" role="tab">โค้ด</button>
           <button type="button" class="flex-1 rounded-lg py-1.5 text-sm font-semibold" data-pane-btn="game" role="tab">เกม</button>
         </div>
 
@@ -178,16 +196,22 @@
               <span id="edQuota" class="text-right text-xs text-slate-500 dark:text-slate-400"></span>
             </div>
             <div id="chat" class="space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
-            <div id="pasteBox" class="border-t border-slate-200 px-3 pt-2 dark:border-slate-700">
-              <button type="button" id="pasteBtn" aria-expanded="false" aria-controls="pasteWrap" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200">วางโค้ด</button>
-              <div id="pasteWrap" class="hidden">
-                <textarea id="pasteIn" rows="5" spellcheck="false" aria-label="โค้ดเกมที่จะวาง" placeholder="วางโค้ดเกมที่นี่ แล้วกดส่ง ช่างเกมจะตรวจและเขียนใหม่ให้เล่นได้" class="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
-              </div>
-            </div>
-            <form id="chatForm" class="flex items-end gap-2 p-3">
+            <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
               <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
               <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
             </form>
+          </div>
+
+          <div id="edCodePane" class="ed-pane rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#111a2e]">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5 dark:border-slate-700">
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">ช่องโค้ด</span>
+              <span id="pasteCount" class="text-xs text-slate-500 dark:text-slate-400">0 / 60,000</span>
+            </div>
+            <textarea id="pasteIn" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="โค้ดเกม" placeholder="เขียนหรือวางโค้ดเกมที่นี่" class="m-3 mb-0 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs leading-5 dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
+            <div class="flex items-center justify-between gap-2 p-3">
+              <span class="text-xs text-slate-500 dark:text-slate-400">ช่างเกมจะอ่านแล้วเขียนใหม่ ไม่รันโค้ดนี้ตรงๆ</span>
+              <button type="button" id="pasteSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่งให้ช่างเกม</button>
+            </div>
           </div>
 
           <div id="edGamePane" class="ed-pane">
@@ -278,7 +302,7 @@
         // มือถือ: สลับแชท/เกมด้วยแอตทริบิวต์เท่านั้น (เกมที่เล่นอยู่ไม่โหลดใหม่)
         function setPane(p) {
           $('edGrid').dataset.pane = p;
-          document.querySelectorAll('[data-pane-btn]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.paneBtn === p)));
+          document.querySelectorAll('[data-pane-btn]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.paneBtn === (p === 'game' && matchMedia('(min-width: 900px)').matches ? 'chat' : p))));
         }
         document.querySelectorAll('[data-pane-btn]').forEach((b) => b.addEventListener('click', () => setPane(b.dataset.paneBtn)));
         $('edStage').addEventListener('click', () => setPane('game'));   // กด ▶ บนจอกว้างแล้วหมุนเป็นแนวตั้ง จะยังเห็นเกม
@@ -419,8 +443,8 @@
           const r = await api({ action: 'get', id });
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
           cur = r.game;
-          $('pasteIn').value = ''; $('pasteWrap').classList.add('hidden'); $('pasteBtn').textContent = 'วางโค้ด'; $('pasteBtn').setAttribute('aria-expanded', 'false');
-          $('pasteBox').classList.toggle('hidden', cur.kind === 'map');
+          $('pasteIn').value = ''; countCode();
+          $('vEdit').classList.toggle('nocode', cur.kind === 'map');
           paintEdit(); paintScene();
           $('edRestart').classList.toggle('hidden', cur.kind === 'map'); $('edFull').classList.toggle('hidden', cur.kind === 'map');
           if (!r.messages.length) addBubble('a', 'สวัสดี เราคือช่างเกม บอกได้เลยว่าอยากได้เกมแบบไหน เช่น ' + (cur.kind === 'map' ? '"ล่าสมบัติตามอาคาร 4 จุด ตอบคำถามถูกถึงจะได้แต้ม"' : '"เกมหลบอุกกาบาต กดซ้ายขวา เก็บดาวได้คะแนน"'));
@@ -456,21 +480,21 @@
         $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)));
         $('edFull').addEventListener('click', () => full($('edStage')));
 
-        let busy = false;
+        let busy = false, sendPaste = false;
         $('chatForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const withCode = sendPaste; sendPaste = false;   // โค้ดในช่องส่งเฉพาะตอนกดปุ่มของช่องโค้ด
           if (busy || !cur) return;
           const msg = $('chatIn').value.trim();
-          const paste = cur.kind === 'map' ? '' : $('pasteIn').value.trim();
+          const paste = withCode && cur.kind !== 'map' ? $('pasteIn').value.trim() : '';
           if (!paste && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
           if (paste.length > 60000) { toast('โค้ดยาวเกิน 60,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
-          busy = true; $('chatSend').disabled = true; $('edPublish').disabled = true;
+          busy = true; $('chatSend').disabled = true; $('pasteSend').disabled = true; if (paste) setPane('chat'); $('edPublish').disabled = true;
           addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg); $('chatIn').value = '';
           const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
           wait.firstChild.classList.add('dots');
           const r = await api({ action: 'chat', id: cur.id, message: msg, paste: paste || undefined });
-          if (r.ok && r.code && paste) showPaste(false, true);
-          wait.remove(); busy = false; $('chatSend').disabled = false; $('edPublish').disabled = false;
+          wait.remove(); busy = false; $('chatSend').disabled = false; $('pasteSend').disabled = false; $('edPublish').disabled = false;
           if (!r.ok) { addBubble('a', errText(r)); if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
           addBubble('a', r.reply);
           if (r.note) toast(r.note);
@@ -479,8 +503,13 @@
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
-        const showPaste = (open, wipe) => { $('pasteWrap').classList.toggle('hidden', !open); $('pasteBtn').setAttribute('aria-expanded', open); $('pasteBtn').textContent = open ? 'ปิดช่องวางโค้ด' : 'วางโค้ด'; if (wipe) $('pasteIn').value = ''; };
-        $('pasteBtn').addEventListener('click', () => { const open = $('pasteWrap').classList.contains('hidden'); showPaste(open, !open); if (open) $('pasteIn').focus(); });
+        const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; $('pasteCount').classList.toggle('text-rose-600', n > 60000); };
+        $('pasteIn').addEventListener('input', countCode);
+        $('pasteSend').addEventListener('click', () => {
+          if (busy || !cur) return;
+          if (!$('pasteIn').value.trim()) { toast('ยังไม่มีโค้ดในช่อง'); $('pasteIn').focus(); return; }
+          sendPaste = true; $('chatForm').requestSubmit();
+        });
         $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
 
         $('edPublish').addEventListener('click', async () => {
