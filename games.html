@@ -463,7 +463,7 @@
           const msg = $('chatIn').value.trim();
           const paste = cur.kind === 'map' ? '' : $('pasteIn').value.trim();
           if (!paste && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
-          if (paste.length > 30000) { toast('โค้ดยาวเกิน 30,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
+          if (paste.length > 60000) { toast('โค้ดยาวเกิน 60,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
           busy = true; $('chatSend').disabled = true; $('edPublish').disabled = true;
           addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg); $('chatIn').value = '';
           const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
