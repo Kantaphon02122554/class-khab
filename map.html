@@ -177,6 +177,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="build.js"><\/script><script src="mood.js"><\/script><script src="mapgame.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="mapnet.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
@@ -1460,6 +1461,7 @@ function loop(t) {
   var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016; lastT = t;
   if (view === 'walk') stepWalk(dt); else stepTour(dt);
   if (window.CKMapGame && window.CKMapGame.step) window.CKMapGame.step(dt);
+  if (window.CKMapNet && window.CKMapNet.step) try { window.CKMapNet.step(dt); } catch (e) { window.CKMapNet.step = null; }
   draw(); if (view === 'walk') drawMini();
 }
 function setView(v) {
@@ -2011,6 +2013,8 @@ if (!gl) { $('m3d').disabled = true; setMode(false); out.appendChild(el('div', '
 if (window.CKMapGame && gl) window.CKMapGame.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, CAMPUS_BY: CAMPUS_BY, req: req, scene: function () { return scene; },
   floorAt: function (x, z) { return blocked(x, z) ? null : (B1P || 0); },
   enter: function () { var keep = saved === 'ls' ? 'list' : '3d'; setMode(true); try { localStorage.setItem('classkhab_map_mode', keep); } catch (e) { /* ไม่เป็นไร */ } ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); }); setView('walk'); ['tgt', 'gWhere', 'legend'].forEach(function (id) { $(id).classList.add('hidden'); }); walk.beacon.visible = false; } });
+// เล่นออนไลน์ (เห็นเพื่อนเดิน) · ไม่เปิดในโหมดควิซและโหมดเกม
+if (window.CKMapNet && gl && !QZ_ID && !/[?&]game=/.test(location.search)) try { window.CKMapNet.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, req: req, scene: function () { return scene; }, view: function () { return view; }, avatarTexture: avatarTexture }); } catch (e) { /* ออนไลน์เสีย แผนที่ยังใช้ได้ */ }
 window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
 if (QZ_ID) { QZ.savedMode = saved === 'ls' ? 'list' : '3d'; window.__map.quiz = function () { return { phase: QZ.phase, zone: QZ.zone, q: QZ.q ? QZ.q.i : null, score: QZ.score, x: walk.x, z: walk.z, A: QZ.A ? { x: QZ.A.x, z: QZ.A.z, zones: QZ.A.zones.map(function (Z) { return { x: Z.x, z: Z.z, s: Z.s, v: Z.g.visible }; }) } : null }; }; qzInit(); }
 })();
