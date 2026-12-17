@@ -943,6 +943,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .v2-tabs button { flex: 1; padding: 0.7rem 0.25rem; font-weight: 600; font-size: 0.9rem; color: #64748b; border-bottom: 2px solid transparent; }
       .v2-tabs button.on { color: #0f172a; border-bottom-color: #0f172a; } html.dark .v2-tabs button.on { color: #fff; border-bottom-color: #fff; }
       .v2-group { font-size: 0.75rem; font-weight: 600; color: #64748b; margin: 0.9rem 0.25rem 0.4rem; }
+      /* ค้นหาระบบในเว็บ: ปุ่มแว่นขยายบนหัวเว็บ + แถบค้นหาในหน้าโปรไฟล์ เปิดแผ่นค้นหาเดียวกัน (Ctrl+K หรือ / บนคอม) */
+      .fs-hbtn { margin-left: auto; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 999px; color: #334155; } .fs-hbtn:hover { background: #f1f5f9; } .fs-hbtn svg { width: 22px; height: 22px; }
+      html.dark .fs-hbtn { color: #e2e8f0; } html.dark .fs-hbtn:hover { background: rgba(255, 255, 255, 0.08); }
+      @media (min-width: 1024px) { .fs-hbtn { margin-left: 1rem; order: 9; } }
+      .fs-bar { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.9rem; margin-top: 0.6rem; padding: 0 1rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #64748b; font-size: 0.9rem; text-align: left; } .fs-bar svg { width: 18px; height: 18px; flex: none; } .fs-bar .fs-ph { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.dark .fs-bar { background: #111a2e; border-color: #243152; color: #94a3b8; }
+      #fsSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #fsSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      #fsList { margin-top: 0.5rem; } .fs-g { font-size: 0.75rem; font-weight: 600; color: #64748b; margin: 0.9rem 0.25rem 0.3rem; }
+      .fs-it { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.55rem 0.75rem; border-radius: 0.875rem; text-align: left; color: inherit; }
+      .fs-it:hover, .fs-it.on { background: #f1f5f9; } html.dark .fs-it:hover, html.dark .fs-it.on { background: rgba(255, 255, 255, 0.07); }
+      .fs-it .fs-ic { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; display: grid; place-items: center; color: #475569; background: rgba(100, 116, 139, 0.1); } html.dark .fs-it .fs-ic { color: #cbd5e1; background: rgba(255, 255, 255, 0.06); }
+      .fs-it .fs-ic svg { width: 18px; height: 18px; } .fs-it .fs-t { flex: 1; min-width: 0; } .fs-it b { display: block; font-size: 0.95rem; font-weight: 600; } .fs-it small { display: block; font-size: 0.78rem; color: #64748b; } html.dark .fs-it small { color: #94a3b8; }
+      .fs-it .fs-x { flex: none; width: 16px; height: 16px; color: #94a3b8; }
       .v2-list { border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; background: #fff; } html.dark .v2-list { background: #111a2e; border-color: #243152; }
       .v2-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left; padding: 0.85rem 1rem; font-weight: 600; border-bottom: 1px solid #f1f5f9; } html.dark .v2-item { border-bottom-color: #1a2540; }
       .v2-item:last-child { border-bottom: 0; } .v2-item svg { width: 20px; height: 20px; flex: none; color: #64748b; } .v2-item small { color: #94a3b8; font-weight: 400; }
@@ -1243,6 +1256,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </button>
             </div>
 
+            <button type="button" id="fsHdrBtn" class="v2-only fs-hbtn" onclick="fsOpen()" aria-label="ค้นหาระบบในเว็บ" title="ค้นหาระบบ (Ctrl+K)"><i data-lucide="search"></i></button>
+
             <div class="hidden lg:flex lg:ml-6 xl:ml-12 lg:items-center lg:justify-center lg:space-x-5 xl:space-x-8 whitespace-nowrap">
               <span id="navGradeLabel" class="text-sm font-semibold text-slate-900 bg-slate-100 px-3 py-1 rounded-full">ห้องเรียน: --</span>
               <span id="navTimeText" class="text-sm font-medium text-slate-500">เวลา: --:--:--</span>
@@ -1506,6 +1521,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <button class="pf-edit" onclick="openProfileEdit()">แก้ไขโปรไฟล์</button>
               <div class="pf-note"><span id="menuWho2">เพื่อนเห็นแค่ชื่อเล่น</span> · โปรไฟล์เก็บในเครื่องนี้เท่านั้น</div>
+              <button type="button" class="fs-bar" onclick="fsOpen()" aria-label="ค้นหาระบบในเว็บ"><i data-lucide="search"></i><span class="fs-ph">ค้นหาระบบ เช่น ใบลา ควิซ ของหาย</span></button>
               <div class="v2-group">เรียน</div>
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
@@ -2075,6 +2091,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <p id="atMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
                 <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">ข้อมูลการมาเรียนและใบลาดึงสดจากระบบ Smart School ของโรงเรียน แอปไม่ได้เก็บไว้ · ใบลาส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม</p>
+              </div>
+            </div>
+            <div id="fsSheet" class="pf-sheet hidden" onclick="if(event.target===this)fsClose()">
+              <div class="pf-panel" role="dialog" aria-modal="true" aria-label="ค้นหาระบบ">
+                <div class="pf-ph"><b>ค้นหาระบบ</b><button type="button" onclick="fsClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <input id="fsQ" class="so-in" type="search" placeholder="พิมพ์ชื่อระบบ เช่น ลา ปพ.1 อาหาร แชต" aria-label="ค้นหาระบบในเว็บ" aria-controls="fsList" autocomplete="off" enterkeyhint="go" oninput="fsRender()" onkeydown="fsKey(event)">
+                <div id="fsList" role="listbox" aria-label="ผลการค้นหา"></div>
               </div>
             </div>
             <div id="frSheet" class="pf-sheet hidden" onclick="if(event.target===this)frClose()">
@@ -4948,6 +4971,114 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function frClose() { document.getElementById('frSheet').classList.add('hidden'); }
       function lfOpen() { document.getElementById('lfSheet').classList.remove('hidden'); document.getElementById('lfQ').value = ''; lfFormClose(); lfLoad(); }
       function lfClose() { document.getElementById('lfSheet').classList.add('hidden'); }
+      // ===== ค้นหาระบบในเว็บ: พิมพ์ชื่อหรือคำที่เกี่ยวข้อง แล้วกดเพื่อเปิดระบบนั้นเลย (ไม่ค้นฝั่งเซิร์ฟเวอร์ ใช้รายการในเครื่อง) =====
+      // s: เฉพาะนักเรียน · t: เฉพาะครู · ok(): แสดงเมื่อระบบนั้นเปิดอยู่ · k: คำค้นเพิ่ม (คำพ้อง คำที่คนมักพิมพ์)
+      const FS_ITEMS = [
+        { g: 'หน้าหลัก', i: 'calendar-days', t: 'ตารางเรียน', d: 'คาบตอนนี้ คาบถัดไป ตารางทั้งสัปดาห์', k: 'ตาราง คาบ วิชา เวลา เรียน หน้าแรก home schedule', run: () => setView('home') },
+        { g: 'หน้าหลัก', i: 'sparkles', t: 'โซเชียล', d: 'ฟีด โพสต์ สตอรี่ของเพื่อน', k: 'ฟีด โพสต์ สตอรี่ เพื่อน social feed', run: () => setView('social') },
+        { g: 'หน้าหลัก', i: 'clapperboard', t: 'Reels คลิป', d: 'คลิปที่เพื่อนแชร์', k: 'คลิป วิดีโอ youtube reels', run: () => { setView('social'); soNav('reels'); } },
+        { g: 'หน้าหลัก', i: 'circle-user', t: 'โปรไฟล์และเมนู', d: 'เมนูทั้งหมด ตั้งค่า บัญชี', k: 'โปรไฟล์ เมนู profile menu', run: () => setView('menu') },
+        { g: 'ห้องเรา', s: 1, i: 'megaphone', t: 'ประกาศ/การบ้าน', d: 'ประกาศและการบ้านของห้อง', k: 'ประกาศ การบ้าน homework ห้องเรา', run: () => setView('room', 'ann') },
+        { g: 'ห้องเรา', s: 1, i: 'clipboard-list', t: 'งานจากครู', d: 'งานที่ครูสั่ง ส่งงาน', k: 'งาน ส่งงาน ครูสั่ง assignment', run: () => setView('room', 'work') },
+        { g: 'ห้องเรา', s: 1, i: 'book-open', t: 'คลังสรุป/ชีท', d: 'ชีทและสรุปของห้อง', k: 'ชีท สรุป เอกสาร sheet', ok: () => !document.getElementById('rtStudy').classList.contains('hidden'), run: () => setView('room', 'study') },
+        { g: 'ข้อความ', i: 'message-square', t: 'ข้อความ', d: 'รวมแชตทั้งหมด', k: 'แชต แชท ข้อความ inbox chat', run: () => setView('msg', 'inbox') },
+        { g: 'ข้อความ', i: 'messages-square', t: 'แชตห้อง', d: 'คุยกับเพื่อนในห้อง', k: 'แชท แชต ห้อง chat', ok: () => fabAvail && !teacherMode, run: () => setView('msg', 'chat') },
+        { g: 'ข้อความ', i: 'users', t: 'โอเพ่นแชท ทั้งโรงเรียน', d: 'คุยกับเพื่อนทุกห้อง', k: 'โอเพ่นแชท โอเพนแชท แชท แชต open chat ทั้งโรงเรียน', ok: () => openAvail, run: () => setView('msg', 'open') },
+        { g: 'ข้อความ', i: 'graduation-cap', t: 'ห้องครู', d: 'แชตของครู', k: 'ครู แชท แชต teacher', ok: () => teachAvail, run: () => setView('msg', 'teach') },
+        { g: 'เรียน', s: 1, i: 'trophy', t: 'ควิซจากครู', d: 'เล่นและเก็บคะแนน', k: 'ควิซ quiz แบบทดสอบ ข้อสอบ คะแนน', run: () => quizOpen() },
+        { g: 'เรียน', s: 1, i: 'book-open', t: 'เพื่อนติว (AI)', d: 'ถามเรื่องเรียน', k: 'ติว ai ถาม การบ้าน ช่วยสอน tutor', run: () => tutorOpen() },
+        { g: 'เรียน', i: 'clipboard-check', t: 'แก้ 0 ร มส.', d: 'ดูว่าต้องแก้อย่างไร', k: 'แก้ 0 ศูนย์ ร มส ติด แก้เกรด สอบซ่อม', run: () => gfOpen() },
+        { g: 'เรียน', s: 1, i: 'file-badge', t: 'ขอ ปพ.1', d: 'รับเลขคิวจากฝ่ายวิชาการ', k: 'ปพ1 ปพ.1 ใบระเบียน transcript เอกสาร วิชาการ คิว', run: () => ssOpen('t') },
+        { g: 'เรียน', s: 1, i: 'calendar-check', t: 'การมาเรียน & ใบลา', d: 'ดูวันมา สาย ขาด · ยื่นใบลา', k: 'ลา ใบลา ลาป่วย ลากิจ ขาด สาย มาเรียน เช็คชื่อ attendance', run: () => atOpen('a') },
+        { g: 'เรียน', i: 'graduation-cap', t: 'ดูเกรด (SGS)', d: 'เปิดเว็บ SGS', k: 'เกรด sgs ผลการเรียน คะแนน grade', ok: () => !document.getElementById('sgsLinkMenu').classList.contains('hidden'), run: () => document.getElementById('sgsLinkMenu').click() },
+        { g: 'เรียน', s: 1, i: 'shield-check', t: 'คะแนนความประพฤติ', d: 'เปิดเว็บ We-Easy', k: 'ความประพฤติ คะแนน หักคะแนน behavior', url: 'https://thabo-school.we-easy.com/student/login', ext: 1 },
+        { g: 'เรียน', s: 1, i: 'users-round', t: 'ชุมนุม', d: 'เปิดเว็บ We-Easy', k: 'ชุมนุม club กิจกรรม สมัคร', url: 'https://thabo-school.we-easy.com/clubs/join', ext: 1 },
+        { g: 'ในโรงเรียน', i: 'utensils', t: 'สั่งอาหาร', d: 'สั่งล่วงหน้า', k: 'อาหาร ข้าว สั่ง food กิน โรงอาหาร', ok: () => document.documentElement.classList.contains('food-on'), run: () => foodOpen() },
+        { g: 'ในโรงเรียน', i: 'store', t: 'ร้านนักเรียน', d: 'ซื้อขายของในโรงเรียน', k: 'ร้าน ขาย ซื้อ ตลาด market shop', url: 'market.html' },
+        { g: 'ในโรงเรียน', s: 1, i: 'store', t: 'ร้านของฉัน', d: 'สำหรับคนขาย', k: 'ร้าน เปิดร้าน ขายของ คนขาย market', url: 'market.html?tab=mine' },
+        { g: 'ในโรงเรียน', s: 1, i: 'bike', t: 'ส่งอาหาร', d: 'สมัครและรับงานคนส่ง', k: 'ส่ง ไรเดอร์ delivery คนส่ง', url: 'delivery.html' },
+        { g: 'ในโรงเรียน', i: 'gamepad-2', t: 'เกม', d: 'สั่ง AI ทำเกมเล่นเอง', k: 'เกม game เล่น', url: 'games.html' },
+        { g: 'ในโรงเรียน', i: 'door-open', t: 'ห้องว่างตอนนี้', d: 'ห้องที่ไม่มีคาบเรียน', k: 'ห้องว่าง ห้อง ว่าง อาคาร room', run: () => frOpen() },
+        { g: 'ในโรงเรียน', i: 'search-check', t: 'ของหายได้คืน', d: 'ของที่ครูและสภาเก็บได้', k: 'ของหาย หาย ลืม เก็บได้ lost found', run: () => lfOpen() },
+        { g: 'ในโรงเรียน', i: 'map', t: 'แผนที่โรงเรียน', d: 'เดโม · กำลังพัฒนา', k: 'แผนที่ map อาคาร ทาง', url: 'map.html', pre: () => mapAva() },
+        { g: 'ช่วยเหลือ', s: 1, i: 'message-circle', t: 'ติดต่อแอดมิน', d: 'ขอความช่วยเหลือ', k: 'ติดต่อ แอดมิน admin ช่วย ปัญหา', run: () => openContact() },
+        { g: 'ช่วยเหลือ', s: 1, i: 'flag', t: 'แจ้งตารางผิด', d: 'บอกแอดมินว่าคาบไหนผิด', k: 'แจ้ง ตารางผิด ผิด report', run: () => { setView('home'); toggleReportMode(true); } },
+        { g: 'ช่วยเหลือ', i: 'circle-help', t: 'วิธีใช้', d: 'คู่มือการใช้เว็บ', k: 'วิธีใช้ คู่มือ ช่วยเหลือ help', url: 'help.html' },
+        { g: 'ตั้งค่า', i: 'user-pen', t: 'แก้ไขโปรไฟล์', d: 'รูป ชื่อเล่น คำอธิบาย', k: 'โปรไฟล์ รูป ชื่อเล่น profile แก้ไข', run: () => { setView('menu'); openProfileEdit(); } },
+        { g: 'ตั้งค่า', i: 'moon', t: 'โหมดมืด', d: 'สลับมืด/สว่าง', k: 'มืด สว่าง ธีม dark theme', run: () => toggleTheme() },
+        { g: 'ตั้งค่า', i: 'bell', t: 'แจ้งเตือน', d: 'คาบเรียน ออเดอร์ งานส่ง', k: 'แจ้งเตือน เตือน notification push', run: () => (teacherMode ? toggleTeacherPush() : togglePush()) },
+        { g: 'ตั้งค่า', i: 'log-out', t: 'ออกจากระบบ', d: 'ออกจากบัญชีในเครื่องนี้', k: 'ออก logout เปลี่ยนบัญชี รหัสครู', run: () => handleLogout() },
+      ];
+      let fsHits = [], fsSel = 0, fsOpener = null;
+      const fsNorm = (v) => String(v || '').toLowerCase().replace(/[\s.&()/·-]+/g, '');
+      function fsAvail(x) {
+        if (x.s && teacherMode) return false;
+        try { return !x.ok || !!x.ok(); } catch (e) { return false; }
+      }
+      function fsOpen() {
+        fsOpener = document.activeElement;
+        const sh = document.getElementById('fsSheet'), q = document.getElementById('fsQ');
+        sh.classList.remove('hidden'); q.value = ''; fsRender();
+        setTimeout(() => q.focus(), 50);
+      }
+      function fsClose() {
+        document.getElementById('fsSheet').classList.add('hidden');
+        if (fsOpener && fsOpener.focus && document.contains(fsOpener)) fsOpener.focus(); fsOpener = null;
+      }
+      function fsRender() {
+        const raw = document.getElementById('fsQ').value.trim(), words = raw.split(/\s+/).map(fsNorm).filter(Boolean);
+        const list = document.getElementById('fsList'); list.textContent = '';
+        fsHits = FS_ITEMS.filter(fsAvail).map((x) => {
+          if (!words.length) return { x, r: 0 };
+          const t = fsNorm(x.t), all = t + ' ' + fsNorm(x.d) + ' ' + x.k.split(/\s+/).map(fsNorm).join(' ');
+          const hit = (w) => (w.length > 2 ? all.includes(w) : t.includes(w) || (' ' + all).includes(' ' + w));   // คำสั้น (เช่น "ลา") ต้องตรงชื่อหรือขึ้นต้นคำค้น ไม่งั้น "เวลา" "ตลาด" ก็ติดมาด้วย
+          if (!words.every(hit)) return null;
+          const w = words[0], r = t.startsWith(w) ? 3 : t.includes(w) ? 2 : (' ' + all).includes(' ' + w) ? 1 : 0;
+          return { x, r };
+        }).filter(Boolean);
+        if (words.length) fsHits.sort((a, b) => b.r - a.r);   // sort คงลำดับเดิมเมื่อคะแนนเท่ากัน
+        fsHits = fsHits.map((h) => h.x); fsSel = 0;
+        if (!fsHits.length) { list.append(mk('p', 'gf-empty', 'ไม่พบระบบที่ตรงกับ "' + raw + '" ลองคำอื่น เช่น ลา ควิซ อาหาร')); return; }
+        let lastG = '';
+        fsHits.forEach((x, n) => {
+          if (!words.length && x.g !== lastG) { list.append(mk('div', 'fs-g', x.g)); lastG = x.g; }
+          const b = mk('button', 'fs-it' + (n === 0 && words.length ? ' on' : '')); b.type = 'button'; b.id = 'fsIt' + n;
+          b.setAttribute('role', 'option'); b.setAttribute('aria-selected', n === 0 && words.length ? 'true' : 'false');
+          const ic = mk('span', 'fs-ic'); const i = document.createElement('i'); i.setAttribute('data-lucide', x.i); ic.append(i);
+          const tx = mk('span', 'fs-t'); tx.append(mk('b', '', x.t)); tx.append(mk('small', '', words.length ? x.g + ' · ' + x.d : x.d));
+          b.append(ic, tx);
+          if (x.ext) { const e = document.createElement('i'); e.setAttribute('data-lucide', 'external-link'); e.className = 'fs-x'; b.append(e); }
+          b.onclick = () => fsGo(x); b.onmousemove = () => fsMark(n, false);
+          list.append(b);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+      function fsMark(n, scroll) {
+        fsSel = n;
+        document.querySelectorAll('#fsList .fs-it').forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-selected', k === n ? 'true' : 'false'); });
+        const b = document.getElementById('fsIt' + n); if (b && scroll) b.scrollIntoView({ block: 'nearest' });
+        document.getElementById('fsQ').setAttribute('aria-activedescendant', b ? b.id : '');
+      }
+      function fsKey(e) {
+        if (e.isComposing) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (fsHits.length) fsMark((fsSel + (e.key === 'ArrowDown' ? 1 : fsHits.length - 1)) % fsHits.length, true); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (fsHits[fsSel]) fsGo(fsHits[fsSel]); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fsClose(); }
+      }
+      function fsGo(x) {
+        fsOpener = null; fsClose();
+        if (x.pre) try { x.pre(); } catch (e) {}
+        if (x.url) { if (x.ext) window.open(x.url, '_blank', 'noopener'); else location.href = x.url; return; }
+        try { x.run(); } catch (e) { console.warn('fsGo', x.t, e); }
+      }
+      // Ctrl+K / Cmd+K หรือ / (ตอนไม่ได้พิมพ์อยู่) เปิดช่องค้นหาบนคอม
+      document.addEventListener('keydown', (e) => {
+        if (!UI2 || document.getElementById('mainDashboard').classList.contains('hidden')) return;   // ยังไม่เข้าสู่ระบบ
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+        if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+          e.preventDefault(); if (document.getElementById('fsSheet').classList.contains('hidden')) fsOpen(); else document.getElementById('fsQ').focus();
+        }
+      });
       async function lfLoad() {
         const list = document.getElementById('lfList'); if (!lfData) { list.textContent = ''; list.appendChild(mk('p', 'gf-empty', 'กำลังโหลด…')); }
         const r = await lfCall({ action: 'list' });
