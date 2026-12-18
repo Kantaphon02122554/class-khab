@@ -96,7 +96,7 @@
   const token = read('classkhab_token'), sid = readJson('classkhab_student').sid, ttoken = readJson('classkhab_teacher').token;
 
   const ERR = {
-    login: 'ต้องล็อกอินด้วยอีเมลโรงเรียนก่อน', not_selling: 'ยังไม่เปิดให้ซื้อ', auth: 'ต้องล็อกอินใหม่', off: 'ร้านนักเรียนยังไม่เปิดใช้งาน', not_approver: 'บัญชีครูนี้ยังไม่ได้รับสิทธิ์อนุมัติ แจ้งแอดมิน',
+    shop_closed: 'ตอนนี้ร้านปิด สั่งไม่ได้', login: 'ต้องล็อกอินด้วยอีเมลโรงเรียนก่อน', not_selling: 'ยังไม่เปิดให้ซื้อ', auth: 'ต้องล็อกอินใหม่', off: 'ร้านนักเรียนยังไม่เปิดใช้งาน', not_approver: 'บัญชีครูนี้ยังไม่ได้รับสิทธิ์อนุมัติ แจ้งแอดมิน',
     banned: 'มีของที่ห้ามขาย', banned_seller: 'บัญชีนี้ถูกระงับการขาย', hidden: 'ร้านนี้ถูกซ่อนอยู่ ติดต่อแอดมิน', filter_contact: 'ห้ามใส่เบอร์โทร ไลน์ หรือช่องทางติดต่อ', filter_link: 'ห้ามใส่ลิงก์', filter_word: 'มีคำไม่สุภาพ', filter_empty: 'ข้อความว่าง',
     short: 'กรอกข้อมูลให้ครบ', food_detail: 'อาหารต้องบอกส่วนผสมและสิ่งที่อาจแพ้', photo: 'ต้องมีรูปสินค้า หรือรูปนี้ใช้ไม่ได้', max_items: 'ลงสินค้าครบจำนวนแล้ว', rate: 'ทำรายการบ่อยเกินไป ลองใหม่ภายหลัง', own: 'สั่งของร้านตัวเองไม่ได้', sold_out: 'มีบางอย่างหมดแล้ว โหลดใหม่อีกครั้ง',
     open_orders: 'มีออเดอร์ค้างครบ 3 รายการแล้ว รอให้เสร็จก่อน', max_items_new: 'ร้านที่ยังไม่อนุมัติลงได้ 3 ชิ้นก่อน', open_shop_orders: 'ยังมีออเดอร์ค้าง จัดการให้เสร็จก่อนลบร้าน', reported: 'ร้านมีรายงานค้างอยู่ ติดต่อแอดมินก่อน', recent_sales: 'ร้านเพิ่งมีการขาย ลบได้หลังครบ 14 วัน (ระหว่างนั้นกด "ของหมด" แทนได้)', changed: 'ข้อมูลเปลี่ยนไปแล้ว โหลดใหม่อีกครั้ง', not_found: 'ไม่พบรายการนี้', no_shop: 'ต้องเปิดร้านก่อน', no_qr: 'ร้านนี้รับเงินสดอย่างเดียว',
@@ -121,6 +121,9 @@
   // ปุ่มที่เรียกเซิร์ฟเวอร์: ปิดระหว่างรอ กันกดซ้ำ
   const btn = (text, fn, cls) => el('button', { type: 'button', textContent: text, className: cls || '', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; $('err').textContent = ''; try { await fn(); } catch (e) { fail(e); } b.disabled = false; } });
   const img = (src) => src ? el('img', { src, alt: '', loading: 'lazy' }) : el('div', { className: 'ph' });
+  // วันเวลาเปิดร้าน: days = 0 อาทิตย์ … 6 เสาร์ (null = ทุกวัน) · from/to = ช่วงเวลา (null = ทั้งวัน)
+  const DAYN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'];
+  const hoursText = (h) => !h || (!h.days && !h.from) ? '' : [h.days && h.days.length && h.days.length < 7 ? h.days.map((i) => DAYN[i]).join(' ') : '', h.from && h.to ? h.from + '–' + h.to + ' น.' : ''].filter(Boolean).join(' · ');
 
   // ---------- รูปและ QR ----------
   const loadImage = (file) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('เปิดรูปนี้ไม่ได้')); i.src = URL.createObjectURL(file); });
@@ -178,18 +181,19 @@
         await api({ action: 'order_create', shop_id: s.id, pay: pay.value, items });
         await show('orders');
       })));
+      const canBuy = s.open !== false;   // ร้านปิดอยู่ (สวิตช์ปิดหรือนอกวันเวลา) = ดูได้ สั่งไม่ได้
       const rows = s.items.map((it) => {
         const n = el('span', { textContent: '0' });
         const set = (d) => { const q = Math.max(0, Math.min(20, (qty.get(it.id) || 0) + d)); if (q && !qty.get(it.id) && [...qty.values()].filter(Boolean).length >= 5) return; qty.set(it.id, q); n.textContent = q; update(); };
         return el('div', { className: 'item' }, img(it.photo), el('div', { className: 'body' },
           el('b', { textContent: it.title }), it.detail ? el('p', { className: 'mu', textContent: it.detail }) : null, el('div', { textContent: baht(it.price) }),
-          it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : s.mine ? null : el('div', { className: 'step' },
+          it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : s.mine || !canBuy ? null : el('div', { className: 'step' },
             el('button', { type: 'button', className: 'ghost', textContent: '−', ariaLabel: 'ลด ' + it.title, onclick: () => set(-1) }), n,
             el('button', { type: 'button', className: 'ghost', textContent: '+', ariaLabel: 'เพิ่ม ' + it.title, onclick: () => set(1) }))));
       });
       const reason = el('select', { ariaLabel: 'เหตุผลที่รายงาน' }, ...Object.entries(REASONS).map(([v, t]) => el('option', { value: v, textContent: t })));
       const report = s.mine ? null : el('details', {}, el('summary', { className: 'mu', textContent: 'รายงานร้านนี้' }), reason, el('div', { className: 'row' }, btn('ส่งรายงาน', async () => { await api({ action: 'report', shop_id: s.id, reason: reason.value }); report.replaceChildren(el('p', { className: 'mu', textContent: 'ส่งรายงานแล้ว แอดมินจะตรวจ' })); }, 'er')));
-      return el('section', { className: 'card' }, el('h2', { textContent: s.name }), s.about ? el('p', { className: 'mu', textContent: s.about }) : null, el('p', { className: 'mu', textContent: 'นัดรับ: ' + s.pickup }), ...rows, s.mine ? el('p', { className: 'mu', textContent: 'ร้านของคุณ' }) : buy, report);
+      return el('section', { className: 'card' }, s.photo ? el('img', { src: s.photo, alt: 'รูปร้าน ' + s.name, loading: 'lazy', style: 'width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:8px' }) : null, el('h2', { textContent: s.name }), !canBuy ? el('p', { className: 'note', textContent: 'ตอนนี้ร้านปิด' + (hoursText(s.hours) ? ' · เปิด ' + hoursText(s.hours) : '') }) : hoursText(s.hours) ? el('p', { className: 'mu', textContent: 'เปิด ' + hoursText(s.hours) }) : null, s.about ? el('p', { className: 'mu', textContent: s.about }) : null, el('p', { className: 'mu', textContent: 'นัดรับ: ' + s.pickup }), ...rows, s.mine ? el('p', { className: 'mu', textContent: 'ร้านของคุณ' }) : !canBuy ? null : buy, report);
     });
     put('shop', rules(), ...(cards.length ? cards : [el('p', { className: 'empty', textContent: r.selling ? 'ยังไม่มีร้านที่เปิดขาย' : 'ยังไม่เปิดให้ซื้อ ตอนนี้รับเปิดร้านและลงสินค้าก่อน ไปที่แท็บ "ร้านของฉัน" ได้เลย' })]));
   }
@@ -230,16 +234,35 @@
     // ฟอร์มร้าน
     const name = el('input', { value: s ? s.name : '', maxLength: 40 }), about = el('textarea', { value: s ? s.about : '', maxLength: 200, rows: 2 }), pickup = el('input', { value: s ? s.pickup : '', maxLength: 100, placeholder: 'เช่น พักกลางวัน หน้าอาคาร 2' });
     let qr = s ? s.qr : null;
+    const shopPhoto = el('input', { type: 'file', accept: 'image/*' });
     const qrState = el('p', { className: 'mu' }), qrFile = el('input', { type: 'file', accept: 'image/*' }), qrBox = el('div', {});
     const qrShow = () => { qrState.textContent = qr ? 'ตั้ง QR แล้ว สแกนดูชื่อบัญชีให้ตรงก่อนบันทึก' : 'ยังไม่มี QR: รับเงินสดอย่างเดียว'; qrBox.replaceChildren(...(qr ? [qrImage(qr), el('button', { type: 'button', className: 'ghost', textContent: 'เอา QR ออก', onclick: () => { qr = null; qrFile.value = ''; qrShow(); } })] : [])); };
     qrFile.onchange = async () => { $('err').textContent = ''; try { if (qrFile.files[0]) { qr = await readQr(qrFile.files[0]); qrShow(); } } catch (e) { qrFile.value = ''; fail(e); } };
     qrShow();
     out.push(el('section', { className: 'card' }, el('div', { className: 'row' }, el('h2', { textContent: s ? 'ข้อมูลร้าน' : 'เปิดร้าน' }), s ? tag(s.status) : null), s && s.note ? el('p', { className: 'note', textContent: s.note }) : null,
-      field('ชื่อร้าน', name), field('แนะนำร้าน (ไม่บังคับ)', about), field('นัดรับที่ไหน เมื่อไร', pickup), field('รูป QR พร้อมเพย์ของคุณ (ไม่บังคับ)', qrFile), el('p', { className: 'mu', textContent: 'ใช้ QR พร้อมเพย์ที่ไม่ระบุยอดเงิน คนซื้อจะเห็นเมื่อคุณรับออเดอร์แล้ว' }), el('p', { className: 'note', textContent: 'QR แบบเบอร์โทรมีเบอร์ของคุณอยู่ข้างใน คนซื้อและครูที่อนุมัติอ่านได้ ถ้าไม่อยากให้เห็น ใช้ QR อีวอลเล็ตหรือรับเงินสดอย่างเดียว' }), qrState, qrBox,
-      el('p', { className: 'mu', textContent: 'แก้ข้อมูลร้านแล้วต้องรออนุมัติใหม่ ระหว่างนั้นร้านจะไม่แสดง' }),
-      el('div', { className: 'row' }, btn(s ? 'บันทึกและส่งอนุมัติ' : 'ส่งขอเปิดร้าน', async () => { await api({ action: 'shop_save', name: name.value, about: about.value, pickup: pickup.value, qr }); await show('mine'); }), s ? btn('ลบร้าน', async () => { if (!confirm('ลบร้านและสินค้าทั้งหมด? ย้อนกลับไม่ได้')) return; await api({ action: 'shop_delete' }); await show('mine'); }, 'er') : null)));
+      field('ชื่อร้าน', name), field('แนะนำร้าน (ไม่บังคับ)', about), field('นัดรับที่ไหน เมื่อไร', pickup), s && s.photo ? el('img', { src: s.photo, alt: 'รูปร้าน', style: 'width:100%;max-height:150px;object-fit:cover;border-radius:12px' }) : null, field(s && s.photo ? 'เปลี่ยนรูปร้าน (ไม่บังคับ)' : 'รูปร้าน (ไม่บังคับ)', shopPhoto), field('รูป QR พร้อมเพย์ของคุณ (ไม่บังคับ)', qrFile), el('p', { className: 'mu', textContent: 'ใช้ QR พร้อมเพย์ที่ไม่ระบุยอดเงิน คนซื้อจะเห็นเมื่อคุณรับออเดอร์แล้ว' }), el('p', { className: 'note', textContent: 'QR แบบเบอร์โทรมีเบอร์ของคุณอยู่ข้างใน คนซื้อและครูที่อนุมัติอ่านได้ ถ้าไม่อยากให้เห็น ใช้ QR อีวอลเล็ตหรือรับเงินสดอย่างเดียว' }), qrState, qrBox,
+      el('p', { className: 'mu', textContent: 'แก้ชื่อ แนะนำร้าน รูปร้าน หรือ QR ต้องรออนุมัติใหม่ ระหว่างนั้นร้านจะไม่แสดง · แก้นัดรับและวันเวลาเปิดร้านได้ทันที' }),
+      el('div', { className: 'row' }, btn(s ? 'บันทึกและส่งอนุมัติ' : 'ส่งขอเปิดร้าน', async () => { await api({ action: 'shop_save', name: name.value, about: about.value, pickup: pickup.value, qr, photo: shopPhoto.files[0] ? await photoData(shopPhoto.files[0]) : undefined }); await show('mine'); }), s ? btn('ลบร้าน', async () => { if (!confirm('ลบร้านและสินค้าทั้งหมด? ย้อนกลับไม่ได้')) return; await api({ action: 'shop_delete' }); await show('mine'); }, 'er') : null)));
 
     if (s) {
+      // เปิด–ปิดร้านเอง + วันเวลาเปิด: ไม่ต้องรออนุมัติ
+      const isOpen = s.is_open !== false, days = new Set(Array.isArray(s.open_days) ? s.open_days : []);
+      const from = el('input', { type: 'time', value: s.open_from || '' }), to = el('input', { type: 'time', value: s.open_to || '' });
+      const chips = el('div', { className: 'row' }, ...['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((t, i) => {
+        const c = el('input', { type: 'checkbox', value: String(i), ariaLabel: 'วัน' + t }); c.checked = days.has(i);
+        return el('label', { style: 'display:inline-flex;flex:none;gap:6px;align-items:center;min-height:44px;white-space:nowrap' }, c, el('span', { textContent: t, style: 'white-space:nowrap' }));
+      }));
+      out.push(el('section', { className: 'card' }, el('h2', { textContent: 'เปิด–ปิดร้าน' }),
+        el('div', { className: 'row' }, el('span', { className: 'tag ' + (isOpen ? 'approved' : 'cancelled'), textContent: isOpen ? 'เปิดอยู่' : 'ปิดอยู่' }), el('span', { className: 'mu', textContent: isOpen ? 'ร้านเปิดรับออเดอร์ (ตามวันเวลาด้านล่าง)' : 'ปิดร้านชั่วคราว นักเรียนสั่งไม่ได้' }),
+          btn(isOpen ? 'ปิดร้านชั่วคราว' : 'เปิดร้าน', async () => { await api({ action: 'shop_hours', is_open: !isOpen }); await show('mine'); }, isOpen ? 'ghost' : '')),
+        el('p', { className: 'mu', textContent: 'วันที่เปิดขาย (ไม่เลือกเลย = ทุกวัน)' }), chips,
+        el('div', { className: 'row' }, field('เปิดรับออเดอร์', from), field('ปิดรับออเดอร์', to)),
+        el('p', { className: 'mu', textContent: 'เว้นเวลาว่างทั้งสองช่อง = ไม่จำกัดเวลา' }),
+        el('div', { className: 'row' }, btn('บันทึกวันเวลา', async () => {
+          const d = [...chips.querySelectorAll('input:checked')].map((c) => Number(c.value));
+          if ((from.value || to.value) && (!from.value || !to.value || from.value >= to.value)) throw new Error('เวลาเปิดต้องน้อยกว่าเวลาปิด (หรือเว้นว่างทั้งสองช่อง)');
+          await api({ action: 'shop_hours', open_days: d.length ? d : null, open_from: from.value || null, open_to: to.value || null }); await show('mine');
+        }))));
       out.push(itemForm(null));
       for (const it of r.items) out.push(el('section', { className: 'card' },
         el('div', { className: 'item' }, img(it.photo), el('div', { className: 'body' }, el('b', { textContent: it.title }), el('div', { textContent: baht(it.price) }), el('div', { className: 'row' }, tag(it.status), it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : null), it.note ? el('p', { className: 'note', textContent: it.note }) : null)),

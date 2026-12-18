@@ -577,6 +577,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .pf-note { font-size: 0.75rem; color: #94a3b8; margin: 0.5rem 0.25rem 0; }
       .pf-sheet { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.45); display: flex; align-items: flex-end; justify-content: center; animation: pfFade .2s ease-out; }
       .pf-sheet.hidden { display: none; }
+      .ig-later { display: block; width: 100%; margin-top: .5rem; padding: .75rem; border: 0; background: transparent; color: #64748b; font-weight: 600; font-size: .9375rem; }
       .pf-panel { width: 100%; max-width: 28rem; max-height: 90vh; overflow: auto; background: #fff; border-radius: 20px 20px 0 0; padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); animation: pfUp .25s cubic-bezier(.2, .8, .2, 1); } html.dark .pf-panel { background: #111a2e; }
       .pf-ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; } .pf-ph button { width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; }
       .pf-photo { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; } .pf-photo-b { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -3154,6 +3155,27 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         return ios && !standalone;
       }
 
+      // เปิดจากไอคอนบนหน้าจอโฮม (ติดตั้งแล้ว) = standalone · iPhone ใช้ navigator.standalone
+      const isStandaloneApp = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+      // ป๊อปอัปของเราเอง: เฉพาะแอปที่ติดตั้งแล้ว ถามครั้งเดียวตอนเปิดครั้งแรก (เปิดในเบราว์เซอร์ไม่ขึ้น)
+      // กด "เปิดแจ้งเตือน" แล้วค่อยเรียก Notification.requestPermission() + สมัคร push ผ่าน togglePush()/toggleTeacherPush() เดิม
+      async function pushAskMaybe() {
+        try {
+          if (!isStandaloneApp() || !pushSupported || localStorage.getItem('classkhab_pushask')) return;
+          if (Notification.permission !== 'default' || document.getElementById('pushAskSheet')) return;
+          if (await currentPushSub()) { localStorage.setItem('classkhab_pushask', '1'); return; }
+          const sh = mk('div', 'pf-sheet'); sh.id = 'pushAskSheet';
+          const close = () => { try { localStorage.setItem('classkhab_pushask', '1'); } catch (e) { /* ไม่เป็นไร */ } sh.remove(); };
+          const p = mk('div', 'pf-panel'), hd = mk('div', 'pf-ph'); hd.append(mk('b', '', 'เปิดแจ้งเตือนตารางเรียนไหม'));
+          const msg = mk('p', 'ig-note', 'ระบบจะเตือนก่อนเริ่มคาบเรียน แม้ปิดแอปอยู่ ปิดได้ทุกเมื่อในเมนูของแอป');
+          const ok = mk('button', 'pf-save', 'เปิดแจ้งเตือน');
+          ok.onclick = async () => { close(); await (teacherMode ? toggleTeacherPush() : togglePush()); };
+          const later = mk('button', 'ig-later', 'ไว้ทีหลัง'); later.onclick = close;
+          p.append(hd, msg, ok, later); sh.append(p); document.body.append(sh);
+        } catch (e) { /* ไม่ขึ้นป๊อปอัปก็ไม่เป็นไร */ }
+      }
+
       // Android/แท็บเล็ตที่เปิดในเบราว์เซอร์ (ยังไม่ติดตั้งแอป): เตือนก่อนเปิดแจ้งเตือน คืน true = ไปต่อ, false = ไปดูวิธีติดตั้ง
       async function androidInstallWarn() {
         const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
@@ -3221,7 +3243,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const row = mk('div', 'ta-row');
         const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
         const ios = iosNeedsInstall();
-        if (!ios && pushSupported && !sub) {
+        if (!ios && standalone && pushSupported && !sub) {
           if (Notification.permission === 'denied') { const b = micon('button', 'ta-btn ta-main', 'bell-off', 'แจ้งเตือนถูกปิด · วิธีเปิด'); b.onclick = () => openGuide('unblock'); row.append(b); }
           else { const b = micon('button', 'ta-btn ta-main', 'bell', 'เปิดแจ้งเตือน'); b.onclick = () => (teacherMode ? toggleTeacherPush() : togglePush()); row.append(b); }
         }
@@ -3289,7 +3311,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         renderTopActions(sub);
         el.className = 'pb ' + cls;
         el.innerHTML = html;
-        window._pushNudge = { cls, text: ((el.querySelector('span') || {}).textContent || '').replace(/\s*·\s*ตั้งเสียงให้ดังขึ้น\s*$/, '') }; renderHomeCards();
+        window._pushNudge = { cls, text: ((el.querySelector('span') || {}).textContent || '').replace(/\s*·\s*ตั้งเสียงให้ดังขึ้น\s*$/, '') };
+        if (!isStandaloneApp()) { el.classList.add('hidden'); window._pushNudge = null; }   // เปิดในเบราว์เซอร์: ไม่ชวน/ไม่เตือนเรื่องแจ้งเตือน
+        renderHomeCards();
       }
 
       // ---- วันหยุด (ตาราง holidays ใน Supabase) ----
@@ -4322,7 +4346,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         else if (sub) { cls = 'pb-ok'; html = '<span>✓ เครื่องนี้เปิดแจ้งเตือนคาบสอนอยู่ · <a href="help.html#sound" class="underline">ตั้งเสียงให้ดังขึ้น</a></span><button onclick="toggleTeacherPush()">ปิดแจ้งเตือน</button>'; }
         else html = '<span>เปิดแจ้งเตือนเพื่อให้เตือนก่อนเริ่มคาบสอน แม้ปิดหน้าเว็บอยู่</span><button onclick="toggleTeacherPush()">เปิดแจ้งเตือน</button>';
         el.className = 'pb ' + cls; el.innerHTML = html;
-        window._pushNudge = { cls, text: ((el.querySelector('span') || {}).textContent || '').replace(/\s*·\s*ตั้งเสียงให้ดังขึ้น\s*$/, '') }; renderHomeCards();
+        window._pushNudge = { cls, text: ((el.querySelector('span') || {}).textContent || '').replace(/\s*·\s*ตั้งเสียงให้ดังขึ้น\s*$/, '') };
+        if (!isStandaloneApp()) { el.classList.add('hidden'); window._pushNudge = null; }
+        renderHomeCards();
       }
       async function toggleTeacherPush() {
         if (iosNeedsInstall() || !pushSupported || !teacherToken()) return updateTeacherPushBanner();
@@ -6432,11 +6458,35 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (at) { const cut = Date.now() - 86400000; for (const k of Object.keys(m)) if (m[k] < cut) delete m[k]; m[id] = at; try { localStorage.setItem('classkhab_fo_t', JSON.stringify(m)); } catch (e) { /* ไม่เป็นไร */ } }
         return m[id] || 0;
       }
+      // วันเวลาเปิดที่ร้านตั้งเอง (r.hours = {days, from, to}) · ไม่ได้ตั้ง = ไม่แสดง
+      const FO_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'];
+      function foHoursText(h) {
+        if (!h || (!h.days && !h.from)) return '';
+        const d = h.days && h.days.length ? (h.days.length === 7 ? 'ทุกวัน' : h.days.map((i) => FO_DAYS[i]).join(' ')) : '';
+        return [d, h.from && h.to ? h.from + '–' + h.to + ' น.' : ''].filter(Boolean).join(' · ');
+      }
+      function foInSchedule(h) {
+        if (!h || (!h.days && !h.from)) return true;
+        const p = new Date(Date.now() + 7 * 3600000), dow = p.getUTCDay(), m = p.getUTCHours() * 60 + p.getUTCMinutes(), tm = (x) => { const a = x.split(':'); return a[0] * 60 + +a[1]; };
+        if (h.days && h.days.length && !h.days.includes(dow)) return false;
+        return !(h.from && h.to) || (m >= tm(h.from) && m < tm(h.to));
+      }
+      function foHeadRender(r) {
+        const info = document.getElementById('foInfo'); let h = document.getElementById('foHead');
+        const hrs = foHoursText(r.hours);
+        if (!r.photo && !r.about && !hrs) { if (h) h.remove(); return; }
+        if (!h) { h = mk('div'); h.id = 'foHead'; h.style.cssText = 'margin-bottom:10px'; info.parentNode.insertBefore(h, info); }
+        h.replaceChildren();
+        if (r.photo) { const im = mk('img'); im.src = r.photo; im.alt = 'รูปร้าน ' + (r.name || ''); im.loading = 'lazy'; im.style.cssText = 'width:100%;max-height:170px;object-fit:cover;border-radius:12px;display:block;margin-bottom:6px'; h.append(im); }
+        if (r.about) { const a = mk('div', 'fd-sub', r.about); h.append(a); }
+        if (hrs) { const a = mk('div', 'fd-sub', 'เปิด ' + hrs); h.append(a); }
+      }
       function foInfoRender(r) {
-        const box = document.getElementById('foInfo'); box.replaceChildren();
+        const box = document.getElementById('foInfo'); box.replaceChildren(); foHeadRender(r);
         const on = r.enabled && r.open; box.classList.toggle('on', on); box.append(mk('i'));
         const t = mk('div'); t.style.flex = '1';
         if (!r.enabled) t.textContent = 'ร้านหยุดรับออเดอร์ชั่วคราว';
+        else if (!r.open && !foInSchedule(r.hours)) t.textContent = 'ตอนนี้ร้านปิด · เปิด ' + foHoursText(r.hours);
         else if (r.mode === 'walkup') {
           if (r.open) {
             t.append(document.createTextNode('สั่งตอนพักได้ · มีคนรออยู่ ' + r.queue + ' จาน · รอประมาณ ' + r.queue * r.min_per_dish + ' นาที'));
@@ -8730,6 +8780,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); }
         else { loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
         langGroupCheck();
+        setTimeout(pushAskMaybe, 2500);
       }
 
       // ม.4/9, ม.5/9 ที่ยังไม่ได้เลือกกลุ่มภาษา: ตารางแยกเป็น (JAP)/(KOR)/(CHI) จึงให้เลือกก่อน (ฟังก์ชัน pick-group ย้ายห้องให้ครั้งเดียว)

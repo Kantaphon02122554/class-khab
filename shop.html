@@ -85,6 +85,12 @@
   .mi label { font-size: 0.75rem; color: var(--mu); display: block; } .mi .nm { grid-column: 1 / -1; }
   .mi .opts { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; font-size: 0.9rem; flex-wrap: wrap; } .mi .opts label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--tx); min-height: 44px; } .mi .opts input { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--pri); }
   .mi .rm { margin-left: auto; padding: 4px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips label { display: inline-flex; }
+  .chips input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chips span { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border: 1px solid var(--bd); border-radius: 8px; font-weight: 600; background: var(--card); cursor: pointer; }
+  .chips input:checked + span { background: var(--pri); border-color: var(--pri); color: var(--priT); }
+  .chips input:focus-visible + span { outline: 2px solid var(--pri); outline-offset: 2px; }
+  #photoBox img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 8px; border: 1px solid var(--bd); }
   .fld { display: grid; gap: 4px; margin: 12px 0; } .fld > span { font-weight: 600; font-size: 0.9rem; } .fld small { color: var(--mu); font-size: 0.8rem; line-height: 1.45; }
   #trial { accent-color: var(--pri); min-height: 0; }
   .savebar { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); padding: 8px 0; background: linear-gradient(transparent, var(--bg) 30%); }
@@ -150,6 +156,23 @@
 
     <!-- ตั้งค่า -->
     <div id="p-set" class="hidden">
+      <div class="card" id="infoCard">
+        <h2 style="margin:0 0 0.25rem;font-size:1rem">ข้อมูลร้าน</h2>
+        <div id="photoBox"><img id="shopPhoto" alt="รูปร้าน" class="hidden"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="photoPick" class="ghost" type="button">เลือกรูปร้าน</button><button id="photoDel" class="ghost hidden" type="button">ลบรูป</button></div>
+        <input id="photoFile" type="file" accept="image/*" class="hidden">
+        <label class="fld"><span>ชื่อร้าน</span><input id="shopName" type="text" maxlength="30" autocomplete="off"></label>
+        <label class="fld"><span>คำอธิบายร้าน</span><input id="shopAbout" type="text" maxlength="120" autocomplete="off" placeholder="เช่น ข้าวไข่เจียว ข้าวผัด หน้าโรงอาหาร"><small>แสดงให้นักเรียนเห็นตอนสั่ง (ไม่เกิน 120 ตัวอักษร)</small></label>
+      </div>
+      <div class="card" id="hoursCard">
+        <h2 style="margin:0 0 0.25rem;font-size:1rem">วันและเวลาเปิดร้าน</h2>
+        <div class="fld"><span>วันที่เปิดขาย</span><div class="chips" id="dayChips"></div><small>ไม่เลือกวันใดเลย = เปิดจันทร์–ศุกร์ตามเดิม · ปิดชั่วคราวได้ด้วยสวิตช์ด้านบน</small></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="fld"><span>เปิดรับออเดอร์</span><input id="openFrom" type="time"></label>
+          <label class="fld"><span>ปิดรับออเดอร์</span><input id="openTo" type="time"></label>
+        </div>
+        <small class="mu">เว้นทั้งสองช่องว่าง = ไม่จำกัดเวลา (ยังใช้เวลาตามวิธีรับออเดอร์ด้านล่าง)</small>
+      </div>
       <div class="card">
         <label class="fld"><span>วิธีรับออเดอร์</span><select id="mode"><option value="preorder">สั่งล่วงหน้า (นักเรียนเลือกเวลามารับ)</option><option value="walkup">สั่งตอนพักเที่ยง (ต่อคิว ไม่ต้องเลือกเวลา)</option></select><small id="lunchTxt">ม.1–3 พัก 11:15–12:05 · ม.4–6 พัก 12:10–13:00</small></label>
         <div id="set-pre">
@@ -317,6 +340,13 @@
   function renderSettings(d, keep) {
     const set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
     if (!keep) { set('cutoff', d.cutoff); set('perSlot', d.per_slot); set('maxQ', d.max_queue); set('closeB', d.close_before); set('minDish', d.min_per_dish); set('mode', d.mode); if (document.activeElement !== $('trial')) $('trial').checked = !!d.trial; }
+    if (!keep) {
+      set('shopName', d.name || ''); set('shopAbout', d.about || ''); set('openFrom', d.open_from || ''); set('openTo', d.open_to || '');
+      const days = Array.isArray(d.open_days) ? d.open_days : [];
+      $('dayChips').querySelectorAll('input').forEach((c) => { c.checked = days.includes(Number(c.value)); });
+      const ph = $('shopPhoto'); if (d.photo) { ph.src = d.photo; ph.classList.remove('hidden'); } else { ph.removeAttribute('src'); ph.classList.add('hidden'); }
+      $('photoDel').classList.toggle('hidden', !d.photo); $('photoPick').textContent = d.photo ? 'เปลี่ยนรูปร้าน' : 'เลือกรูปร้าน';
+    }
     const walk = $('mode').value === 'walkup'; $('set-walk').classList.toggle('hidden', !walk); $('set-pre').classList.toggle('hidden', walk);
   }
   async function loadStats() {
@@ -345,10 +375,30 @@
     await load(false);
   };
   $('saveSet').onclick = async () => {
-    const r = await call({ action: 'menu', cutoff: $('cutoff').value, per_slot: Number($('perSlot').value), mode: $('mode').value, max_queue: Number($('maxQ').value), close_before: Number($('closeB').value), min_per_dish: Number($('minDish').value), trial: $('trial').checked });
+    const f = $('openFrom').value, t = $('openTo').value;
+    if (!$('shopName').value.trim()) { $('err').textContent = 'ใส่ชื่อร้านก่อน'; return; }
+    if ((f || t) && (!f || !t || f >= t)) { $('err').textContent = 'เวลาเปิดต้องน้อยกว่าเวลาปิด (หรือเว้นว่างทั้งสองช่อง)'; return; }
+    const days = [...$('dayChips').querySelectorAll('input:checked')].map((c) => Number(c.value));
+    const r = await call({ action: 'menu', name: $('shopName').value, about: $('shopAbout').value, open_days: days.length ? days : null, open_from: f || null, open_to: t || null, cutoff: $('cutoff').value, per_slot: Number($('perSlot').value), mode: $('mode').value, max_queue: Number($('maxQ').value), close_before: Number($('closeB').value), min_per_dish: Number($('minDish').value), trial: $('trial').checked });
     $('err').textContent = r.ok ? '' : 'บันทึกไม่สำเร็จ ตรวจตัวเลขอีกครั้ง'; if (r.ok) toast('บันทึกการตั้งค่าแล้ว'); await load(false);
   };
   $('mode').addEventListener('change', () => renderSettings(data, true));
+  (() => { ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].forEach((t, i) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.value = String(i); c.setAttribute('aria-label', 'วัน' + t); l.append(c, el('span', null, t)); $('dayChips').append(l); }); })();
+  // รูปร้าน: ย่อเป็น JPEG ด้านยาวไม่เกิน 900px ก่อนส่ง (ไม่ให้ไฟล์ใหญ่)
+  function shrink(file) {
+    return new Promise((ok, fail) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); };
+      im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); }; im.src = url;
+    });
+  }
+  $('photoPick').onclick = () => $('photoFile').click();
+  $('photoFile').onchange = async () => {
+    const f = $('photoFile').files[0]; $('photoFile').value = ''; if (!f) return;
+    try { const r = await call({ action: 'photo', image: await shrink(f) }); if (r.ok) { toast('เปลี่ยนรูปร้านแล้ว'); $('err').textContent = ''; } else $('err').textContent = 'อัปโหลดรูปไม่สำเร็จ ลองรูปอื่น'; } catch (e) { $('err').textContent = 'เปิดรูปนี้ไม่ได้ ลองรูปอื่น'; }
+    await load(false);
+  };
+  $('photoDel').onclick = async () => { if (!(await ask('ลบรูปร้าน?', 'นักเรียนจะไม่เห็นรูปร้านอีก'))) return; const r = await call({ action: 'photo', remove: true }); if (r.ok) toast('ลบรูปแล้ว'); await load(false); };
   // ===== แจ้งเตือนทาง Telegram: เด้งแม้จอดับหรือไม่ได้เปิดหน้านี้ (iPhone iOS 15 ใช้แจ้งเตือนของเว็บไม่ได้) =====
   async function tgLoad() {
     const r = await call({ action: 'tg_status' }); if (!r.ok) { $('tgTxt').textContent = 'โหลดสถานะไม่ได้'; return; }
