@@ -206,6 +206,28 @@
   // ---------- ตัวละครคนสมจริง (โมเดลจาก Mixamo: models/people/male.glb, female.glb มีท่า Idle + Walk) ----------
   // CKAvatar3D.loadReal(THREE, 'm' | 'f', { base: 'models/people/' }) → Promise ของ { root, update, dispose, height, gender, real: true }
   // ต้องมี THREE.GLTFLoader · ไฟล์ใช้ภาพ webp + KHR_mesh_quantization (three r128 อ่านได้)
+  // ชุดนักเรียนไทย: ผ้า/สีทำในไฟล์โมเดลแล้ว (เสื้อขาว กางเกงขาสั้นกรมท่า รองเท้าดำ) ส่วนที่โมเดลไม่มีสร้างเพิ่มแล้วผูกกับกระดูก
+  // หญิง = กระโปรงจีบกรมท่า + โบว์กรมท่าที่คอเสื้อ (ชายไม่ต้องเพิ่ม) · หน่วยเป็นเมตรของตัวละครสูง 1.76
+  function uniform(T, sc, gen) {
+    sc.updateMatrixWorld(true);
+    var bone = function (n) { var b = null; sc.traverse(function (o) { if (!b && o.isBone && new RegExp(n + '$').test(o.name)) b = o; }); return b; };
+    var lam = function (c, ex) { return new T.MeshLambertMaterial(Object.assign({ color: c }, ex || {})); };
+    function pin(b, obj, x, y, z) {   // วางชิ้นส่วนเทียบกับกระดูก (ตำแหน่งเป็นเมตร แกนตรงกับโลกตอนยืนตรง)
+      if (!b) return; var ws = b.getWorldScale(new T.Vector3()).x, wq = b.getWorldQuaternion(new T.Quaternion()).invert();
+      var g = new T.Group(); g.quaternion.copy(wq); g.scale.setScalar(1 / ws); g.add(obj); obj.position.set(x || 0, y || 0, z || 0);
+      obj.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); b.add(g);
+    }
+    if (gen === 'f') {
+      var c = document.createElement('canvas'); c.width = 256; c.height = 8; var x = c.getContext('2d');   // ลายจีบ
+      for (var i = 0; i < 24; i++) { var gr = x.createLinearGradient(i * 256 / 24, 0, (i + 1) * 256 / 24, 0); gr.addColorStop(0, '#2a3760'); gr.addColorStop(0.55, '#1c2648'); gr.addColorStop(1, '#121a35'); x.fillStyle = gr; x.fillRect(i * 256 / 24, 0, 256 / 24 + 1, 8); }
+      var sk = new T.Mesh(new T.CylinderGeometry(0.15, 0.27, 0.46, 48, 1, true), lam(0xffffff, { map: new T.CanvasTexture(c), side: T.DoubleSide }));
+      sk.scale.z = 0.8; pin(bone('Hips'), sk, 0, -0.165, 0.0);
+      var bw = new T.Group(), nv = lam(0x1c2648);
+      [-1, 1].forEach(function (s) { var l = new T.Mesh(new T.ConeGeometry(0.028, 0.065, 12), nv); l.rotation.z = s * Math.PI / 2; l.position.x = s * 0.031; bw.add(l); });
+      var k = new T.Mesh(new T.SphereGeometry(0.015, 10, 8), nv); bw.add(k);
+      pin(bone('Neck'), bw, 0, -0.035, 0.065);
+    }
+  }
   function loadReal(T, gen, opt) {
     opt = opt || {};
     var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + '.glb';
@@ -226,6 +248,7 @@
         }
       });
       var H = 1.76; sc.scale.multiplyScalar(H / (top || 178)); root.add(sc);
+      uniform(T, sc, gen);
       var mix = new T.AnimationMixer(sc), act = {};
       gl.animations.forEach(function (c) { act[c.name] = mix.clipAction(c); act[c.name].play(); });
       var idle = act.Idle, walk = act.Walk, mv = 0;
