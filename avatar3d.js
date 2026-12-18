@@ -203,5 +203,50 @@
     }
     return { root: root, update: update, dispose: dispose, height: 1.76, gender: F ? 'f' : 'm' };
   }
-  g.CKAvatar3D = { make: make };
+  // ---------- ตัวละครคนสมจริง (โมเดลจาก Mixamo: models/people/male.glb, female.glb มีท่า Idle + Walk) ----------
+  // CKAvatar3D.loadReal(THREE, 'm' | 'f', { base: 'models/people/' }) → Promise ของ { root, update, dispose, height, gender, real: true }
+  // ต้องมี THREE.GLTFLoader · ไฟล์ใช้ภาพ webp + KHR_mesh_quantization (three r128 อ่านได้)
+  function loadReal(T, gen, opt) {
+    opt = opt || {};
+    var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + '.glb';
+    if (!T.GLTFLoader) return Promise.reject(new Error('no GLTFLoader'));
+    // โหลดใหม่ทุกครั้ง (โครงกระดูกโคลนตรงๆ ไม่ได้ใน r128) — ครั้งที่สองเบราว์เซอร์ใช้ไฟล์ที่เก็บไว้ ไม่เปลืองเน็ต
+    return new Promise(function (ok, bad) { new T.GLTFLoader().load(url, ok, undefined, bad); }).then(function (gl) {
+      var sc = gl.scene, root = new T.Group(), top = 0;
+      sc.updateMatrixWorld(true);
+      sc.traverse(function (o) {
+        if (o.isBone && /HeadTop_End$/.test(o.name)) top = o.getWorldPosition(new T.Vector3()).y;
+        if (o.isMesh) {
+          o.castShadow = true; o.frustumCulled = false;   // โมเดลมีโครงกระดูก กรอบตัดภาพเดิมไม่ตรงท่าเดิน
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+            // แผนที่ใช้ค่าสีแบบเส้นตรง (ไม่แปลง sRGB ตอนแสดงผล) ให้ภาพผิว/ผ้าออกมาสีเดียวกับไฟล์
+            if (!opt.srgb) [m.map, m.emissiveMap].forEach(function (t) { if (t) { t.encoding = T.LinearEncoding; t.needsUpdate = true; } });
+            m.roughness = 0.9; m.metalness = 0; m.needsUpdate = true;
+          });
+        }
+      });
+      var H = 1.76; sc.scale.multiplyScalar(H / (top || 178)); root.add(sc);
+      var mix = new T.AnimationMixer(sc), act = {};
+      gl.animations.forEach(function (c) { act[c.name] = mix.clipAction(c); act[c.name].play(); });
+      var idle = act.Idle, walk = act.Walk, mv = 0;
+      if (idle) idle.time = Math.random() * idle.getClip().duration;
+      function update(dt, move) {
+        dt = Math.min(0.1, dt || 0);
+        mv += ((move || 0) - mv) * (1 - Math.exp(-8 * dt));
+        if (walk) { walk.setEffectiveWeight(mv); walk.setEffectiveTimeScale(0.6 + 0.6 * mv); }
+        if (idle) idle.setEffectiveWeight(1 - mv);
+        mix.update(dt);
+      }
+      update(0, 0);
+      function dispose() {
+        mix.stopAllAction();
+        root.traverse(function (o) {
+          if (!o.isMesh) return; o.geometry.dispose();
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { ['map', 'normalMap', 'emissiveMap'].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); });
+        });
+      }
+      return { root: root, update: update, dispose: dispose, height: H, gender: gen === 'f' ? 'f' : 'm', real: true };
+    });
+  }
+  g.CKAvatar3D = { make: make, loadReal: loadReal };
 })(window);

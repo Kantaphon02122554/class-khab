@@ -783,17 +783,20 @@ function avatarTexture(d) {   // หน้าอวตารแบบเดี�
   }
   return tex;
 }
-function charPref() {   // ตัวละครที่เลือกไว้ในหน้า avatar.html (เก็บในเครื่อง): g = 'm' ชาย / 'f' หญิง · c = สีประจำตัว
+function charPref() {   // ตัวละครที่เลือกไว้ในหน้า avatar.html (เก็บในเครื่อง): g = 'm' ชาย / 'f' หญิง · s = 'real' คนสมจริง / 'toon' การ์ตูน · c = สีประจำตัว (แบบการ์ตูน)
   var p = null; try { p = JSON.parse(localStorage.getItem('classkhab_map_char') || 'null'); } catch (e) { p = null; }
   p = p && typeof p === 'object' ? p : {};
-  return { g: p.g === 'f' ? 'f' : 'm', c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '' };
+  return { g: p.g === 'f' ? 'f' : 'm', s: p.s === 'toon' ? 'toon' : 'real', c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '' };
 }
+var charGen = 0;
 function setChar(body, d, g) {   // ใส่ตัวละคร 3 มิติลงใน body (สูง ~0.19 หน่วย = 1.9 ม.) · คืน false ถ้าใช้ไม่ได้
   if (!window.CKAvatar3D) return false;
-  var old = body.userData.av; if (old) { body.remove(old.root); old.dispose(); }
   var p = charPref(); if (g) { p.g = g; try { localStorage.setItem('classkhab_map_char', JSON.stringify(p)); } catch (e) {} }
+  var put = function (av) { var old = body.userData.av; if (old) { body.remove(old.root); old.dispose(); } av.root.scale.setScalar(0.19 / av.height); body.add(av.root); body.userData.av = av; req(); };
   var av; try { av = CKAvatar3D.make(THREE, { g: p.g, c: p.c || d.c }); } catch (e) { return false; }
-  av.root.scale.setScalar(0.19 / av.height); body.add(av.root); body.userData.av = av;
+  put(av);   // ตัวการ์ตูนขึ้นทันที · แบบสมจริงโหลดเสร็จ (~2 MB) แล้วสลับเข้าแทน · โหลดไม่ได้ก็ใช้ตัวการ์ตูนต่อ
+  var my = ++charGen;
+  if (p.s === 'real' && CKAvatar3D.loadReal) CKAvatar3D.loadReal(THREE, p.g).then(function (r) { if (my === charGen) put(r); else r.dispose(); }).catch(function () {});
   return true;
 }
 function initGround() {
