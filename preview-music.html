@@ -1244,7 +1244,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
 
       // คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569): อัลบั้มเก็บรหัสเพลงไว้ในเครื่องนี้ (localStorage) ไม่ส่งขึ้นเซิร์ฟเวอร์
       // เล่นได้เฉพาะเพลงที่ยังอยู่ในรายการจากเซิร์ฟเวอร์ เพลงที่ถูกซ่อน/ลบ/รายงานจนซ่อนจะไม่เล่นจากอัลบั้ม
-      let muTime = 0, muAlbOpen = null, muAlbAdd = false, muDragged = false;
+      let muTime = 0, muOwn = false, muAlbOpen = null, muAlbAdd = false, muDragged = false;
       const MU_ALB_KEY = 'ckMuAlbums', MU_GRIP = muIcon('<circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>', true);
       function muAlbs() { try { const a = JSON.parse(localStorage.getItem(MU_ALB_KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.items)) : []; } catch (e) { return []; } }
       function muAlbSave(a) { try { localStorage.setItem(MU_ALB_KEY, JSON.stringify(a.slice(0, 30))); } catch (e) { muToast('บันทึกอัลบั้มไม่ได้ ที่เก็บในเครื่องเต็ม'); } }
@@ -1274,7 +1274,8 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         if (order.length !== muQueue.length || order.some((x) => !x)) { muQueuePaint(); return; }
         muQueue = order; const at = muQueue.findIndex((x) => muCur && x.id === muCur.id);
         if (at >= 0) {
-          if (muApi) { const ids = muQueue.slice(at).concat(muQueue.slice(0, at)).map((x) => x.yt); muLoadIdx = at; muCmdArgs(muState === 1 ? 'loadPlaylist' : 'cuePlaylist', [ids, 0, Math.max(0, Math.floor(muTime))]); }
+          // ตัวเล่นยังจำลำดับเดิมไว้ จึงเปลี่ยนไปคุมคิวเอง: โหลดเพลงที่เล่นอยู่ใหม่ที่วินาทีเดิม (เป็นเพลงเดี่ยว) แล้วเพลงถัดไปเราสั่งเองตามคิวใหม่
+          if (muApi) { if (!muOwn) { muOwn = true; muCmdArgs(muState === 1 ? 'loadVideoById' : 'cueVideoById', [muQueue[at].yt, Math.max(0, Math.floor(muTime))]); } }
           else { muLoadAt(at); return; }
         }
         muQueuePaint();
@@ -1432,7 +1433,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         muLoadAt(0);
       }
       function muLoadAt(i) {   // สร้างตัวเล่นใหม่ เริ่มที่เพลงลำดับ i ของคิว (กดเล่นเอง ไม่เล่นอัตโนมัติ) · เล่นจบแล้ว YouTube เล่นเพลงถัดไปในคิวเอง
-        const s = muQueue[i]; if (!s) return; muLoadIdx = i;
+        const s = muQueue[i]; if (!s) return; muLoadIdx = i; muOwn = false; muTime = 0;
         const ids = muQueue.slice(i).concat(muQueue.slice(0, i)).map((x) => x.yt);
         const f = mk('iframe');
         f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
@@ -1466,11 +1467,13 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
       function muJump(i) {   // กดเพลงในคิว "ถัดไป": สั่งตัวเล่นข้ามไปเพลงนั้น (ลำดับในตัวเล่นเริ่มที่เพลงที่โหลดไว้)
         if (i < 0 || !muQueue[i]) return;
         if (!muApi) { muLoadAt(i); return; }
+        if (muOwn) { muCmdArgs('loadVideoById', [muQueue[i].yt, 0]); muSetCur(muQueue[i]); return; }
         muCmdArgs('playVideoAt', [(i - muLoadIdx + muQueue.length) % muQueue.length]); muSetCur(muQueue[i]);
       }
       function muStep(d) {
         if (!muQueue.length) return;
-        if (muApi) { muCmd(d > 0 ? 'nextVideo' : 'previousVideo'); return; }
+        if (muApi && !muOwn) { muCmd(d > 0 ? 'nextVideo' : 'previousVideo'); return; }
+        if (muApi) { const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muJump((at + d + muQueue.length) % muQueue.length); return; }
         const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muLoadAt((at + d + muQueue.length) % muQueue.length);
       }
       function muToggle() { if (!muApi) { muEl('muFrame').querySelector('iframe')?.focus(); return; } muCmd(muState === 1 ? 'pauseVideo' : 'playVideo'); }
@@ -1484,7 +1487,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
         if (!d || typeof d !== 'object') return;
         muApi = true; let paint = false;
-        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; }
+        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; if (muOwn && d.info === 0) { setTimeout(() => muStep(1), 0); return; } }
         const info = d.info && typeof d.info === 'object' ? d.info : null;
         if (info && typeof info.playerState === 'number' && info.playerState !== muState) { muState = info.playerState; paint = true; }
         const vid = info && info.videoData && typeof info.videoData.video_id === 'string' ? info.videoData.video_id : null;
