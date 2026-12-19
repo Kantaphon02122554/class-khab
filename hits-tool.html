@@ -23,11 +23,12 @@ async function info(id) {
   const seen = new Map(); const per = [];
   for (const [pl, g, n] of lists) { st('list ' + pl); const a = (await ids(pl)).slice(0, +n || 500); per.push(pl.slice(0, 8) + '=' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, g || 'x'); }); }
   const JUNK = /teaser|trailer|behind|making|reaction|interview|karaoke|คาราโอเกะ|instrumental|non-?stop|รวมเพลง|playlist|full album|concert|คอนเสิร์ต|live stream|highlight|เบื้องหลัง|ตัวอย่าง|episode|\bep\.?\s?\d|dance practice|challenge|#shorts|ไฮไลท์|รายการ|ฉบับเต็ม|full ver.*\d{2}:\d{2}|\d+\s*hours?|ชั่วโมง/i;
+  (q.get('v') || '').split(',').filter(Boolean).forEach((x) => { const [v, g] = x.split(':'); if (!seen.has(v)) seen.set(v, g || 'x'); });
   const all = [...seen.keys()], res = new Array(all.length); let k = 0, n = 0;
   async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
   await Promise.all([w(), w(), w(), w(), w(), w()]);
   let ne = 0, fl = 0, jk = 0;
-  const lines = all.map((v, i) => { const r = res[i]; if (r === null) { ne++; return ''; } if (r === undefined) { fl++; return '§' + v + '¦' + seen.get(v) + '¦!FAIL'; } if (JUNK.test(r[0])) { jk++; return ''; } return '§' + v + '¦' + seen.get(v) + '¦' + r[0].replace(/[§¦]/g, ' ') + (q.get('img') ? '¦' + r[1].replace(/[§¦]/g, ' ') : ''); }).filter(Boolean);
+  const lines = all.map((v, i) => { const r = res[i]; if (r === null) { ne++; return ''; } if (r === undefined) { fl++; return '§' + v + '¦' + seen.get(v) + '¦!FAIL'; } if (JUNK.test(r[0])) { jk++; return ''; } return '§' + v + '¦' + seen.get(v) + '¦' + r[0].replace(/[§¦]/g, ' ') + (q.get('img') || q.get('v') ? '¦' + r[1].replace(/[§¦]/g, ' ') : ''); }).filter(Boolean);
   per.push('noembed=' + ne, 'fail=' + fl, 'junk=' + jk, 'kept=' + lines.length);
   document.getElementById('out').textContent = 'OUTSTART ' + per.join(' ') + '\n' + lines.join('\n') + '\nOUTEND';
   st('done ' + all.length);
