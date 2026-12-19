@@ -1330,7 +1330,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         muEl('muAlbT').textContent = al.name; muEl('muAlbN').textContent = songs.length + ' เพลง' + (gone > 0 ? ' · ' + gone + ' เพลงถูกซ่อนหรือลบแล้ว' : '');
         const cov = muEl('muAlbCov'); cov.textContent = ''; if (songs.length) cov.appendChild(muImg(songs[0].yt)); else cov.textContent = '♪';
         muEl('muAlbPlayB').disabled = !songs.length;
-        const box = muEl('muAlbList'); box.textContent = '';
+        const box = muEl('muAlbList'); if (box.querySelector('.mu-drag')) return; box.textContent = '';
         if (!songs.length) box.appendChild(mk('p', 'mu-empty', 'ยังไม่มีเพลงในอัลบั้มนี้ กด "+ เพิ่มเพลง" เพื่อเลือกเพลงที่เพื่อนแชร์'));
         songs.forEach((x, k) => {
           const w = mk('div', 'mu-ar'); w.dataset.k = String(x.id); w.setAttribute('role', 'listitem');
@@ -1456,10 +1456,14 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         muRender();
       }
       function muQueuePaint() {
-        const box = muEl('muQueue'); box.textContent = ''; if (!muQueue.length) return;
-        const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id));
-        const view = muQueue.slice(at).concat(muQueue.slice(0, at));
-        view.forEach((s, k) => { const r = muRowEl(s, null, muQueue.indexOf(s), (d) => muQueueMove(view, k, d)); r.dataset.k = String(muQueue.indexOf(s)); box.appendChild(r); });
+        const box = muEl('muQueue'), at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id));
+        const sig = muQueue.map((x) => x.id).join(',') + '|' + (muCur ? muCur.id : '') + '|' + (muState === 1);
+        if (box.dataset.sig !== sig && !box.querySelector('.mu-drag')) {   // วาดคิวใหม่เฉพาะตอนที่เปลี่ยนจริง และไม่วาดทับระหว่างลาก
+          box.dataset.sig = sig; box.textContent = '';
+          const view = muQueue.slice(at).concat(muQueue.slice(0, at));
+          view.forEach((s, k) => { const r = muRowEl(s, null, muQueue.indexOf(s), (d) => muQueueMove(view, k, d)); r.dataset.k = String(muQueue.indexOf(s)); box.appendChild(r); });
+        }
+        if (!muQueue.length) return;
         const pp = muEl('muPP'); pp.innerHTML = muState === 1 ? MU_PAUSE : MU_PLAY; pp.setAttribute('aria-label', muState === 1 ? 'หยุดชั่วคราว' : 'เล่น');
       }
       function muCmdArgs(func, args) { const f = muEl('muFrame').querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), MU_YT_ORIGIN); }
