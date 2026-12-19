@@ -110,13 +110,13 @@
     if (document.getElementById('ckcCss')) return;
     var s = document.createElement('style'); s.id = 'ckcCss';
     s.textContent = [
-      ':root{--ck-bg:#fff;--ck-tx:#0f172a;--ck-mu:#64748b;--ck-bd:#e2e8f0;--ck-soft:#f1f5f9;--ck-me:#0f172a;--ck-meTx:#fff;--ck-ac:#2563eb;--ck-acs:#eff6ff;--ck-ok:#15803d;--ck-oks:#dcfce7;--ck-er:#be123c;--ck-ers:#fff1f2;--ck-wa:#92400e;--ck-was:#fffbeb;--ck-wab:#fde68a}',
+      ':root{--ck-bg:#fff;--ck-tx:#0f172a;--ck-mu:#64748b;--ck-bd:#e2e8f0;--ck-soft:#f1f5f9;--ck-me:#0f172a;--ck-meTx:#fff;--ck-own:linear-gradient(135deg,#6366f1,#8b5cf6);--ck-ac:#2563eb;--ck-acs:#eff6ff;--ck-ok:#15803d;--ck-oks:#dcfce7;--ck-er:#be123c;--ck-ers:#fff1f2;--ck-wa:#92400e;--ck-was:#fffbeb;--ck-wab:#fde68a}',
       'html.dark{--ck-bg:#111a2e;--ck-tx:#e5ecf6;--ck-mu:#93a1ba;--ck-bd:#243152;--ck-soft:#172036;--ck-me:#e5ecf6;--ck-meTx:#0b1220;--ck-ac:#60a5fa;--ck-acs:#172554;--ck-ok:#4ade80;--ck-oks:#14321f;--ck-er:#fda4af;--ck-ers:#3b1220;--ck-wa:#fbbf24;--ck-was:#2a2210;--ck-wab:#5b4708}',
       '.ckc-box{background:var(--ck-bg);color:var(--ck-tx);border:1px solid var(--ck-bd);border-radius:20px;overflow:hidden}',
-      '.ckc-hd{display:flex;align-items:center;gap:.6rem;padding:.7rem .75rem .7rem 1rem;border-bottom:1px solid var(--ck-bd);background:var(--ck-bg)}.ckc-hd>div{min-width:0;flex:1}.ckc-hd h3{font-size:1rem;font-weight:600;line-height:1.3;color:var(--ck-tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckc-hd p{font-size:.78rem;color:var(--ck-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.ckc-hd{display:flex;align-items:center;gap:.6rem;min-height:3.5rem;padding:.35rem .5rem .35rem .35rem;border-bottom:1px solid var(--ck-bd);background:var(--ck-bg)}.ckc-hd>div:not(.ckc-av){min-width:0;flex:1}.ckc-hd h3{font-size:1rem;font-weight:700;line-height:1.25;color:var(--ck-tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckc-hd p{font-size:.75rem;line-height:1.3;color:var(--ck-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckc-hd .ckc-ib{width:2.25rem;height:2.25rem}.ckc-hd .ckc-back{margin-right:-.25rem}.ckc-hd .ckc-back svg,.ckc-hd .ckc-back i{width:1.5rem;height:1.5rem}',
       '.ckc-ib{flex:none;width:2.5rem;height:2.5rem;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ck-tx);background:transparent}.ckc-ib:hover{background:var(--ck-soft)}.ckc-ib svg,.ckc-ib i{width:1.25rem;height:1.25rem}.ckc-ib:disabled{opacity:.4}',
-      '.ckc-av{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ck-me);color:var(--ck-meTx);font-weight:600;font-size:.9rem}.ckc-av svg,.ckc-av i{width:1.15rem;height:1.15rem}',
-      '.ckc-list{height:24rem;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.85rem;overscroll-behavior:contain;background:var(--ck-bg)}',
+      '.ckc-hd .ckc-av{flex:0 0 2.25rem;width:2.25rem;height:2.25rem;font-size:.85rem}.ckc-av{flex:0 0 2.5rem;width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ck-me);color:var(--ck-meTx);font-weight:600;font-size:.9rem}.ckc-av svg,.ckc-av i{width:1.15rem;height:1.15rem}',
+      '.ckc-list{height:24rem;overflow-y:auto;padding:.75rem .85rem 1rem;display:flex;flex-direction:column;gap:0;overscroll-behavior:contain;background:var(--ck-bg)}',
       '.ckc-scroll{overflow-y:auto;padding:1rem;color:var(--ck-tx);background:var(--ck-bg)}.ckc-scroll ol,.ckc-scroll ul{color:var(--ck-mu)}',
       '.ckc-ft{border-top:1px solid var(--ck-bd);padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom));background:var(--ck-bg)}',
       '.ckc-form{display:flex;align-items:center;gap:.35rem;border:1px solid var(--ck-bd);border-radius:14px;background:var(--ck-bg);padding:.25rem .3rem .25rem .85rem}.ckc-form:focus-within{border-color:var(--ck-mu)}',
@@ -132,12 +132,18 @@
       '.ckc-mav{flex:none;width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;background:var(--ck-soft);color:var(--ck-tx);border:1px solid var(--ck-bd)}.ckc-mav.t{background:var(--ck-oks);color:var(--ck-ok);border-color:transparent;font-size:.62rem}',
       '.ckc-meta{display:flex;align-items:center;gap:.3rem;padding:0 .25rem;margin-bottom:.15rem;font-size:.7rem;color:var(--ck-mu)}.ckc-who{font-weight:600;color:var(--ck-tx)}.ckc-who.t{color:var(--ck-ok)}.ckc-tag{border-radius:6px;padding:0 .3rem;background:var(--ck-oks);color:var(--ck-ok)}',
       '.ckc-mb{display:inline-flex;align-items:center;justify-content:center;min-width:1.75rem;height:1.75rem;border-radius:8px;color:var(--ck-mu)}.ckc-mb:hover{color:var(--ck-tx);background:var(--ck-soft)}.ckc-mb svg,.ckc-mb i{width:.95rem;height:.95rem}',
-      '.ckc-b{padding:.55rem .85rem;border-radius:18px;border-top-left-radius:6px;font-size:.95rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ck-soft);color:var(--ck-tx)}.ckc-b.me{background:var(--ck-me);color:var(--ck-meTx);border-top-left-radius:18px;border-top-right-radius:6px}',
+      '.ckc-b{padding:.5rem .85rem;border-radius:20px 20px 20px 6px;font-size:.95rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ck-soft);color:var(--ck-tx);cursor:pointer}.ckc-b.me{background:var(--ck-own);color:#fff;border-radius:20px 20px 6px 20px}',
+      '.ckc-m{display:flex;width:100%;margin-top:.75rem;border-radius:14px}.ckc-m.me{justify-content:flex-end}.ckc-m.ckc-cont{margin-top:.15rem}',
+      '.ckc-mw{display:flex;align-items:flex-end;gap:.5rem;max-width:82%}.ckc-mc{display:flex;flex-direction:column;min-width:0}.ckc-m.me .ckc-mc{align-items:flex-end}.ckc-m.them .ckc-mc{align-items:flex-start}',
+      '.ckc-name{display:flex;align-items:center;gap:.3rem;padding:0 .5rem;margin-bottom:.15rem;font-size:.75rem}.ckc-cont .ckc-name{display:none}.ckc-cont .ckc-mav{visibility:hidden}',
+      '.ckc-foot{display:flex;align-items:center;gap:.15rem;min-height:1.1rem;padding:0 .4rem;font-size:.68rem;color:var(--ck-mu)}.ckc-mid .ckc-time{display:none}.ckc-mid:not(.ckc-open) .ckc-foot:not(:has(.ckc-chips)){min-height:0}',
+      '.ckc-actbar{display:none;align-items:center}.ckc-open .ckc-actbar{display:inline-flex}.ckc-open .ckc-time{display:inline}@media (hover:hover){.ckc-m:hover .ckc-actbar{display:inline-flex}}',
+      '.ckc-chips{flex-wrap:wrap;gap:.25rem;margin-top:.2rem}.ckc-m.me .ckc-chips{justify-content:flex-end}',
       '.ckc-off{padding:.5rem .85rem;border-radius:18px;border:1px dashed var(--ck-bd);font-size:.8rem;font-style:italic;color:var(--ck-mu)}',
       '.ckc-q{max-width:16rem;margin-bottom:.25rem;padding:.3rem .6rem;border-left:3px solid var(--ck-ac);border-radius:8px;background:var(--ck-soft);font-size:.75rem;color:var(--ck-mu)}.ckc-q b{color:var(--ck-tx);font-weight:600}',
       '.ckc-rbar{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;padding:.35rem .5rem .35rem .75rem;border-left:3px solid var(--ck-ac);border-radius:8px;background:var(--ck-soft);font-size:.8rem;color:var(--ck-mu)}.ckc-rbar b{color:var(--ck-tx);font-weight:600}',
       '.ckc-rx{border-radius:999px;padding:.1rem .55rem;font-size:.78rem;background:var(--ck-soft);color:var(--ck-tx);border:1px solid var(--ck-bd)}.ckc-rx.on{background:var(--ck-acs);color:var(--ck-ac);border-color:var(--ck-ac)}',
-      '.ckc-pick{gap:.15rem;padding:.2rem .4rem;border-radius:999px;background:var(--ck-bg);border:1px solid var(--ck-bd);box-shadow:0 6px 20px -8px rgba(15,23,42,.25)}',
+      '.ckc-pick{gap:.15rem;margin-top:.25rem;padding:.2rem .4rem;border-radius:999px;background:var(--ck-bg);border:1px solid var(--ck-bd);box-shadow:0 6px 20px -8px rgba(15,23,42,.25)}',
       '.ckc-card{width:16rem;max-width:100%;margin-bottom:.25rem;border-radius:16px;border:1px solid var(--ck-bd);background:var(--ck-bg);overflow:hidden}.ckc-card .ckc-cap{padding:.5rem .75rem;font-size:.8rem;color:var(--ck-tx)}',
       '.ckc-file{display:flex;align-items:center;gap:.6rem;padding:.6rem .5rem .6rem .75rem}.ckc-fic{flex:none;width:2.5rem;height:2.5rem;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--ck-soft);color:var(--ck-tx)}.ckc-fic svg,.ckc-fic i{width:1.25rem;height:1.25rem}',
       '.ckc-img{position:relative;margin-bottom:.25rem;border-radius:16px;overflow:hidden;border:1px solid var(--ck-bd);background:var(--ck-soft)}',
@@ -326,29 +332,33 @@
         req({ t: 'report', room: o.room, id: it.id, what: what }).then(function (r) { if (r.ok) { if (b) b.remove(); toast('ส่งรายงานแล้ว แอดมินจะตรวจ ขอบคุณครับ'); } else toast('รายงานไม่สำเร็จ ลองใหม่'); });
       });
     }
+    // ข้อความหนึ่งแถว: ของคนอื่น = รูปย่อ + ชื่อ (เฉพาะห้องที่มีหลายคน) + ฟอง · ของเรา = ฟองอย่างเดียว · เวลาเล็กๆ ใต้ฟอง
+    // ปุ่มตอบกลับ/อีโมจิ/ลบ/รายงาน ซ่อนไว้ แตะฟอง (หรือกดค้าง) ถึงขึ้น · บนคอมขึ้นตอนเอาเมาส์ชี้
+    var many = !/^d:/.test(o.room);
     function build(it) {
       var own = it.own;
-      var row = el('div', 'chat-msg flex w-full ' + (own ? 'justify-end' : 'justify-start')); row.dataset.id = it.id;
-      var wrap = el('div', 'flex max-w-[85%] items-end gap-2' + (own ? ' flex-row-reverse' : ''));
+      var row = el('div', 'chat-msg ckc-m ' + (own ? 'me' : 'them')); row.dataset.id = it.id; row.dataset.h = it.h || ''; row.dataset.at = it.at || 0;
+      var wrap = el('div', 'ckc-mw');
       if (!own) { var av = el('div', 'ckc-mav' + (it.teacher ? ' t' : ''), it.teacher ? 'ครู' : (Array.from(it.nick || '?')[0] || '?')); wrap.append(av); }
-      var col = el('div', 'flex min-w-0 flex-col ' + (own ? 'items-end' : 'items-start'));
-      var meta = el('div', 'ckc-meta');
-      var who = el('span', 'ckc-who' + (it.teacher ? ' t' : ''), own ? 'คุณ' : it.nick);
-      if (!own && o.room === 'o' && o.input) {   // โอเพ่นแชท: แตะชื่อเพื่อแท็ก @ชื่อ (คนถูกแท็กได้พุช)
-        who.classList.add('cursor-pointer'); who.title = 'แตะเพื่อแท็ก';
-        who.onclick = function () { var t = '@' + it.nick + ' '; if (o.input.value.indexOf(t) < 0) o.input.value = (o.input.value ? o.input.value.replace(/\s*$/, ' ') : '') + t; o.input.focus(); };
+      var col = el('div', 'ckc-mc');
+      if (!own && many) {
+        var name = el('div', 'ckc-name');
+        var who = el('span', 'ckc-who' + (it.teacher ? ' t' : ''), it.nick);
+        if (o.room === 'o' && o.input) {   // โอเพ่นแชท: แตะชื่อเพื่อแท็ก @ชื่อ (คนถูกแท็กได้พุช)
+          who.style.cursor = 'pointer'; who.title = 'แตะเพื่อแท็ก';
+          who.onclick = function (e) { e.stopPropagation(); var t = '@' + it.nick + ' '; if (o.input.value.indexOf(t) < 0) o.input.value = (o.input.value ? o.input.value.replace(/\s*$/, ' ') : '') + t; o.input.focus(); };
+        }
+        name.append(who);
+        if (it.teacher) name.append(el('span', 'ckc-tag', 'ครู'));
+        col.append(name);
       }
-      meta.append(who);
-      if (it.teacher && !own) meta.append(el('span', 'ckc-tag', 'ครู'));
-      meta.append(el('span', null, when(it.at)));
-      col.append(meta);
       if (it.reported && !own) { col.append(el('div', 'ckc-off', 'คุณรายงานข้อความนี้แล้ว แอดมินกำลังตรวจ')); wrap.append(col); row.append(wrap); return row; }
       if (it.reply) {
         var q = el('div', 'ckc-q');
         if (it.reply.gone) q.append(el('div', 'italic', 'ข้อความถูกลบ'));
         else {
-          q.append(el('b', 'block truncate', it.reply.nick), el('div', 'truncate', it.reply.body)); q.classList.add('cursor-pointer');
-          q.onclick = function () { var t = rows.get(it.reply.id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('ckc-hl'); setTimeout(function () { t.classList.remove('ckc-hl'); }, 1200); } };
+          q.append(el('b', 'block truncate', it.reply.nick), el('div', 'truncate', it.reply.body)); q.style.cursor = 'pointer';
+          q.onclick = function (e) { e.stopPropagation(); var t = rows.get(it.reply.id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('ckc-hl'); setTimeout(function () { t.classList.remove('ckc-hl'); }, 1200); } };
         }
         col.append(q);
       }
@@ -361,7 +371,7 @@
           im.style.filter = 'blur(24px)'; im.style.transform = 'scale(1.1)';
           var cover = el('button', 'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40 text-xs text-white'); cover.type = 'button';
           cover.append(icon('eye-off', 'h-5 w-5'), el('span', null, 'แตะเพื่อดูรูป'));
-          cover.onclick = function () { im.style.filter = ''; im.style.transform = ''; cover.remove(); };
+          cover.onclick = function (e) { e.stopPropagation(); im.style.filter = ''; im.style.transform = ''; cover.remove(); };
           fig.append(cover);
         }
         if (!own) { var rf = el('button', 'absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white/80 hover:text-rose-300'); rf.type = 'button'; rf.title = 'รายงานรูปนี้'; rf.append(icon('flag', 'h-3 w-3'), document.createTextNode('รายงานรูป')); rf.onclick = function (e) { e.stopPropagation(); report(it, 'img', rf); }; fig.append(rf); }
@@ -370,29 +380,49 @@
       if (it.file) col.append((o.renderFile || fileCard)(it, report, own));
       if (it.body) col.append(el('div', 'ckc-b' + (own ? ' me' : ''), it.body));
       if (it.yt) col.append(ytCard(it.yt));
-      var chips = el('div', 'mt-1 flex-wrap gap-1'); chips.dataset.rx = '1'; chips.style.display = 'none';
-      var pick = el('div', 'ckc-pick mt-1'); pick.style.display = 'none';
-      RX_SET.forEach(function (e) { var b = el('button', 'px-1 text-base transition-transform hover:scale-125', e); b.type = 'button'; b.onclick = function () { pick.style.display = 'none'; react(it.id, e); }; pick.append(b); });
-      col.append(chips, pick);
-      var rp = btn('ckc-mb', 'reply', 'ตอบกลับ'); rp.onclick = function () { setReply(it); };
-      var sm = btn('ckc-mb', 'smile-plus', 'ใส่อีโมจิ'); sm.onclick = function () { pick.style.display = pick.style.display === 'flex' ? 'none' : 'flex'; };
-      meta.append(rp, sm);
+      var chips = el('div', 'ckc-chips'); chips.dataset.rx = '1'; chips.style.display = 'none';
+      var pick = el('div', 'ckc-pick'); pick.style.display = 'none';
+      RX_SET.forEach(function (e) { var b = el('button', 'px-1 text-lg transition-transform hover:scale-125', e); b.type = 'button'; b.onclick = function (ev) { ev.stopPropagation(); pick.style.display = 'none'; row.classList.remove('ckc-open'); react(it.id, e); }; pick.append(b); });
+      var foot = el('div', 'ckc-foot'), acts = el('span', 'ckc-actbar');
+      var rp = btn('ckc-mb', 'reply', 'ตอบกลับ'); rp.onclick = function (e) { e.stopPropagation(); row.classList.remove('ckc-open'); setReply(it); };
+      var sm = btn('ckc-mb', 'smile-plus', 'ใส่อีโมจิ'); sm.onclick = function (e) { e.stopPropagation(); pick.style.display = pick.style.display === 'flex' ? 'none' : 'flex'; };
+      acts.append(rp, sm);
       if (own && info && info.delOwn) {
         var del = btn('ckc-mb', 'trash-2', 'ลบข้อความของฉัน');
-        del.onclick = function () { ask('ลบข้อความนี้?', it.file ? 'ไฟล์ที่แนบจะถูกลบด้วย' : '', 'ลบ', true).then(function (go) { if (go) req({ t: 'del', room: o.room, id: it.id }).then(function (r) { if (!r.ok) notice(errText(r)); }); }); };
-        meta.append(del);
+        del.onclick = function (e) { e.stopPropagation(); ask('ลบข้อความนี้?', it.file ? 'ไฟล์ที่แนบจะถูกลบด้วย' : '', 'ลบ', true).then(function (go) { if (go) req({ t: 'del', room: o.room, id: it.id }).then(function (r) { if (!r.ok) notice(errText(r)); }); }); };
+        acts.append(del);
       } else if (!own) {
-        var fl = btn('ckc-mb', 'flag', 'รายงานข้อความนี้'); fl.onclick = function () { report(it, 'msg', fl); }; meta.append(fl);
+        var fl = btn('ckc-mb', 'flag', 'รายงานข้อความนี้'); fl.onclick = function (e) { e.stopPropagation(); report(it, 'msg', fl); }; acts.append(fl);
       }
+      var tm = el('span', 'ckc-time', when(it.at));
+      if (own) foot.append(acts, tm); else foot.append(tm, acts);
+      col.append(chips, foot, pick);
+      // แตะฟอง/การ์ด = เปิดปิดปุ่ม (ปิดแถวอื่นที่เปิดค้าง)
+      col.addEventListener('click', function (e) {
+        if (e.target.closest('button, a, input, label, iframe')) return;
+        var open = row.classList.contains('ckc-open');
+        list.querySelectorAll('.ckc-open').forEach(function (x) { x.classList.remove('ckc-open'); });
+        pick.style.display = 'none';
+        if (!open) row.classList.add('ckc-open');
+      });
       wrap.append(col); row.append(wrap);
       paintRx(row, it.rx);
       return row;
+    }
+    // ข้อความติดกันจากคนเดียวกันภายใน 3 นาที: ชิดกัน ไม่ซ้ำชื่อ/รูปย่อ เวลาแสดงที่ข้อความล่าสุดของชุด
+    function joinRun(prev, cur) {
+      if (!prev || !cur || !prev.dataset || prev.dataset.h !== cur.dataset.h || !cur.dataset.h) return;
+      if (Math.abs(Number(cur.dataset.at) - Number(prev.dataset.at)) > 180000) return;
+      if (!prev.classList.contains('ckc-m') || !cur.classList.contains('ckc-m')) return;
+      cur.classList.add('ckc-cont'); prev.classList.add('ckc-mid');
     }
     function add(items, where) {   // where: 'end' | 'start'
       if (!items.length) return;
       emptyHint(false);
       var frag = document.createDocumentFragment();
-      items.forEach(function (it) { if (rows.has(it.id)) return; var r = build(it); rows.set(it.id, r); frag.append(r); });
+      var last = where === 'start' ? null : list.lastElementChild;
+      items.forEach(function (it) { if (rows.has(it.id)) return; var r = build(it); rows.set(it.id, r); joinRun(last, r); last = r; frag.append(r); });
+      if (where === 'start' && frag.lastElementChild) joinRun(frag.lastElementChild, list.firstElementChild);
       if (where === 'start') list.insertBefore(frag, list.firstChild); else list.append(frag);
       icons();
     }
@@ -524,7 +554,7 @@
     // กล่องแชท (สีเข้มเหมือนโอเพ่นแชท)
     var box = el('div', 'ckc-box ckc-room');
     var head = el('div', 'ckc-hd'); head.style.paddingLeft = '.5rem';
-    var back = btn('ckc-ib', 'chevron-left', 'กลับไปรายการแชท');
+    var back = btn('ckc-ib ckc-back', 'chevron-left', 'กลับไปรายการแชท');
     var ttl = el('div'); var tt = el('h3'); var ts = el('p'); ttl.append(tt, ts);
     var bInfo = btn('ckc-ib', 'users', 'สมาชิกกลุ่ม'); bInfo.style.display = 'none';
     var bellBox = el('span', 'flex');
