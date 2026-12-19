@@ -998,11 +998,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .pb-err { background: #3b0d0d; border-color: #b91c1c; color: #fecaca; }
       html.dark .pb-hol { background: #3a0f3f; border-color: #a21caf; color: #f5d0fe; }
       html.dark .pb button { background: rgba(255, 255, 255, 0.12); }
-      /* ===== เพลง: หน้าเต็มจอแบบ YouTube Music (พื้นดำ ชิปอารมณ์ การ์ดแนวนอน ตัวเล่น + คิวถัดไป แถบควบคุมด้านล่าง) ===== */
-      .mu-entry { display: flex; align-items: center; gap: 0.85rem; width: 100%; padding: 0.9rem 1rem; border-radius: 1rem; background: #0f0f0f; color: #fff; text-align: left; transition: transform var(--d-fast, .12s) ease-out; }
-      .mu-entry:active { transform: scale(0.985); } .mu-entry:focus-visible { outline: 2px solid #ef4444; outline-offset: 2px; }
-      .mu-entry .mu-logo-i { width: 2.6rem; height: 2.6rem; } .mu-entry b { display: block; font-size: 1rem; font-weight: 600; } .mu-entry small { display: block; font-size: 0.8rem; color: #aaa; } .mu-entry svg.mu-chev { margin-left: auto; width: 20px; height: 20px; color: #aaa; flex: none; }
-      .mu-logo-i { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #ff0033; color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 3px #ff0033, inset 0 0 0 4.5px #fff; } .mu-logo-i svg { width: 42%; height: 42%; margin-left: 8%; }
+      /* ===== เพลง: หน้าเต็มจอแบบแอปฟังเพลง (พื้นดำ ชิปอารมณ์ การ์ดแนวนอน ตัวเล่น + คิวถัดไป แถบควบคุมด้านล่าง) ===== */
+      .mu-logo-i { flex: none; width: 2rem; height: 2rem; border-radius: 0.6rem; background: #272727; color: #fff; display: inline-flex; align-items: center; justify-content: center; } .mu-logo-i svg { width: 55%; height: 55%; }
       .pf-sheet.mu-app { display: block; z-index: 88; padding: 0; background: #030303; color: #fff; animation: pfFade .2s ease-out; } .pf-sheet.mu-app.hidden { display: none; }
       .mu-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } .mu-app.playing .mu-scroll { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
       .mu-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; padding-top: calc(0.7rem + env(safe-area-inset-top)); background: rgba(3, 3, 3, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #1f1f1f; }
@@ -1011,7 +1008,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-srch { position: relative; flex: 1; min-width: 0; max-width: 36rem; margin: 0 auto; } .mu-srch svg { position: absolute; left: 0.9rem; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: #aaa; pointer-events: none; }
       .mu-srch input { width: 100%; min-height: 44px; padding: 0 0.9rem 0 2.6rem; border-radius: 10px; border: 1px solid #333; background: #1d1d1d; color: #fff; font-size: 0.95rem; } .mu-srch input::placeholder { color: #8a8a8a; } .mu-srch input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
       .mu-add { flex: none; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #fff; color: #030303; font-weight: 600; font-size: 0.9rem; } .mu-add.hidden { display: none; }
-      @media (max-width: 639px) { .mu-logo span.mu-lt { display: none; } .mu-top { flex-wrap: wrap; } .mu-srch { order: 3; flex-basis: 100%; max-width: none; } .mu-add { margin-left: auto; } }
+      @media (max-width: 639px) { .mu-top { flex-wrap: wrap; } .mu-srch { order: 3; flex-basis: 100%; max-width: none; } .mu-add { margin-left: auto; } }
       .mu-in { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
       .mu-chips { display: flex; gap: 0.6rem; overflow-x: auto; padding: 1rem 0 0.4rem; scrollbar-width: none; } .mu-chips::-webkit-scrollbar { display: none; }
       .mu-chip { flex: none; min-height: 36px; padding: 0 0.95rem; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 0.9rem; font-weight: 500; transition: background-color .15s ease-out; } .mu-chip:hover { background: rgba(255, 255, 255, 0.18); } .mu-chip[aria-pressed="true"] { background: #fff; color: #030303; }
@@ -1049,7 +1046,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-toast { position: absolute; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 5; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: 0.7rem 1rem; border-radius: 8px; background: #fff; color: #030303; font-size: 0.9rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); } .mu-toast.hidden { display: none; }
       #soSongComp { z-index: 96; } .so-moods { display: flex; flex-wrap: wrap; gap: 0.4rem; } .so-moods button { min-height: 36px; padding: 0 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; font-size: 0.85rem; color: #334155; } .so-moods button[aria-pressed="true"] { background: #0f172a; border-color: #0f172a; color: #fff; } html.dark .so-moods button { border-color: #334155; color: #cbd5e1; } html.dark .so-moods button[aria-pressed="true"] { background: #f1f5f9; border-color: #f1f5f9; color: #0f172a; }
       html:has(#muApp:not(.hidden)) :is(#navV2, #navSo, #msgBtn) { display: none !important; }
-      @media (prefers-reduced-motion: reduce) { .pf-sheet.mu-app { animation: none; } .mu-eq.go i { animation: none; height: 14px; } .mu-cpl, .mu-chip, .mu-entry { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { .pf-sheet.mu-app { animation: none; } .mu-eq.go i { animation: none; height: 14px; } .mu-cpl, .mu-chip { transition: none; } }
     </style>
     <style id="igFeedCss">
       /* โซเชียลแบบไอจี + ปุ่มแชทลอยแบบ Messenger (13 ธ.ค. 2569) · ใช้สีของ ClassKhab (อินดิโก→ไวโอเล็ต แบบเดียวกับแชท) ไม่ใช้โลโก้/ทรัพย์สินของไอจี */
@@ -1583,13 +1580,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <a href="https://thabo-school.we-easy.com/student/login" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="shield-check"></i><span class="grow">คะแนนความประพฤติ</span><i data-lucide="external-link"></i></a>
                 <a href="https://thabo-school.we-easy.com/clubs/join" target="_blank" rel="noopener noreferrer" class="v2-item student-only"><i data-lucide="users-round"></i><span class="grow">ชุมนุม</span><i data-lucide="external-link"></i></a>
               </div>
-              <div class="v2-group student-only">ฟังเพลง</div>
-              <button type="button" class="mu-entry student-only" onclick="muOpen()"><span class="mu-logo-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span><b>เพลง</b><small>ฟังเพลงที่เพื่อนทั้งโรงเรียนแชร์จาก YouTube</small></span><svg class="mu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
               <div class="v2-group">ในโรงเรียน</div>
               <div class="v2-grid">
                 <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>สั่งล่วงหน้า</small></button>
                 <a href="market.html" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านนักเรียน</span><small>เปิดร้านขายของในโรงเรียน</small></a>
                 <a href="games.html" class="v2-item"><i data-lucide="gamepad-2"></i><span class="grow">เกม</span><small>สั่ง AI ทำเกมเล่นเอง</small></a>
+                <button type="button" class="v2-item student-only" onclick="muOpen()"><i data-lucide="music"></i><span class="grow">ฟังเพลง</span><small>เพลงที่เพื่อนแชร์</small></button>
                 <button class="v2-item" onclick="frOpen()"><i data-lucide="door-open"></i><span class="grow">ห้องว่างตอนนี้</span><small>ห้องที่ไม่มีคาบเรียน</small></button>
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
@@ -2496,7 +2492,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       <div id="muScroll" class="mu-scroll">
         <header class="mu-top">
           <button id="muBack" type="button" class="mu-back" onclick="muClose()" aria-label="ปิดหน้าเพลง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-          <span class="mu-logo"><span class="mu-logo-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="mu-lt">เพลง</span></span>
+          <span class="mu-logo"><span class="mu-logo-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="mu-lt">เพลง</span></span>
           <div class="mu-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="muQ" type="search" placeholder="ค้นหาเพลง ศิลปิน หรือชื่อเล่นเพื่อน" aria-label="ค้นหาเพลง" autocomplete="off" oninput="muRender()"></div>
           <button id="muAdd" type="button" class="mu-add hidden" onclick="muShareOpen()">+ แชร์เพลง</button>
         </header>
