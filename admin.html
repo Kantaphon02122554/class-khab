@@ -379,6 +379,10 @@ code { font-size: 12px; }
         <p class="sub">ต้องอนุมัติก่อนคนอื่นเห็น แอปไม่แตะเงิน รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนร้านอัตโนมัติ</p>
         <div id="marketBox" class="muted">กำลังโหลด…</div>
       </details>
+      <details class="fold" id="sec-chatsrv"><summary>รายงานแชท (เซิร์ฟเวอร์แชท)<span class="bd" id="bd-chatsrv"></span></summary>
+        <p class="sub">ข้อความ/รูปที่ถูกรายงานจากแชทห้อง แชทส่วนตัว แชทกลุ่ม โอเพ่นแชท และห้องครู · ข้อความที่ถูกรายงานจะไม่ถูกลบจากเครื่องจนกว่าแอดมินกด "ลบ" หรือ "ปิดเรื่อง" (แม้ผู้ส่งกดลบไปแล้ว)</p>
+        <div id="chatsrvBox" class="muted">กำลังโหลด…</div>
+      </details>
       <details class="fold" id="sec-open"><summary>โอเพ่นแชท<span class="bd" id="bd-open"></span></summary>
         <p class="sub">ต้องล็อกอินอีเมลโรงเรียน ทุกข้อความผ่าน Haiku ตรวจ ผิดกติกา 3 ครั้งใน 30 นาทีระงับ 24 ชม. ซ้ำเพิ่มเป็นสองเท่า สูงสุด 7 วัน</p>
         <div id="openBox" class="muted">กำลังโหลด…</div>
@@ -955,19 +959,19 @@ code { font-size: 12px; }
       };
       hd.append(ttl, tg); cc.append(hd);
       const chBans = banList(ch.bans, 'ระงับอยู่:', d.class, () => openRoom(id)); if (chBans) cc.append(chBans);
-      if (!ch.messages.length) cc.append(mk('p', 'muted', 'ยังไม่มีข้อความ'));
-      ch.messages.forEach((m) => {
-        const p = mk('div', 'post'), top = mk('div', 'top');
-        top.append(mk('b', null, `${m.nick}: ${m.body}`));
-        const ban = mk('button', 'x', 'ระงับ'); ban.title = 'ระงับเครื่องนี้ 24 ชม.';
-        ban.onclick = async () => { if (confirm(`ระงับผู้ส่ง #${m.poster} (${m.nick}) 24 ชั่วโมง?`)) { await api({ action: 'chat_ban', class_id: d.class, poster: m.poster, hours: 24 }); openRoom(id); } };
-        if (activeBans(ch.bans).some((x) => x.poster === m.poster)) { ban.textContent = 'ปลดระงับ'; ban.title = 'ปลดระงับผู้ส่งนี้'; ban.onclick = async () => { await unbanPoster(d.class, m.poster, m.student_id); openRoom(id); }; }
-        const del = mk('button', 'x', 'ลบ'); del.title = 'ลบข้อความนี้';
-        del.onclick = async () => { await api({ action: 'chat_delete', id: m.id }); openRoom(id); };
-        top.append(ban, del); p.append(top);
-        p.append(mk('div', 'meta', `${fmt(m.created_at)} · ผู้ส่ง ${m.student_id ? 'เลข ' + m.student_id : '#' + m.poster}${m.reports ? ` · ${m.reports} รายงาน${m.reports >= 3 ? ' (ซ่อนจากนักเรียนแล้ว)' : ''}` : ''}`));
-        cc.append(p);
-      });
+      // ข้อความแชตห้องอยู่บนเซิร์ฟเวอร์แชทแล้ว (ระงับยังใช้ chat_bans เดิม)
+      const cm = await chatAdmin({ action: 'room', room: 'c:' + id });
+      if (!cm.ok) cc.append(mk('p', 'muted', 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้'));
+      else if (!cm.items.length) cc.append(mk('p', 'muted', 'ยังไม่มีข้อความ'));
+      for (const m of cm.items || []) {
+        cc.append(chatMsgRow(m, () => openRoom(id), (row) => {
+          if (!/^\d+$/.test(m.uid)) return;
+          const ban = mk('button', null, 'ระงับ 24 ชม.');
+          ban.onclick = async () => { const poster = await posterOf(d.class, m.uid); if (activeBans(ch.bans).some((x) => x.poster === poster)) { await unbanPoster(d.class, poster, m.uid); } else if (confirm(`ระงับเลข ${m.uid} (${m.nick}) 24 ชั่วโมง?`)) { await api({ action: 'chat_ban', class_id: d.class, poster, hours: 24 }); } openRoom(id); };
+          posterOf(d.class, m.uid).then((poster) => { if (activeBans(ch.bans).some((x) => x.poster === poster)) ban.textContent = 'ปลดระงับ'; });
+          row.append(ban);
+        }));
+      }
       two.append(cc);
     }
     // โซเชียลของห้อง: เปิด/ปิด, ปิดโพสต์ชั่วคราว (ดูอย่างเดียว), ปิดทั้งระบบ, ดูโพสต์/คลิป/ความเห็น พร้อมรายงาน, ซ่อน, ลบ, ระงับผู้ส่ง
@@ -1285,27 +1289,76 @@ code { font-size: 12px; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
 
 
+  // ---- เซิร์ฟเวอร์แชท (play.classkhab.com/chat): ตั๋วแอดมินจาก chat-gate (ตรวจรหัสแอดมินเดียวกัน) อายุ 30 นาที ----
+  const CHAT_HTTP = 'https://play.classkhab.com';
+  let chatTk = null, chatTkAt = 0;
+  async function chatAdmin(body) {
+    if (!chatTk || Date.now() - chatTkAt > 25 * 60000) {
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/chat-gate`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ action: 'admin_ticket', password: store.get() }) });
+      const j = await r.json().catch(() => ({})); if (!j.ok) return { ok: false, error: j.error || 'auth' };
+      chatTk = j.ticket; chatTkAt = Date.now();
+    }
+    try {
+      const r = await fetch(CHAT_HTTP + '/chat/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + chatTk }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({})); if (r.status === 401) chatTk = null; return j;
+    } catch (e) { return { ok: false, error: 'net' }; }
+  }
+  const CHAT_KIND = { class: 'แชทห้อง', open: 'โอเพ่นแชท', teach: 'ห้องครู', dm: 'แชทส่วนตัว', group: 'แชทกลุ่ม' };
+  const msTime = (ms) => fmt(new Date(ms).toISOString());
+  // แฮชผู้ส่งของแชทห้อง/โซเชียล (ใช้ระงับใน chat_bans เหมือนเดิม) = sha256("ห้อง|s:เลขประจำตัว") 12 ตัวแรก
+  async function posterOf(cls, sid) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${cls}|s:${sid}`))); return [...b.slice(0, 6)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+  function chatMsgRow(m, reload, extra) {
+    const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(128,128,128,.2)';
+    const who = /^\d+$/.test(m.uid) ? 'เลข ' + m.uid : m.uid.startsWith('T:') ? 'ครู ' + m.uid.slice(2) : m.uid;
+    row.append(mk('span', null, msTime(m.at) + ' · ' + m.nick + ' (' + who + ')' + (m.reports ? ' · รายงาน ' + m.reports : '') + (m.deleted ? ' · ผู้ส่งลบแล้ว/ซ่อน' : '') + ': ' + (m.body || '')));
+    if (m.yt) row.append(mk('span', null, '[YouTube: ' + (m.yt.title || m.yt.id) + ']'));
+    if (m.img) { const a = mk('a'); a.href = CHAT_HTTP + m.img; a.target = '_blank'; a.rel = 'noopener'; const im = mk('img'); im.src = CHAT_HTTP + m.img; im.loading = 'lazy'; im.alt = 'รูป'; im.style.cssText = 'max-height:72px;max-width:120px;border-radius:6px;filter:blur(6px)'; im.title = 'กดเพื่อเปิดรูปเต็ม'; a.append(im); row.append(a); }
+    if (m.file) row.append(mk('span', null, '[ไฟล์: ' + m.file.name + (m.file.gone ? ' (หมดอายุแล้ว)' : '') + ']'));
+    const del = mk('button', null, 'ลบ'); del.title = 'ลบข้อความนี้ (รวมรูป/ไฟล์ในเครื่อง) และปิดเรื่องที่รายงาน';
+    del.onclick = async () => { if (!confirm('ลบข้อความนี้ถาวร?')) return; const r = await chatAdmin({ action: 'delete', id: m.id }); if (!r.ok) alert('ลบไม่สำเร็จ'); reload(); };
+    row.append(del);
+    if (m.reports) { const ok = mk('button', null, 'ปิดเรื่อง (ไม่ผิด)'); ok.onclick = async () => { await chatAdmin({ action: 'close', id: m.id }); reload(); }; row.append(ok); }
+    if (extra) extra(row, m);
+    return row;
+  }
+  async function loadChatSrv() {
+    const box = $('chatsrvBox'); if (!box) return;
+    const [rp, st] = await Promise.all([chatAdmin({ action: 'reports' }), chatAdmin({ action: 'stats' })]);
+    if (!rp.ok) { box.textContent = 'เชื่อมต่อเซิร์ฟเวอร์แชทไม่ได้ (' + (rp.error || '?') + ')'; return; }
+    box.textContent = '';
+    todo('chatsrv', rp.items.length); setBd('chatsrv', rp.items.length ? rp.items.length + ' เรื่องรอตรวจ' : 'ไม่มีเรื่องค้าง');
+    if (st.ok) box.append(mk('div', 'muted', `ออนไลน์ ${st.online} จอ (${st.people} คน) · ข้อความทั้งหมด ${st.messages.toLocaleString()} · กลุ่ม ${st.groups} · แชทส่วนตัว ${st.dms} · RAM เซิร์ฟเวอร์เกม+แชท ${st.rss_mb} MB`));
+    if (!rp.items.length) box.append(mk('div', 'muted', 'ไม่มีรายงานค้าง'));
+    for (const m of rp.items) {
+      const h = mk('div', null, (CHAT_KIND[m.kind] || m.kind) + (m.kind === 'class' ? ' ' + m.room.slice(2) : '') + ' · รายงาน: ' + ({ msg: 'ข้อความ', img: 'รูป', file: 'ไฟล์' }[m.what] || m.what)); h.style.cssText = 'margin-top:8px;font-weight:600';
+      box.append(h, chatMsgRow(m, loadChatSrv));
+    }
+  }
+
   // ---- โอเพ่นแชท + รูปโปรไฟล์ ----
   async function loadOpen() {
+    loadChatSrv();
     const box = $('openBox'); if (!box) return;
     try {
       const r = await api({ action: 'open_room' }); if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ'; throw new Error('skip'); }   // ไม่ return: กล่องอื่นด้านล่างต้องโหลดต่อ
       const s = r.body; box.textContent = ''; setBd('open', (s.enabled ? 'เปิด' : 'ปิด') + ' · สมาชิก ' + s.members + ' คน');
-      todo('open', s.messages.filter((m) => m.reports && !m.hidden).length);
+      const om = await chatAdmin({ action: 'room', room: 'o' });
       const hd = mk('div', 'top'); hd.style.cssText = 'align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px';
       hd.append(mk('span', null, 'สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' · สมาชิก ' + s.members + ' คน · ถูกระงับอยู่ ' + s.bans.length + ' คน'));
       const tg = mk('button', s.enabled ? null : 'pri', s.enabled ? 'ปิดโอเพ่นแชท' : 'เปิดโอเพ่นแชท');
       tg.onclick = async () => { if (!s.enabled && !confirm('เปิดโอเพ่นแชทให้ทั้งโรงเรียน?')) return; await api({ action: 'open_toggle', enabled: !s.enabled }); loadOpen(); };
       hd.append(tg); box.append(hd);
-      for (const m of s.messages) {
-        const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(128,128,128,.2)';
-        row.append(mk('span', null, fmt(m.created_at) + ' · ' + m.nick + ' (เลข ' + m.student_id + ') ' + (m.reports ? '· รายงาน ' + m.reports + ' ' : '') + (m.hidden ? '· ซ่อน ' : '') + ': ' + m.body));
-        const del = mk('button', null, 'ลบ'); del.onclick = async () => { if (!confirm('ลบข้อความนี้ถาวร?')) return; await api({ action: 'open_delete', id: m.id }); loadOpen(); };
-        const b1 = mk('button', null, 'ระงับ 24 ชม.'); b1.onclick = async () => { await api({ action: 'open_ban', student_id: m.student_id, hours: 24 }); loadOpen(); };
-        const b2 = mk('button', null, 'ระงับถาวร'); b2.onclick = async () => { if (confirm('ระงับเลข ' + m.student_id + ' จากโอเพ่นแชทถาวร (1 ปี)?')) { await api({ action: 'open_ban', student_id: m.student_id, hours: 8760 }); loadOpen(); } };
-        row.append(del, b1, b2); box.append(row);
+      const oms = om.ok ? om.items : [];
+      todo('open', oms.filter((m) => m.reports && !m.deleted).length);
+      if (!om.ok) box.append(mk('div', 'muted', 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้'));
+      for (const m of oms) {
+        box.append(chatMsgRow(m, loadOpen, (row) => {   // แชทใหม่: ผู้ใช้ลบเองไม่ได้ แอดมินลบได้คนเดียว
+          const b1 = mk('button', null, 'ระงับ 24 ชม.'); b1.onclick = async () => { await api({ action: 'open_ban', student_id: m.uid, hours: 24 }); loadOpen(); };
+          const b2 = mk('button', null, 'ระงับถาวร'); b2.onclick = async () => { if (confirm('ระงับ ' + m.uid + ' จากโอเพ่นแชทถาวร (1 ปี)?')) { await api({ action: 'open_ban', student_id: m.uid, hours: 8760 }); loadOpen(); } };
+          row.append(b1, b2);
+        }));
       }
-      if (!s.messages.length) box.append(mk('div', 'muted', 'ยังไม่มีข้อความ'));
+      if (om.ok && !oms.length) box.append(mk('div', 'muted', 'ยังไม่มีข้อความ'));
       for (const bn of s.bans) {
         const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:4px';
         row.append(mk('span', null, 'ระงับ: เลข ' + bn.student_id + ' ถึง ' + fmt(bn.until)));
@@ -1323,13 +1376,10 @@ code { font-size: 12px; }
         const tg = mk('button', s.enabled ? null : 'pri', s.enabled ? 'ปิดห้องแชตครู' : 'เปิดห้องแชตครู');
         tg.onclick = async () => { await api({ action: 'tchat_toggle', enabled: !s.enabled }); loadOpen(); };
         hd.append(tg); tb.append(hd);
-        for (const m of s.messages) {
-          const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(128,128,128,.2)';
-          row.append(mk('span', null, fmt(m.created_at) + ' · ' + m.nick + (m.reports ? ' · รายงาน ' + m.reports : '') + ': ' + m.body));
-          const del = mk('button', null, 'ลบ'); del.onclick = async () => { if (!confirm('ลบข้อความนี้ถาวร?')) return; await api({ action: 'tchat_delete', id: m.id }); loadOpen(); };
-          row.append(del); tb.append(row);
-        }
-        if (!s.messages.length) tb.append(mk('div', 'muted', 'ยังไม่มีข้อความ'));
+        const tm = await chatAdmin({ action: 'room', room: 't' });
+        if (!tm.ok) tb.append(mk('div', 'muted', 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้'));
+        for (const m of tm.items || []) tb.append(chatMsgRow(m, loadOpen));
+        if (tm.ok && !tm.items.length) tb.append(mk('div', 'muted', 'ยังไม่มีข้อความ'));
       }
     } catch (e) { if (e.message !== 'auth') tb.textContent = 'เชื่อมต่อไม่ได้'; }
     const pb = $('apptBox');

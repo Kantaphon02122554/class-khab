@@ -1,0 +1,686 @@
+// เซิร์ฟเวอร์แชท ClassKhab: แชทห้องเรียน แชทส่วนตัว (1:1) แชทกลุ่ม โอเพ่นแชท และห้องครู
+// ต่อผ่าน WebSocket ตัวเดียวกับเกม (เส้นทาง /chat) · ข้อความเก็บใน SQLite บนเครื่องนี้ · ไม่มีการลบอัตโนมัติ
+// ตั๋วเข้าแชทออกโดยฟังก์ชัน chat-gate ใน Supabase (ตรวจโทเค็น ClassKhab แล้วเซ็นด้วย CHAT_SECRET อายุ 2 นาที)
+import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { writeFileSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { WebSocketServer } from 'ws';
+import { db, IMG_DIR } from './db.mjs';
+import { bridge, cached, forget } from './bridge.mjs';
+import { checkText, checkOpenText, takeYouTube } from './filter.mjs';
+import * as files from './files.mjs';
+
+import { CHAT_SECRET as SECRET } from './secret.mjs';
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://classkhab.com').split(',');
+const IMG_BASE = process.env.CHAT_IMG_BASE || '/chat-img/';
+const MAX_CONN = Number(process.env.CHAT_MAX_CONN || 2000);
+if (SECRET.length < 32) throw new Error('CHAT_SECRET ต้องยาวอย่างน้อย 32 ตัวอักษร');
+
+const MAX_LEN = { class: 300, open: 300, teach: 500, dm: 1000, group: 1000 };
+const HIDE_AT = { class: 3, open: 3, teach: 2, dm: 99, group: 3 };   // รายงานถึงเกณฑ์ = ซ่อนจากทุกคน (คนรายงานไม่เห็นเองตั้งแต่ครั้งแรก)
+const GROUP_MAX = 100;
+const RX_SET = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const DAY = 86400000, BKK = 7 * 3600000;
+
+// ---------- ตั๋ว ----------
+function readTicket(t) {
+  if (typeof t !== 'string' || t.length > 2000) return null;
+  const [body, sig] = t.split('.');
+  if (!body || !sig) return null;
+  const want = createHmac('sha256', SECRET).update(body).digest();
+  const got = Buffer.from(sig, 'base64url');
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return p && typeof p.u === 'string' && p.e > Date.now() / 1000 ? p : null;
+  } catch { return null; }
+}
+const handle = (uid) => createHmac('sha256', SECRET).update('h:' + uid).digest('base64url').slice(0, 16);
+const rid = () => randomBytes(16).toString('hex');
+const bkkToday = (now = Date.now()) => Math.floor((now + BKK) / DAY) * DAY - BKK;
+const clean = (s, n) => (typeof s === 'string' ? Array.from(s.replace(/[ \t\r\f\v]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()).slice(0, n).join('') : '');
+
+// ผู้ใช้จากตั๋ว: u = เลขประจำตัว | T:รหัสครู · c = ห้องเรียน · cn/on/tn = ชื่อในแชทห้อง/โอเพ่นแชท/ห้องครู
+function userFrom(p) {
+  const u = {
+    uid: p.u, teacher: p.k === 't', c: p.c || null, cn: p.cn || null, on: p.on || null, tn: p.tn || null, tf: p.tf || p.tn || null,
+    cr: !!p.cr, oe: !!p.oe, te: !!p.te, cb: Number(p.cb) || 0, ob: Number(p.ob) || 0, at: Date.now(),
+  };
+  u.h = handle(u.uid);
+  u.dn = u.teacher ? (u.tn || 'ครู') : (u.cn || u.on || 'เพื่อน');
+  db.prepare('INSERT INTO people (h, uid, nick, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(h) DO UPDATE SET nick = excluded.nick, updated_at = excluded.updated_at').run(u.h, u.uid, u.dn, Date.now());
+  return u;
+}
+const isTest = (uid) => uid.startsWith('X:');   // บัญชีทดสอบ (ออกตั๋วได้ด้วย CHAT_SECRET เท่านั้น ไม่มีในระบบจริง)
+
+// รีเฟรชสถานะแบน/เปิดปิดห้องจาก Supabase ทุก 2 นาที (ตั๋วบอกแค่ตอนเข้า)
+async function fresh(u) {
+  if (Date.now() - u.at < 120000 || isTest(u.uid)) return;
+  const r = await cached('id:' + u.uid, 60000, () => bridge('identity', { uid: u.uid }));
+  if (!r.ok) return;
+  Object.assign(u, { cb: Number(r.cb) || 0, ob: Number(r.ob) || 0, cr: !!r.cr, oe: !!r.oe, te: !!r.te, at: Date.now() });
+  if (!u.teacher) { u.cn = r.cn || u.cn; u.on = r.on || null; }
+}
+
+// ---------- สิทธิ์ห้อง ----------
+const roomRow = db.prepare('SELECT * FROM rooms WHERE id = ?');
+const memberRow = db.prepare('SELECT role, last_read FROM members WHERE room_id = ? AND uid = ?');
+function access(u, id) {
+  if (typeof id !== 'string' || id.length > 80) return null;
+  if (id === 'o') {
+    const nick = u.teacher ? (u.tn || 'ครู') : u.on;
+    if (!u.oe || !nick) return null;
+    return { kind: 'open', nick, post: true, delOwn: false, img: 'open', blur: false, ban: 'open' };
+  }
+  if (id === 't') return u.teacher && u.te ? { kind: 'teach', nick: u.tf || 'ครู', post: true, delOwn: false, img: 'open', blur: false, ban: null } : null;
+  if (id.startsWith('c:')) {
+    if (u.teacher || !u.c || id !== 'c:' + u.c || !u.cr || !u.cn) return null;
+    ensureRoom(id, 'class', u.c);
+    return { kind: 'class', nick: u.cn, post: true, delOwn: true, img: 'strict', blur: true, ban: 'class' };
+  }
+  const r = roomRow.get(id);
+  if (!r || (r.kind !== 'dm' && r.kind !== 'group')) return null;
+  const m = memberRow.get(id, u.uid);
+  if (!m || m.role === 'invited') return null;
+  return { kind: r.kind, nick: u.dn, post: true, delOwn: true, img: 'strict', blur: true, ban: 'class', role: m.role, room: r };
+}
+function ensureRoom(id, kind, title) {
+  db.prepare('INSERT OR IGNORE INTO rooms (id, kind, title, created_at) VALUES (?, ?, ?, ?)').run(id, kind, title, Date.now());
+}
+function banned(u, a) {
+  const until = a.ban === 'open' ? u.ob : a.ban === 'class' ? u.cb : 0;
+  return until > Date.now() ? until : 0;
+}
+
+// ---------- ข้อความ ----------
+const Q = {
+  today: db.prepare('SELECT * FROM messages WHERE room_id = ? AND created_at >= ? AND deleted = 0 ORDER BY created_at DESC, id DESC LIMIT 500'),
+  latest: db.prepare('SELECT * FROM messages WHERE room_id = ? AND deleted = 0 ORDER BY created_at DESC, id DESC LIMIT ?'),
+  older: db.prepare('SELECT * FROM messages WHERE room_id = ? AND deleted = 0 AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC, id DESC LIMIT ?'),
+  hasOlder: db.prepare('SELECT 1 FROM messages WHERE room_id = ? AND deleted = 0 AND (created_at < ? OR (created_at = ? AND id < ?)) LIMIT 1'),
+  one: db.prepare('SELECT * FROM messages WHERE id = ?'),
+  insert: db.prepare('INSERT INTO messages (room_id, uid, nick, teacher, body, yt, reply_to, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
+  touch: db.prepare('UPDATE rooms SET last_at = ? WHERE id = ?'),
+  openReports: db.prepare('SELECT count(*) n FROM reports WHERE message_id = ? AND closed_at IS NULL'),
+};
+const inList = (sql, ids) => db.prepare(sql.replace('(?)', '(' + ids.map(() => '?').join(',') + ')')).all(...ids);
+const peopleH = new Map();
+function hOf(uid) {
+  let h = peopleH.get(uid);
+  if (!h) { h = handle(uid); peopleH.set(uid, h); }
+  return h;
+}
+
+// แปลงแถวเป็นข้อความที่ส่งให้หน้าเว็บ (ไม่มีเลขประจำตัว) · ซ่อนข้อความที่ถูกรายงานถึงเกณฑ์ และที่คนนี้รายงานเอง
+function present(rows, u, kind) {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const reps = inList('SELECT message_id, reporter, closed_at FROM reports WHERE message_id IN (?)', ids);
+  const openN = new Map(), mine = new Set();
+  for (const r of reps) {
+    if (r.closed_at === null) openN.set(r.message_id, (openN.get(r.message_id) || 0) + 1);
+    if (r.reporter === u.uid) mine.add(r.message_id);
+  }
+  const rx = new Map();
+  for (const r of inList('SELECT message_id, uid, emoji FROM reactions WHERE message_id IN (?)', ids)) {
+    const e = rx.get(r.message_id) || { c: {}, m: null };
+    e.c[r.emoji] = (e.c[r.emoji] || 0) + 1; if (r.uid === u.uid) e.m = r.emoji;
+    rx.set(r.message_id, e);
+  }
+  const media = new Map();
+  for (const m of inList('SELECT * FROM media WHERE message_id IN (?)', ids)) media.set(m.message_id, m);
+  const replyIds = [...new Set(rows.map((r) => r.reply_to).filter(Boolean))];
+  const replies = new Map();
+  if (replyIds.length) for (const r of inList('SELECT id, nick, body, deleted, room_id FROM messages WHERE id IN (?)', replyIds)) replies.set(r.id, r);
+  const out = [];
+  for (const r of rows) {
+    if ((openN.get(r.id) || 0) >= HIDE_AT[kind] && r.uid !== u.uid) continue;
+    const md = media.get(r.id);
+    const rp = r.reply_to ? replies.get(r.reply_to) : null;
+    out.push({
+      id: r.id, room: r.room_id, h: hOf(r.uid), nick: r.nick, teacher: !!r.teacher, body: r.body, at: r.created_at,
+      own: r.uid === u.uid, reported: mine.has(r.id),
+      yt: r.yt ? JSON.parse(r.yt) : null,
+      img: md && md.kind === 'img' ? IMG_BASE + md.id + '.jpg' : null,
+      file: md && md.kind === 'file' ? files.present(md) : null,
+      reply: r.reply_to ? (rp && !rp.deleted && rp.room_id === r.room_id ? { id: rp.id, nick: rp.nick, body: Array.from(rp.body || (rp.id ? '[รูป/ไฟล์]' : '')).slice(0, 80).join('') } : { gone: true }) : null,
+      rx: rx.get(r.id) || null,
+    });
+  }
+  return out;
+}
+
+// ลบจริง (ข้อความ + รูป/ไฟล์ในดิสก์) · ถ้ายังมีรายงานค้าง แค่ซ่อนไว้รอแอดมินปิดเรื่อง
+function hardDelete(id) {
+  const ms = db.prepare('SELECT * FROM media WHERE message_id = ?').all(id);
+  db.transaction(() => {
+    db.prepare('DELETE FROM media WHERE message_id = ?').run(id);
+    db.prepare('DELETE FROM reactions WHERE message_id = ?').run(id);
+    db.prepare('DELETE FROM reports WHERE message_id = ?').run(id);
+    db.prepare('DELETE FROM messages WHERE id = ?').run(id);
+  })();
+  for (const m of ms) {
+    try { unlinkSync(m.kind === 'img' ? join(IMG_DIR, m.id + '.jpg') : files.pathOf(m)); } catch { /* ไม่มีไฟล์แล้ว */ }
+  }
+}
+export function deleteMessage(id, byAdmin = false) {
+  const m = Q.one.get(id);
+  if (!m) return null;
+  if (!byAdmin && Q.openReports.get(id).n > 0) db.prepare('UPDATE messages SET deleted = 1 WHERE id = ?').run(id);
+  else hardDelete(id);
+  broadcast(m.room_id, () => ({ t: 'gone', room: m.room_id, id }));
+  return m;
+}
+
+// ---------- การเชื่อมต่อ ----------
+const conns = new Set();
+const byRoom = new Map();   // ห้อง → Set(conn)
+const byUid = new Map();    // uid → Set(conn)
+const sessions = new Map(); // คีย์อัปโหลด → { conn, until }
+function sendTo(c, m) { if (c.ws.readyState === 1 && c.ws.bufferedAmount < 1 << 20) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); }
+function broadcast(room, make) {
+  const set = byRoom.get(room);
+  if (!set) return;
+  for (const c of set) { const m = make(c); if (m) sendTo(c, m); }
+}
+function toUid(uid, m) { for (const c of byUid.get(uid) || []) sendTo(c, m); }
+function leaveRoom(c, room) { c.rooms.delete(room); const s = byRoom.get(room); if (s) { s.delete(c); if (!s.size) byRoom.delete(room); } }
+
+// จำกัด 10 ข้อความ / 10 วินาที / คน (รวมทุกแชท ทุกจอ)
+const sendLog = new Map();
+function rateOk(uid) {
+  const now = Date.now();
+  const a = (sendLog.get(uid) || []).filter((t) => now - t < 10000);
+  if (a.length >= 10) { sendLog.set(uid, a); return false; }
+  a.push(now); sendLog.set(uid, a);
+  return true;
+}
+setInterval(() => { const now = Date.now(); for (const [k, a] of sendLog) if (!a.some((t) => now - t < 10000)) sendLog.delete(k); for (const [k, s] of sessions) if (s.until < now) sessions.delete(k); }, 60000).unref();
+
+// โอเพ่นแชทผ่าน AI ทุกข้อความ: คงขีดจำกัดเดิม (5 วินาที/ข้อความ, 20 ข้อความ/10 นาที) กันงบ AI หมด
+function openSlowOk(uid) {
+  const now = Date.now();
+  const last = db.prepare("SELECT created_at FROM messages WHERE room_id = 'o' AND uid = ? ORDER BY created_at DESC LIMIT 1").get(uid);
+  if (last && now - last.created_at < 5000) return 'slow';
+  const n = db.prepare("SELECT count(*) n FROM messages WHERE room_id = 'o' AND uid = ? AND created_at > ?").get(uid, now - 600000).n;
+  return n >= 20 ? 'rate' : null;
+}
+
+const ytCache = new Map();
+async function ytTitle(id) {
+  if (ytCache.has(id)) return ytCache.get(id);
+  let title = null;
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { signal: AbortSignal.timeout(6000) });
+    if (r.ok) title = String((await r.json()).title || '').replace(/\s+/g, ' ').trim().slice(0, 150) || null;
+  } catch { /* ไม่มีชื่อก็แสดงแค่รูปตัวอย่าง */ }
+  if (ytCache.size > 2000) ytCache.clear();
+  ytCache.set(id, title);
+  return title;
+}
+
+// ตรวจข้อความก่อนลง (ใช้ทั้งข้อความล้วนและคำบรรยายรูป/ไฟล์) คืน { body, yt } หรือ { error }
+export async function vetText(u, a, raw, allowEmpty) {
+  let body = clean(raw, MAX_LEN[a.kind]);
+  const y = takeYouTube(body);
+  body = y.rest;
+  if (!body && !y.id) return allowEmpty ? { body: '', yt: null } : { error: 'filter_empty' };
+  if (body && a.kind !== 'teach') {
+    const bad = a.kind === 'open' ? checkOpenText(body) : checkText(body);
+    if (bad === 'word') return await strike(u, a);
+    if (bad) return { error: 'filter_' + bad };
+  }
+  if (a.kind === 'open' && body) {
+    const v = isTest(u.uid) ? { ok: true, v: 'ok' } : await bridge('mod_text', { text: body, teacher: u.teacher });
+    if (!v.ok) return { error: 'review_unavailable' };
+    if (v.v === 'care') return { error: 'care' };
+    if (v.v === 'sexual') return await strike(u, a, 'ai_sexual');
+    if (v.v !== 'ok') return { error: 'ai_' + v.v };
+  }
+  const yt = y.id ? { id: y.id, title: await ytTitle(y.id) } : null;
+  return { body, yt };
+}
+async function strike(u, a, error = 'filter_word') {
+  if (isTest(u.uid)) return { error };
+  const r = await bridge('strike', { uid: u.uid, scope: a.ban === 'open' ? 'open' : 'class' });
+  if (r.ok && r.ban) {
+    const until = Date.now() + r.hours * 3600000;
+    if (a.ban === 'open') u.ob = until; else u.cb = until;
+    forget('id:' + u.uid);
+    return { error: 'banned', hours: r.hours, auto: true };
+  }
+  return { error, left: r.left };
+}
+
+// บันทึกข้อความ (และสื่อแนบถ้ามี) แล้วส่งให้ทุกคนในห้อง
+export function postMessage(u, roomId, a, { body, yt, reply }, media) {
+  const now = Date.now();
+  let replyTo = null;
+  if (Number.isInteger(reply) && reply > 0) { const r = Q.one.get(reply); if (r && r.room_id === roomId && !r.deleted) replyTo = r.id; }
+  const id = db.transaction(() => {
+    const id = Number(Q.insert.run(roomId, u.uid, a.nick, u.teacher ? 1 : 0, body, yt ? JSON.stringify(yt) : null, replyTo, now).lastInsertRowid);
+    if (media) db.prepare('INSERT INTO media (id, message_id, kind, name, mime, bytes, uid, room_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(media.id, id, media.kind, media.name || null, media.mime, media.bytes, u.uid, roomId, now, media.expires_at || null);
+    Q.touch.run(now, roomId);
+    return id;
+  })();
+  const row = Q.one.get(id);
+  broadcast(roomId, (c) => ({ t: 'msg', room: roomId, item: present([row], c.u, a.kind)[0] }));
+  if (a.kind === 'dm' || a.kind === 'group') notifyMembers(u, roomId, a, body || (media ? (media.kind === 'img' ? '[รูป]' : '[ไฟล์] ' + media.name) : '[คลิป]'));
+  if (a.kind === 'teach') notifyTeachers(u, body || '[รูป/ไฟล์]');
+  return id;
+}
+
+function notifyMembers(u, roomId, a, preview) {
+  const mem = db.prepare("SELECT uid FROM members WHERE room_id = ? AND role != 'invited' AND uid != ?").all(roomId, u.uid);
+  const title = a.kind === 'dm' ? u.dn : (a.room?.title || 'กลุ่ม') + ' · ' + u.dn;
+  for (const { uid } of mem) {
+    toUid(uid, { t: 'bump', room: roomId });
+    const watching = [...(byUid.get(uid) || [])].some((c) => c.rooms.has(roomId));
+    if (!watching && !isTest(uid)) bridge('push', { uid, title, body: Array.from(preview).slice(0, 60).join(''), tag: 'cm-' + roomId.slice(0, 20), key: 'cm:' + roomId + ':' + uid, secs: 120 });
+  }
+}
+function notifyTeachers(u, preview) {
+  if (isTest(u.uid)) return;
+  bridge('push_teachers', { except: u.uid, title: 'ห้องครู · ' + (u.tf || 'ครู'), body: Array.from(preview).slice(0, 60).join('') });
+}
+
+// ---------- คำสั่งจากหน้าเว็บ ----------
+async function handle_(c, d) {
+  const u = c.u;
+  const ok = (x = {}) => sendTo(c, { t: 'r', q: d.q, ok: true, ...x });
+  const no = (error, x = {}) => sendTo(c, { t: 'r', q: d.q, ok: false, error, ...x });
+  switch (d.t) {
+    case 'open': {
+      const a = access(u, d.room);
+      if (!a) return no('room');
+      c.rooms.add(d.room);
+      if (!byRoom.has(d.room)) byRoom.set(d.room, new Set());
+      byRoom.get(d.room).add(c);
+      // วันนี้ (เวลาไทย) ทั้งหมด ถ้าวันนี้ยังไม่มีข้อความ เอา 30 ข้อความล่าสุด
+      let rows = Q.today.all(d.room, bkkToday());
+      if (!rows.length) rows = Q.latest.all(d.room, 30);
+      rows.reverse();
+      const first = rows[0];
+      const more = !!(first && Q.hasOlder.get(d.room, first.created_at, first.created_at, first.id));
+      if (a.kind === 'dm' || a.kind === 'group') db.prepare('UPDATE members SET last_read = ? WHERE room_id = ? AND uid = ?').run(Date.now(), d.room, u.uid);
+      const info = { kind: a.kind, nick: a.nick, blur: a.blur, delOwn: a.delOwn, banned: banned(u, a) || 0, sk: c.sk };
+      if (a.kind === 'dm') { const p = db.prepare('SELECT p.h, p.nick FROM members m JOIN people p ON p.uid = m.uid WHERE m.room_id = ? AND m.uid != ?').get(d.room, u.uid); info.title = p?.nick || 'เพื่อน'; info.peer = p?.h; }
+      if (a.kind === 'group') { info.title = a.room.title; info.role = a.role; }
+      return ok({ room: d.room, items: present(rows, u, a.kind), more, cursor: first ? [first.created_at, first.id] : null, info });
+    }
+    case 'older': {   // เลื่อนขึ้นถึงบนสุดเท่านั้น ครั้งละ 50 ข้อความ ใช้ cursor (เวลา, id) ของข้อความเก่าสุดที่โหลดแล้ว
+      const a = access(u, d.room);
+      if (!a) return no('room');
+      const [at, id] = Array.isArray(d.before) ? d.before.map(Number) : [];
+      if (!Number.isFinite(at) || !Number.isInteger(id)) return no('bad');
+      const rows = Q.older.all(d.room, at, at, id, 50).reverse();
+      const first = rows[0];
+      const more = !!(first && Q.hasOlder.get(d.room, first.created_at, first.created_at, first.id));
+      return ok({ room: d.room, items: present(rows, u, a.kind), more, cursor: first ? [first.created_at, first.id] : null });
+    }
+    case 'close': leaveRoom(c, d.room); return ok();
+    case 'send': {
+      const a = access(u, d.room);
+      if (!a) return no('room');
+      await fresh(u);
+      const b = banned(u, a);
+      if (b) return no('banned', { until: b });
+      if (!rateOk(u.uid)) return no('rate10');
+      if (a.kind === 'open') { const s = openSlowOk(u.uid); if (s) return no(s); }
+      const v = await vetText(u, a, d.body, false);
+      if (v.error) return no(v.error, v);
+      if (!access(u, d.room)) return no('room');
+      const id = postMessage(u, d.room, a, { body: v.body, yt: v.yt, reply: d.reply });
+      return ok({ id });
+    }
+    case 'del': {
+      const a = access(u, d.room);
+      const m = Number.isInteger(d.id) ? Q.one.get(d.id) : null;
+      if (!a || !m || m.room_id !== d.room || m.deleted) return no('bad');
+      if (!a.delOwn || m.uid !== u.uid) return no('forbidden');   // โอเพ่นแชท/ห้องครู: แอดมินลบได้คนเดียว
+      deleteMessage(m.id);
+      return ok();
+    }
+    case 'react': {
+      const a = access(u, d.room);
+      const m = Number.isInteger(d.id) ? Q.one.get(d.id) : null;
+      if (!a || !m || m.room_id !== d.room || m.deleted) return no('bad');
+      if (banned(u, a)) return no('banned');
+      const cur = db.prepare('SELECT emoji FROM reactions WHERE message_id = ? AND uid = ?').get(m.id, u.uid);
+      const want = RX_SET.includes(d.emoji) ? d.emoji : null;
+      if (!want || cur?.emoji === want) db.prepare('DELETE FROM reactions WHERE message_id = ? AND uid = ?').run(m.id, u.uid);
+      else db.prepare('INSERT INTO reactions (message_id, uid, emoji) VALUES (?, ?, ?) ON CONFLICT(message_id, uid) DO UPDATE SET emoji = excluded.emoji').run(m.id, u.uid, want);
+      const all = db.prepare('SELECT uid, emoji FROM reactions WHERE message_id = ?').all(m.id);
+      broadcast(d.room, (cc) => {
+        const e = { c: {}, m: null };
+        for (const r of all) { e.c[r.emoji] = (e.c[r.emoji] || 0) + 1; if (r.uid === cc.u.uid) e.m = r.emoji; }
+        return { t: 'rx', room: d.room, id: m.id, rx: e };
+      });
+      return ok();
+    }
+    case 'report': {   // รายงานข้อความ/รูป/ไฟล์ → เข้าหน้าแอดมิน · ข้อความที่มีรายงานค้างจะไม่ถูกลบจากเครื่องจนกว่าแอดมินปิดเรื่อง
+      const a = access(u, d.room);
+      const m = Number.isInteger(d.id) ? Q.one.get(d.id) : null;
+      if (!a || !m || m.room_id !== d.room || m.uid === u.uid) return no('bad');
+      const what = ['msg', 'img', 'file'].includes(d.what) ? d.what : 'msg';
+      db.prepare('INSERT OR IGNORE INTO reports (message_id, room_id, reporter, what, created_at) VALUES (?, ?, ?, ?, ?)').run(m.id, m.room_id, u.uid, what, Date.now());
+      return ok();
+    }
+    case 'read': {
+      db.prepare('UPDATE members SET last_read = ? WHERE room_id = ? AND uid = ?').run(Date.now(), String(d.room), u.uid);
+      return ok();
+    }
+    case 'inbox': return ok(inbox(u));
+    case 'mutuals': {
+      const r = await mutualList(u);
+      return r ? ok({ people: r }) : no('unavailable');
+    }
+    case 'dm': {   // เริ่มแชทส่วนตัว: ต้องติดตามกันทั้งสองฝ่าย
+      const p = typeof d.h === 'string' ? db.prepare('SELECT uid, nick FROM people WHERE h = ?').get(d.h) : null;
+      if (!p || p.uid === u.uid) return no('bad');
+      if (!(await mutual(u.uid, p.uid))) return no('not_mutual');
+      const pair = [u.uid, p.uid].sort();
+      const id = 'd:' + createHash('sha256').update(SECRET + '|' + pair.join('|')).digest('base64url').slice(0, 22);
+      db.transaction(() => {
+        ensureRoom(id, 'dm', null);
+        for (const x of pair) db.prepare("INSERT OR IGNORE INTO members (room_id, uid, role, joined_at) VALUES (?, ?, 'member', ?)").run(id, x, Date.now());
+      })();
+      return ok({ room: id });
+    }
+    case 'g_create': {
+      if (u.teacher) return no('forbidden');
+      const title = clean(d.title, 40);
+      const bad = checkText(title);
+      if (bad) return no(bad === 'empty' ? 'title' : 'filter_' + bad);
+      const mine = db.prepare("SELECT count(*) n FROM rooms WHERE kind = 'group' AND owner = ?").get(u.uid).n;
+      if (mine >= 20) return no('too_many');
+      const id = 'g:' + randomBytes(9).toString('base64url');
+      db.transaction(() => {
+        db.prepare("INSERT INTO rooms (id, kind, title, owner, created_at, last_at) VALUES (?, 'group', ?, ?, ?, ?)").run(id, title, u.uid, Date.now(), Date.now());
+        db.prepare("INSERT INTO members (room_id, uid, role, joined_at) VALUES (?, ?, 'owner', ?)").run(id, u.uid, Date.now());
+      })();
+      return ok({ room: id });
+    }
+    case 'g_invite': {   // เชิญได้เฉพาะคนที่ติดตามกันทั้งสองฝ่ายกับคนเชิญ · คนถูกเชิญต้องกดรับก่อน
+      const a = access(u, d.room);
+      if (!a || a.kind !== 'group') return no('bad');
+      const hs = Array.isArray(d.hs) ? [...new Set(d.hs.filter((x) => typeof x === 'string'))].slice(0, 30) : [];
+      const n = db.prepare('SELECT count(*) n FROM members WHERE room_id = ?').get(d.room).n;
+      if (n + hs.length > GROUP_MAX) return no('full', { left: GROUP_MAX - n });
+      const done = [], skipped = [];
+      for (const h of hs) {
+        const p = db.prepare('SELECT uid FROM people WHERE h = ?').get(h);
+        if (!p || memberRow.get(d.room, p.uid) || !(await mutual(u.uid, p.uid))) { skipped.push(h); continue; }
+        db.prepare("INSERT OR IGNORE INTO members (room_id, uid, role, invited_by, joined_at) VALUES (?, ?, 'invited', ?, ?)").run(d.room, p.uid, u.uid, Date.now());
+        toUid(p.uid, { t: 'bump', room: d.room, invite: true });
+        done.push(h);
+      }
+      return ok({ invited: done, skipped });
+    }
+    case 'g_accept': case 'g_decline': {
+      const m = memberRow.get(String(d.room), u.uid);
+      if (!m || m.role !== 'invited') return no('bad');
+      if (d.t === 'g_decline') db.prepare('DELETE FROM members WHERE room_id = ? AND uid = ?').run(d.room, u.uid);
+      else db.prepare("UPDATE members SET role = 'member', joined_at = ? WHERE room_id = ? AND uid = ?").run(Date.now(), d.room, u.uid);
+      groupChanged(d.room);
+      return ok({ room: d.room });
+    }
+    case 'g_info': {
+      const a = access(u, d.room);
+      if (!a || a.kind !== 'group') return no('bad');
+      const mem = db.prepare("SELECT m.uid, m.role, p.h, p.nick FROM members m LEFT JOIN people p ON p.uid = m.uid WHERE m.room_id = ? ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'mod' THEN 1 WHEN 'member' THEN 2 ELSE 3 END, m.joined_at").all(d.room);
+      return ok({ room: d.room, title: a.room.title, role: a.role, max: GROUP_MAX, members: mem.map((m) => ({ h: m.h || hOf(m.uid), nick: m.nick || 'เพื่อน', role: m.role, me: m.uid === u.uid })) });
+    }
+    case 'g_role': {   // เจ้าของตั้ง/ถอดผู้ช่วยดูแล
+      const a = access(u, d.room);
+      if (!a || a.kind !== 'group' || a.role !== 'owner') return no('forbidden');
+      const p = db.prepare('SELECT uid FROM people WHERE h = ?').get(String(d.h));
+      const m = p && memberRow.get(d.room, p.uid);
+      if (!m || !['mod', 'member'].includes(m.role) || !['mod', 'member'].includes(d.role)) return no('bad');
+      db.prepare('UPDATE members SET role = ? WHERE room_id = ? AND uid = ?').run(d.role, d.room, p.uid);
+      groupChanged(d.room);
+      return ok();
+    }
+    case 'g_kick': {   // เจ้าของและผู้ช่วยเอาคนออกได้ (ผู้ช่วยเอาผู้ช่วยด้วยกัน/เจ้าของออกไม่ได้)
+      const a = access(u, d.room);
+      if (!a || a.kind !== 'group' || !['owner', 'mod'].includes(a.role)) return no('forbidden');
+      const p = db.prepare('SELECT uid FROM people WHERE h = ?').get(String(d.h));
+      const m = p && memberRow.get(d.room, p.uid);
+      if (!m || m.role === 'owner' || (a.role === 'mod' && m.role === 'mod') || p.uid === u.uid) return no('bad');
+      db.prepare('DELETE FROM members WHERE room_id = ? AND uid = ?').run(d.room, p.uid);
+      kickFromRoom(p.uid, d.room);
+      groupChanged(d.room);
+      return ok();
+    }
+    case 'g_leave': {   // ทุกคนออกจากกลุ่มเองได้เสมอ · เจ้าของออก → ส่งต่อให้ผู้ช่วยคนแรก หรือสมาชิกที่อยู่นานสุด
+      const m = memberRow.get(String(d.room), u.uid);
+      const r = roomRow.get(String(d.room));
+      if (!m || !r || r.kind !== 'group') return no('bad');
+      db.transaction(() => {
+        db.prepare('DELETE FROM members WHERE room_id = ? AND uid = ?').run(d.room, u.uid);
+        if (m.role === 'owner') {
+          const next = db.prepare("SELECT uid FROM members WHERE room_id = ? AND role IN ('mod', 'member') ORDER BY CASE role WHEN 'mod' THEN 0 ELSE 1 END, joined_at LIMIT 1").get(d.room);
+          if (next) { db.prepare("UPDATE members SET role = 'owner' WHERE room_id = ? AND uid = ?").run(d.room, next.uid); db.prepare('UPDATE rooms SET owner = ? WHERE id = ?').run(next.uid, d.room); }
+          else db.prepare('UPDATE rooms SET owner = NULL WHERE id = ?').run(d.room);
+        }
+      })();
+      kickFromRoom(u.uid, d.room);
+      groupChanged(d.room);
+      return ok();
+    }
+    case 'ping': return ok();
+    default: return no('bad');
+  }
+}
+function kickFromRoom(uid, room) { for (const c of byUid.get(uid) || []) { leaveRoom(c, room); sendTo(c, { t: 'kicked', room }); } }
+function groupChanged(room) { broadcast(room, () => ({ t: 'group', room })); }
+
+function inbox(u) {
+  const rows = db.prepare(`SELECT r.id, r.kind, r.title, r.last_at, m.role, m.last_read, m.invited_by FROM members m JOIN rooms r ON r.id = m.room_id
+    WHERE m.uid = ? ORDER BY r.last_at DESC LIMIT 200`).all(u.uid);
+  const rooms = [], invites = [];
+  for (const r of rows) {
+    if (r.role === 'invited') {
+      const by = db.prepare('SELECT nick FROM people WHERE uid = ?').get(r.invited_by);
+      invites.push({ room: r.id, title: r.title, by: by?.nick || 'เพื่อน' });
+      continue;
+    }
+    const last = db.prepare('SELECT m.id, m.uid, m.nick, m.body, m.created_at, (SELECT kind FROM media WHERE message_id = m.id) mk FROM messages m WHERE room_id = ? AND deleted = 0 ORDER BY created_at DESC, id DESC LIMIT 1').get(r.id);
+    const unread = db.prepare('SELECT count(*) n FROM (SELECT 1 FROM messages WHERE room_id = ? AND created_at > ? AND uid != ? AND deleted = 0 LIMIT 99)').get(r.id, r.last_read, u.uid).n;
+    let title = r.title, peer = null;
+    if (r.kind === 'dm') { const p = db.prepare('SELECT p.h, p.nick FROM members m JOIN people p ON p.uid = m.uid WHERE m.room_id = ? AND m.uid != ?').get(r.id, u.uid); title = p?.nick || 'เพื่อน'; peer = p?.h || null; }
+    rooms.push({ room: r.id, kind: r.kind, title, peer, unread, last: last ? { body: last.body || (last.mk === 'img' ? '[รูป]' : last.mk === 'file' ? '[ไฟล์]' : '[คลิป]'), at: last.created_at, own: last.uid === u.uid, nick: last.nick } : null });
+  }
+  return { rooms, invites };
+}
+
+async function mutual(a, b) {
+  if (isTest(a) || isTest(b)) return isTest(a) && isTest(b);
+  const key = 'mu:' + [a, b].sort().join('|');
+  const r = await cached(key, 300000, () => bridge('mutual', { a, b }));
+  return !!(r.ok && r.mutual);
+}
+async function mutualList(u) {
+  if (isTest(u.uid)) return db.prepare("SELECT h, nick FROM people WHERE uid LIKE 'X:%' AND uid != ? LIMIT 300").all(u.uid);
+  if (u.teacher) return [];
+  const r = await cached('ml:' + u.uid, 60000, () => bridge('mutuals', { uid: u.uid }));
+  if (!r.ok) return null;
+  const out = [];
+  for (const p of r.people || []) {
+    const h = hOf(p.uid);
+    db.prepare('INSERT INTO people (h, uid, nick, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(h) DO UPDATE SET nick = excluded.nick, updated_at = excluded.updated_at').run(h, p.uid, p.nick || 'เพื่อน', Date.now());
+    out.push({ h, nick: p.nick || 'เพื่อน' });
+  }
+  return out;
+}
+
+// ---------- WebSocket /chat ----------
+const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: false });
+export function upgrade(req, socket, head) {
+  if (!ORIGINS.includes(req.headers.origin) || conns.size >= MAX_CONN) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+  wss.handleUpgrade(req, socket, head, (ws) => connection(ws));
+}
+function connection(ws) {
+  const c = { ws, u: null, rooms: new Set(), sk: null, n: 0, at: Date.now(), alive: true };
+  const timer = setTimeout(() => ws.close(4003, 'no ticket'), 8000);
+  ws.on('pong', () => { c.alive = true; });
+  ws.on('error', () => {});
+  ws.on('message', async (raw, binary) => {
+    const now = Date.now();
+    if (now - c.at > 1000) { c.at = now; c.n = 0; }
+    if (++c.n > 20 || binary) { ws.close(4004, 'rate'); return; }
+    let d; try { d = JSON.parse(raw.toString()); } catch { return; }
+    if (!d || typeof d !== 'object') return;
+    if (!c.u) {
+      const p = d.t === 'auth' ? readTicket(d.ticket) : null;
+      if (!p || p.k === 'a') { ws.close(4003, 'bad ticket'); return; }
+      clearTimeout(timer);
+      c.u = userFrom(p);
+      c.sk = randomBytes(18).toString('base64url');
+      sessions.set(c.sk, { conn: c, until: Date.now() + 12 * 3600000 });
+      conns.add(c);
+      if (!byUid.has(c.u.uid)) byUid.set(c.u.uid, new Set());
+      byUid.get(c.u.uid).add(c);
+      sendTo(c, { t: 'hello', me: { h: c.u.h, nick: c.u.dn, teacher: c.u.teacher }, sk: c.sk, rooms: { class: c.u.c && c.u.cr && !c.u.teacher ? 'c:' + c.u.c : null, cn: !!c.u.cn, open: !!c.u.oe, on: !!(c.u.on || c.u.teacher), teach: c.u.teacher && c.u.te, dm: !c.u.teacher } });
+      return;
+    }
+    try { await handle_(c, d); } catch (e) { console.error('chat', d.t, e); sendTo(c, { t: 'r', q: d.q, ok: false, error: 'server' }); }
+  });
+  ws.on('close', () => {
+    clearTimeout(timer);
+    conns.delete(c);
+    for (const r of [...c.rooms]) leaveRoom(c, r);
+    if (c.u) { const s = byUid.get(c.u.uid); if (s) { s.delete(c); if (!s.size) byUid.delete(c.u.uid); } }
+    if (c.sk) sessions.delete(c.sk);
+  });
+}
+setInterval(() => { for (const c of conns) { if (!c.alive) { c.ws.terminate(); continue; } c.alive = false; c.ws.ping(); } }, 30000).unref();
+
+// ---------- HTTP: อัปโหลดรูป/ไฟล์, ดาวน์โหลดไฟล์, หน้าแอดมิน ----------
+function cors(req, res) {
+  const o = req.headers.origin;
+  if (ORIGINS.includes(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, x-chat-sk, authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+}
+const jsonOut = (res, status, b) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(b)); };
+export function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    let n = 0; const parts = [];
+    req.on('data', (ch) => { n += ch.length; if (n > max) { reject(new Error('big')); req.destroy(); return; } parts.push(ch); });
+    req.on('end', () => resolve(Buffer.concat(parts)));
+    req.on('error', reject);
+  });
+}
+export const sessionUser = (req) => { const s = sessions.get(String(req.headers['x-chat-sk'] || '')); return s && s.until > Date.now() && s.conn.ws.readyState === 1 ? s.conn.u : null; };
+
+// รูป: เบราว์เซอร์บีบอัดเป็น JPEG แล้วส่งมา · เซิร์ฟเวอร์ให้ AI ตรวจก่อนเก็บ (แชทส่วนตัว/กลุ่ม/ห้องเรียน เกณฑ์เข้มกว่าโอเพ่นแชท)
+async function uploadImage(req, res, u) {
+  let d;
+  try { d = JSON.parse((await readBody(req, 1_600_000)).toString('utf8')); } catch { return jsonOut(res, 413, { ok: false, error: 'big' }); }
+  const a = access(u, d.room);
+  if (!a) return jsonOut(res, 403, { ok: false, error: 'room' });
+  await fresh(u);
+  const b = banned(u, a);
+  if (b) return jsonOut(res, 403, { ok: false, error: 'banned', until: b });
+  const m = typeof d.img === 'string' ? d.img.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/) : null;
+  if (!m || m[1].length > 1_100_000 || m[1].length < 400 || !m[1].startsWith('/9j/')) return jsonOut(res, 400, { ok: false, error: 'img' });
+  const bin = Buffer.from(m[1], 'base64');
+  const head = bin.subarray(0, 3000).toString('latin1');
+  if (head.includes('Exif') || head.includes('ns.adobe.com') || head.includes('photoshop')) return jsonOut(res, 400, { ok: false, error: 'img' });
+  if (!rateOk(u.uid)) return jsonOut(res, 429, { ok: false, error: 'rate10' });
+  if (a.kind === 'open') { const s = openSlowOk(u.uid); if (s) return jsonOut(res, 429, { ok: false, error: s }); }
+  const v = await vetText(u, a, d.body || '', true);
+  if (v.error) return jsonOut(res, 422, { ok: false, ...v });
+  const verdict = await bridge('mod_img', { img: m[1], level: a.img, text: v.body }, 45000);
+  if (!verdict.ok) return jsonOut(res, 503, { ok: false, error: 'review_unavailable' });
+  if (verdict.v === 'care') return jsonOut(res, 422, { ok: false, error: 'care' });
+  if (verdict.v !== 'ok') return jsonOut(res, 422, { ok: false, error: 'img_' + verdict.v });
+  if (!access(u, d.room)) return jsonOut(res, 403, { ok: false, error: 'room' });
+  const id = rid();
+  writeFileSync(join(IMG_DIR, id + '.jpg'), bin, { mode: 0o644 });
+  const mid = postMessage(u, d.room, a, { body: v.body, yt: v.yt, reply: d.reply }, { id, kind: 'img', mime: 'image/jpeg', bytes: bin.length });
+  return jsonOut(res, 200, { ok: true, id: mid });
+}
+
+export async function http(req, res) {
+  cors(req, res);
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+  const path = req.url.split('?')[0];
+  try {
+    if (path === '/chat/admin' && req.method === 'POST') return await admin(req, res);
+    if (path.startsWith('/chat/file/') && req.method === 'GET') return await files.download(req, res, path.slice(11));
+    const u = sessionUser(req);
+    if (!u) return jsonOut(res, 401, { ok: false, error: 'auth' });
+    if (path === '/chat/upload' && req.method === 'POST') return await uploadImage(req, res, u);
+    if (path === '/chat/upload-file' && req.method === 'POST') return await files.upload(req, res, u);
+    if (path === '/chat/file-ticket' && req.method === 'POST') return await files.ticket(req, res, u);
+    return jsonOut(res, 404, { ok: false });
+  } catch (e) {
+    console.error('chat http', path, e);
+    if (!res.headersSent) jsonOut(res, 500, { ok: false });
+  }
+}
+
+// ---------- แอดมิน (ตั๋วแอดมินจาก chat-gate ที่ตรวจรหัสแอดมินแล้ว อายุ 30 นาที) ----------
+const KIND_OF = (id) => id === 'o' ? 'open' : id === 't' ? 'teach' : id.startsWith('c:') ? 'class' : id.startsWith('d:') ? 'dm' : 'group';
+function adminRow(r, reps) {
+  const md = db.prepare('SELECT * FROM media WHERE message_id = ?').get(r.id);
+  return {
+    id: r.id, room: r.room_id, kind: KIND_OF(r.room_id), uid: r.uid, nick: r.nick, body: r.body, at: r.created_at, deleted: !!r.deleted,
+    yt: r.yt ? JSON.parse(r.yt) : null, img: md?.kind === 'img' ? IMG_BASE + md.id + '.jpg' : null, file: md?.kind === 'file' ? { name: md.name, bytes: md.bytes, gone: !!md.gone } : null,
+    reports: reps,
+  };
+}
+async function admin(req, res) {
+  const t = readTicket(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!t || t.k !== 'a') return jsonOut(res, 401, { ok: false, error: 'auth' });
+  let d; try { d = JSON.parse((await readBody(req, 65536)).toString('utf8')); } catch { return jsonOut(res, 400, { ok: false }); }
+  switch (d.action) {
+    case 'reports': {   // เรื่องที่ยังไม่ปิด รวมตามข้อความ
+      const rows = db.prepare(`SELECT message_id, count(*) n, group_concat(DISTINCT what) what, min(created_at) first FROM reports WHERE closed_at IS NULL GROUP BY message_id ORDER BY first DESC LIMIT 200`).all();
+      const items = [];
+      for (const r of rows) { const m = Q.one.get(r.message_id); if (m) items.push({ ...adminRow(m, r.n), what: r.what, first: r.first }); }
+      return jsonOut(res, 200, { ok: true, items });
+    }
+    case 'room': {   // ข้อความล่าสุดของห้อง (รวมที่ผู้ส่งลบแต่ยังรอปิดเรื่อง)
+      const id = String(d.room || '');
+      if (!/^(o|t|c:[^\s]{1,20}|[dg]:[A-Za-z0-9_-]{6,30})$/.test(id)) return jsonOut(res, 400, { ok: false });
+      const rows = db.prepare('SELECT * FROM messages WHERE room_id = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(id, Math.min(200, Number(d.limit) || 80));
+      const reps = new Map();
+      if (rows.length) for (const r of inList('SELECT message_id, count(*) n FROM reports WHERE closed_at IS NULL AND message_id IN (?) GROUP BY message_id', rows.map((x) => x.id))) reps.set(r.message_id, r.n);
+      return jsonOut(res, 200, { ok: true, items: rows.map((r) => adminRow(r, reps.get(r.id) || 0)) });
+    }
+    case 'delete': {   // แอดมินลบได้ทุกแชท (ลบข้อความ + รูป/ไฟล์ในดิสก์ + ปิดเรื่องที่รายงาน)
+      const id = Number(d.id);
+      if (!Number.isInteger(id)) return jsonOut(res, 400, { ok: false });
+      deleteMessage(id, true);
+      return jsonOut(res, 200, { ok: true });
+    }
+    case 'close': {   // ปิดเรื่อง (ไม่ผิด) · ถ้าผู้ส่งกดลบไว้แล้ว ตอนนี้ค่อยลบจริง
+      const id = Number(d.id);
+      if (!Number.isInteger(id)) return jsonOut(res, 400, { ok: false });
+      db.prepare('UPDATE reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').run(Date.now(), id);
+      const m = Q.one.get(id);
+      if (m?.deleted) hardDelete(id);
+      else if (m) broadcast(m.room_id, (c) => ({ t: 'msg', room: m.room_id, item: present([m], c.u, KIND_OF(m.room_id))[0] }));
+      return jsonOut(res, 200, { ok: true });
+    }
+    case 'stats': {
+      const n = (sql, ...a) => db.prepare(sql).get(...a).n;
+      return jsonOut(res, 200, {
+        ok: true, online: conns.size, people: byUid.size,
+        messages: n('SELECT count(*) n FROM messages'), groups: n("SELECT count(*) n FROM rooms WHERE kind = 'group'"), dms: n("SELECT count(*) n FROM rooms WHERE kind = 'dm'"),
+        open_reports: n('SELECT count(DISTINCT message_id) n FROM reports WHERE closed_at IS NULL'),
+        rss_mb: Math.round(process.memoryUsage().rss / 1048576),
+      });
+    }
+    case 'storage': return jsonOut(res, 200, { ok: true, ...(await files.storage(d.days)) });
+    default: return jsonOut(res, 400, { ok: false });
+  }
+}
+
+export const stats = () => ({ online: conns.size });
+export { access, isTest, rateOk, banned, fresh };
