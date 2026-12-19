@@ -20,7 +20,7 @@ async function info(id) {
 }
 (async () => {
   const seen = new Map(); const per = [];
-  for (const [pl, g] of lists) { st('list ' + pl); const a = await ids(pl); per.push(pl.slice(0, 8) + '=' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, g || 'x'); }); }
+  for (const [pl, g, n] of lists) { st('list ' + pl); const a = (await ids(pl)).slice(0, +n || 500); per.push(pl.slice(0, 8) + '=' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, g || 'x'); }); }
   const JUNK = /teaser|trailer|behind|making|reaction|interview|karaoke|คาราโอเกะ|instrumental|non-?stop|รวมเพลง|playlist|full album|concert|คอนเสิร์ต|live stream|highlight|เบื้องหลัง|ตัวอย่าง|episode|\bep\.?\s?\d|dance practice|challenge|#shorts|ไฮไลท์|รายการ|ฉบับเต็ม|full ver.*\d{2}:\d{2}|\d+\s*hours?|ชั่วโมง/i;
   const all = [...seen.keys()], res = new Array(all.length); let k = 0, n = 0;
   async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
