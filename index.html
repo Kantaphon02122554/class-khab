@@ -1038,7 +1038,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-ctl { display: flex; align-items: center; gap: 0.2rem; flex: none; } .mu-ctl button { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-ctl button:hover { background: #333; } .mu-ctl svg { width: 22px; height: 22px; } .mu-ctl #muPP svg { width: 30px; height: 30px; }
       .mu-cur { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; } .mu-cur img { flex: none; width: 56px; height: 40px; border-radius: 4px; object-fit: cover; background: #1d1d1d; } .mu-cur div { min-width: 0; line-height: 1.35; }
       .mu-cur b { display: block; font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-cur small { display: block; font-size: 0.8rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      @media (max-width: 639px) { .mu-ctl #muPrev { display: none; } .mu-cur img { display: none; } }
+      @media (max-width: 639px) { .mu-ctl #muPrev { display: none; } }
       .mu-more { position: relative; flex: none; } .mu-more > button { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-more > button:hover { background: #333; } .mu-more > button svg { width: 22px; height: 22px; }
       .mu-menu { position: absolute; right: 0; bottom: calc(100% + 0.5rem); min-width: 13rem; padding: 0.4rem; border-radius: 12px; background: #282828; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); } .mu-menu.hidden { display: none; }
       .mu-mi { display: block; width: 100%; min-height: 44px; padding: 0.6rem 0.8rem; border-radius: 8px; text-align: left; color: #fff; font-size: 0.92rem; } a.mu-mi:hover, button.mu-mi:hover { background: #3a3a3a; } span.mu-mi { color: #aaa; }
@@ -1046,6 +1046,31 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-toast { position: absolute; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 5; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: 0.7rem 1rem; border-radius: 8px; background: #fff; color: #030303; font-size: 0.9rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); } .mu-toast.hidden { display: none; }
       #soSongComp { z-index: 96; } .so-moods { display: flex; flex-wrap: wrap; gap: 0.4rem; } .so-moods button { min-height: 36px; padding: 0 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; font-size: 0.85rem; color: #334155; } .so-moods button[aria-pressed="true"] { background: #0f172a; border-color: #0f172a; color: #fff; } html.dark .so-moods button { border-color: #334155; color: #cbd5e1; } html.dark .so-moods button[aria-pressed="true"] { background: #f1f5f9; border-color: #f1f5f9; color: #0f172a; }
       html:has(#muApp:not(.hidden)) :is(#navV2, #navSo, #msgBtn) { display: none !important; }
+      /* เพลงบนมือถือ (ปันส่งภาพ YouTube Music กับ Spotify มา 19 ธ.ค.): พื้นไล่สีด้านบน · "มาใหม่จากเพื่อน" เป็นตารางปกสี่เหลี่ยม 3 ช่อง ชื่อเพลงทับบนปก · "เพลงที่ฉันแชร์" เป็นการ์ดเล็ก 2 คอลัมน์ · แถบเล่นด้านล่างเป็นการ์ดลอยมีปก */
+      @media (max-width: 639px) {
+        .mu-scroll { background: linear-gradient(180deg, #3a2d5c 0, #24193a 9rem, #120d1c 18rem, #030303 28rem) no-repeat, #030303; }
+        .mu-top { background: rgba(18, 13, 28, 0.72); border-bottom-color: transparent; }
+        .mu-chip { background: rgba(255, 255, 255, 0.12); }
+        #muNew.mu-row { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; gap: 0.5rem; overflow: visible; padding-bottom: 0; }
+        #muNew .mu-card:nth-child(n+10) { display: none; }
+        #muNew .mu-card { position: relative; border-radius: 8px; }
+        #muNew .mu-cth { aspect-ratio: 1 / 1; border-radius: 8px; }
+        #muNew .mu-cth::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78)); pointer-events: none; }
+        #muNew .mu-card b { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.45rem; z-index: 1; margin: 0; font-size: 0.85rem; line-height: 1.3; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+        #muNew .mu-card small, #muNew .mu-cpl, #muMine .mu-cpl, #muMine .mu-card small { display: none; }
+        #muNew .mu-card.on { box-shadow: 0 0 0 3px #fff; }
+        #muMine.mu-row { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 0.5rem; overflow: visible; padding-bottom: 0; }
+        #muMine .mu-card { display: flex; align-items: center; gap: 0.7rem; min-height: 56px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+        #muMine .mu-cth { flex: none; width: 56px; aspect-ratio: 1 / 1; border-radius: 0; }
+        #muMine .mu-card b { margin: 0; padding-right: 0.5rem; font-size: 0.85rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        #muMine .mu-card.on { background: rgba(255, 255, 255, 0.18); }
+        .mu-sh { margin: 1.4rem 0 0.75rem; } .mu-sh h3 { font-size: 1.3rem; }
+        .mu-bar { left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); padding: 0.4rem 0.4rem 0.4rem 0.5rem; border: 0; border-radius: 10px; background: #2b2140; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
+        .mu-cur { order: 1; } .mu-ctl { order: 2; } .mu-more { order: 3; }
+        .mu-cur img { display: block; width: 44px; height: 44px; border-radius: 6px; }
+        .mu-app.playing .mu-scroll { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+        .mu-toast { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+      }
       @media (prefers-reduced-motion: reduce) { .pf-sheet.mu-app { animation: none; } .mu-eq.go i { animation: none; height: 14px; } .mu-cpl, .mu-chip { transition: none; } }
     </style>
     <style id="igFeedCss">
