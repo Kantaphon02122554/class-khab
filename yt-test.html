@@ -1,7 +1,0 @@
-<!DOCTYPE html><html><body style="background:#111;color:#fff;font:14px sans-serif">
-<script>
-const base='https://www.youtube-nocookie.com/embed/JGwWNGJdvx8?rel=0&playsinline=1';
-const pl='&playlist=JGwWNGJdvx8,60ItHLz5WEA,kJQP7kiw5Fk';
-const v={A:base+pl, B:base+pl+'&enablejsapi=1', C:base+pl+'&enablejsapi=1&origin='+encodeURIComponent(location.origin), D:base+pl+'&autoplay=1', E:base+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)};
-for (const [k,u] of Object.entries(v)) { const d=document.createElement('div'); d.style.cssText='display:inline-block;margin:4px'; d.textContent=k; const f=document.createElement('iframe'); f.width=320; f.height=200; f.src=u; f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'); if(k==='D') f.allow='autoplay'; d.appendChild(document.createElement('br')); d.appendChild(f); document.body.appendChild(d); }
-</script></body></html>

@@ -1258,13 +1258,13 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         const i = Math.max(0, rows.findIndex((x) => x.id === s.id));
         muQueue = rows.slice(i).concat(rows.slice(0, i)).slice(0, 50);
         muEl('muFrom').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] : muEl('muQ').value.trim() ? 'ผลการค้นหา' : 'เพลงที่เพื่อนแชร์';
-        muLoadAt(0, true);
+        muLoadAt(0);
       }
-      function muLoadAt(i, auto) {   // สร้างตัวเล่นใหม่ เริ่มที่เพลงลำดับ i ของคิว · เล่นจบแล้ว YouTube เล่นเพลงถัดไปในคิวเอง
+      function muLoadAt(i) {   // สร้างตัวเล่นใหม่ เริ่มที่เพลงลำดับ i ของคิว (กดเล่นเอง ไม่เล่นอัตโนมัติ) · เล่นจบแล้ว YouTube เล่นเพลงถัดไปในคิวเอง
         const s = muQueue[i]; if (!s) return; muLoadIdx = i;
         const ids = muQueue.slice(i).concat(muQueue.slice(0, i)).map((x) => x.yt);
         const f = mk('iframe');
-        f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (auto ? '&autoplay=1' : '') + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
+        f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
         f.title = 'ตัวเล่น YouTube'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
         f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox');
         const fr = muEl('muFrame'); fr.textContent = ''; fr.appendChild(f);
@@ -1293,13 +1293,13 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
       const muCmd = (func) => muCmdArgs(func, []);
       function muJump(i) {   // กดเพลงในคิว "ถัดไป": สั่งตัวเล่นข้ามไปเพลงนั้น (ลำดับในตัวเล่นเริ่มที่เพลงที่โหลดไว้)
         if (i < 0 || !muQueue[i]) return;
-        if (!muApi) { muLoadAt(i, true); return; }
+        if (!muApi) { muLoadAt(i); return; }
         muCmdArgs('playVideoAt', [(i - muLoadIdx + muQueue.length) % muQueue.length]); muSetCur(muQueue[i]);
       }
       function muStep(d) {
         if (!muQueue.length) return;
         if (muApi) { muCmd(d > 0 ? 'nextVideo' : 'previousVideo'); return; }
-        const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muLoadAt((at + d + muQueue.length) % muQueue.length, true);
+        const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muLoadAt((at + d + muQueue.length) % muQueue.length);
       }
       function muToggle() { if (!muApi) { muEl('muFrame').querySelector('iframe')?.focus(); return; } muCmd(muState === 1 ? 'pauseVideo' : 'playVideo'); }
       function muStop() {   // ลบตัวเล่นทิ้งเพื่อหยุดเสียง
