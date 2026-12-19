@@ -3,7 +3,7 @@
 <script>
 // ดึงรายชื่อคลิปจากเพลย์ลิสต์ผ่านตัวเล่น youtube-nocookie แล้วถามชื่อเพลงและการฝังได้จาก oEmbed (ใช้สร้าง music-hits.json)
 const O = 'https://www.youtube-nocookie.com', q = new URLSearchParams(location.search);
-const lists = (q.get('l') || '').split(',').filter(Boolean), st = (t) => { document.getElementById('st').textContent = t; };
+const lists = (q.get('l') || '').split(',').filter(Boolean).map((x) => x.split(':')), st = (t) => { document.getElementById('st').textContent = t; };
 function ids(pl) {
   return new Promise((ok) => {
     const f = document.createElement('iframe'); f.width = 320; f.height = 200;
@@ -20,11 +20,11 @@ async function info(id) {
 }
 (async () => {
   const seen = new Map(); const per = [];
-  for (const pl of lists) { st('list ' + pl); const a = await ids(pl); per.push(pl + ':' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, pl); }); }
+  for (const [pl, g] of lists) { st('list ' + pl); const a = await ids(pl); per.push(pl.slice(0, 8) + '=' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, g || 'x'); }); }
   const all = [...seen.keys()], res = new Array(all.length); let k = 0, n = 0;
   async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
   await Promise.all([w(), w(), w(), w(), w(), w()]);
-  const lines = all.map((v, i) => v + '\t' + seen.get(v).slice(-4) + '\t' + (res[i] === null ? '!NOEMBED' : res[i] === undefined ? '!FAIL' : res[i][0] + '\t' + res[i][1]));
+  const lines = all.map((v, i) => '§' + v + '¦' + seen.get(v) + '¦' + (res[i] === null ? '!NOEMBED' : res[i] === undefined ? '!FAIL' : res[i][0].replace(/[§¦]/g, ' ') + '¦' + res[i][1].replace(/[§¦]/g, ' ')));
   document.getElementById('out').textContent = 'OUTSTART ' + per.join(' ') + '\n' + lines.join('\n') + '\nOUTEND';
   st('done ' + all.length);
 })();
