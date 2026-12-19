@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>ตัวอย่างหน้าแชท (ข้อมูลจำลอง)</title>
 <!-- หน้าทดสอบหน้าตาแชทด้วยข้อมูลจำลอง ไม่ต่อเซิร์ฟเวอร์จริง
-     ?dark=1 โหมดมืด · ?room=dm|group เปิดห้อง · ?sheet=report|rules เปิดแผ่นเลื่อนขึ้น · ?js=<url> ใช้ chatws.js ตัวอื่น (เทียบก่อน/หลัง) -->
+     ?dark=1 โหมดมืด · ?open=ID แตะข้อความนั้นให้ปุ่มขึ้น · ?room=dm|group เปิดห้อง · ?sheet=report|rules เปิดแผ่นเลื่อนขึ้น · ?js=<url> ใช้ chatws.js ตัวอื่น (เทียบก่อน/หลัง) -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -26,11 +26,13 @@
   var room = q.get('room') === 'group' ? 'g:demo-group' : 'd:demo-dm';
   var items = [
     { id: 1, h: 'b', nick: 'มายด์', body: 'พรุ่งนี้ส่งงานคณิตกี่โมงนะ', at: NOW - 42 * MIN },
-    { id: 2, h: 'a', nick: 'ปัน', own: true, body: 'ก่อนเที่ยงครับ ครูบอกในห้องเมื่อวาน', at: NOW - 40 * MIN },
+    { id: 2, h: 'a', nick: 'ปัน', own: true, body: 'ก่อนเที่ยงครับ', at: NOW - 40 * MIN },
+    { id: 21, h: 'a', nick: 'ปัน', own: true, body: 'ครูบอกในห้องเมื่อวาน', at: NOW - 40 * MIN + 20000 },
     { id: 3, h: 'b', nick: 'มายด์', body: 'โอเค ขอบใจ 🙏', at: NOW - 39 * MIN, rx: { c: { '❤️': 1 }, m: '❤️' } },
     { id: 4, h: 'b', nick: 'มายด์', body: 'นี่รูปตอนไปทัศนศึกษา', img: IMG, at: NOW - 20 * MIN },
     { id: 5, h: 'a', nick: 'ปัน', own: true, body: '', file: { id: 'f'.repeat(32), name: 'สรุปบทที่ 3 ฟังก์ชัน.pdf', bytes: 245760, ext: 'pdf', gone: false }, at: NOW - 12 * MIN },
     { id: 6, h: 'b', nick: 'มายด์', body: 'เดี๋ยวอ่านคืนนี้เลย', reply: { id: 5, nick: 'ปัน', body: '[ไฟล์]' }, at: NOW - 5 * MIN },
+    { id: 7, h: 'c', nick: 'โฟกัส', body: 'ขอด้วยคน 😆', at: NOW - 3 * MIN },
   ].map(function (x) { return Object.assign({ room: room, teacher: false, own: false, reported: false, yt: null, img: null, file: null, reply: null, rx: null }, x); });
   function FakeWS() {
     var me = this; me.readyState = 0; me.bufferedAmount = 0;
@@ -59,6 +61,7 @@
       if (q.get('room')) box.open(room, room[0] === 'g' ? 'กลุ่มงานวิทย์' : 'มายด์', room[0] === 'g' ? 'group' : 'dm');
       setTimeout(function () {
         if (q.get('sheet') === 'report') { var f = document.querySelector('[aria-label="รายงานข้อความนี้"]'); if (f) f.click(); }
+        if (q.get('open')) { var m = document.querySelector('[data-id="' + q.get('open') + '"] .ckc-b'); if (m) m.click(); }
         if (q.get('sheet') === 'rules') { var r = document.querySelector('[aria-label="กติกาของห้องนี้"]'); if (r) r.click(); }
         if (window.lucide) lucide.createIcons();
       }, 400);

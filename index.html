@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=4" defer></script>
+    <script src="chatws.js?v=5" defer></script>
 
     <script>
       tailwind.config = {
@@ -3582,7 +3582,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function setHint() {
         const h = document.getElementById('chatHint'); h.textContent = '';
         if (chatChannel === 'admin') { h.textContent = 'ข้อความถึงแอดมินเท่านั้น เพื่อนในห้องไม่เห็น'; return; }
-        h.append('คุณคือ ', mk('b', null, chatMyNick));
+        /* ชื่อเล่นของเราอยู่ในปุ่ม i แล้ว */
       }
       // ===== แชทห้อง ผ่านเซิร์ฟเวอร์แชท (WebSocket) · แท็บแอดมินยังใช้ฟังก์ชัน chat เดิม =====
       let classView = null;
@@ -3598,7 +3598,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!h.cn) { chatNotice(''); form.classList.remove('hidden'); box.classList.add('hidden'); return; }
         chatMyNick = c.hello.me.nick; form.classList.add('hidden'); box.classList.remove('hidden'); setHint();
         const input = document.getElementById('chatInput');
-        { const g = document.getElementById('chatRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาแชทห้อง', ['คุยได้เฉพาะเพื่อนในห้อง ใช้ชื่อเล่น', 'ห้ามส่งเบอร์ ไอดี หรือลิงก์ (ยกเว้น YouTube)', 'ลบข้อความของตัวเองได้ ข้อความที่ถูกรายงานหลายครั้งจะถูกซ่อน', 'รูปที่ได้รับจะเบลอไว้ก่อน แตะเพื่อดู'])); }
+        { const g = document.getElementById('chatRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาแชทห้อง', () => ['ชื่อเล่นของคุณในแชทห้อง: ' + (chatMyNick || '-'), 'คุยได้เฉพาะเพื่อนในห้อง ใช้ชื่อเล่น', 'ห้ามส่งเบอร์ ไอดี หรือลิงก์ (ยกเว้น YouTube)', 'ลบข้อความของตัวเองได้ ข้อความที่ถูกรายงานหลายครั้งจะถูกซ่อน', 'รูปที่ได้รับจะเบลอไว้ก่อน แตะเพื่อดู'])); }
         classView = new CKChat.View({ room: h.class, list: document.getElementById('chatList'), form: input.closest('form'), input, notice: chatNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนดู' });
         classView.reopen();
       }
@@ -4842,10 +4842,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!openOn) return;
           if (!c.ok) { openNotice(CKChat.err(c)); return; }
           openNick = p && p.nick || c.hello.me.nick; openShow('openBox');
-          const h = document.getElementById('openHint'); h.textContent = ''; h.append('คุณคือ ', mk('b', null, openNick || ''));
+          const h = document.getElementById('openHint'); h.textContent = '';   // ชื่อเล่นของเราอยู่ในปุ่ม i แล้ว
           if (openView) openView.destroy();
           const inp = document.getElementById('openInput');
-          { const b = document.getElementById('openBell'); if (b && !b.firstChild) b.append(CKChat.bell('o')); const g = document.getElementById('openRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาโอเพ่นแชท', ['พูดสุภาพ ไม่ล้อเลียน ไม่ด่า ไม่แซะ ไม่ประจานใคร', 'ห้ามส่งเบอร์ ไอดี ลิงก์ (ยกเว้น YouTube) ชื่อจริง หรือเรื่องส่วนตัวของคนอื่น ไม่ขายของ ไม่ชวนไปคุยที่อื่นหรือนัดเจอ', 'ระบบตรวจทุกข้อความและรูป ส่งได้ทุก 5 วินาที ผิดกติกา 3 ครั้งใน 30 นาทีถูกระงับ 24 ชั่วโมง', 'แตะชื่อเพื่อนเพื่อแท็ก @ชื่อ คนที่ถูกแท็กหรือถูกตอบกลับจะได้แจ้งเตือน', 'ลบข้อความเองไม่ได้ แอดมินเท่านั้นที่ลบได้'])); }
+          { const b = document.getElementById('openBell'); if (b && !b.firstChild) b.append(CKChat.bell('o')); const g = document.getElementById('openRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาโอเพ่นแชท', () => ['ชื่อเล่นของคุณในโอเพ่นแชท: ' + (openNick || '-'), 'พูดสุภาพ ไม่ล้อเลียน ไม่ด่า ไม่แซะ ไม่ประจานใคร', 'ห้ามส่งเบอร์ ไอดี ลิงก์ (ยกเว้น YouTube) ชื่อจริง หรือเรื่องส่วนตัวของคนอื่น ไม่ขายของ ไม่ชวนไปคุยที่อื่นหรือนัดเจอ', 'ระบบตรวจทุกข้อความและรูป ส่งได้ทุก 5 วินาที ผิดกติกา 3 ครั้งใน 30 นาทีถูกระงับ 24 ชั่วโมง', 'แตะชื่อเพื่อนเพื่อแท็ก @ชื่อ คนที่ถูกแท็กหรือถูกตอบกลับจะได้แจ้งเตือน', 'ลบข้อความเองไม่ได้ แอดมินเท่านั้นที่ลบได้'])); }
           openView = new CKChat.View({ room: 'o', list: document.getElementById('openList'), form: inp.closest('form'), input: inp, notice: openNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนต่างห้องดู' });
           openView.reopen();
         } finally { openBusy = false; }
