@@ -207,6 +207,12 @@
   // แต่งชุดนักเรียนไทยใน Blender แล้ว: ระบายสีผ้าใหม่ + ปก กระเป๋า กระดุม เข็มขัด (ชาย) / ปกบัว โบว์ กระโปรงจีบ (หญิง)
   // CKAvatar3D.loadReal(THREE, 'm' | 'f', { base: 'models/people/' }) → Promise ของ { root, update, dispose, height, gender, real: true }
   // ต้องมี THREE.GLTFLoader · ไฟล์ใช้ภาพ webp + KHR_mesh_quantization (three r128 อ่านได้)
+  var AG = null;
+  function animeGrad(T) {   // เงาการ์ตูน 2 ระดับแบบอ่อน (ไฟในฉากรวมกันแรง ผิวอนิเมะจะได้ไม่ขาวโพลน)
+    if (AG) return AG;
+    AG = new T.DataTexture(new Uint8Array([25, 25, 25, 255, 60, 60, 60, 255]), 2, 1, T.RGBAFormat); AG.minFilter = AG.magFilter = T.NearestFilter; AG.generateMipmaps = false; AG.needsUpdate = true;
+    return AG;
+  }
   function loadReal(T, gen, opt) {
     opt = opt || {};
     var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + '.glb';
@@ -215,12 +221,19 @@
     return new Promise(function (ok, bad) { new T.GLTFLoader().load(url, ok, undefined, bad); }).then(function (gl) {
       var sc = gl.scene, root = new T.Group(), top = 0;
       sc.updateMatrixWorld(true);
+      var anime = false; sc.traverse(function (o) { if (o.userData && o.userData.ckAnime) anime = true; });   // ตัวละครจาก VRoid
       sc.traverse(function (o) {
         if (o.isBone && /HeadTop_End$/.test(o.name)) top = o.getWorldPosition(new T.Vector3()).y;
+        if (o.userData && o.userData.ckHeight) top = o.userData.ckHeight / sc.scale.y;   // ไฟล์จาก VRoid บอกความสูงไว้เอง
         if (o.isMesh) {
           o.castShadow = true; o.frustumCulled = false;   // โมเดลมีโครงกระดูก กรอบตัดภาพเดิมไม่ตรงท่าเดิน
           (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             if (m.userData.ckFix) return; m.userData.ckFix = 1;   // วัสดุใช้ร่วมหลายชิ้น ปรับครั้งเดียว
+            if (anime && m.map) {   // ตัวละครอนิเมะ (VRoid) → ลงเงาการ์ตูนให้เข้ากับฉาก
+              var tm = new T.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: animeGrad(T), skinning: !!o.isSkinnedMesh, transparent: m.transparent, alphaTest: m.alphaTest, side: m.side });
+              if (Array.isArray(o.material)) o.material[o.material.indexOf(m)] = tm; else o.material = tm;
+              tm.userData.ckFix = 1; m = tm;
+            }
             // แผนที่ใช้ค่าสีแบบเส้นตรง (ไม่แปลง sRGB ตอนแสดงผล) ให้ภาพผิว/ผ้าออกมาสีเดียวกับไฟล์
             if (!opt.srgb) [m.map, m.emissiveMap].forEach(function (t) { if (t) { t.encoding = T.LinearEncoding; t.needsUpdate = true; } });
             if (!opt.srgb && !m.map && m.color) m.color.convertLinearToSRGB();   // ชิ้นที่ทำใน Blender (ปก กระดุม เข็มขัด กระโปรง) เก็บสีแบบเส้นตรง
