@@ -1487,9 +1487,11 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
         if (!d || typeof d !== 'object') return;
         muApi = true; let paint = false;
-        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; if (muOwn && d.info === 0) { setTimeout(() => muStep(1), 0); return; } }
+        const was = muState;
+        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; }
         const info = d.info && typeof d.info === 'object' ? d.info : null;
         if (info && typeof info.playerState === 'number' && info.playerState !== muState) { muState = info.playerState; paint = true; }
+        if (muOwn && muState === 0 && was !== 0) { setTimeout(() => muStep(1), 0); return; }   // คิวที่จัดเอง: เพลงจบแล้วเล่นเพลงถัดไปตามคิวใหม่
         const vid = info && info.videoData && typeof info.videoData.video_id === 'string' ? info.videoData.video_id : null;
         if (info && typeof info.currentTime === 'number') muTime = info.currentTime;
         if (vid && (!muCur || muCur.yt !== vid)) { const s = muQueue.find((x) => x.yt === vid); if (s) { muSetCur(s); paint = false; } }
