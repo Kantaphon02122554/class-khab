@@ -21,10 +21,13 @@ async function info(id) {
 (async () => {
   const seen = new Map(); const per = [];
   for (const [pl, g] of lists) { st('list ' + pl); const a = await ids(pl); per.push(pl.slice(0, 8) + '=' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, g || 'x'); }); }
+  const JUNK = /teaser|trailer|behind|making|reaction|interview|karaoke|คาราโอเกะ|instrumental|non-?stop|รวมเพลง|playlist|full album|concert|คอนเสิร์ต|live stream|highlight|เบื้องหลัง|ตัวอย่าง|episode|\bep\.?\s?\d|dance practice|challenge|#shorts|ไฮไลท์|รายการ|ฉบับเต็ม|full ver.*\d{2}:\d{2}|\d+\s*hours?|ชั่วโมง/i;
   const all = [...seen.keys()], res = new Array(all.length); let k = 0, n = 0;
   async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
   await Promise.all([w(), w(), w(), w(), w(), w()]);
-  const lines = all.map((v, i) => '§' + v + '¦' + seen.get(v) + '¦' + (res[i] === null ? '!NOEMBED' : res[i] === undefined ? '!FAIL' : res[i][0].replace(/[§¦]/g, ' ') + '¦' + res[i][1].replace(/[§¦]/g, ' ')));
+  let ne = 0, fl = 0, jk = 0;
+  const lines = all.map((v, i) => { const r = res[i]; if (r === null) { ne++; return ''; } if (r === undefined) { fl++; return '§' + v + '¦' + seen.get(v) + '¦!FAIL'; } if (JUNK.test(r[0])) { jk++; return ''; } return '§' + v + '¦' + seen.get(v) + '¦' + r[0].replace(/[§¦]/g, ' '); }).filter(Boolean);
+  per.push('noembed=' + ne, 'fail=' + fl, 'junk=' + jk, 'kept=' + lines.length);
   document.getElementById('out').textContent = 'OUTSTART ' + per.join(' ') + '\n' + lines.join('\n') + '\nOUTEND';
   st('done ' + all.length);
 })();
