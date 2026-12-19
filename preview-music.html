@@ -1304,7 +1304,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
       const muWho = (s) => (s.own ? 'คุณ' : s.nick) + (s.mood && MU_MOOD_T[s.mood] ? ' · ' + MU_MOOD_T[s.mood] : '');
       // เพลงฮิตจากชาร์ตทางการของ YouTube Music (ปันขอ 19 ธ.ค. 2569): รายชื่อเก็บในไฟล์ music-hits.json บน GitHub Pages ไม่ใช้ฐานข้อมูล
       // แสดงเฉพาะในหมวด "ทั้งหมด" ไม่ขึ้นใน "มาใหม่จากเพื่อน" · เพลงที่เจ้าของคลิปไม่ให้เปิดนอก YouTube ตัวเล่นจะข้ามไปเพลงถัดไปเอง
-      let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150;
+      let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150, muAllIO = null;
       const MU_HIT_G = { th: 'เพลงฮิตไทย', intl: 'เพลงฮิตสากล' };
       async function muLoadHits() {
         if (muHitsAt && Date.now() - muHitsAt < 3600000) return;
@@ -1518,7 +1518,15 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         const mine = rows.filter((s) => s.own); const ms = muEl('muMine'); ms.textContent = ''; mine.forEach((s) => ms.appendChild(muCard(s, mine)));
         muEl('muMineS').classList.toggle('hidden', !mine.length);
         const all = muEl('muAll'); all.textContent = ''; rows.slice(0, muAllN).forEach((s) => all.appendChild(muRowEl(s, rows)));   // เพลงเยอะ (เพลงฮิตพันกว่าเพลง): วาดทีละ 150 แถวให้มือถือไม่ช้า
-        if (rows.length > muAllN) { const mb = mk('button', 'mu-pa mu-allmore', 'แสดงเพิ่ม (อีก ' + (rows.length - muAllN) + ' เพลง)'); mb.type = 'button'; mb.onclick = () => { muAllN += 150; muRender(); }; all.appendChild(mb); }
+        if (muAllIO) muAllIO.disconnect();
+        if (rows.length > muAllN) {
+          const mb = mk('button', 'mu-pa mu-allmore', 'แสดงเพิ่ม (อีก ' + (rows.length - muAllN) + ' เพลง)'); mb.type = 'button'; mb.onclick = () => { muAllN += 150; muRender(); }; all.appendChild(mb);
+          // เลื่อนใกล้ท้ายรายการแล้วโหลดเพลงต่อเอง (ปันขอ 20 ธ.ค. 2569) · ปุ่มยังอยู่ไว้กดเองได้ถ้าเครื่องไม่รองรับ
+          if ('IntersectionObserver' in window) {
+            if (!muAllIO) muAllIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { muAllIO.disconnect(); muAllN += 150; muRender(); } }, { root: muEl('muScroll'), rootMargin: '0px 0px 800px 0px' });
+            muAllIO.observe(mb);
+          }
+        }
         muEl('muNewS').classList.toggle('hidden', !fr.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
         muEl('muNewH').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] + 'จากเพื่อน' : q ? 'ผลการค้นหา' : 'มาใหม่จากเพื่อน';
         const e = muEl('muEmpty'); e.classList.toggle('hidden', rows.length > 0);
@@ -1752,6 +1760,9 @@ if (st === 'dark') document.documentElement.classList.add('dark');
 if (st === 'album' || st === 'albums' || st === 'qdrag') localStorage.setItem('ckMuAlbums', JSON.stringify([{ id: 'a1', name: 'เพลงอ่านหนังสือ', items: [8, 7, 3, 5] }, { id: 'a2', name: 'เพลงเต้นกีฬาสี', items: [6, 4, 10] }])); else localStorage.removeItem('ckMuAlbums');
 if (window.lucide) lucide.createIcons();
 (async () => {
+  if (st === 'more') { muOpen(); await new Promise((ok) => { const t = setInterval(() => { if (muHitsAt) { clearInterval(t); ok(); } }, 50); }); const sc = muEl('muScroll'), log = [];
+    for (let k = 0; k < 4; k++) { log.push(muEl('muAll').children.length); sc.scrollTop = sc.scrollHeight; await new Promise((ok) => setTimeout(ok, 400)); }
+    log.push(muEl('muAll').children.length); const b = mk('div', '', 'แถวในรายการทั้งหมดหลังเลื่อนลงสุดแต่ละครั้ง: ' + log.join(' → ')); b.id = 'moreLog'; b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;background:#ff0;color:#000;padding:8px;font:14px sans-serif'; document.body.appendChild(b); }
   if (['npc', 'np', 'npq', 'npr', 'home', 'play', 'share', 'mood', 'menu2', 'album', 'albums', 'albadd', 'qdrag'].includes(st)) { muOpen(); await new Promise((r) => setTimeout(r, 80)); }
   if (st === 'album') { muAlbShow('a1'); }
   if (st === 'albadd') { localStorage.setItem('ckMuAlbums', JSON.stringify([{ id: 'a1', name: 'เพลงอ่านหนังสือ', items: [8, 7] }])); muAlbShow('a1'); muAlbToggleAdd(true); }
