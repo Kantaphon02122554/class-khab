@@ -8144,7 +8144,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150;
       const MU_HIT_G = { th: 'เพลงฮิตไทย', intl: 'เพลงฮิตสากล' };
       async function muLoadHits() {
-        if (muHitsAt && Date.now() - muHitsAt < 3600000) return;
+        if (muHitsAt && Date.now() - muHitsAt < 60000) return;   // เปิดหน้าเพลงใหม่ = เช็กไฟล์ใหม่ทุกครั้ง (เดิมจำไว้ 1 ชม. แอปที่เปิดค้างเลยไม่เห็นเพลงที่เพิ่ง merge) · ไฟล์ไม่เปลี่ยน GitHub ตอบ 304 ไม่ใช้เน็ต Supabase
         try {
           const r = await fetch('music-hits.json', { cache: 'no-cache' }); if (!r.ok) return;
           const d = await r.json(), seen = new Set();
