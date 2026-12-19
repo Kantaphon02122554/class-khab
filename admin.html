@@ -233,6 +233,21 @@ code { font-size: 12px; }
 }
 .foot-mobile { display: none; gap: 16px; justify-content: center; margin-top: 32px; font-size: 13px; }
 .foot-mobile button { border: 0; background: transparent; color: var(--t3); min-height: 32px; padding: 4px; }
+#storageBanner, .st-banner { padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+.st-warn { background: #fff4e5; color: #9a4b00; border: 1px solid #f5b971; }
+.st-crit { background: #fdeaea; color: #991b1b; border: 1px solid #f19999; }
+html.dark .st-warn { background: #3b2406; color: #fdd8a5; border-color: #8a5a12; }
+html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+.st-tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.st-tile b { display: block; font-size: 16px; color: var(--t1); }
+.st-tile span { color: var(--t3); font-size: 12px; }
+.st-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.st-chart { position: relative; }
+.st-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; color: var(--t1); }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--t2); margin: 6px 0; }
+.st-table { width: 100%; border-collapse: collapse; font-size: 12px; } .st-table th, .st-table td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); } .st-table th:first-child, .st-table td:first-child { text-align: left; }
 </style>
 <script>try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
 </head>
@@ -298,6 +313,7 @@ code { font-size: 12px; }
     </header>
 
     <section id="viewOverview" data-view="overview" class="stack">
+      <div id="storageBanner" class="hidden" role="alert"></div>
       <div class="hero" id="hero"><div class="dot" id="heroDot"></div><div><h2 id="heroT">กำลังตรวจ…</h2><p id="heroP"></p></div></div>
       <div class="alerts" id="alerts"></div>
       <div class="cols">
@@ -451,6 +467,9 @@ code { font-size: 12px; }
           <p class="sub" style="margin-top:12px">ส่งแจ้งเตือน 7 วันล่าสุด (ห้อง×คาบต่อวัน)</p>
           <div class="bars" id="bars"></div>
         </div>
+      </div>
+      <div class="card" id="sec-storage"><h2>พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (play.classkhab.com)</h2>
+        <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
       <details class="fold" id="sec-tutor"><summary>แชตบอทเพื่อนติว (AI)<span class="bd" id="bd-tutor"></span></summary>
         <p class="sub">นักเรียนถามได้ 4 ครั้ง/คน/วัน ทั้งระบบไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
@@ -609,7 +628,7 @@ code { font-size: 12px; }
     $('contentNote').textContent = (h.content.events_upcoming + h.content.holidays_upcoming === 0) ? 'ยังไม่มีกิจกรรม/วันหยุดในปฏิทิน (เพิ่มด้วย scripts/add-event.mjs และ add-holiday.mjs)' : '';
     $('stamp').textContent = 'อัปเดต ' + fmt(d.generatedAt).split(' ').slice(-1)[0] + ' น.';
     document.title = (red ? '🔴 ' : yel ? '🟡 ' : '🟢 ') + 'ClassKhab · แอดมิน';
-    loadStats(); loadTodo(); loadOpen(); if ($('sec-ss') && $('sec-ss').open && !ssBusy) loadSS();
+    loadStats(); loadTodo(); loadOpen(); loadStorage(); if ($('sec-ss') && $('sec-ss').open && !ssBusy) loadSS();
   }
 
   // ---------- กราฟผู้ใช้ต่อวัน (ดึงทุก 5 นาทีพอ ไม่ต้องทุกครั้งที่รีเฟรช) ----------
@@ -815,6 +834,7 @@ code { font-size: 12px; }
     }
     $('pageTitle').textContent = VIEWS[name]; history.replaceState(null, '', '#' + name); window.scrollTo(0, 0);
     if (name === 'bans') loadBans();
+    if (name === 'system') loadStorage();
     if (name === 'rooms') { $('roomDetail').classList.add('hidden'); $('roomGrid').classList.remove('hidden'); loadRooms(); }
   }
   // ---------- "ควรเปิดดู": รวมเรื่องที่ต้องกดจากทุกส่วนไว้หน้าแรก ----------
@@ -1313,7 +1333,14 @@ code { font-size: 12px; }
     row.append(mk('span', null, msTime(m.at) + ' · ' + m.nick + ' (' + who + ')' + (m.reports ? ' · รายงาน ' + m.reports : '') + (m.deleted ? ' · ผู้ส่งลบแล้ว/ซ่อน' : '') + ': ' + (m.body || '')));
     if (m.yt) row.append(mk('span', null, '[YouTube: ' + (m.yt.title || m.yt.id) + ']'));
     if (m.img) { const a = mk('a'); a.href = CHAT_HTTP + m.img; a.target = '_blank'; a.rel = 'noopener'; const im = mk('img'); im.src = CHAT_HTTP + m.img; im.loading = 'lazy'; im.alt = 'รูป'; im.style.cssText = 'max-height:72px;max-width:120px;border-radius:6px;filter:blur(6px)'; im.title = 'กดเพื่อเปิดรูปเต็ม'; a.append(im); row.append(a); }
-    if (m.file) row.append(mk('span', null, '[ไฟล์: ' + m.file.name + (m.file.gone ? ' (หมดอายุแล้ว)' : '') + ']'));
+    if (m.file) {
+      row.append(mk('span', null, '[ไฟล์: ' + m.file.name + ' · ' + Math.max(1, Math.round(m.file.bytes / 1024)) + ' KB' + (m.file.gone ? ' (ลบแล้ว)' : m.file.expired ? ' (หมดอายุ เก็บไว้รอตรวจ)' : '') + ']'));
+      if (!m.file.gone) {   // แอดมินดาวน์โหลดตรวจได้ (ตั๋วแอดมินอายุ 2 นาที) · เป็นไฟล์แนบเสมอ ไม่เปิดในเบราว์เซอร์
+        const dl = mk('button', null, 'ดาวน์โหลดไฟล์'); dl.title = 'ดาวน์โหลดไปตรวจ (ระวัง: เปิดด้วยโปรแกรมที่อัปเดตแล้ว)';
+        dl.onclick = async () => { const r = await chatAdmin({ action: 'file', id: m.file.id }); if (!r.ok) { alert('โหลดไม่ได้ (' + (r.error || '?') + ')'); return; } const a = mk('a'); a.href = CHAT_HTTP + r.url; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
+        row.append(dl);
+      }
+    }
     const del = mk('button', null, 'ลบ'); del.title = 'ลบข้อความนี้ (รวมรูป/ไฟล์ในเครื่อง) และปิดเรื่องที่รายงาน';
     del.onclick = async () => { if (!confirm('ลบข้อความนี้ถาวร?')) return; const r = await chatAdmin({ action: 'delete', id: m.id }); if (!r.ok) alert('ลบไม่สำเร็จ'); reload(); };
     row.append(del);
@@ -1333,6 +1360,99 @@ code { font-size: 12px; }
       const h = mk('div', null, (CHAT_KIND[m.kind] || m.kind) + (m.kind === 'class' ? ' ' + m.room.slice(2) : '') + ' · รายงาน: ' + ({ msg: 'ข้อความ', img: 'รูป', file: 'ไฟล์' }[m.what] || m.what)); h.style.cssText = 'margin-top:8px;font-weight:600';
       box.append(h, chatMsgRow(m, loadChatSrv));
     }
+  }
+
+  // ---- พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (บันทึกวันละครั้งตอนตี 3 พร้อมงานลบไฟล์หมดอายุ) ----
+  // เส้นทั้งหมดใช้แกน y เดียว (GB) ป้ายแกนบอก % ของดิสก์คู่กัน เพราะ % = GB ÷ ขนาดดิสก์ (สเกลเดียวกัน)
+  const ST_SERIES = [
+    { k: 'disk_used', name: 'ใช้ทั้งดิสก์', light: '#257de0', dark: '#338ced', w: 2.5 },
+    { k: 'chat_files', name: 'ไฟล์แชท', light: '#f47230', dark: '#e76624' },
+    { k: 'chat_imgs', name: 'รูปแชท', light: '#00b894', dark: '#00a888' },
+    { k: 'chat_db', name: 'ฐานข้อมูลแชท (SQLite)', light: '#f2a600', dark: '#d28e05' },
+    { k: 'game', name: 'เกม Metaverse', light: '#ee7fac', dark: '#e24d8b' },
+  ];
+  const GB = 1024 ** 3;
+  const gb = (n) => (!n ? '0 GB' : n < GB ? Math.round(n / 1048576) + ' MB' : (n / GB).toFixed(n / GB < 10 ? 2 : 1).replace(/\.?0+$/, '') + ' GB');
+  const pct = (n, t) => (t ? (n / t * 100) : 0);
+  function storageBanner(el, used, total) {
+    const p = pct(used, total);
+    el.className = p > 90 ? 'st-banner st-crit' : p > 80 ? 'st-banner st-warn' : 'hidden';
+    el.textContent = p > 90 ? `⛔ ดิสก์เซิร์ฟเวอร์ใกล้เต็มมาก: ใช้ไป ${gb(used)} จาก ${gb(total)} (${p.toFixed(0)}%) ถ้าเต็ม เกมและแชทจะล่ม ลบไฟล์/ขยายดิสก์ด่วน` : p > 80 ? `⚠️ ดิสก์เซิร์ฟเวอร์ใช้ไปเกิน 80%: ${gb(used)} จาก ${gb(total)} (${p.toFixed(0)}%)` : '';
+  }
+  function storageChart(hist, total) {
+    const dark = document.documentElement.classList.contains('dark');
+    const W = 720, H = 260, L = 86, R = 120, T = 12, B = 28, pw = W - L - R, ph = H - T - B;
+    const NS = 'http://www.w3.org/2000/svg', sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const max = Math.max(1, ...hist.flatMap((d) => ST_SERIES.map((s) => d[s.k] || 0)));
+    const step = [0.1, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 50].map((x) => x * GB).find((x) => max / x <= 5) || 100 * GB;
+    const top = total && total >= max && Math.ceil(max / step) * step > total ? total : Math.ceil(max / step) * step;
+    const x = (i) => L + (hist.length < 2 ? pw / 2 : i * pw / (hist.length - 1)), y = (v) => T + ph - v / top * ph;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'กราฟพื้นที่ดิสก์ 30 วันล่าสุด' });
+    const ink = dark ? '#94a3b8' : '#64748b', grid = dark ? '#223050' : '#e4e7ed';
+    for (let v = 0; v <= top + 1; v = v + step > top && v < top && top - v > step / 3 ? top : v + step) {
+      svg.append(sv('line', { x1: L, x2: L + pw, y1: y(v), y2: y(v), stroke: grid, 'stroke-width': 1 }));
+      const t = sv('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink }); t.textContent = gb(v) + (total ? ` (${pct(v, total).toFixed(0)}%)` : ''); svg.append(t);
+    }
+    const every = Math.max(1, Math.ceil(hist.length / 6));
+    hist.forEach((d, i) => { if (i % every && i !== hist.length - 1) return; const t = sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: ink }); t.textContent = Number(d.day.slice(8)) + ' ' + TH_M[Number(d.day.slice(5, 7)) - 1]; svg.append(t); });
+    const ends = [];
+    for (const s of ST_SERIES) {
+      const c = dark ? s.dark : s.light;
+      const pts = hist.map((d, i) => [x(i), y(d[s.k] || 0)]);
+      if (pts.length > 1) svg.append(sv('path', { d: 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join('L'), fill: 'none', stroke: c, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      const lp = pts[pts.length - 1];
+      svg.append(sv('circle', { cx: lp[0], cy: lp[1], r: 4, fill: c, stroke: dark ? '#111a2e' : '#fff', 'stroke-width': 2 }));
+      ends.push({ s, y: lp[1] });
+    }
+    // ป้ายปลายเส้น: กันชนกันโดยเลื่อนให้ห่างกันอย่างน้อย 14px
+    ends.sort((a, b) => b.y - a.y);   // จากล่างขึ้นบน: ป้ายล่างสุดไม่เลยแกน x
+    ends[0].y = Math.min(ends[0].y, T + ph - 4);
+    for (let i = 1; i < ends.length; i++) if (ends[i - 1].y - ends[i].y < 14) ends[i].y = ends[i - 1].y - 14;
+    for (const e of ends) { const t = sv('text', { x: L + pw + 10, y: e.y + 4, 'font-size': 11, fill: dark ? '#cbd5e1' : '#475569' }); t.textContent = e.s.name; svg.append(t); }
+    // ชี้ดูค่า: เส้นแนวตั้ง + กล่องค่า
+    const wrap = mk('div', 'st-chart'), tip = mk('div', 'st-tip'); tip.style.display = 'none';
+    const cross = sv('line', { y1: T, y2: T + ph, stroke: ink, 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' }); svg.append(cross);
+    const hit = sv('rect', { x: L, y: T, width: pw, height: ph, fill: 'transparent' }); svg.append(hit);
+    const show = (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+      const i = Math.max(0, Math.min(hist.length - 1, Math.round((px - L) / (hist.length < 2 ? 1 : pw / (hist.length - 1)))));
+      const d = hist[i]; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      tip.textContent = '';
+      tip.append(mk('div', null, d.day));
+      for (const s of ST_SERIES) { const row = mk('div'); const k = mk('span', 'st-key'); k.style.background = dark ? s.dark : s.light; row.append(k, document.createTextNode(`${s.name}: ${gb(d[s.k] || 0)} (${pct(d[s.k] || 0, d.disk_total || total).toFixed(1)}%)`)); tip.append(row); }
+      tip.style.display = 'block';
+      const left = x(i) * r.width / W; tip.style.top = '8px'; tip.style.left = (left > r.width / 2 ? left - tip.offsetWidth - 12 : left + 12) + 'px';
+    };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+    wrap.append(svg, tip);
+    return wrap;
+  }
+  async function loadStorage() {
+    const box = $('storageBox');
+    const r = await chatAdmin({ action: 'storage', days: 30 });
+    if (!r.ok) { if (box) box.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + (r.error || '?') + ')'; return; }
+    const n = r.now, total = n.disk_total;
+    storageBanner($('storageBanner'), n.disk_used, total);
+    if (!box) return;
+    box.textContent = '';
+    const bn = mk('div'); storageBanner(bn, n.disk_used, total); if (bn.textContent) box.append(bn);
+    const head = mk('div', null, `ใช้ไป ${gb(n.disk_used)} จาก ${gb(total)} (${pct(n.disk_used, total).toFixed(0)}%)`); head.style.cssText = 'font-size:18px;font-weight:600;color:var(--t1);margin-top:4px'; box.append(head);
+    const g = mk('div', 'st-grid');
+    for (const s of ST_SERIES.slice(1)) { const t = mk('div', 'st-tile'); t.append(mk('span', null, s.name), mk('b', null, gb(n[s.k] || 0)), mk('span', null, pct(n[s.k] || 0, total).toFixed(1) + '% ของดิสก์')); g.append(t); }
+    box.append(g);
+    const hist = (r.history || []).slice(-30);
+    if (hist.length) {
+      box.append(mk('p', 'sub', 'ย้อนหลัง 30 วัน (บันทึกทุกวันตอนตี 3 เวลาไทย) · ชี้ที่กราฟเพื่อดูค่าแต่ละวัน'));
+      const lg = mk('div', 'st-legend');
+      for (const s of ST_SERIES) { const it = mk('span'); const k = mk('span', 'st-key'); k.style.background = document.documentElement.classList.contains('dark') ? s.dark : s.light; it.append(k, document.createTextNode(s.name)); lg.append(it); }
+      box.append(lg, storageChart(hist, total));
+      const det = mk('details'); det.append(mk('summary', null, 'ดูเป็นตาราง'));
+      const tb = mk('table', 'st-table'), hr = mk('tr'); hr.append(mk('th', null, 'วัน')); for (const s of ST_SERIES) hr.append(mk('th', null, s.name)); tb.append(hr);
+      for (const d of hist.slice().reverse()) { const tr = mk('tr'); tr.append(mk('td', null, d.day)); for (const s of ST_SERIES) tr.append(mk('td', null, gb(d[s.k] || 0))); tb.append(tr); }
+      det.append(tb); box.append(det);
+    } else box.append(mk('p', 'sub', 'ยังไม่มีประวัติ (เริ่มบันทึกวันแรกหลังติดตั้ง)'));
+    box.append(mk('p', 'sub', `ไฟล์แชทที่ยังไม่หมดอายุรวม ${gb(r.quota.used)} · โควตาคนละ ${gb(r.quota.user)} · ไฟล์หมดอายุหลัง 1 ปี`));
   }
 
   // ---- โอเพ่นแชท + รูปโปรไฟล์ ----

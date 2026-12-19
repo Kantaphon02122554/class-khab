@@ -21,6 +21,10 @@
     img: 'ไฟล์รูปใช้ไม่ได้ ลองรูปอื่น', img_sexual: 'รูปนี้ไม่เหมาะสม ส่งไม่ได้', img_violence: 'รูปนี้มีความรุนแรง ส่งไม่ได้', img_private: 'รูปนี้มีข้อมูลส่วนตัว (บัตร เอกสาร หน้าจอแชท ที่อยู่) ส่งไม่ได้',
     img_bullying: 'รูปนี้อาจทำให้คนอื่นอับอาย ส่งไม่ได้', img_other: 'รูปนี้ใช้ในแชทไม่ได้ (โฆษณา QR ยาเสพติด เหล้า บุหรี่ ฯลฯ)', big: 'รูปใหญ่เกินไป',
     not_mutual: 'ต้องติดตามกันทั้งสองฝ่ายก่อน', forbidden: 'ทำไม่ได้', full: 'กลุ่มเต็มแล้ว (สูงสุด 100 คน)', title: 'ตั้งชื่อกลุ่มก่อน', too_many: 'สร้างกลุ่มได้สูงสุด 20 กลุ่ม',
+    file_ext: 'ส่งได้เฉพาะ PDF, Word (doc/docx), Excel (xls/xlsx), PowerPoint (ppt/pptx)', file_type: 'ไฟล์นี้ไม่ใช่เอกสารตามนามสกุลที่ตั้งไว้ ส่งไม่ได้', file_macro: 'ไฟล์นี้มีมาโครหรือโปรแกรมฝังอยู่ ส่งไม่ได้',
+    file_script: 'ไฟล์ PDF นี้มีสคริปต์หรือไฟล์ฝังอยู่ ส่งไม่ได้', file_big: 'ไฟล์ใหญ่เกิน 10 MB', file_quota: 'พื้นที่ไฟล์ของคุณเต็ม (200 MB) ลบไฟล์เก่าที่ส่งไว้ก่อนแล้วส่งใหม่',
+    file_rate: 'ส่งไฟล์ได้ 10 ไฟล์ต่อ 10 นาที รอสักครู่', file_name: 'ชื่อไฟล์มีคำที่ไม่อนุญาต (เบอร์ ลิงก์ คำหยาบ) เปลี่ยนชื่อไฟล์ก่อน', file_full: 'พื้นที่เก็บไฟล์ของระบบเต็ม ลองใหม่ภายหลัง',
+    file_gone: 'ไฟล์หมดอายุแล้ว', file_none: 'ไม่พบไฟล์ หรือคุณไม่มีสิทธิ์ดาวน์โหลด',
     login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียน (หรือรหัสครู) ก่อนใช้แชท', auth: 'ต้องเข้าสู่ระบบใหม่อีกครั้ง', net: 'เชื่อมต่อแชทไม่ได้ กำลังลองใหม่…', unavailable: 'โหลดไม่สำเร็จ ลองใหม่', server: 'เซิร์ฟเวอร์ขัดข้อง ลองใหม่', bad: 'ทำไม่ได้',
   };
   function errText(r) {
@@ -137,11 +141,49 @@
     });
   }
 
+  // ---------- ไฟล์เอกสาร ----------
+  var FILE_EXT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+  var FILE_COLOR = { pdf: 'text-rose-300', doc: 'text-sky-300', docx: 'text-sky-300', xls: 'text-emerald-300', xlsx: 'text-emerald-300', ppt: 'text-orange-300', pptx: 'text-orange-300' };
+  function fmtBytes(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  // ดาวน์โหลด: ขอตั๋วสั้นจากเซิร์ฟเวอร์ (ตรวจว่าเป็นสมาชิกแชท) แล้วเปิดลิงก์ดาวน์โหลด
+  function downloadFile(id) {
+    return connect().then(function (c) {
+      if (!c.ok) return { ok: false, error: c.error };
+      return fetch(HTTP + '/chat/file-ticket', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-chat-sk': c.hello.sk }, body: JSON.stringify({ id: id }) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); });
+    }).then(function (r) {
+      if (!r.ok) { alert(errText(r)); return r; }
+      var a = document.createElement('a'); a.href = HTTP + r.url; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.append(a); a.click(); a.remove();
+      return r;
+    }).catch(function () { alert(ERR.net); });
+  }
+  function fileCard(it, report, own) {
+    var f = it.file, box = el('div', 'mb-1 flex w-64 max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-zinc-800/90 px-3 py-2.5');
+    var ic = el('div', 'flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white/5 ' + (FILE_COLOR[f.ext] || 'text-white/60'));
+    ic.append(icon(f.gone ? 'file-x' : 'file-text', 'h-5 w-5'));
+    var t = el('div', 'min-w-0 flex-1');
+    t.append(el('div', 'truncate text-sm font-medium ' + (f.gone ? 'text-white/40 line-through' : 'text-white'), f.name || 'ไฟล์'));
+    t.append(el('div', 'text-[11px] text-white/40', f.gone ? 'ไฟล์หมดอายุแล้ว' : (String(f.ext || '').toUpperCase() + ' · ' + fmtBytes(f.bytes || 0))));
+    box.append(ic, t);
+    if (!f.gone) {
+      var dl = btn('flex h-8 w-8 flex-none items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white', 'download', 'ดาวน์โหลด');
+      dl.onclick = function () { dl.disabled = true; downloadFile(f.id).then(function () { dl.disabled = false; }); };
+      box.append(dl);
+    }
+    if (!own) {
+      var rf = btn('flex h-8 w-6 flex-none items-center justify-center text-white/30 hover:text-rose-300', 'flag', 'รายงานไฟล์นี้');
+      rf.onclick = function () { report(it, 'file', rf); };
+      box.append(rf);
+    }
+    return box;
+  }
+
   // ---------- มุมมองห้องแชท ----------
   // o: { room, list, form, input, notice(msg), empty, ownCls, onInfo(info), onGone(), imgButton: true }
   function View(o) {
     var self = this, rows = new Map(), cursor = null, more = false, loadingOld = false, info = null, replyTo = null, alive = true, bar = null, imgBtn = null, sending = false;
-    var list = o.list;
+    var list = o.list, fileBtn = null;
     function notice(m) { if (o.notice) o.notice(m || ''); }
     function nearBottom() { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
     function emptyHint(show) {
@@ -172,7 +214,7 @@
     }
     function react(id, e) { req({ t: 'react', room: o.room, id: id, emoji: e }).then(function (r) { if (!r.ok) notice(errText(r)); }); }
     function report(it, what, b) {
-      if (!confirm(what === 'img' ? 'รายงานรูปนี้ให้แอดมินตรวจ?' : 'รายงานข้อความนี้ให้แอดมินตรวจ?\n(ไม่สุภาพ คุกคาม ขอข้อมูลส่วนตัว ฯลฯ)')) return;
+      if (!confirm(what === 'img' ? 'รายงานรูปนี้ให้แอดมินตรวจ?' : what === 'file' ? 'รายงานไฟล์นี้ให้แอดมินตรวจ?' : 'รายงานข้อความนี้ให้แอดมินตรวจ?\n(ไม่สุภาพ คุกคาม ขอข้อมูลส่วนตัว ฯลฯ)')) return;
       req({ t: 'report', room: o.room, id: it.id, what: what }).then(function (r) { if (r.ok) { if (b) b.remove(); alert('ส่งรายงานแล้ว แอดมินจะตรวจ ขอบคุณครับ'); } else alert('รายงานไม่สำเร็จ ลองใหม่'); });
     }
     function build(it) {
@@ -211,7 +253,7 @@
         if (!own) { var rf = el('button', 'absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white/80 hover:text-rose-300'); rf.type = 'button'; rf.title = 'รายงานรูปนี้'; rf.append(icon('flag', 'h-3 w-3'), document.createTextNode('รายงานรูป')); rf.onclick = function (e) { e.stopPropagation(); report(it, 'img', rf); }; fig.append(rf); }
         col.append(fig);
       }
-      if (it.file && o.renderFile) col.append(o.renderFile(it, report));
+      if (it.file) col.append((o.renderFile || fileCard)(it, report, own));
       if (it.body) col.append(el('div', 'break-words whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ' + (own ? 'rounded-tr-md ' + (o.ownCls || 'bg-slate-600 text-white') : 'rounded-tl-md border border-white/10 bg-zinc-800/90 text-zinc-100'), it.body));
       if (it.yt) col.append(ytCard(it.yt));
       var chips = el('div', 'mt-1 flex-wrap gap-1'); chips.dataset.rx = '1'; chips.style.display = 'none';
@@ -304,10 +346,27 @@
         return r;
       });
     };
+    self.sendFile = function (file) {
+      var ext = (/\.([a-z0-9]+)$/i.exec(file.name || '') || [])[1];
+      if (!ext || FILE_EXT.indexOf(ext.toLowerCase()) < 0) { notice(ERR.file_ext); return Promise.resolve({ ok: false }); }
+      if (file.size > 10 * 1048576) { notice(ERR.file_big); return Promise.resolve({ ok: false }); }
+      notice('กำลังส่งไฟล์…');
+      return connect().then(function (c) {
+        if (!c.ok) return { ok: false, error: c.error };
+        var cap = o.input ? o.input.value.trim() : '';
+        var q = '?room=' + encodeURIComponent(o.room) + '&name=' + encodeURIComponent(file.name) + (cap ? '&body=' + encodeURIComponent(cap) : '') + (replyTo ? '&reply=' + replyTo : '');
+        return fetch(HTTP + '/chat/upload-file' + q, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-chat-sk': c.hello.sk }, body: file })
+          .then(function (r) { return r.json().catch(function () { return { ok: false, error: r.status === 413 ? 'file_big' : 'server' }; }); })
+          .then(function (r) { if (r.ok && o.input) o.input.value = ''; return r; });
+      }).catch(function () { return { ok: false, error: 'net' }; }).then(function (r) {
+        if (r.ok) { setReply(null); notice(''); } else notice(errText(r));
+        return r;
+      });
+    };
     self.info = function () { return info; };
     self.destroy = function () {
       alive = false; views.delete(o.room); list.removeEventListener('scroll', onScroll);
-      if (bar) bar.remove(); if (imgBtn) imgBtn.remove();
+      if (bar) bar.remove(); if (imgBtn) imgBtn.remove(); if (fileBtn) fileBtn.remove();
       if (ws && ws.readyState === 1) req({ t: 'close', room: o.room });
     };
     // ปุ่มแนบรูปในช่องพิมพ์
@@ -317,6 +376,15 @@
       inp.onchange = function () { var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return; imgBtn.style.opacity = '0.4'; self.sendImage(f).then(function () { imgBtn.style.opacity = ''; }); };
       imgBtn.append(icon('image', 'h-4 w-4'), inp);
       o.form.insertBefore(imgBtn, o.form.firstChild);
+      icons();
+    }
+    // ปุ่มแนบไฟล์เอกสาร (ทุกแชท)
+    if (o.form && o.fileButton !== false) {
+      fileBtn = el('label', 'flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white'); fileBtn.title = 'ส่งไฟล์ (PDF, Word, Excel, PowerPoint ไม่เกิน 10 MB)';
+      var finp = el('input', 'hidden'); finp.type = 'file'; finp.accept = FILE_EXT.map(function (x) { return '.' + x; }).join(',');
+      finp.onchange = function () { var f = finp.files && finp.files[0]; finp.value = ''; if (!f) return; fileBtn.style.opacity = '0.4'; self.sendFile(f).then(function () { fileBtn.style.opacity = ''; }); };
+      fileBtn.append(icon('paperclip', 'h-4 w-4'), finp);
+      o.form.insertBefore(fileBtn, imgBtn ? imgBtn.nextSibling : o.form.firstChild);
       icons();
     }
     var prev = views.get(o.room); if (prev) prev.destroy();
