@@ -1735,7 +1735,7 @@ if (window.lucide) lucide.createIcons();
   if (st === 'qdrag') { const r = muRows(); muPlay(r, r[0]); }
   if (st === 'mood') { muMood = 'party'; muChips(); muRender(); }
   if (st === 'play') { const r = muRows(); muPlay(r, r[0]); }
-  if (st === 'np' || st === 'npq' || st === 'npr') { const r = muRows(); muPlay(r, r[0]); await new Promise((ok) => setTimeout(ok, 300)); muApi = true; muState = 1; muDur = 233; muTime = 8; muTimeAt = performance.now(); muQueuePaint(); muProg(); }
+  if (st === 'np' || st === 'npq' || st === 'npr') { await new Promise((ok) => { const t = setInterval(() => { if (muSongs.length && muHitsAt) { clearInterval(t); ok(); } }, 50); }); const r = muRows(); muPlay(r, r[0]); await new Promise((ok) => setTimeout(ok, 300)); muApi = true; muState = 1; muDur = 233; muTime = 8; muTimeAt = performance.now(); muQueuePaint(); muProg(); }
   if (st === 'npr') { muRepeat(); muRepeat(); }
   if (st === 'npq') { muQSheet(true); }
   if (st === 'share') { muShareOpen(); document.getElementById('soSongUrl').value = 'https://youtu.be/JGwWNGJdvx8'; document.getElementById('soSongTitle').value = 'Shape of You - Ed Sheeran'; muShareMood = 'focus'; muMoodPick(); muShareCount(); if (window.lucide) lucide.createIcons(); }
