@@ -224,7 +224,12 @@
       if (!own) { var av = el('div', 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ' + (it.teacher ? 'bg-emerald-700' : 'bg-slate-600'), it.teacher ? 'ครู' : (Array.from(it.nick || '?')[0] || '?')); if (it.teacher) av.style.fontSize = '10px'; wrap.append(av); }
       var col = el('div', 'flex min-w-0 flex-col ' + (own ? 'items-end' : 'items-start'));
       var meta = el('div', 'mb-0.5 flex items-center gap-1.5 px-1 text-[10px] text-white/40');
-      meta.append(el('span', 'font-medium ' + (it.teacher ? 'text-emerald-300' : 'text-white/70'), own ? 'คุณ' : it.nick));
+      var who = el('span', 'font-medium ' + (it.teacher ? 'text-emerald-300' : 'text-white/70'), own ? 'คุณ' : it.nick);
+      if (!own && o.room === 'o' && o.input) {   // โอเพ่นแชท: แตะชื่อเพื่อแท็ก @ชื่อ (คนถูกแท็กได้พุช)
+        who.classList.add('cursor-pointer'); who.title = 'แตะเพื่อแท็ก';
+        who.onclick = function () { var t = '@' + it.nick + ' '; if (o.input.value.indexOf(t) < 0) o.input.value = (o.input.value ? o.input.value.replace(/\s*$/, ' ') : '') + t; o.input.focus(); };
+      }
+      meta.append(who);
       if (it.teacher && !own) meta.append(el('span', 'rounded bg-emerald-600/30 px-1 text-emerald-300', 'ครู'));
       meta.append(el('span', null, when(it.at)));
       col.append(meta);
@@ -413,7 +418,8 @@
     var back = btn('flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10', 'chevron-left', 'กลับไปรายการแชท');
     var ttl = el('div', 'min-w-0 flex-1'); var tt = el('h3', 'truncate text-sm font-medium text-white'); var ts = el('p', 'truncate text-xs text-white/40'); ttl.append(tt, ts);
     var bInfo = btn('hidden flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10', 'users', 'สมาชิกกลุ่ม');
-    head.append(back, ttl, bInfo);
+    var bellBox = el('span', 'flex');
+    head.append(back, ttl, bellBox, bInfo);
     var nt = el('div', 'hidden mx-3 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200');
     var lst = el('div', 'chat-scroll h-[60vh] max-h-[32rem] space-y-3 overflow-y-auto p-4');
     var foot = el('div', 'border-t border-white/5 p-3');
@@ -463,6 +469,7 @@
       if (view) view.destroy();
       cur = id; home.classList.add('hidden'); room.classList.remove('hidden');
       tt.textContent = title || ''; ts.textContent = kind === 'group' ? 'แชทกลุ่ม' : 'แชทส่วนตัว'; bInfo.classList.toggle('hidden', kind !== 'group'); notice('');
+      bellBox.textContent = ''; bellBox.append(bell(id));
       view = new View({ room: id, list: lst, form: form, input: inp, notice: notice, empty: 'ยังไม่มีข้อความ ทักทายกันได้เลย', ownCls: 'bg-indigo-600 text-white',
         onInfo: function (i) { tt.textContent = i.title || title || ''; if (kind === 'group' && i.role) ts.textContent = 'แชทกลุ่ม · ' + ({ owner: 'คุณเป็นเจ้าของ', mod: 'คุณเป็นผู้ช่วยดูแล', member: 'สมาชิก' }[i.role] || ''); },
         onGone: function () { setTimeout(function () { self.close(); }, 1500); } });
@@ -554,10 +561,53 @@
     on('bump', function () { if (!cur) self.refresh(); else if (opts.onUnread) req({ t: 'inbox' }).then(function (r) { if (r.ok) opts.onUnread(r.rooms.reduce(function (s, x) { return s + (x.room === cur ? 0 : x.unread || 0); }, 0) + r.invites.length); }); });
   }
 
+  // ---------- พุชแจ้งเตือนแชท (เด้งแม้ปิดแอป) ----------
+  // สวิตช์รวม (แยกจากแจ้งเตือนตารางเรียน) และปิดเสียงรายห้อง · เก็บที่เซิร์ฟเวอร์แชท
+  var pushState = null;
+  function pushPrefs(force) {
+    if (pushState && !force) return Promise.resolve(pushState);
+    return req({ t: 'push_prefs' }).then(function (r) { if (r.ok) pushState = { off: !!r.off, muted: r.muted || [] }; return r.ok ? pushState : null; });
+  }
+  function keep(r) { if (r.ok) pushState = { off: !!r.off, muted: r.muted || [] }; emit('pushprefs', pushState); return r; }
+  function setPushOff(off) { return req({ t: 'push_off', off: !!off }).then(keep); }
+  function mute(room, on) { return req({ t: 'mute', room: room, on: !!on }).then(keep); }
+  // ปุ่มกระดิ่งปิดเสียงห้องนี้ (ใส่ในหัวแชท)
+  function bell(room, cls) {
+    var b = btn(cls || 'flex h-8 w-8 flex-none items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white', 'bell', 'ปิดเสียงแจ้งเตือนห้องนี้');
+    function paint() {
+      var m = !!(pushState && pushState.muted.indexOf(room) > -1);
+      b.textContent = ''; b.append(icon(m ? 'bell-off' : 'bell'));
+      b.title = m ? 'เปิดเสียงแจ้งเตือนห้องนี้' : 'ปิดเสียงแจ้งเตือนห้องนี้'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', m ? 'true' : 'false');
+      icons();
+    }
+    b.onclick = function () {
+      var m = !!(pushState && pushState.muted.indexOf(room) > -1);
+      b.disabled = true;
+      mute(room, !m).then(function (r) { b.disabled = false; if (!r.ok) alert(errText(r)); paint(); });
+    };
+    on('pushprefs', paint);
+    pushPrefs().then(paint);
+    paint();
+    return b;
+  }
+  // แถวสวิตช์ "แจ้งเตือนแชท" (ใส่ในหน้ารายการข้อความ)
+  function pushSwitch(box) {
+    box.textContent = '';
+    var lab = el('label', 'flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3');
+    var t = el('span', 'min-w-0 flex-1'); t.append(el('b', 'block text-sm text-slate-800', 'แจ้งเตือนแชท'), el('small', 'block text-xs text-slate-500', 'เด้งแม้ปิดแอป (ใช้การอนุญาตแจ้งเตือนเดียวกับตารางเรียน) ปิดตรงนี้ไม่กระทบแจ้งเตือนตารางเรียน'));
+    var c = el('input'); c.type = 'checkbox'; c.className = 'h-5 w-5 accent-indigo-600'; c.disabled = true;
+    lab.append(t, c); box.append(lab);
+    function paint() { if (pushState) { c.checked = !pushState.off; c.disabled = false; } }
+    c.onchange = function () { c.disabled = true; setPushOff(!c.checked).then(function (r) { if (!r.ok) alert(errText(r)); paint(); }); };
+    on('pushprefs', paint);
+    pushPrefs().then(paint);
+  }
+
   g.CKChat = {
     init: function (o) { cfg.anon = o.anon; cfg.auth = o.auth; },
     connect: connect, reconnect: reconnect, req: req, on: on, err: errText, lastError: function () { return lastErr; },
     hello: function () { return hello; },
     View: View, Inbox: Inbox,
+    pushPrefs: pushPrefs, setPushOff: setPushOff, mute: mute, bell: bell, pushSwitch: pushSwitch,
   };
 })(window);
