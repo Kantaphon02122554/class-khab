@@ -420,7 +420,7 @@
       acts.append(rp, sm);
       if (own && info && info.delOwn) {
         var del = btn('ckc-mb', 'trash-2', 'ลบข้อความของฉัน');
-        del.onclick = function (e) { e.stopPropagation(); ask('ลบข้อความนี้?', it.file ? 'ไฟล์ที่แนบจะถูกลบด้วย' : '', 'ลบ', true).then(function (go) { if (go) req({ t: 'del', room: o.room, id: it.id }).then(function (r) { if (!r.ok) notice(errText(r)); }); }); };
+        del.onclick = function (e) { e.stopPropagation(); ask('ลบข้อความนี้?', info.keepDel ? 'คนในแชทจะไม่เห็นแล้ว แต่แอดมินยังดูได้' : it.file ? 'ไฟล์ที่แนบจะถูกลบด้วย' : '', 'ลบ', true).then(function (go) { if (go) req({ t: 'del', room: o.room, id: it.id }).then(function (r) { if (!r.ok) notice(errText(r)); }); }); };
         acts.append(del);
       } else if (!own) {
         var fl = btn('ckc-mb', 'flag', 'รายงานข้อความนี้'); fl.onclick = function (e) { e.stopPropagation(); report(it, 'msg', fl); }; acts.append(fl);

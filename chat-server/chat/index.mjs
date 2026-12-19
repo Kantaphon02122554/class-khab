@@ -71,7 +71,7 @@ function access(u, id) {
   if (id === 'o') {
     const nick = u.teacher ? (u.tn || 'ครู') : u.on;
     if (!u.oe || !nick) return null;
-    return { kind: 'open', nick, post: true, delOwn: false, img: 'open', blur: false, ban: 'open' };
+    return { kind: 'open', nick, post: true, delOwn: true, keepDel: true, img: 'open', blur: false, ban: 'open' };   // ลบเองได้ แต่เก็บไว้ให้แอดมินดู
   }
   if (id === 't') return u.teacher && u.te ? { kind: 'teach', nick: u.tf || 'ครู', post: true, delOwn: false, img: 'open', blur: false, ban: null } : null;
   if (id.startsWith('c:')) {
@@ -164,10 +164,11 @@ function hardDelete(id) {
     try { unlinkSync(m.kind === 'img' ? join(IMG_DIR, m.id + '.jpg') : files.pathOf(m)); } catch { /* ไม่มีไฟล์แล้ว */ }
   }
 }
-export function deleteMessage(id, byAdmin = false) {
+// keep = ผู้ใช้ลบในห้องที่ต้องเก็บไว้ให้แอดมิน (โอเพ่นแชท): ซ่อนจากทุกคนในแชท แต่หน้าแอดมินยังเห็น จนกว่าแอดมินจะลบจริง
+export function deleteMessage(id, byAdmin = false, keep = false) {
   const m = Q.one.get(id);
   if (!m) return null;
-  if (!byAdmin && Q.openReports.get(id).n > 0) db.prepare('UPDATE messages SET deleted = 1 WHERE id = ?').run(id);
+  if (!byAdmin && (keep || Q.openReports.get(id).n > 0)) db.prepare('UPDATE messages SET deleted = 1 WHERE id = ?').run(id);
   else hardDelete(id);
   broadcast(m.room_id, () => ({ t: 'gone', room: m.room_id, id }));
   return m;
@@ -341,7 +342,7 @@ async function handle_(c, d) {
       const first = rows[0];
       const more = !!(first && Q.hasOlder.get(d.room, first.created_at, first.created_at, first.id));
       markRead(u.uid, d.room);
-      const info = { kind: a.kind, nick: a.nick, blur: a.blur, delOwn: a.delOwn, banned: banned(u, a) || 0, sk: c.sk };
+      const info = { kind: a.kind, nick: a.nick, blur: a.blur, delOwn: a.delOwn, keepDel: !!a.keepDel, banned: banned(u, a) || 0, sk: c.sk };
       if (a.kind === 'dm') { const p = db.prepare('SELECT p.h, p.nick FROM members m JOIN people p ON p.uid = m.uid WHERE m.room_id = ? AND m.uid != ?').get(d.room, u.uid); info.title = p?.nick || 'เพื่อน'; info.peer = p?.h; }
       if (a.kind === 'group') { info.title = a.room.title; info.role = a.role; }
       return ok({ room: d.room, items: present(rows, u, a.kind), more, cursor: first ? [first.created_at, first.id] : null, info });
@@ -375,8 +376,8 @@ async function handle_(c, d) {
       const a = access(u, d.room);
       const m = Number.isInteger(d.id) ? Q.one.get(d.id) : null;
       if (!a || !m || m.room_id !== d.room || m.deleted) return no('bad');
-      if (!a.delOwn || m.uid !== u.uid) return no('forbidden');   // โอเพ่นแชท/ห้องครู: แอดมินลบได้คนเดียว
-      deleteMessage(m.id);
+      if (!a.delOwn || m.uid !== u.uid) return no('forbidden');   // ห้องครู: แอดมินลบได้คนเดียว
+      deleteMessage(m.id, false, !!a.keepDel);
       return ok();
     }
     case 'react': {
