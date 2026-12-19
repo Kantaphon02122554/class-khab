@@ -1228,7 +1228,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, it
         const rows = soMusicRows(), i = rows.findIndex((x) => x.id === s.id);
         const next = rows.slice(i + 1).concat(rows.slice(0, Math.max(0, i))).map((x) => x.yt).filter((id) => id !== s.yt).slice(0, 40);
         const fr = document.getElementById('soMuFrame'); fr.textContent = '';
-        const f = mk('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + s.yt + '?rel=0&playsinline=1' + (next.length ? '&playlist=' + next.join(',') : '');
+        const f = mk('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + s.yt + '?rel=0&playsinline=1' + (next.length ? '&playlist=' + [s.yt].concat(next).join(',') : '');   // ใส่เพลงที่เลือกเป็นตัวแรกของ playlist ด้วย ไม่งั้น YouTube ข้ามไปเพลงถัดไป
         f.title = 'ตัวเล่น YouTube: ' + (s.yt_title || s.title); f.allow = 'encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
         f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'); fr.appendChild(f);
         document.getElementById('soMuT').textContent = s.title;
