@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>ตัวอย่างหน้าแชท (ข้อมูลจำลอง)</title>
 <!-- หน้าทดสอบหน้าตาแชทด้วยข้อมูลจำลอง ไม่ต่อเซิร์ฟเวอร์จริง
-     ?dark=1 โหมดมืด · ?open=ID แตะข้อความนั้นให้ปุ่มขึ้น · ?room=dm|group เปิดห้อง · ?sheet=report|rules เปิดแผ่นเลื่อนขึ้น · ?js=<url> ใช้ chatws.js ตัวอื่น (เทียบก่อน/หลัง) -->
+     ?inbox=ig หน้ารายการแชทแบบใหม่ · ?dark=1 โหมดมืด · ?open=ID แตะข้อความนั้นให้ปุ่มขึ้น · ?room=dm|group เปิดห้อง · ?sheet=report|rules เปิดแผ่นเลื่อนขึ้น · ?js=<url> ใช้ chatws.js ตัวอื่น (เทียบก่อน/หลัง) -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -16,7 +16,19 @@
 </head>
 <body>
 <div class="bar">‹ ข้อความ</div>
-<div style="padding: 0 1rem 2rem; max-width: 44rem; margin: 0 auto"><div id="dmSection"></div></div>
+<div style="padding: 0 1rem 2rem; max-width: 44rem; margin: 0 auto">
+  <div id="igTop" style="display:none">
+    <div class="ckc-ihd"><button type="button" class="ckc-ib" aria-label="ย้อนกลับ"><i data-lucide="chevron-left"></i></button><b>ปัน</b><button type="button" class="ckc-ib" id="inNew" aria-label="เริ่มแชทใหม่"><i data-lucide="square-pen"></i></button></div>
+    <label class="ckc-search"><i data-lucide="search"></i><input type="search" placeholder="ค้นหาแชท" oninput="window.dm && dm.filter(this.value)" /></label>
+    <div class="ckc-pins">
+      <button type="button" class="ckc-pin p-open"><span class="ckc-pin-bub" id="pOpen"></span><span class="ckc-pin-av"><i data-lucide="globe"></i><span id="dOpen" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm">โอเพ่นแชท</span></button>
+      <button type="button" class="ckc-pin"><span class="ckc-pin-bub" id="pRoom"></span><span class="ckc-pin-av"><i data-lucide="users"></i><span id="dRoom" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm">แชทห้อง ม.3/1</span></button>
+      <button type="button" class="ckc-pin"><span class="ckc-pin-bub"></span><span class="ckc-pin-av"><i data-lucide="shield-check"></i><span class="ckc-pin-dot"></span></span><span class="ckc-pin-nm">คุยกับแอดมิน</span></button>
+    </div>
+    <div class="ckc-ih2"><b>ข้อความ</b></div>
+  </div>
+  <div id="dmSection"></div>
+</div>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -42,8 +54,10 @@
     var d = JSON.parse(raw), me = this, out;
     if (d.t === 'auth') out = { t: 'hello', me: { h: 'a', nick: 'ปัน', teacher: false }, sk: 'demo', rooms: { dm: true } };
     else if (d.t === 'inbox') out = { t: 'r', q: d.q, ok: true, invites: [{ room: 'g:x', title: 'ติวฟิสิกส์ ม.5', by: 'โฟกัส' }], rooms: [
-      { room: 'd:demo-dm', kind: 'dm', title: 'มายด์', unread: 2, last: { body: 'เดี๋ยวอ่านคืนนี้เลย', own: false, nick: 'มายด์' } },
-      { room: 'g:demo-group', kind: 'group', title: 'กลุ่มงานวิทย์', unread: 0, last: { body: 'ส่งสไลด์แล้วนะ', own: true, nick: 'ปัน' } }] };
+      { room: 'd:demo-dm', kind: 'dm', title: 'มายด์', unread: 2, last: { body: 'เดี๋ยวอ่านคืนนี้เลย', own: false, nick: 'มายด์', at: NOW - 5 * MIN } },
+      { room: 'g:demo-group', kind: 'group', title: 'กลุ่มงานวิทย์', unread: 0, last: { body: 'ส่งสไลด์แล้วนะ', own: true, nick: 'ปัน', at: NOW - 95 * MIN } },
+      { room: 'd:x2', kind: 'dm', title: 'โฟกัส', unread: 0, last: { body: 'พรุ่งนี้เจอกันหน้าห้องสมุด', own: false, nick: 'โฟกัส', at: NOW - 26 * 60 * MIN } }],
+      pins: { open: { room: 'o', unread: 3, last: { nick: 'ข้าวตัง', body: 'ใครมีชีทฟิสิกส์บ้าง', own: false, at: NOW - 2 * MIN } }, class: { room: 'c:X', unread: 0, last: { nick: 'ปัน', body: 'พรุ่งนี้ใส่ชุดพละนะ', own: true, at: NOW - 30 * MIN } } } };
     else if (d.t === 'open') out = { t: 'r', q: d.q, ok: true, room: d.room, items: items, more: false, cursor: null, info: { kind: room[0] === 'g' ? 'group' : 'dm', nick: 'ปัน', blur: true, delOwn: true, banned: 0, title: 'มายด์', role: 'owner' } };
     else if (d.t === 'push_prefs') out = { t: 'r', q: d.q, ok: true, off: false, muted: [] };
     else out = { t: 'r', q: d.q, ok: true };
@@ -56,7 +70,15 @@
   s.src = q.get('js') || '../../chatws.js';
   s.onload = function () {
     CKChat.init({ anon: '', auth: function () { return {}; } });
-    var box = new CKChat.Inbox(document.getElementById('dmSection'), {});
+    var ig = q.get('inbox') === 'ig';
+    if (ig) { document.getElementById('igTop').style.display = ''; document.querySelector('.bar').style.display = 'none'; }
+    var box = window.dm = new CKChat.Inbox(document.getElementById('dmSection'), { ig: ig, onPins: function (p) {
+      if (!p) return;
+      var t = function (x) { return x && x.last ? (x.last.own ? 'คุณ: ' : x.last.nick + ': ') + x.last.body : ''; };
+      document.getElementById('pOpen').textContent = t(p.open); document.getElementById('pRoom').textContent = t(p.class);
+      document.getElementById('dOpen').classList.toggle('hidden', !(p.open && p.open.unread)); document.getElementById('dRoom').classList.toggle('hidden', !(p.class && p.class.unread));
+    } });
+    document.getElementById('inNew').onclick = function () { box.newChat(); };
     box.refresh().then(function () {
       if (q.get('room')) box.open(room, room[0] === 'g' ? 'กลุ่มงานวิทย์' : 'มายด์', room[0] === 'g' ? 'group' : 'dm');
       setTimeout(function () {

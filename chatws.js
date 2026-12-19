@@ -152,6 +152,20 @@
       '.ckc-row{display:flex;width:100%;align-items:center;gap:.75rem;padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--ck-bd);color:var(--ck-tx)}.ckc-row:last-child{border-bottom:0}.ckc-row:hover{background:var(--ck-soft)}.ckc-row small{color:var(--ck-mu)}',
       '.ckc-badge{border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:700;background:#e11d48;color:#fff}',
       '.ckc-sw{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;border-radius:16px;border:1px solid var(--ck-bd);background:var(--ck-bg);color:var(--ck-tx);cursor:pointer}.ckc-sw small{color:var(--ck-mu)}.ckc-sw input{width:1.25rem;height:1.25rem;accent-color:var(--ck-me)}',
+      // หน้ารายการแชทแบบ IG
+      '.ckc-ihd{display:flex;align-items:center;gap:.25rem;min-height:3.25rem;margin:0 -.25rem .5rem}.ckc-ihd b{flex:1;font-size:1.35rem;font-weight:700;color:var(--ck-tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckc-ihd .ckc-ib svg,.ckc-ihd .ckc-ib i{width:1.5rem;height:1.5rem}',
+      '.ckc-search{display:flex;align-items:center;gap:.6rem;height:2.75rem;padding:0 1rem;border-radius:999px;background:var(--ck-soft);color:var(--ck-mu)}.ckc-search svg,.ckc-search i{width:1.15rem;height:1.15rem;flex:none}.ckc-search input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:1rem;color:var(--ck-tx)}.ckc-search input::placeholder{color:var(--ck-mu)}',
+      '.ckc-pins{display:flex;gap:1rem;overflow-x:auto;padding:.9rem .25rem .5rem;margin:0 -.25rem;scrollbar-width:none}.ckc-pins::-webkit-scrollbar{display:none}',
+      '.ckc-pin{position:relative;flex:none;width:5.75rem;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding-top:2.4rem;color:var(--ck-tx);text-align:center}.ckc-pin.hidden{display:none}',
+      '.ckc-pin-av{position:relative;width:4.75rem;height:4.75rem;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ck-me);color:var(--ck-meTx)}.ckc-pin-av svg,.ckc-pin-av i{width:1.9rem;height:1.9rem}.ckc-pin.p-open .ckc-pin-av{background:var(--ck-own);color:#fff}',
+      '.ckc-pin-nm{font-size:.8rem;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.ckc-pin-bub{position:absolute;top:0;left:50%;transform:translateX(-50%);max-width:6.5rem;min-width:3rem;padding:.3rem .55rem;border-radius:14px;background:var(--ck-bg);border:1px solid var(--ck-bd);box-shadow:0 4px 14px -6px rgba(15,23,42,.25);font-size:.7rem;line-height:1.25;color:var(--ck-tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;z-index:1}.ckc-pin-bub:empty{display:none}.ckc-pin-bub::after{content:"";position:absolute;left:1.1rem;bottom:-5px;width:8px;height:8px;border-radius:50%;background:var(--ck-bg);border:1px solid var(--ck-bd)}',
+      '.ckc-pin-dot{position:absolute;right:.2rem;bottom:.2rem;width:1rem;height:1rem;border-radius:50%;background:#e11d48;border:3px solid var(--ck-bg)}.ckc-pin-dot.hidden{display:none}',
+      '.ckc-ih2{display:flex;align-items:center;justify-content:space-between;margin:.75rem 0 .25rem}.ckc-ih2 b{font-size:1.05rem;font-weight:700;color:var(--ck-tx)}',
+      '.ckc-dmlist{display:flex;flex-direction:column}.ckc-dmrow{display:flex;width:100%;align-items:center;gap:.85rem;padding:.55rem .25rem;text-align:left;border-radius:14px;color:var(--ck-tx)}.ckc-dmrow:hover{background:var(--ck-soft)}',
+      '.ckc-dmav{flex:none;width:3.5rem;height:3.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ck-soft);border:1px solid var(--ck-bd);font-weight:600;font-size:1.1rem;color:var(--ck-tx)}.ckc-dmav svg,.ckc-dmav i{width:1.4rem;height:1.4rem}',
+      '.ckc-dmtx{flex:1;min-width:0;display:flex;flex-direction:column}.ckc-dmtx b{font-weight:500;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckc-dmtx small{display:flex;min-width:0;font-size:.85rem;color:var(--ck-mu)}.ckc-dmlast{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ckc-dmat{flex:none;white-space:pre}',
+      '.ckc-dmrow.new b{font-weight:700}.ckc-dmrow.new small{color:var(--ck-tx);font-weight:600}.ckc-dot{flex:none;width:.6rem;height:.6rem;border-radius:50%;background:#6366f1}',
       // แผ่นเลื่อนขึ้น (แบบ .pf-sheet ของแอป)
       '.ckc-sheet{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;animation:ckcFade .2s ease-out}',
       '.ckc-panel{width:100%;max-width:28rem;max-height:90vh;overflow:auto;background:var(--ck-bg);color:var(--ck-tx);border-radius:20px 20px 0 0;padding:1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));animation:ckcUp .25s cubic-bezier(.2,.8,.2,1)}',
@@ -219,6 +233,15 @@
   function when(at) {
     var d = new Date(at), today = Math.floor((Date.now() + BKK) / DAY) === Math.floor((at + BKK) / DAY);
     return today ? d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  // เวลาแบบสั้น: ตอนนี้ / 5 นาที / 3 ชม. / 2 วัน / 12 ธ.ค.
+  function ago(at) {
+    var m = Math.floor((Date.now() - at) / 60000);
+    if (m < 1) return 'ตอนนี้';
+    if (m < 60) return m + ' นาที';
+    if (m < 1440) return Math.floor(m / 60) + ' ชม.';
+    if (m < 10080) return Math.floor(m / 1440) + ' วัน';
+    return new Date(at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
   }
   function ytCard(yt) {
     var box = el('div', 'ckc-card');
@@ -549,7 +572,8 @@
     var note = el('p', 'text-xs ckc-mu', 'คุยได้เฉพาะคนที่ติดตามกันทั้งสองฝ่ายในโซเชียล · รูปที่ได้รับจะเบลอไว้ก่อน แตะเพื่อดู');
     var msg = el('div', 'hidden ckc-note'); msg.style.margin = '0';
     var invBox = el('div', 'space-y-2'), listBox = el('div', 'ckc-box');
-    home.append(acts, note, msg, invBox, listBox);
+    if (opts.ig) { listBox.className = 'ckc-dmlist'; home.append(msg, invBox, listBox); }   // หน้ารายการแชทแบบ IG: ปุ่มแชทใหม่อยู่ที่ไอคอนดินสอบนหัวหน้า
+    else home.append(acts, note, msg, invBox, listBox);
     function say(m) { msg.textContent = m || ''; msg.classList.toggle('hidden', !m); }
 
     // กล่องแชท (สีเข้มเหมือนโอเพ่นแชท)
@@ -576,6 +600,20 @@
     back.onclick = function () { self.close(); };
 
     function row(r) {
+      if (opts.ig) {   // แบบ IG: รูปวงกลมใหญ่ ชื่อ บรรทัดรอง = ข้อความล่าสุด · เวลา ตัวหนา+จุดถ้ายังไม่อ่าน
+        var a = el('button', 'ckc-dmrow' + (r.unread ? ' new' : '')); a.type = 'button'; a.dataset.q = (r.title || '').toLowerCase();
+        var av = el('span', 'ckc-dmav');
+        if (r.kind === 'group') av.append(icon('users')); else av.textContent = Array.from(r.title || '?')[0];
+        var tx = el('span', 'ckc-dmtx'), sub = el('small');
+        var line = r.last ? (r.last.own ? 'คุณ: ' : r.kind === 'group' ? r.last.nick + ': ' : '') + r.last.body : 'ยังไม่มีข้อความ';
+        sub.append(el('span', 'ckc-dmlast', r.unread > 1 ? 'ข้อความใหม่ ' + (r.unread > 98 ? '99+' : r.unread) + ' ข้อความ' : line));
+        if (r.last) sub.append(el('span', 'ckc-dmat', ' · ' + ago(r.last.at)));
+        tx.append(el('b', null, r.title || 'แชท'), sub);
+        a.append(av, tx);
+        if (r.unread) a.append(el('span', 'ckc-dot'));
+        a.onclick = function () { self.open(r.room, r.title, r.kind); };
+        return a;
+      }
       var b = el('button', 'ckc-row'); b.type = 'button';
       var ic = el('span', 'ckc-av');
       if (r.kind === 'group') ic.append(icon('users', 'h-4 w-4')); else ic.textContent = Array.from(r.title || '?')[0];
@@ -585,6 +623,24 @@
       b.onclick = function () { self.open(r.room, r.title, r.kind); };
       return b;
     }
+    // ค้นหาชื่อแชท/กลุ่ม ในรายการ (ไม่ถามเซิร์ฟเวอร์)
+    var lastQ = '';
+    self.filter = function (q) {
+      lastQ = String(q || '').trim().toLowerCase();
+      listBox.querySelectorAll('[data-q]').forEach(function (x) { x.style.display = !lastQ || x.dataset.q.indexOf(lastQ) > -1 ? '' : 'none'; });
+    };
+    // ปุ่มดินสอบนหัวหน้า: เลือกเริ่มแชทใหม่หรือสร้างกลุ่ม
+    self.newChat = function () {
+      var s = sheetEl('เริ่มแชท');
+      [['message-circle-plus', 'แชทใหม่', 'คุยกับเพื่อนที่ติดตามกันทั้งสองฝ่าย', bNew], ['users', 'สร้างกลุ่ม', 'กลุ่มละไม่เกิน 100 คน', bGrp]].forEach(function (x) {
+        var b = el('button', 'ckc-pp'); b.type = 'button';
+        var ic = el('span', 'ckc-av'); ic.append(icon(x[0]));
+        var t = el('span', 'flex-1 text-left'); t.append(el('b', 'block text-sm', x[1]), el('small', 'block text-xs ckc-mu', x[2]));
+        b.append(ic, t); b.onclick = function () { s.close(); x[3].onclick(); };
+        s.body.append(b);
+      });
+      icons();
+    };
     self.refresh = function () {
       return req({ t: 'inbox' }).then(function (r) {
         if (!r.ok) { say(errText(r)); return; }
@@ -600,8 +656,10 @@
           c.append(y, n); invBox.append(c);
         });
         listBox.textContent = '';
-        if (!r.rooms.length) listBox.append(el('p', 'ckc-empty', 'ยังไม่มีแชท กด "แชทใหม่" เพื่อเริ่มคุยกับเพื่อนที่ติดตามกัน'));
+        if (!r.rooms.length) listBox.append(el('p', 'ckc-empty', opts.ig ? 'ยังไม่มีแชท แตะไอคอนดินสอเพื่อเริ่มคุยกับเพื่อนที่ติดตามกัน' : 'ยังไม่มีแชท กด "แชทใหม่" เพื่อเริ่มคุยกับเพื่อนที่ติดตามกัน'));
         r.rooms.forEach(function (x) { listBox.append(row(x)); });
+        if (lastQ) self.filter(lastQ);
+        if (opts.onPins) opts.onPins(r.pins || null);
         if (opts.onUnread) opts.onUnread(r.rooms.reduce(function (s, x) { return s + (x.unread || 0); }, 0) + r.invites.length);
         icons();
       });
@@ -742,6 +800,6 @@
     hello: function () { return hello; },
     View: View, Inbox: Inbox,
     pushPrefs: pushPrefs, setPushOff: setPushOff, mute: mute, bell: bell, pushSwitch: pushSwitch,
-    ask: ask, toast: toast, info: info, infoBtn: infoBtn,
+    ask: ask, toast: toast, info: info, infoBtn: infoBtn, ago: ago,
   };
 })(window);

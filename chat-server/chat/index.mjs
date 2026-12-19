@@ -173,6 +173,18 @@ export function deleteMessage(id, byAdmin = false) {
   return m;
 }
 
+// ---------- อ่านแล้ว (ห้องรวม: แชทห้อง โอเพ่นแชท ห้องครู) ใช้แสดงจุดยังไม่อ่านในแถวปักหมุดหน้ารายการแชท ----------
+db.exec(`CREATE TABLE IF NOT EXISTS reads (uid TEXT NOT NULL, room_id TEXT NOT NULL, last_read INTEGER NOT NULL, PRIMARY KEY (uid, room_id))`);
+const readsQ = {
+  set: db.prepare('INSERT INTO reads (uid, room_id, last_read) VALUES (?, ?, ?) ON CONFLICT(uid, room_id) DO UPDATE SET last_read = excluded.last_read'),
+  get: db.prepare('SELECT last_read FROM reads WHERE uid = ? AND room_id = ?'),
+  first: db.prepare('INSERT OR IGNORE INTO reads (uid, room_id, last_read) VALUES (?, ?, ?)'),
+};
+function markRead(uid, room) {
+  if (/^[dg]:/.test(room)) db.prepare('UPDATE members SET last_read = ? WHERE room_id = ? AND uid = ?').run(Date.now(), room, uid);
+  else readsQ.set.run(uid, room, Date.now());
+}
+
 // ---------- การเชื่อมต่อ ----------
 const conns = new Set();
 const byRoom = new Map();   // ห้อง → Set(conn)
@@ -328,7 +340,7 @@ async function handle_(c, d) {
       rows.reverse();
       const first = rows[0];
       const more = !!(first && Q.hasOlder.get(d.room, first.created_at, first.created_at, first.id));
-      if (a.kind === 'dm' || a.kind === 'group') db.prepare('UPDATE members SET last_read = ? WHERE room_id = ? AND uid = ?').run(Date.now(), d.room, u.uid);
+      markRead(u.uid, d.room);
       const info = { kind: a.kind, nick: a.nick, blur: a.blur, delOwn: a.delOwn, banned: banned(u, a) || 0, sk: c.sk };
       if (a.kind === 'dm') { const p = db.prepare('SELECT p.h, p.nick FROM members m JOIN people p ON p.uid = m.uid WHERE m.room_id = ? AND m.uid != ?').get(d.room, u.uid); info.title = p?.nick || 'เพื่อน'; info.peer = p?.h; }
       if (a.kind === 'group') { info.title = a.room.title; info.role = a.role; }
@@ -344,7 +356,7 @@ async function handle_(c, d) {
       const more = !!(first && Q.hasOlder.get(d.room, first.created_at, first.created_at, first.id));
       return ok({ room: d.room, items: present(rows, u, a.kind), more, cursor: first ? [first.created_at, first.id] : null });
     }
-    case 'close': leaveRoom(c, d.room); return ok();
+    case 'close': if (c.rooms.has(d.room)) markRead(u.uid, d.room); leaveRoom(c, d.room); return ok();
     case 'send': {
       const a = access(u, d.room);
       if (!a) return no('room');
@@ -393,7 +405,7 @@ async function handle_(c, d) {
       return ok();
     }
     case 'read': {
-      db.prepare('UPDATE members SET last_read = ? WHERE room_id = ? AND uid = ?').run(Date.now(), String(d.room), u.uid);
+      if (access(u, String(d.room))) markRead(u.uid, String(d.room));
       return ok();
     }
     case 'inbox': return ok(inbox(u));
@@ -524,7 +536,20 @@ function inbox(u) {
     if (r.kind === 'dm') { const p = db.prepare('SELECT p.h, p.nick FROM members m JOIN people p ON p.uid = m.uid WHERE m.room_id = ? AND m.uid != ?').get(r.id, u.uid); title = p?.nick || 'เพื่อน'; peer = p?.h || null; }
     rooms.push({ room: r.id, kind: r.kind, title, peer, unread, last: last ? { body: last.body || (last.mk === 'img' ? '[รูป]' : last.mk === 'file' ? '[ไฟล์]' : '[คลิป]'), at: last.created_at, own: last.uid === u.uid, nick: last.nick } : null });
   }
-  return { rooms, invites };
+  // แถวปักหมุด: ห้องรวมที่คนนี้เข้าได้ + ข้อความล่าสุด + จำนวนยังไม่อ่าน (ครั้งแรกนับจากตอนนี้ ไม่ขึ้น 99+)
+  const pins = {};
+  const pinRooms = [];
+  if (!u.teacher && u.c && u.cr && u.cn) pinRooms.push(['class', 'c:' + u.c]);
+  if (u.oe && (u.teacher || u.on)) pinRooms.push(['open', 'o']);
+  if (u.teacher && u.te) pinRooms.push(['teach', 't']);
+  for (const [k, id] of pinRooms) {
+    readsQ.first.run(u.uid, id, Date.now());
+    const lr = readsQ.get.get(u.uid, id)?.last_read || Date.now();
+    const last = db.prepare('SELECT m.uid, m.nick, m.body, m.created_at, (SELECT kind FROM media WHERE message_id = m.id) mk FROM messages m WHERE room_id = ? AND deleted = 0 ORDER BY created_at DESC, id DESC LIMIT 1').get(id);
+    const unread = db.prepare('SELECT count(*) n FROM (SELECT 1 FROM messages WHERE room_id = ? AND created_at > ? AND uid != ? AND deleted = 0 LIMIT 99)').get(id, lr, u.uid).n;
+    pins[k] = { room: id, unread, last: last ? { nick: last.nick, own: last.uid === u.uid, body: last.body || (last.mk === 'img' ? '[รูป]' : last.mk === 'file' ? '[ไฟล์]' : '[คลิป]'), at: last.created_at } : null };
+  }
+  return { rooms, invites, pins };
 }
 
 async function mutual(a, b) {
@@ -582,7 +607,7 @@ function connection(ws) {
   ws.on('close', () => {
     clearTimeout(timer);
     conns.delete(c);
-    for (const r of [...c.rooms]) leaveRoom(c, r);
+    for (const r of [...c.rooms]) { if (c.u) markRead(c.u.uid, r); leaveRoom(c, r); }
     if (c.u) { const s = byUid.get(c.u.uid); if (s) { s.delete(c); if (!s.size) byUid.delete(c.u.uid); } }
     if (c.sk) sessions.delete(c.sk);
   });
