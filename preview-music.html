@@ -916,7 +916,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       /* ===== เพลง: หน้าเต็มจอแบบแอปฟังเพลง (พื้นดำ ชิปอารมณ์ การ์ดแนวนอน ตัวเล่น + คิวถัดไป แถบควบคุมด้านล่าง) ===== */
       .mu-logo-i { flex: none; width: 2rem; height: 2rem; border-radius: 0.6rem; background: #272727; color: #fff; display: inline-flex; align-items: center; justify-content: center; } .mu-logo-i svg { width: 55%; height: 55%; }
       .pf-sheet.mu-app { display: block; z-index: 88; padding: 0; background: #030303; color: #fff; animation: pfFade .2s ease-out; } .pf-sheet.mu-app.hidden { display: none; }
-      .mu-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } .mu-app.playing .mu-scroll { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+      .mu-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } .mu-app.playing .mu-scroll { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
       .mu-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; padding-top: calc(0.7rem + env(safe-area-inset-top)); background: rgba(3, 3, 3, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #1f1f1f; }
       .mu-back { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-back:hover { background: #272727; } .mu-back svg { width: 22px; height: 22px; } .mu-back:focus-visible, .mu-add:focus-visible, .mu-chip:focus-visible, .mu-card:focus-visible, .mu-r:focus-visible, .mu-pa:focus-visible, .mu-ctl button:focus-visible, .mu-mi:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
       .mu-logo { display: flex; align-items: center; gap: 0.45rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; flex: none; }
@@ -940,7 +940,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 12px; background: rgba(0, 0, 0, 0.55); } .mu-eq i { width: 4px; height: 8px; border-radius: 1px; background: #fff; }
       .mu-eq.go i { animation: muEq .9s ease-in-out infinite alternate; } .mu-eq.go i:nth-child(2) { animation-delay: -.3s; } .mu-eq.go i:nth-child(3) { animation-delay: -.6s; }
       @keyframes muEq { from { height: 6px; } to { height: 22px; } }
-      .mu-now { display: grid; gap: 1.25rem; padding-top: 1rem; } .mu-now.hidden { display: none; }
+      .mu-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1rem; } .mu-now > * { min-width: 0; } .mu-now.hidden { display: none; }
       @media (min-width: 1024px) { .mu-now { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; padding-top: 1.5rem; } }
       .mu-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-width: 200px; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; } .mu-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
       .mu-note { margin-top: 0.6rem; font-size: 0.9rem; color: #ccc; overflow-wrap: anywhere; } .mu-note:empty { display: none; }
@@ -1018,7 +1018,20 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         .mu-app.mu-nowvis .mu-bar, .mu-app.mu-qopen .mu-bar { visibility: hidden; } .mu-bar .mu-menu { visibility: visible; }
         .mu-menu { position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 9; }
       }
-      @media (max-width: 639px) and (prefers-reduced-motion: reduce) { .mu-app.mu-qopen .mu-q, .mu-qbg { animation: none; } }
+      /* หน้ากำลังเล่นเต็มจอบนมือถือ (ปันส่งภาพหน้าเล่นของ YouTube มา 19 ธ.ค. 2569): พื้นดำทั้งจอ ลูกศรลงมุมซ้ายบนเพื่อย่อ วิดีโอเต็มความกว้าง แถบ "ถัดไป" อยู่ล่างสุด · ย่อแล้วตัวเล่นกลับไปอยู่บนสุดของหน้าเพลงเหมือนเดิม */
+      .mu-ndown { display: none; }
+      @media (max-width: 639px) {
+        .mu-app.mu-full .mu-now { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 0; margin: 0; padding: calc(3.75rem + env(safe-area-inset-top)) 1rem env(safe-area-inset-bottom); background: #030303; overflow-y: auto; overscroll-behavior: contain; animation: pfUp .2s ease-out; }
+        .mu-app.mu-full .mu-now > div:first-of-type { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-bottom: 1rem; }
+        .mu-app.mu-full .mu-frame { width: auto; margin: 0 -1rem; border-radius: 0; box-shadow: none; }
+        .mu-app.mu-full .mu-ni { margin-top: 2rem; } .mu-app.mu-full .mu-nit b { font-size: 1.45rem; }
+        .mu-app.mu-full .mu-prog { margin-top: 1.25rem; } .mu-app.mu-full .mu-nctl { margin-top: 0.75rem; }
+        .mu-app.mu-full .mu-ndown { display: flex; position: absolute; top: calc(0.6rem + env(safe-area-inset-top)); left: 0.5rem; }
+        .mu-app.mu-full .mu-q { flex: none; margin: 0 -1rem; } .mu-app.mu-full .mu-qhd { background: transparent; border-radius: 0; padding-bottom: 1.1rem; }
+        .mu-app.mu-full .mu-bar, .mu-app.mu-full .mu-top { visibility: hidden; }
+        .mu-app.mu-qopen .mu-q { z-index: 10; } .mu-qbg { z-index: 9; } .mu-menu { z-index: 11; } .mu-toast { z-index: 12; }
+      }
+      @media (max-width: 639px) and (prefers-reduced-motion: reduce) { .mu-app.mu-qopen .mu-q, .mu-qbg, .mu-app.mu-full .mu-now { animation: none; } }
       /* คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569) */
       .mu-grip { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; margin-right: -0.3rem; color: #b3b3b3; cursor: grab; touch-action: none; }
       #muQueue > [data-k], #muAlbList > [data-k] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .mu-dragging iframe { pointer-events: none; } .mu-dragging, .mu-dragging * { cursor: grabbing !important; } .mu-grip svg { width: 18px; height: 18px; } .mu-grip:hover { color: #fff; }
@@ -1164,6 +1177,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         <div class="mu-in">
           <div id="muChips" class="mu-chips" role="group" aria-label="เลือกอารมณ์เพลง"></div>
           <section id="muNow" class="mu-now hidden" aria-label="กำลังเล่น">
+            <button id="muNowDown" type="button" class="mu-nbtn mu-ndown" onclick="muFull(false)" aria-label="ย่อหน้ากำลังเล่น"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             <div>
               <div id="muFrame" class="mu-frame"></div>
               <div class="mu-ni"><div class="mu-nit"><b id="muNowT"></b><small id="muNowS"></small></div><button id="muNowMore" type="button" class="mu-nbtn" onclick="muMenuToggle(this)" aria-haspopup="true" aria-expanded="false" aria-label="ตัวเลือกของเพลงนี้"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
@@ -1529,7 +1543,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
           clearInterval(muHello);
           muHello = setInterval(() => { if (muApi || ++n > 40 || !f.contentWindow) { clearInterval(muHello); return; } f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mu', channel: 'widget' }), MU_YT_ORIGIN); }, 250);
         });
-        muSetCur(s); muEl('muNow').classList.remove('hidden'); muEl('muBar').classList.remove('hidden'); muEl('muApp').classList.add('playing');
+        muSetCur(s); muEl('muNow').classList.remove('hidden'); muEl('muBar').classList.remove('hidden'); muEl('muApp').classList.add('playing'); muFull(true);
         muEl('muScroll').scrollTo({ top: 0, behavior: soReduce() ? 'auto' : 'smooth' });
       }
       function muSetCur(s) {
@@ -1641,9 +1655,16 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         muNowIO = new IntersectionObserver((es) => es.forEach((e) => muEl('muApp').classList.toggle('mu-nowvis', e.isIntersecting)), { root: muEl('muScroll'), threshold: 0.5 });
         muNowIO.observe(muEl('muNowCtl'));
       }
-      function muNowShow() { muEl('muScroll').scrollTo({ top: 0, behavior: soReduce() ? 'auto' : 'smooth' }); }
+      const muPhone = () => matchMedia('(max-width: 639px)').matches;
+      function muFull(on) {   // มือถือ: เปิด/ย่อหน้ากำลังเล่นเต็มจอ (แค่เปลี่ยน CSS ตัวเล่นไม่โหลดใหม่ เพลงเล่นต่อ)
+        const a = muEl('muApp'), was = a.classList.contains('mu-full'); on = !!on && muPhone() && !!muCur;
+        if (on === was) return; a.classList.toggle('mu-full', on);
+        if (on) { muMenuClose(); setTimeout(() => muEl('muNowDown').focus({ preventScroll: true }), 30); }
+        else { muQSheet(false); muMenuClose(); const c = document.querySelector('#muBar .mu-cur'); if (c && muCur) c.focus({ preventScroll: true }); }
+      }
+      function muNowShow() { if (muPhone()) { muFull(true); return; } muEl('muScroll').scrollTo({ top: 0, behavior: soReduce() ? 'auto' : 'smooth' }); }
       function muStop() {   // ลบตัวเล่นทิ้งเพื่อหยุดเสียง
-        clearInterval(muHello); clearInterval(muTick); muQSheet(false); muApi = false; muState = -1; muCur = null; muQueue = []; muDur = 0;
+        clearInterval(muHello); clearInterval(muTick); muQSheet(false); muFull(false); muApi = false; muState = -1; muCur = null; muQueue = []; muDur = 0;
         muEl('muFrame').textContent = ''; muEl('muNow').classList.add('hidden'); muEl('muBar').classList.add('hidden'); muEl('muApp').classList.remove('playing'); muMenuClose();
       }
       window.addEventListener('message', (e) => {   // สถานะจากตัวเล่น: รับเฉพาะจาก youtube-nocookie และจากตัวเล่นของเราเท่านั้น
@@ -1720,7 +1741,7 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
       }
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || muEl('muApp').classList.contains('hidden')) return;
-        if (!muEl('soSongComp').classList.contains('hidden')) muShareClose(); else if (!muEl('muMenu').classList.contains('hidden')) { muMenuClose(); (muMenuFrom || muEl('muMore')).focus(); } else if (muEl('muApp').classList.contains('mu-qopen')) { muQSheet(false); muEl('muQHandle').focus(); } else if (muAlbOpen) muAlbClose(); else muClose();
+        if (!muEl('soSongComp').classList.contains('hidden')) muShareClose(); else if (!muEl('muMenu').classList.contains('hidden')) { muMenuClose(); (muMenuFrom || muEl('muMore')).focus(); } else if (muEl('muApp').classList.contains('mu-qopen')) { muQSheet(false); muEl('muQHandle').focus(); } else if (muEl('muApp').classList.contains('mu-full')) muFull(false); else if (muAlbOpen) muAlbClose(); else muClose();
       });
 
 const st = new URLSearchParams(location.search).get('s') || 'menu';
@@ -1729,14 +1750,15 @@ if (st === 'dark') document.documentElement.classList.add('dark');
 if (st === 'album' || st === 'albums' || st === 'qdrag') localStorage.setItem('ckMuAlbums', JSON.stringify([{ id: 'a1', name: 'เพลงอ่านหนังสือ', items: [8, 7, 3, 5] }, { id: 'a2', name: 'เพลงเต้นกีฬาสี', items: [6, 4, 10] }])); else localStorage.removeItem('ckMuAlbums');
 if (window.lucide) lucide.createIcons();
 (async () => {
-  if (['np', 'npq', 'npr', 'home', 'play', 'share', 'mood', 'menu2', 'album', 'albums', 'albadd', 'qdrag'].includes(st)) { muOpen(); await new Promise((r) => setTimeout(r, 80)); }
+  if (['npc', 'np', 'npq', 'npr', 'home', 'play', 'share', 'mood', 'menu2', 'album', 'albums', 'albadd', 'qdrag'].includes(st)) { muOpen(); await new Promise((r) => setTimeout(r, 80)); }
   if (st === 'album') { muAlbShow('a1'); }
   if (st === 'albadd') { localStorage.setItem('ckMuAlbums', JSON.stringify([{ id: 'a1', name: 'เพลงอ่านหนังสือ', items: [8, 7] }])); muAlbShow('a1'); muAlbToggleAdd(true); }
   if (st === 'qdrag') { const r = muRows(); muPlay(r, r[0]); }
   if (st === 'mood') { muMood = 'party'; muChips(); muRender(); }
   if (st === 'play') { const r = muRows(); muPlay(r, r[0]); }
-  if (st === 'np' || st === 'npq' || st === 'npr') { await new Promise((ok) => { const t = setInterval(() => { if (muSongs.length && muHitsAt) { clearInterval(t); ok(); } }, 50); }); const r = muRows(); muPlay(r, r[0]); await new Promise((ok) => setTimeout(ok, 300)); muApi = true; muState = 1; muDur = 233; muTime = 8; muTimeAt = performance.now(); muQueuePaint(); muProg(); }
+  if (st === 'np' || st === 'npq' || st === 'npr' || st === 'npc') { await new Promise((ok) => { const t = setInterval(() => { if (muSongs.length && muHitsAt) { clearInterval(t); ok(); } }, 50); }); const r = muRows(); muPlay(r, r[0]); await new Promise((ok) => setTimeout(ok, 300)); muApi = true; muState = 1; muDur = 233; muTime = 8; muTimeAt = performance.now(); muQueuePaint(); muProg(); }
   if (st === 'npr') { muRepeat(); muRepeat(); }
+  if (st === 'npc') { const h = muHits.find((x) => /PACK4/.test(x.title)); if (h) muQueueUse('th'); muFull(false); }
   if (st === 'npq') { muQSheet(true); }
   if (st === 'share') { muShareOpen(); document.getElementById('soSongUrl').value = 'https://youtu.be/JGwWNGJdvx8'; document.getElementById('soSongTitle').value = 'Shape of You - Ed Sheeran'; muShareMood = 'focus'; muMoodPick(); muShareCount(); if (window.lucide) lucide.createIcons(); }
 })();
