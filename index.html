@@ -8141,7 +8141,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const muWho = (s) => (s.own ? 'คุณ' : s.nick) + (s.mood && MU_MOOD_T[s.mood] ? ' · ' + MU_MOOD_T[s.mood] : '');
       // เพลงฮิตจากชาร์ตทางการของ YouTube Music (ปันขอ 19 ธ.ค. 2569): รายชื่อเก็บในไฟล์ music-hits.json บน GitHub Pages ไม่ใช้ฐานข้อมูล
       // แสดงเฉพาะในหมวด "ทั้งหมด" ไม่ขึ้นใน "มาใหม่จากเพื่อน" · เพลงที่เจ้าของคลิปไม่ให้เปิดนอก YouTube ตัวเล่นจะข้ามไปเพลงถัดไปเอง
-      let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150;
+      let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150, muAllIO = null;
       const MU_HIT_G = { th: 'เพลงฮิตไทย', intl: 'เพลงฮิตสากล' };
       async function muLoadHits() {
         if (muHitsAt && Date.now() - muHitsAt < 60000) return;   // เปิดหน้าเพลงใหม่ = เช็กไฟล์ใหม่ทุกครั้ง (เดิมจำไว้ 1 ชม. แอปที่เปิดค้างเลยไม่เห็นเพลงที่เพิ่ง merge) · ไฟล์ไม่เปลี่ยน GitHub ตอบ 304 ไม่ใช้เน็ต Supabase
@@ -8355,7 +8355,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const mine = rows.filter((s) => s.own); const ms = muEl('muMine'); ms.textContent = ''; mine.forEach((s) => ms.appendChild(muCard(s, mine)));
         muEl('muMineS').classList.toggle('hidden', !mine.length);
         const all = muEl('muAll'); all.textContent = ''; rows.slice(0, muAllN).forEach((s) => all.appendChild(muRowEl(s, rows)));   // เพลงเยอะ (เพลงฮิตพันกว่าเพลง): วาดทีละ 150 แถวให้มือถือไม่ช้า
-        if (rows.length > muAllN) { const mb = mk('button', 'mu-pa mu-allmore', 'แสดงเพิ่ม (อีก ' + (rows.length - muAllN) + ' เพลง)'); mb.type = 'button'; mb.onclick = () => { muAllN += 150; muRender(); }; all.appendChild(mb); }
+        if (muAllIO) muAllIO.disconnect();
+        if (rows.length > muAllN) {
+          const mb = mk('button', 'mu-pa mu-allmore', 'แสดงเพิ่ม (อีก ' + (rows.length - muAllN) + ' เพลง)'); mb.type = 'button'; mb.onclick = () => { muAllN += 150; muRender(); }; all.appendChild(mb);
+          // เลื่อนใกล้ท้ายรายการแล้วโหลดเพลงต่อเอง (ปันขอ 20 ธ.ค. 2569) · ปุ่มยังอยู่ไว้กดเองได้ถ้าเครื่องไม่รองรับ
+          if ('IntersectionObserver' in window) {
+            if (!muAllIO) muAllIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { muAllIO.disconnect(); muAllN += 150; muRender(); } }, { root: muEl('muScroll'), rootMargin: '0px 0px 800px 0px' });
+            muAllIO.observe(mb);
+          }
+        }
         muEl('muNewS').classList.toggle('hidden', !fr.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
         muEl('muNewH').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] + 'จากเพื่อน' : q ? 'ผลการค้นหา' : 'มาใหม่จากเพื่อน';
         const e = muEl('muEmpty'); e.classList.toggle('hidden', rows.length > 0);
