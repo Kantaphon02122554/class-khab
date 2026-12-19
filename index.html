@@ -2564,7 +2564,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <section id="muAllS"><div class="mu-sh"><h3>ทั้งหมด</h3></div><div id="muAll" class="mu-list" role="list"></div></section>
             <div id="muEmpty" class="mu-empty hidden"></div>
             <p class="mu-ad">บางเพลงมีโฆษณาก่อนเล่น เจ้าของคลิปบน YouTube เป็นคนเลือก ClassKhab ปิดโฆษณาไม่ได้ · เล่นจบแล้วเพลงถัดไปในคิวเล่นต่อเอง · ออกจากหน้านี้แล้วเพลงหยุด</p>
-            <p class="mu-foot">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · แอดมินดูได้ว่าใครแชร์</p>
+            <p class="mu-foot">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · แอดมินดูได้ว่าใครแชร์ · เพลงฮิตมาจากชาร์ตของ YouTube Music บางเพลงเปิดนอก YouTube ไม่ได้ ระบบจะข้ามให้เอง</p>
           </div>
         </div>
       </div>
@@ -8078,6 +8078,21 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const MU_PLAY = muIcon('<path d="M8 5.5v13l11-6.5z"/>', true), MU_PAUSE = muIcon('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>', true);
       const muThumb = (id) => 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
       const muWho = (s) => (s.own ? 'คุณ' : s.nick) + (s.mood && MU_MOOD_T[s.mood] ? ' · ' + MU_MOOD_T[s.mood] : '');
+      // เพลงฮิตจากชาร์ตทางการของ YouTube Music (ปันขอ 19 ธ.ค. 2569): รายชื่อเก็บในไฟล์ music-hits.json บน GitHub Pages ไม่ใช้ฐานข้อมูล
+      // แสดงเฉพาะในหมวด "ทั้งหมด" ไม่ขึ้นใน "มาใหม่จากเพื่อน" · เพลงที่เจ้าของคลิปไม่ให้เปิดนอก YouTube ตัวเล่นจะข้ามไปเพลงถัดไปเอง
+      let muHits = [], muHitsAt = 0, muSkipN = 0;
+      const MU_HIT_G = { th: 'เพลงฮิตไทย', intl: 'เพลงฮิตสากล' };
+      async function muLoadHits() {
+        if (muHitsAt && Date.now() - muHitsAt < 3600000) return;
+        try {
+          const r = await fetch('music-hits.json', { cache: 'no-cache' }); if (!r.ok) return;
+          const d = await r.json(), seen = new Set();
+          muHits = (d && Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x.yt === 'string' && SO_YT.test(x.yt) && typeof x.t === 'string' && x.t.trim() && !seen.has(x.yt) && seen.add(x.yt)).slice(0, 3000)
+            .map((x) => ({ id: 'h' + x.yt, yt: x.yt, title: x.t.trim().slice(0, 120), yt_title: '', note: '', mood: '', nick: MU_HIT_G[x.g] || 'เพลงฮิต', hit: true, own: false, reported: false, created_at: null }));
+          muHitsAt = Date.now();
+        } catch (e) { /* ไม่มีไฟล์หรือเน็ตหลุด: หน้าเพลงยังใช้เพลงของเพื่อนได้ตามเดิม */ }
+      }
+      const muAll = () => muSongs.concat(muHits);
 
       // คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569): อัลบั้มเก็บรหัสเพลงไว้ในเครื่องนี้ (localStorage) ไม่ส่งขึ้นเซิร์ฟเวอร์
       // เล่นได้เฉพาะเพลงที่ยังอยู่ในรายการจากเซิร์ฟเวอร์ เพลงที่ถูกซ่อน/ลบ/รายงานจนซ่อนจะไม่เล่นจากอัลบั้ม
@@ -8085,7 +8100,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const MU_ALB_KEY = 'ckMuAlbums', MU_GRIP = muIcon('<circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>', true);
       function muAlbs() { try { const a = JSON.parse(localStorage.getItem(MU_ALB_KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.items)) : []; } catch (e) { return []; } }
       function muAlbSave(a) { try { localStorage.setItem(MU_ALB_KEY, JSON.stringify(a.slice(0, 30))); } catch (e) { muToast('บันทึกอัลบั้มไม่ได้ ที่เก็บในเครื่องเต็ม'); } }
-      const muAlbSongs = (al) => al.items.map((id) => muSongs.find((x) => x.id === id)).filter(Boolean);
+      const muAlbSongs = (al) => { const a = muAll(); return al.items.map((id) => a.find((x) => x.id === id)).filter(Boolean); };
       const muAlbCur = () => muAlbs().find((x) => x.id === muAlbOpen) || null;
       function muImg(yt) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.src = muThumb(yt); i.onerror = () => i.remove(); return i; }
       function muDrag(box, onDrop) {   // ลากด้วยจุดจับ (.mu-grip) ใช้ได้ทั้งเมาส์และนิ้ว แถวที่ลากได้มี data-k
@@ -8150,7 +8165,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function muAlbRename() { const al = muAlbCur(); if (!al) return; const n = (prompt('ชื่ออัลบั้มใหม่', al.name) || '').replace(/\s+/g, ' ').trim().slice(0, 40); if (n) muAlbEdit((x) => { x.name = n; }); }
       function muAlbDelete() { const al = muAlbCur(); if (!al || !confirm('ลบอัลบั้ม "' + al.name + '"? เพลงในหน้าเพลงยังอยู่ครบ')) return; muAlbSave(muAlbs().filter((x) => x.id !== al.id)); muAlbClose(); muToast('ลบอัลบั้มแล้ว'); }
       function muAlbPlay() { const al = muAlbCur(); if (!al) return; const songs = muAlbSongs(al); if (songs.length) muPlay(songs, songs[0]); }
-      function muAlbOrder(ids) { muAlbEdit((al) => { const keep = al.items.filter((x) => !muSongs.some((y) => y.id === x)); al.items = ids.concat(keep); }); }
+      function muAlbOrder(ids) { muAlbEdit((al) => { const a = muAll(), keep = al.items.filter((x) => !a.some((y) => y.id === x)); al.items = ids.concat(keep); }); }
       function muAlbMove(k, d) {
         const al = muAlbCur(); if (!al) return; const ids = muAlbSongs(al).map((x) => x.id), j = k + d; if (j < 0 || j >= ids.length) return;
         [ids[k], ids[j]] = [ids[j], ids[k]]; muAlbOrder(ids); const r = muEl('muAlbList').children[j]; if (r && r.firstElementChild) r.firstElementChild.focus();
@@ -8168,7 +8183,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const cov = muEl('muAlbCov'); cov.textContent = ''; if (songs.length) cov.appendChild(muImg(songs[0].yt)); else cov.textContent = '♪';
         muEl('muAlbPlayB').disabled = !songs.length;
         const box = muEl('muAlbList'); if (box.querySelector('.mu-drag')) return; box.textContent = '';
-        if (!songs.length) box.appendChild(mk('p', 'mu-empty', 'ยังไม่มีเพลงในอัลบั้มนี้ กด "+ เพิ่มเพลง" เพื่อเลือกเพลงที่เพื่อนแชร์'));
+        if (!songs.length) box.appendChild(mk('p', 'mu-empty', 'ยังไม่มีเพลงในอัลบั้มนี้ กด "+ เพิ่มเพลง" เพื่อเลือกเพลง'));
         songs.forEach((x, k) => {
           const w = mk('div', 'mu-ar'); w.dataset.k = String(x.id); w.setAttribute('role', 'listitem');
           const r = muRowEl(x, songs, 0, (d) => muAlbMove(k, d)); r.removeAttribute('role');
@@ -8178,7 +8193,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         });
         const ab = muEl('muAlbAddB'); ab.setAttribute('aria-expanded', String(muAlbAdd)); ab.textContent = muAlbAdd ? 'เสร็จแล้ว' : '+ เพิ่มเพลง';
         muEl('muAlbPick').classList.toggle('hidden', !muAlbAdd); const pl = muEl('muAlbPickL'); pl.textContent = ''; if (!muAlbAdd) return;
-        muSongs.forEach((x) => {
+        muAll().forEach((x) => {
           const on = al.items.includes(x.id), b = mk('button', 'mu-r mu-pick'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.id = String(x.id);
           b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? 'เอาออก ' : 'เพิ่ม ') + x.title);
           const th = mk('span', 'mu-rth'); th.appendChild(muImg(x.yt)); const tx = mk('span', 'mu-rtx'); tx.append(mk('b', '', x.title), mk('small', '', muWho(x)));
@@ -8200,7 +8215,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         muEl('muApp').classList.remove('hidden'); document.body.style.overflow = 'hidden';
         muChips(); setTimeout(() => muEl('muBack').focus(), 30);
         muDrag(muEl('muQueue'), (keys) => muQueueSet(keys.map((k) => muQueue[+k])));
-        muDrag(muEl('muAlbList'), (keys) => muAlbOrder(keys.map(Number)));
+        muDrag(muEl('muAlbList'), (keys) => muAlbOrder(keys.map((k) => (/^\d+$/.test(k) ? Number(k) : k))));
         if (Date.now() - muAt > 60000) muLoad(); else muRender();
       }
       function muClose() {
@@ -8211,7 +8226,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function muLoad() {
         const e = muEl('muEmpty');
         if (!muSongs.length) { e.textContent = 'กำลังโหลดเพลง…'; e.classList.remove('hidden'); }
-        const r = await soCall({ action: 'songs' });
+        const [r] = await Promise.all([soCall({ action: 'songs' }), muLoadHits()]);
         if (r.ok && r.enabled) { muSongs = (r.items || []).filter((s) => SO_YT.test(s.yt)); muAt = Date.now(); muPosting = r.posting !== false; }
         else if (!muSongs.length) {
           muPosting = false;
@@ -8226,7 +8241,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function muRows() {
         const q = soNorm(muEl('muQ').value).trim();
-        return muSongs.filter((s) => (!muMood || s.mood === muMood) && (!q || soNorm(s.title + ' ' + (s.yt_title || '') + ' ' + (s.note || '') + ' ' + s.nick).includes(q)));
+        const f = muSongs.filter((s) => (!muMood || s.mood === muMood) && (!q || soNorm(s.title + ' ' + (s.yt_title || '') + ' ' + (s.note || '') + ' ' + s.nick).includes(q)));
+        if (muMood) return f;
+        const have = new Set(f.map((s) => s.yt));
+        return f.concat(muHits.filter((s) => !have.has(s.yt) && (!q || soNorm(s.title + ' ' + s.nick).includes(q))));
       }
       function muCard(s, rows) {   // การ์ดแนวนอนแบบ "Music videos for you"
         const b = mk('button', 'mu-card' + (muCur && muCur.id === s.id ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เล่น ' + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
@@ -8237,12 +8255,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function muRowEl(s, rows, i, move) {   // แถวในรายการ (หน้าแรก "ทั้งหมด" และคิว "ถัดไป")
         const on = muCur && muCur.id === s.id;
-        const b = mk('button', 'mu-r' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', (on ? 'กำลังเล่น ' : 'เล่น ') + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
+        const b = mk('button', 'mu-r' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', (on ? 'กำลังเล่น ' : 'เล่น ') + s.title + (s.hit ? ' · ' + s.nick : ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick)));
         if (on) b.setAttribute('aria-current', 'true');
         const th = mk('span', 'mu-rth'); const img = mk('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.src = muThumb(s.yt); img.onerror = () => img.remove(); th.appendChild(img);
         if (on) { const eq = mk('span', 'mu-eq' + (muState === 1 ? ' go' : '')); eq.setAttribute('aria-hidden', 'true'); eq.append(mk('i'), mk('i'), mk('i')); th.appendChild(eq); }
         const tx = mk('span', 'mu-rtx'); tx.append(mk('b', '', s.title), mk('small', '', muWho(s)));
-        b.append(th, tx, mk('span', 'mu-rt', soAgo(s.created_at))); if (move) {
+        b.append(th, tx, mk('span', 'mu-rt', s.hit ? 'ฮิต' : soAgo(s.created_at))); if (move) {
           const g = mk('span', 'mu-grip'); g.innerHTML = MU_GRIP; g.title = 'ลากเพื่อสลับลำดับ'; b.appendChild(g); b.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
           b.addEventListener('keydown', (e) => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); move(e.key === 'ArrowUp' ? -1 : 1); } });
         }
@@ -8252,21 +8270,22 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const rows = muRows(), q = muEl('muQ').value.trim();
         muEl('muAdd').classList.toggle('hidden', !muPosting);
         muEl('muBrowse').querySelectorAll('section').forEach((x) => x.classList.remove('hidden'));
-        const nw = muEl('muNew'); nw.textContent = ''; rows.slice(0, 12).forEach((s) => nw.appendChild(muCard(s, rows)));
+        const fr = rows.filter((s) => !s.hit);
+        const nw = muEl('muNew'); nw.textContent = ''; fr.slice(0, 12).forEach((s) => nw.appendChild(muCard(s, fr)));
         const mine = rows.filter((s) => s.own); const ms = muEl('muMine'); ms.textContent = ''; mine.forEach((s) => ms.appendChild(muCard(s, mine)));
         muEl('muMineS').classList.toggle('hidden', !mine.length);
         const all = muEl('muAll'); all.textContent = ''; rows.forEach((s) => all.appendChild(muRowEl(s, rows)));
-        muEl('muNewS').classList.toggle('hidden', !rows.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
+        muEl('muNewS').classList.toggle('hidden', !fr.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
         muEl('muNewH').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] + 'จากเพื่อน' : q ? 'ผลการค้นหา' : 'มาใหม่จากเพื่อน';
         const e = muEl('muEmpty'); e.classList.toggle('hidden', rows.length > 0);
         e.textContent = q ? 'ไม่เจอเพลงที่ตรงกับ "' + q + '"' : muMood ? 'ยังไม่มีเพลงหมวด' + MU_MOOD_T[muMood] + ' แชร์เพลงแรกของหมวดนี้ได้เลย' : 'ยังไม่มีเพลง แชร์เพลงที่ชอบเป็นคนแรกได้เลย';
         muQueuePaint(); muAlbRender(); if (muAlbOpen) muAlbView();
       }
-      function muPlayAll() { const rows = muRows(); if (rows.length) muPlay(rows, rows[0]); }
+      function muPlayAll() { const all = muRows(), fr = all.filter((s) => !s.hit), rows = fr.length ? fr : all; if (rows.length) muPlay(rows, rows[0]); }
       function muPlay(rows, s) {   // เลือกเพลงจากรายการ: คิว = รายการที่เห็นอยู่ เริ่มที่เพลงที่กด แล้ววนต่อจนครบ (สูงสุด 50 เพลง)
         const i = Math.max(0, rows.findIndex((x) => x.id === s.id));
         muQueue = rows.slice(i).concat(rows.slice(0, i)).slice(0, 50);
-        muEl('muFrom').textContent = muAlbOpen && muAlbCur() ? 'อัลบั้ม ' + muAlbCur().name : muMood ? 'เพลง' + MU_MOOD_T[muMood] : muEl('muQ').value.trim() ? 'ผลการค้นหา' : 'เพลงที่เพื่อนแชร์';
+        muEl('muFrom').textContent = muAlbOpen && muAlbCur() ? 'อัลบั้ม ' + muAlbCur().name : muMood ? 'เพลง' + MU_MOOD_T[muMood] : muEl('muQ').value.trim() ? 'ผลการค้นหา' : rows.some((x) => x.hit) ? 'เพลงทั้งหมด' : 'เพลงที่เพื่อนแชร์';
         muLoadAt(0);
       }
       function muLoadAt(i) {   // สร้างตัวเล่นใหม่ เริ่มที่เพลงลำดับ i ของคิว (กดเล่นเอง ไม่เล่นอัตโนมัติ) · เล่นจบแล้ว YouTube เล่นเพลงถัดไปในคิวเอง
@@ -8317,6 +8336,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (muApi) { const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muJump((at + d + muQueue.length) % muQueue.length); return; }
         const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muLoadAt((at + d + muQueue.length) % muQueue.length);
       }
+      function muSkip() {   // เจ้าของคลิปไม่ให้เปิดนอก YouTube หรือคลิปถูกลบ: ข้ามไปเพลงถัดไปเอง (หยุดถ้าข้ามติดกันหลายเพลง)
+        const s = muCur; if (!s || !muQueue.length) return;
+        if (++muSkipN >= Math.min(muQueue.length, 8)) { muSkipN = 0; muToast('เปิดเพลงในคิวนี้ไม่ได้ ลองเลือกเพลงอื่น'); return; }
+        muToast('ข้าม "' + s.title + '" เพราะเปิดนอก YouTube ไม่ได้');
+        muOwn = true; muStep(1);
+      }
       function muToggle() { if (!muApi) { muEl('muFrame').querySelector('iframe')?.focus(); return; } muCmd(muState === 1 ? 'pauseVideo' : 'playVideo'); }
       function muStop() {   // ลบตัวเล่นทิ้งเพื่อหยุดเสียง
         clearInterval(muHello); muApi = false; muState = -1; muCur = null; muQueue = [];
@@ -8328,8 +8353,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
         if (!d || typeof d !== 'object') return;
         muApi = true; let paint = false;
+        if (d.event === 'onError') { if ([100, 101, 150].includes(+d.info)) setTimeout(muSkip, 0); return; }
         const was = muState;
-        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; }
+        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; if (muState === 1) muSkipN = 0; }
         const info = d.info && typeof d.info === 'object' ? d.info : null;
         if (info && typeof info.playerState === 'number' && info.playerState !== muState) { muState = info.playerState; paint = true; }
         if (muOwn && muState === 0 && was !== 0) { setTimeout(() => muStep(1), 0); return; }   // คิวที่จัดเอง: เพลงจบแล้วเล่นเพลงถัดไปตามคิวใหม่
@@ -8342,7 +8368,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const s = muCur; if (!s) return; const m = muEl('muMenu'); m.textContent = '';
         const yt = mk('a', 'mu-mi', 'เปิดใน YouTube'); yt.href = 'https://www.youtube.com/watch?v=' + s.yt; yt.target = '_blank'; yt.rel = 'noopener noreferrer'; m.appendChild(yt);
         const ad = mk('button', 'mu-mi', 'เพิ่มลงอัลบั้ม…'); ad.type = 'button'; ad.onclick = () => muMenuAlb(s); m.appendChild(ad);
-        if (s.own) {
+        if (s.hit) m.appendChild(mk('span', 'mu-mi', 'เพลงจากชาร์ต YouTube Music'));
+        else if (s.own) {
           const del = mk('button', 'mu-mi', 'ลบเพลงนี้'); del.type = 'button';
           del.onclick = async () => { if (!confirm('ลบเพลงนี้ออกจากรายการ?')) return; const r = await soCall({ action: 'clip_delete', id: s.id }); if (r.ok) { muSongs = muSongs.filter((x) => x.id !== s.id); muStop(); muRender(); } else muToast(SO_ERR[r.error] || 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง'); };
           m.appendChild(del);
