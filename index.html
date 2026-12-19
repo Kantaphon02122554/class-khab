@@ -473,6 +473,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ig-nk { font-size: 1rem; font-weight: 700; }
       .igp-btns { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; } .igp-btns .ig-ed { flex: 1; margin: 0; border-radius: 12px; }
       .igp-btns:not(:has(button:not(.hidden))) { display: none; }
+      /* กดติดตาม: ผู้ติดตาม / กำลังติดตาม ใต้ชื่อ + ปุ่มติดตาม + แผ่นรายชื่อ + แท็บฟีด */
+      .igp-fw { display: flex; gap: 1rem; margin-top: 0.35rem; font-size: 0.85rem; } .igp-fw button { min-height: 32px; padding: 0; color: inherit; background: none; } .igp-fw b { font-variant-numeric: tabular-nums; margin-right: 0.2rem; }
+      .igp-btns .ig-ed.ig-fol { background: #2563eb; color: #fff; } .igp-btns .ig-ed.ig-fol.on { background: #f1f5f9; color: inherit; } html.dark .igp-btns .ig-ed.ig-fol.on { background: rgba(255, 255, 255, 0.08); }
+      .so-fwl { list-style: none; margin: 0; padding: 0; } .so-fwl li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0; }
+      .so-fwl .so-fwp { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; text-align: left; background: none; padding: 0; color: inherit; min-height: 44px; } .so-fwl .so-fwp:disabled { cursor: default; opacity: 1; }
+      .so-fwl .pf-av { width: 2.5rem; height: 2.5rem; flex: none; } .so-fwl .so-fwt { min-width: 0; } .so-fwl .so-fwt b { display: block; } .so-fwl .so-fwt small { display: block; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .so-fwl .ig-ed { width: auto; margin: 0; padding: 0 0.9rem; min-height: 36px; flex: none; }
+      .so-ftab { display: flex; gap: 0.45rem; margin: 0 0 0.7rem; } .so-ftab .so-tag { flex: 1; min-height: 40px; } .so-ftab .so-tag[aria-selected="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
       .ig-tabs { border-top: 0; margin: 0 0 0.6rem; padding: 4px; gap: 4px; background: #f1f5f9; border-radius: 999px; } html.dark .ig-tabs { background: rgba(255, 255, 255, 0.06); }
       .ig-tabs button { border-top: 0; margin: 0; background: transparent; border-radius: 999px; min-height: 2.5rem; transition: background .15s, color .15s; }
       .ig-tabs button[aria-selected="true"] { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); } html.dark .ig-tabs button[aria-selected="true"] { background: #334155; color: #fff; }
@@ -1583,6 +1591,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soStory" class="so-story hidden" role="dialog" aria-modal="true" aria-label="ดูโพสต์แบบสตอรี่"></div>
                 <div id="soStub" class="so-stub hidden"><button type="button" class="so-stubb" onclick="soCompOpen()"><span id="soStubAv" class="so-stub-av" aria-hidden="true"></span><span class="so-stubt">เขียนอะไรสักอย่างให้เพื่อนทั้งโรงเรียน…</span></button></div>
                 <button id="soReelBar" type="button" class="so-rb hidden" onclick="soReelsOpen()" aria-haspopup="dialog" aria-label="เปิด Reels คลิปจากเพื่อน"></button>
+                <div id="soFTab" class="so-ftab" role="tablist" aria-label="เลือกฟีด"><button id="soFTabAll" type="button" class="so-tag" role="tab" aria-selected="true" onclick="soFeedTabSet('all')">ทุกคน</button><button id="soFTabFol" type="button" class="so-tag" role="tab" aria-selected="false" onclick="soFeedTabSet('following')">กำลังติดตาม</button></div>
                 <div id="soList" role="feed" aria-label="โพสต์ของเพื่อนทั้งโรงเรียน" lang="th"></div>
                 <div id="soEmpty" class="so-empty hidden">ยังไม่มีโพสต์</div>
                 <button id="soFab" type="button" class="so-fab hidden" aria-label="เขียนโพสต์ใหม่" onclick="soCompOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1677,12 +1686,20 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soProf" class="pf-sheet hidden" onclick="if(event.target===this)soProfClose()">
                   <div id="soProfDlg" class="pf-panel" role="dialog" aria-label="โปรไฟล์เพื่อน">
                     <div class="pf-ph igp-top"><button type="button" class="igp-back" onclick="soProfClose()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b id="soProfLb">โปรไฟล์</b><button id="soProfMenu" type="button" class="igp-back igp-menu hidden" onclick="soSetOpen()" aria-label="ตั้งค่า" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="soProfSp" class="igp-sp" aria-hidden="true"></span></div>
-                    <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="igp-hr"><b id="soProfNick" class="ig-nk"></b><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div></div></div>
+                    <div class="ig-h"><div class="igp-avw"><button id="soProfRing" type="button" class="igp-ring" onclick="soProfRingTap()" aria-label="รูปโปรไฟล์"><span class="igp-ri"><span id="soProfAv" class="pf-av ig-av"></span></span></button><button id="soProfPlus" type="button" class="igp-plus hidden" onclick="soProfClose(); soCompOpen('story')" aria-label="เพิ่มสตอรี่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div class="igp-hr"><b id="soProfNick" class="ig-nk"></b><div class="ig-st"><div><b id="soProfNP">–</b><span>โพสต์</span></div><div><b id="soProfNC">–</b><span>คลิป</span></div><div><b id="soProfNL">–</b><span>ถูกใจ</span></div></div><div class="igp-fw"><button type="button" onclick="soFwOpen('followers')"><b id="soProfNF">–</b>ผู้ติดตาม</button><button type="button" onclick="soFwOpen('following')"><b id="soProfNG">–</b>กำลังติดตาม</button></div></div></div>
                     <p id="soProfBio" class="ig-bio"></p>
-                    <div class="igp-btns"><button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button><button id="soProfStory" type="button" class="ig-ed hidden" onclick="soProfClose(); soCompOpen('story')">เพิ่มสตอรี่</button></div>
+                    <div class="igp-btns"><button id="soProfFollow" type="button" class="ig-ed ig-fol hidden" onclick="soFollowToggle()" aria-pressed="false">ติดตาม</button><button id="soProfEdit" type="button" class="ig-ed hidden" onclick="soProfClose(); soMeAfterEdit = true; openProfileEdit()">แก้ไขโปรไฟล์</button><button id="soProfStory" type="button" class="ig-ed hidden" onclick="soProfClose(); soCompOpen('story')">เพิ่มสตอรี่</button></div>
                     <div id="soProfLinks" class="igp-links"></div>
                     <div class="ig-tabs" role="tablist"><button id="soProfTP" type="button" role="tab" aria-label="โพสต์" aria-selected="true" onclick="soProfTab('posts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="igp-tl">โพสต์</span></button><button id="soProfTC" type="button" role="tab" aria-label="Reels" aria-selected="false" onclick="soProfTab('clips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="igp-tl">Reels</span></button><button id="soProfTW" type="button" role="tab" aria-label="ผลงาน" aria-selected="false" onclick="soProfTab('works')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="igp-tl">ผลงาน</span></button></div>
                     <div id="soProfPosts" class="ig-grid"></div>
+                  </div>
+                </div>
+                <div id="soFw" class="pf-sheet hidden" onclick="if(event.target===this)soFwClose()">
+                  <div class="pf-panel" role="dialog" aria-labelledby="soFwLb">
+                    <div class="pf-ph"><b id="soFwLb">ผู้ติดตาม</b><button type="button" onclick="soFwClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <ul id="soFwList" class="so-fwl"></ul>
+                    <p id="soFwEmpty" class="ig-empty hidden"></p>
+                    <button id="soFwMore" type="button" class="ig-retry hidden" onclick="soFwLoad()">ดูเพิ่ม</button>
                   </div>
                 </div>
                 <div id="soSet" class="pf-sheet hidden" onclick="if(event.target===this)soSetClose()">
@@ -6354,6 +6371,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // ลิงก์จากแจ้งเตือน ./?hw=ID เปิดรายละเอียดงานทันที
       { const qzq = new URLSearchParams(location.search).get('quiz'); if (/^\d+$/.test(qzq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) quizOpen(Number(qzq)); }, 1200)); }
       { const qs = new URLSearchParams(location.search), dc = Number(qs.get('dlchat')) || 0; if (qs.get('food') === '1') addEventListener('load', () => setTimeout(async () => { if (getToken() || teacherMode) { await foodOpen(); if (dc) foDlChat(dc); } }, 1200)); }   // ?food=1&dlchat=ID จากแจ้งเตือนแชทคนส่ง
+      { if (new URLSearchParams(location.search).get('so') === 'followers') addEventListener('load', () => setTimeout(async () => { if (getToken() || teacherMode) { setView('social'); setTimeout(async () => { if (!soOpenNow) return; await soMeOpen(); soFwOpen('followers'); }, 1500); } }, 1200)); }   // แจ้งเตือน "มีคนติดตามคุณ" → เปิดรายชื่อผู้ติดตาม
       { const hwq = new URLSearchParams(location.search).get('hw'); if (/^\d+$/.test(hwq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) hwOpen(Number(hwq)); }, 1200)); }
       // ===== จองไข่ข้น (ร้าน ก.ไก่ ข.ไข่) · จองคิวรับเท่านั้น ไม่แตะเงิน =====
       const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
@@ -7263,7 +7281,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soProfReset(sh, nick, avIt) {
         soProfSeq++;
         document.getElementById('soProfNick').textContent = nick; document.getElementById('soProfBio').textContent = '';
-        ['soProfNP', 'soProfNC', 'soProfNL'].forEach((i) => { document.getElementById(i).textContent = '–'; });
+        ['soProfNP', 'soProfNC', 'soProfNL', 'soProfNF', 'soProfNG'].forEach((i) => { document.getElementById(i).textContent = '–'; });
+        soFollowPaint(null); soProfPid = avIt.own ? null : (Number(avIt.id) || null);
         soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
         soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); soProfLinksPaint(null); document.getElementById('soProfStory').classList.add('hidden');
         document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
@@ -7294,6 +7313,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soProfFill(r) {   // ตัวเลข คำอธิบาย ปุ่มแก้ไข (เฉพาะของเรา) แล้ววาดแท็บที่เลือกอยู่
         soProfData = r; const c = r.counts || {};
         document.getElementById('soProfNP').textContent = soNum(c.posts); document.getElementById('soProfNC').textContent = soNum(c.clips); document.getElementById('soProfNL').textContent = soNum(c.likes);
+        soFollowPaint(r.follow || null);
         document.getElementById('soProfBio').textContent = r.bio || (r.own ? 'ยังไม่มีคำอธิบาย กดแก้ไขโปรไฟล์เพื่อเพิ่ม' : '');
         document.getElementById('soProfEdit').classList.toggle('hidden', !r.own || teacherMode); soProfLinksPaint(r);
         document.getElementById('soProfStory').classList.toggle('hidden', !r.own || teacherMode || !soCanPost);
@@ -7419,6 +7439,65 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           return;
         }
         const open = !cell.classList.contains('open'); cell.classList.toggle('open', open); cell.setAttribute('aria-expanded', String(open));
+      }
+      // ===== กดติดตาม: ปุ่มบนโปรไฟล์ + รายชื่อผู้ติดตาม/กำลังติดตาม · โหลดตอนเปิดเท่านั้น ไม่มี polling/realtime =====
+      let soProfPid = null, soFollowBusy = false, soFwKind = 'followers', soFwPid = null, soFwPage = 0, soFwSeq = 0;
+      function soFollowPaint(f) {
+        const btn = document.getElementById('soProfFollow');
+        document.getElementById('soProfNF').textContent = f ? soNum(f.followers) : '–';
+        document.getElementById('soProfNG').textContent = f ? soNum(f.following) : '–';
+        const show = !!f && !f.self && !!soProfPid && !!soNick;
+        btn.classList.toggle('hidden', !show); if (!show) return;
+        btn.classList.toggle('on', !!f.is_following); btn.setAttribute('aria-pressed', String(!!f.is_following));
+        btn.textContent = f.is_following ? 'กำลังติดตาม' : 'ติดตาม';
+      }
+      async function soFollowToggle() {
+        if (soFollowBusy || !soProfPid || !soProfData || !soProfData.follow) return;
+        const on = !soProfData.follow.is_following, btn = document.getElementById('soProfFollow'), pid = soProfPid;
+        soFollowBusy = true; btn.disabled = true;
+        const r = await soCall({ action: on ? 'follow' : 'unfollow', id: pid, av: soMyAv() });
+        soFollowBusy = false; btn.disabled = false;
+        if (pid !== soProfPid || !soProfData) return;
+        if (r.ok) { soProfData.follow = { followers: r.followers, following: r.following, is_following: r.is_following, self: r.self }; soFollowPaint(soProfData.follow); return; }
+        soNote(r.error === 'slow' ? 'กดติดตามถี่เกินไป รอสักครู่แล้วลองใหม่' : r.error === 'banned' ? SO_ERR.banned : 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง', '');
+        setTimeout(() => soNote('', ''), 3000);
+      }
+      function soFwOpen(kind) {
+        if (!soProfData) return;
+        soFwKind = kind === 'following' ? 'following' : 'followers'; soFwPid = soProfPid; soFwPage = 0; soFwSeq++;
+        document.getElementById('soFwLb').textContent = (soFwKind === 'followers' ? 'ผู้ติดตาม' : 'กำลังติดตาม') + (soProfWho && !soProfWho.own ? ' · ' + soProfWho.nick : '');
+        document.getElementById('soFwList').textContent = ''; document.getElementById('soFwEmpty').classList.add('hidden'); document.getElementById('soFwMore').classList.add('hidden');
+        document.getElementById('soFw').classList.remove('hidden'); try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้ได้ */ }
+        soFwLoad();
+      }
+      function soFwClose() { document.getElementById('soFw').classList.add('hidden'); soFwSeq++; }
+      async function soFwLoad() {
+        const seq = soFwSeq, more = document.getElementById('soFwMore'), empty = document.getElementById('soFwEmpty'), ul = document.getElementById('soFwList');
+        more.classList.add('hidden');
+        const r = await soCall({ action: soFwKind === 'followers' ? 'list_followers' : 'list_following', id: soFwPid || undefined, page: soFwPage });
+        if (seq !== soFwSeq) return;
+        if (!r.ok) { empty.textContent = 'โหลดรายชื่อไม่ได้'; empty.classList.remove('hidden'); more.textContent = 'ลองใหม่'; more.classList.remove('hidden'); return; }
+        (r.items || []).forEach((it) => {
+          const li = mk('li'), p = mk('button', 'so-fwp'); p.type = 'button';
+          const av = mk('span', 'pf-av'); soAvatar(av, { ...it, own: !!it.me }); av.setAttribute('aria-hidden', 'true');
+          const t = mk('span', 'so-fwt'); t.append(mk('b', '', it.me ? it.nick + ' (ฉัน)' : it.nick)); if (it.bio) t.append(mk('small', '', it.bio));
+          p.append(av, t);
+          if (it.pid && !it.me) { p.setAttribute('aria-label', 'ดูโปรไฟล์ของ ' + it.nick); p.onclick = () => { soFwClose(); soProfOpen({ id: it.pid, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); }; } else p.disabled = true;
+          li.appendChild(p);
+          if (it.is_following && !it.me) li.appendChild(mk('span', 'so-fwt', 'กำลังติดตาม'));
+          ul.appendChild(li);
+        });
+        soFwPage++; more.textContent = 'ดูเพิ่ม'; more.classList.toggle('hidden', !r.more);
+        if (!ul.children.length) { empty.textContent = soFwKind === 'followers' ? 'ยังไม่มีผู้ติดตาม' : 'ยังไม่ได้ติดตามใคร'; empty.classList.remove('hidden'); } else empty.classList.add('hidden');
+      }
+      // แท็บฟีด "ทุกคน / กำลังติดตาม": แท็บกำลังติดตามโหลดครั้งเดียวตอนเปิดแท็บ (ไม่รีเฟรชอัตโนมัติ)
+      let soFeedTab = 'all';
+      function soFeedTabSet(t) {
+        soFeedTab = t === 'following' ? 'following' : 'all';
+        document.getElementById('soFTabAll').setAttribute('aria-selected', String(soFeedTab === 'all'));
+        document.getElementById('soFTabFol').setAttribute('aria-selected', String(soFeedTab === 'following'));
+        if (soFeedTab === 'following' && soQuery) { document.getElementById('soSearch').value = ''; soQuery = ''; }
+        soLoad();
       }
       async function soProfOpen(it) {
         const sh = document.getElementById('soProf'); delete sh.dataset.me; sh.classList.remove('hidden'); document.getElementById('soProfLb').textContent = 'โปรไฟล์';
@@ -7814,10 +7893,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (last < line.length) p.appendChild(document.createTextNode(line.slice(last)));
         return p;
       }
-      function soSearchSet(q) { const i = document.getElementById('soSearch'); i.value = q; clearTimeout(soSearchTimer); soQuery = q.trim(); soLoad(); window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0; }
+      function soSearchSet(q) { const i = document.getElementById('soSearch'); i.value = q; clearTimeout(soSearchTimer); soQuery = q.trim(); if (soQuery && soFeedTab !== 'all') { soFeedTabSet('all'); } else soLoad(); window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0; }
       function soSearchInput() {
         clearTimeout(soSearchTimer);
-        soSearchTimer = setTimeout(() => { const v = document.getElementById('soSearch').value.trim(); if (v === soQuery) return; soQuery = v; soLoad(); }, 350);
+        soSearchTimer = setTimeout(() => { const v = document.getElementById('soSearch').value.trim(); if (v === soQuery) return; soQuery = v; if (v && soFeedTab !== 'all') soFeedTabSet('all'); else soLoad(); }, 350);
       }
       function soHotBuild() {   // แฮชแท็กที่เพื่อนใช้ใน 7 วัน (นับจากโพสต์ที่โหลดมา) แสดงเป็นชิปเลื่อนข้าง
         const box = document.getElementById('soHot'); box.textContent = '';
@@ -7839,7 +7918,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soEmptyCheck() {
         const n = document.getElementById('soList').children.length;
         const e = document.getElementById('soEmpty'); e.classList.toggle('hidden', n > 0);
-        e.textContent = soQuery ? 'ไม่เจอโพสต์ที่ตรงกับ "' + soQuery + '"' : 'ยังไม่มีโพสต์';
+        e.textContent = soFeedTab === 'following' ? 'ยังไม่มีโพสต์จากคนที่คุณติดตาม กด "ติดตาม" ในโปรไฟล์เพื่อนเพื่อเห็นโพสต์ของเขาที่นี่' : soQuery ? 'ไม่เจอโพสต์ที่ตรงกับ "' + soQuery + '"' : 'ยังไม่มีโพสต์';
       }
       function soRender() {
         const list = document.getElementById('soList'); list.textContent = '';
@@ -7864,12 +7943,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!r.ok && r.error && r.error !== 'review_unavailable' && r.error !== 'net') soNote('คำอธิบายในโปรไฟล์ไม่ผ่านการตรวจ จึงยังไม่แสดงให้เพื่อนเห็น แก้ที่แท็บโปรไฟล์ได้', '');
       }
       async function soLoad() {
-        const r = await soCall({ action: 'list', q: soQuery });
+        const tab = soFeedTab, r = await soCall(tab === 'following' ? { action: 'list', tab } : { action: 'list', q: soQuery });
+        if (tab !== soFeedTab) return;
         const closedHint = document.getElementById('soNeedLogin');
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
         if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
-        soNick = r.nick || null; soItems = r.items || []; soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
+        soNick = r.nick || null; soItems = r.items || []; if (tab !== 'following') soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
         document.getElementById('soNickBox').classList.toggle('hidden', !!soNick || r.banned);
         document.getElementById('soReadonly').classList.toggle('hidden', r.posting !== false);
         soCanPost = !!soNick && r.posting !== false && !r.banned; soPaintNew(); soRender();
@@ -7884,7 +7964,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soSchedule() {
         clearTimeout(soTimer); soTimer = null;
         if (document.documentElement.dataset.view !== 'social' || !soOpenNow) return;
-        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 30000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
+        soTimer = setTimeout(async () => { if (soFeedTab === 'all' && !document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 30000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
       }
       // ครู: เลือกห้องที่สอนจากตารางสอน (ชื่อห้องตัดคำต่อท้าย เช่น "ม.1/2 พิเศษ" → "ม.1/2")
       function soTeacherRooms() {
