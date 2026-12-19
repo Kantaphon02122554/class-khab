@@ -6,6 +6,7 @@
 # - ติดตั้ง better-sqlite3, วางไฟล์ chat/ + server.mjs ใหม่, เพิ่ม drop-in systemd, เพิ่ม /chat-img ใน Caddy
 # ย้อนกลับ: bash deploy.sh --rollback /root/chat-backup-<เวลา>
 set -euo pipefail
+trap 'echo "FAILED at line $LINENO - run: bash $0 --rollback ${B:-<backup>}"' ERR
 APP=/opt/classkhab-play
 DATA=/srv/classkhab-chat
 UNIT=classkhab-play.service
@@ -17,6 +18,8 @@ if [[ "${1:-}" == "--rollback" ]]; then
   rm -rf $APP/chat
   rm -f $DROPIN
   cp "$B/Caddyfile" /etc/caddy/Caddyfile
+  [[ -f "$B/env" ]] && cp -a "$B/env" /etc/classkhab-play.env
+  cp "$B/package.json" $APP/package.json
   systemctl daemon-reload && systemctl restart $UNIT && systemctl reload caddy
   echo "rolled back from $B"; exit 0
 fi
@@ -28,6 +31,7 @@ mkdir -p "$B"
 cp -a $APP/server.mjs $APP/package.json "$B/"
 [[ -f $APP/package-lock.json ]] && cp -a $APP/package-lock.json "$B/"
 cp -a /etc/caddy/Caddyfile "$B/"
+cp -a /etc/classkhab-play.env "$B/env"
 systemctl cat $UNIT > "$B/unit.txt"
 echo "backup: $B"
 
@@ -54,6 +58,7 @@ rm -rf "$TMP"
 # คีย์ anon ของ Supabase (คีย์สาธารณะ ใช้เรียก chat-gate)
 if ! grep -q '^SUPABASE_ANON=' /etc/classkhab-play.env; then
   ANON=$(curl -fsSL https://raw.githubusercontent.com/Kantaphon02122554/class-khab/$REF/chatws.js | grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' | head -1 || true)
+  echo "$ANON" | cut -d. -f2 | base64 -d 2>/dev/null | grep -q '"role":"anon"' || ANON=''
   [[ -z "$ANON" ]] && ANON=$(curl -fsSL https://raw.githubusercontent.com/Kantaphon02122554/class-khab/$REF/index.html | grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' | head -1)
   echo "SUPABASE_ANON=$ANON" >> /etc/classkhab-play.env
 fi
