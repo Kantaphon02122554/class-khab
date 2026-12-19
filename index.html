@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=7" defer></script>
+    <script src="chatws.js?v=8" defer></script>
 
     <script>
       tailwind.config = {
@@ -1426,14 +1426,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button id="inNew" type="button" class="ckc-ib hidden" onclick="inNewChat()" aria-label="เริ่มแชทใหม่หรือสร้างกลุ่ม"><i data-lucide="square-pen"></i></button>
               </div>
               <label class="ckc-search"><i data-lucide="search"></i><input id="inSearch" type="search" placeholder="ค้นหาแชท" autocomplete="off" oninput="inFilter(this.value)" /></label>
-              <div id="inPins" class="ckc-pins">
-                <button id="inOpen" type="button" class="ckc-pin p-open hidden" onclick="setView('msg','open')"><span class="ckc-pin-bub" id="inOpenB"></span><span class="ckc-pin-av"><i data-lucide="globe"></i><span id="openDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inOpenT">โอเพ่นแชท</span></button>
-                <button id="inRoom" type="button" class="ckc-pin  hidden" onclick="setView('msg','chat')"><span class="ckc-pin-bub" id="inRoomB"></span><span class="ckc-pin-av"><i data-lucide="users"></i><span id="roomDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inRoomT">แชทห้อง</span></button>
-                <button id="inTeach" type="button" class="ckc-pin  hidden" onclick="setView('msg','teach')"><span class="ckc-pin-bub" id="inTeachB"></span><span class="ckc-pin-av"><i data-lucide="graduation-cap"></i><span id="teachDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inTeachT">ห้องครู</span></button>
-                <button id="inAdmin" type="button" class="ckc-pin  hidden" onclick="setView('msg','admin')"><span class="ckc-pin-bub" id="inAdminB"></span><span class="ckc-pin-av"><i data-lucide="shield-check"></i><span id="inDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inAdminT">คุยกับแอดมิน</span></button>
+              <div id="inH2" class="ckc-ih2"><b>ข้อความ</b><span id="dmDot" class="hidden"></span></div>
+              <!-- แชทปักหมุด: แถวบนสุดของรายการข้อความ (ด้านบนหน้าเว้นไว้ทำอย่างอื่นต่อ) -->
+              <div id="inPins" class="ckc-dmlist">
+                <button id="inOpen" type="button" class="ckc-dmrow ckc-pinrow hidden" onclick="setView('msg','open')"><span class="ckc-dmav p-open"><i data-lucide="globe"></i></span><span class="ckc-dmtx"><b><span id="inOpenT">โอเพ่นแชท</span><i data-lucide="pin" class="ckc-pinic" aria-label="ปักหมุด"></i></b><small><span class="ckc-dmlast" id="inOpenB" data-d="คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่น">คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่น</span><span class="ckc-dmat" id="inOpenA"></span></small></span><span id="openDot" class="ckc-pdot hidden"></span></button>
+                <button id="inRoom" type="button" class="ckc-dmrow ckc-pinrow hidden" onclick="setView('msg','chat')"><span class="ckc-dmav p-dark"><i data-lucide="users"></i></span><span class="ckc-dmtx"><b><span id="inRoomT">แชทห้อง</span><i data-lucide="pin" class="ckc-pinic" aria-label="ปักหมุด"></i></b><small><span class="ckc-dmlast" id="inRoomB" data-d="คุยกับเพื่อนในห้อง">คุยกับเพื่อนในห้อง</span><span class="ckc-dmat" id="inRoomA"></span></small></span><span id="roomDot" class="ckc-pdot hidden"></span></button>
+                <button id="inTeach" type="button" class="ckc-dmrow ckc-pinrow hidden" onclick="setView('msg','teach')"><span class="ckc-dmav p-dark"><i data-lucide="graduation-cap"></i></span><span class="ckc-dmtx"><b><span id="inTeachT">ห้องครู</span><i data-lucide="pin" class="ckc-pinic" aria-label="ปักหมุด"></i></b><small><span class="ckc-dmlast" id="inTeachB" data-d="เฉพาะครู">เฉพาะครู</span><span class="ckc-dmat" id="inTeachA"></span></small></span><span id="teachDot" class="ckc-pdot hidden"></span></button>
+                <button id="inAdmin" type="button" class="ckc-dmrow ckc-pinrow hidden" onclick="setView('msg','admin')"><span class="ckc-dmav p-dark"><i data-lucide="shield-check"></i></span><span class="ckc-dmtx"><b><span id="inAdminT">คุยกับแอดมิน</span><i data-lucide="pin" class="ckc-pinic" aria-label="ปักหมุด"></i></b><small><span class="ckc-dmlast" id="inAdminB" data-d="ถามหรือแจ้งปัญหาการใช้แอป">ถามหรือแจ้งปัญหาการใช้แอป</span><span class="ckc-dmat" id="inAdminA"></span></small></span><span id="inDot" class="ckc-pdot hidden"></span></button>
               </div>
               <div id="inDm" class="hidden">
-                <div class="ckc-ih2"><b>ข้อความ</b><span id="dmDot" class="hidden"></span></div>
                 <!-- แชทส่วนตัว (1:1) และแชทกลุ่ม: วาดใน chatws.js (CKChat.Inbox แบบ ig) ห้องที่เปิดเป็นหน้าเต็มจอ -->
                 <div id="dmSection"></div>
               </div>
@@ -4547,12 +4548,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const g = (id) => document.getElementById(id); if (!g('msgBtn')) return;
         g('msgBtn').classList.toggle('hidden', !(fabAvail || openAvail || teachAvail || teacherMode || dmAvail()));
         g('inDm').classList.toggle('hidden', !dmAvail());
+        g('inH2').classList.toggle('hidden', !(fabAvail || openAvail || teachAvail || dmAvail()));
         g('inAppt').classList.toggle('hidden', !teacherMode);
         g('inTeach').classList.toggle('hidden', !teachAvail);
         g('inRoom').classList.toggle('hidden', !fabAvail); g('inAdmin').classList.toggle('hidden', !fabAvail); g('inOpen').classList.toggle('hidden', !openAvail);
         g('inRoomT').textContent = 'แชทห้อง ' + (currentGrade || '');
         g('inNew').classList.toggle('hidden', !dmAvail());
-        { const nm = (document.getElementById('pfName') || {}).textContent; g('inMe').textContent = (nm && nm.trim()) || 'ข้อความ'; }
+        { let nm = ''; try { nm = String(readProfile().name || '').trim(); } catch (e) { /* ยังไม่มีโปรไฟล์ */ } g('inMe').textContent = nm || 'ข้อความ'; }
         g('inEmpty').classList.toggle('hidden', fabAvail || openAvail || teachAvail || teacherMode || dmAvail());
         const pr = g('chatPushRow'), canPush = dmAvail() || openAvail || teachAvail;   // พุชแชทมีเฉพาะแชทส่วนตัว/กลุ่ม โอเพ่นแชท ห้องครู
         if (pr) { pr.classList.toggle('hidden', !canPush); if (canPush && !pr.firstChild && window.CKChat) CKChat.pushSwitch(pr); }
@@ -4895,12 +4897,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           dmBox.refresh();
         } else if (window.CKChat && (openAvail || teachAvail)) CKChat.req({ t: 'inbox' }).then((r) => { if (r.ok) inPins(r.pins || null); });
       }
-      // แถวปักหมุด: ป้ายข้อความล่าสุดเหนือวงกลม + จุดแดงถ้ายังไม่อ่าน (เซิร์ฟเวอร์แชทรุ่นเก่ายังไม่ส่ง pins: แสดงแค่วงกลม)
+      // แถวปักหมุด (บนสุดของรายการข้อความ): ข้อความล่าสุด · เวลา + จุดแดงถ้ายังไม่อ่าน (ไม่มีข้อมูล = แสดงคำอธิบายห้อง)
       function inPins(p) {
         if (!p) return;
         const set = (id, dot, x) => {
-          const b = document.getElementById(id + 'B'), d = document.getElementById(dot); if (!b) return;
-          b.textContent = x && x.last ? (x.last.own ? 'คุณ: ' : x.last.nick + ': ') + x.last.body : '';
+          const b = document.getElementById(id + 'B'), t = document.getElementById(id + 'A'), d = document.getElementById(dot); if (!b) return;
+          const l = x && x.last;
+          b.textContent = l ? (l.own ? 'คุณ: ' : l.nick + ': ') + l.body : b.dataset.d;
+          if (t) t.textContent = l && l.at && CKChat.ago ? ' · ' + CKChat.ago(l.at) : '';
           if (d) d.classList.toggle('hidden', !(x && x.unread));
         };
         set('inOpen', 'openDot', p.open); set('inRoom', 'roomDot', p.class); set('inTeach', 'teachDot', p.teach);
