@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>hits tool</title></head><body>
+<p id="st">start</p><div id="fr"></div><pre id="out"></pre>
+<script>
+// ดึงรายชื่อคลิปจากเพลย์ลิสต์ผ่านตัวเล่น youtube-nocookie แล้วถามชื่อเพลงและการฝังได้จาก oEmbed (ใช้สร้าง music-hits.json)
+const O = 'https://www.youtube-nocookie.com', q = new URLSearchParams(location.search);
+const lists = (q.get('l') || '').split(',').filter(Boolean), st = (t) => { document.getElementById('st').textContent = t; };
+function ids(pl) {
+  return new Promise((ok) => {
+    const f = document.createElement('iframe'); f.width = 320; f.height = 200;
+    f.src = O + '/embed/videoseries?list=' + pl + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    let done = false, iv = null; const fin = (r) => { if (done) return; done = true; clearInterval(iv); window.removeEventListener('message', on); f.remove(); ok(r); };
+    const on = (e) => { if (e.source !== f.contentWindow) return; let d; try { d = JSON.parse(e.data); } catch (x) { return; } const p = d && d.info && d.info.playlist; if (Array.isArray(p) && p.length) fin(p); };
+    window.addEventListener('message', on);
+    f.onload = () => { iv = setInterval(() => f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), O), 300); };
+    document.getElementById('fr').appendChild(f); setTimeout(() => fin([]), 20000);
+  });
+}
+async function info(id) {
+  try { const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); const d = await r.json(); return d.error ? null : [d.title || '', d.author_name || '']; } catch (e) { return undefined; }
+}
+(async () => {
+  const seen = new Map(); const per = [];
+  for (const pl of lists) { st('list ' + pl); const a = await ids(pl); per.push(pl + ':' + a.length); a.forEach((v) => { if (!seen.has(v)) seen.set(v, pl); }); }
+  const all = [...seen.keys()], res = new Array(all.length); let k = 0, n = 0;
+  async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
+  await Promise.all([w(), w(), w(), w(), w(), w()]);
+  const lines = all.map((v, i) => v + '\t' + seen.get(v).slice(-4) + '\t' + (res[i] === null ? '!NOEMBED' : res[i] === undefined ? '!FAIL' : res[i][0] + '\t' + res[i][1]));
+  document.getElementById('out').textContent = 'OUTSTART ' + per.join(' ') + '\n' + lines.join('\n') + '\nOUTEND';
+  st('done ' + all.length);
+})();
+</script></body></html>
