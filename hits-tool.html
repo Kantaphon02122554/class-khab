@@ -26,9 +26,27 @@ async function info(id) {
   async function w() { while (k < all.length) { const i = k++; res[i] = await info(all[i]); n++; if (n % 20 === 0) st('info ' + n + '/' + all.length); } }
   await Promise.all([w(), w(), w(), w(), w(), w()]);
   let ne = 0, fl = 0, jk = 0;
-  const lines = all.map((v, i) => { const r = res[i]; if (r === null) { ne++; return ''; } if (r === undefined) { fl++; return '§' + v + '¦' + seen.get(v) + '¦!FAIL'; } if (JUNK.test(r[0])) { jk++; return ''; } return '§' + v + '¦' + seen.get(v) + '¦' + r[0].replace(/[§¦]/g, ' '); }).filter(Boolean);
+  const lines = all.map((v, i) => { const r = res[i]; if (r === null) { ne++; return ''; } if (r === undefined) { fl++; return '§' + v + '¦' + seen.get(v) + '¦!FAIL'; } if (JUNK.test(r[0])) { jk++; return ''; } return '§' + v + '¦' + seen.get(v) + '¦' + r[0].replace(/[§¦]/g, ' ') + (q.get('img') ? '¦' + r[1].replace(/[§¦]/g, ' ') : ''); }).filter(Boolean);
   per.push('noembed=' + ne, 'fail=' + fl, 'junk=' + jk, 'kept=' + lines.length);
   document.getElementById('out').textContent = 'OUTSTART ' + per.join(' ') + '\n' + lines.join('\n') + '\nOUTEND';
   st('done ' + all.length);
+  if (q.get('img')) toImg(document.getElementById('out').textContent);
 })();
+function toImg(text) {   // ส่งผลออกเป็นภาพ: ไบต์ UTF-8 ใส่ในช่อง RGB ของพิกเซล (หัว 8 ไบต์ = ความยาว + ผลรวม)
+  const b = new TextEncoder().encode(text), W = innerWidth, H = innerHeight, cap = W * H * 3 - 16;
+  let sum = 0; for (const x of b) sum = (sum + x) >>> 0;
+  const pages = Math.ceil(b.length / cap); let pg = 0;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'position:fixed;left:0;top:0;width:' + W + 'px;height:' + H + 'px;image-rendering:pixelated;z-index:9';
+  document.body.style.margin = '0'; document.body.appendChild(c);
+  const draw = () => {
+    const part = b.subarray(pg * cap, (pg + 1) * cap), hd = new Uint8Array(16), dv = new DataView(hd.buffer);
+    dv.setUint32(0, part.length); dv.setUint32(4, sum); dv.setUint32(8, pg); dv.setUint32(12, pages);
+    const all = new Uint8Array(16 + part.length); all.set(hd); all.set(part, 16);
+    const im = c.getContext('2d').createImageData(W, H);
+    for (let i = 0, j = 0; j < all.length; i += 4, j += 3) { im.data[i] = all[j]; im.data[i + 1] = all[j + 1] || 0; im.data[i + 2] = all[j + 2] || 0; im.data[i + 3] = 255; }
+    for (let i = Math.ceil(all.length / 3) * 4; i < im.data.length; i += 4) im.data[i + 3] = 255;
+    c.getContext('2d').putImageData(im, 0, 0); st('img page ' + pg + '/' + pages + ' bytes ' + b.length);
+  };
+  draw(); addEventListener('keydown', (e) => { if (e.key === 'n' && pg < pages - 1) { pg++; draw(); } });
+}
 </script></body></html>
