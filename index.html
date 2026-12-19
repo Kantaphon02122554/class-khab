@@ -857,7 +857,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @media (prefers-reduced-motion: reduce) { .so-burst { animation: none; display: none; } .so-fab, .so-stubb { transition: none; } }
       .so-new { width: 100%; margin-bottom: 0.9rem; }
       /* ค้นหา + แฮชแท็ก */
-      #soWall.so-searching :is(#soStories, #soStub, #soReelBar) { display: none !important; }
+      #soWall.so-searching :is(#soStories, #soStub, #soReelBar, #soMusicBar) { display: none !important; }
       .so-ht { display: inline; padding: 0; min-height: 0; background: transparent; font: inherit; font-weight: 600; color: #2563eb; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(37, 99, 235, 0.35); text-underline-offset: 3px; } html.dark .so-ht { color: #93c5fd; text-decoration-color: rgba(147, 197, 253, 0.4); } .so-ht:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 3px; }
       .so-hc { flex: none; min-height: 36px; padding: 0 0.7rem; border-radius: 10px; border: 1px solid transparent; background: #f1f5f9; color: #1d4ed8; font-size: 0.85rem; font-weight: 600; } html.dark .so-hc { background: #1a2540; border-color: transparent; color: #93c5fd; } .so-hc:active { transform: scale(0.96); } .so-hc:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-hc:focus-visible { outline-color: #e2e8f0; }
       .so-sinfo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; font-size: 0.85rem; color: #475569; overflow-wrap: anywhere; } html.dark .so-sinfo { color: #cbd5e1; } .so-sinfo.hidden { display: none; } .so-sinfo .so-act { flex: none; }
@@ -869,11 +869,26 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-rb-th { display: flex; flex: none; padding-left: 8px; } .so-rb-th img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-left: -8px; background: #cbd5e1; } html.dark .so-rb-th img { border-color: #111a2e; }
       .so-reels { position: fixed; inset: 0; z-index: 85; overflow-y: auto; overscroll-behavior: contain; background: #f8fafc; padding: 0 1rem calc(2rem + env(safe-area-inset-bottom)); animation: pfFade .2s ease-out; } html.dark .so-reels { background: #0b1220; } .so-reels.hidden { display: none; } .so-reels > * { max-width: 44rem; margin-left: auto; margin-right: auto; }
       /* แถบล่างของโซเชียลโผล่เหนือแผ่นโปรไฟล์และ Reels (กดสลับหน้าได้ทันทีแบบไอจี) · เว้นที่ด้านล่างไม่ให้เนื้อหาโดนแถบบัง */
-      html:has(#soProf:not(.hidden)) #navSo, html:has(#soClipsPane:not(.hidden)) #navSo { z-index: 90; }
-      #soProf .pf-panel { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } #soClipsPane { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
-      @media (min-width: 1024px) { #soProf .pf-panel { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } #soClipsPane { left: 6rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } }
+      html:has(#soProf:not(.hidden)) #navSo, html:has(#soClipsPane:not(.hidden)) #navSo, html:has(#soMusicPane:not(.hidden)) #navSo { z-index: 90; }
+      #soProf .pf-panel { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); } #soClipsPane, #soMusicPane { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+      @media (min-width: 1024px) { #soProf .pf-panel { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } #soClipsPane, #soMusicPane { left: 6rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } }
       .so-rl-h { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0; background: inherit; } .so-rl-h b { font-size: 1.3rem; font-weight: 600; color: #0f172a; } html.dark .so-rl-h b { color: #f8fafc; } .so-rl-x { color: #0f172a; } html.dark .so-rl-x { color: #f8fafc; } .so-rl-x:focus-visible { outline-color: #0f172a; } html.dark .so-rl-x:focus-visible { outline-color: #e2e8f0; }
-      #soClipComp, #soClipView { z-index: 95; }
+      #soClipComp, #soClipView, #soSongComp { z-index: 95; }
+      /* เพลง: แถบในฟีด + หน้าเต็มจอ (ตัวเล่น YouTube ด้านบน รายการเพลงด้านล่าง) · ตัวเล่นสูงอย่างน้อย 200px ตามข้อกำหนดของ YouTube */
+      .so-mu-i { background: #be123c; color: #fff; } html.dark .so-mu-i { background: #fb7185; color: #0f172a; }
+      .so-mu-now { margin-bottom: 0.9rem; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; } html.dark .so-mu-now { background: #111a2e; border-color: #243152; } .so-mu-now.hidden { display: none; }
+      .so-mu-f { min-width: 200px; min-height: 200px; }
+      .so-mu-meta { margin-top: 0.6rem; line-height: 1.4; } .so-mu-meta b { display: block; font-size: 1rem; font-weight: 600; color: #0f172a; overflow-wrap: anywhere; } html.dark .so-mu-meta b { color: #f8fafc; } .so-mu-meta small { display: block; font-size: 0.8rem; color: #64748b; overflow-wrap: anywhere; } html.dark .so-mu-meta small { color: #94a3b8; }
+      .so-mu-now .so-pfb:empty { display: none; }
+      .so-mu-ad { margin: 0 0 0.8rem; padding: 0.55rem 0.75rem; border-radius: 12px; background: #fff7ed; color: #9a3412; font-size: 0.8rem; line-height: 1.5; } html.dark .so-mu-ad { background: #2a1a10; color: #fdba74; }
+      .so-mu-list { display: flex; flex-direction: column; gap: 0.4rem; }
+      .so-mu-r { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 0.75rem; padding: 0.45rem 0.6rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; text-align: left; transition: transform var(--d-fast) var(--e-out); } html.dark .so-mu-r { background: #111a2e; border-color: #243152; }
+      .so-mu-r:active { transform: scale(0.99); } .so-mu-r:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-mu-r:focus-visible { outline-color: #e2e8f0; }
+      .so-mu-r.on { border-color: #be123c; box-shadow: 0 0 0 1px #be123c inset; } html.dark .so-mu-r.on { border-color: #fb7185; box-shadow: 0 0 0 1px #fb7185 inset; }
+      .so-mu-th { flex: none; width: 72px; height: 48px; border-radius: 8px; object-fit: cover; background: #cbd5e1; } html.dark .so-mu-th { background: #1e293b; } .so-mu-th.bad { visibility: hidden; }
+      .so-mu-tx { flex: 1; min-width: 0; line-height: 1.35; } .so-mu-tx b { display: block; font-size: 0.92rem; font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.dark .so-mu-tx b { color: #f8fafc; } .so-mu-tx small { display: block; font-size: 0.76rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.dark .so-mu-tx small { color: #94a3b8; }
+      .so-mu-pl { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #0f172a; } html.dark .so-mu-pl { background: #1e293b; color: #f8fafc; } .so-mu-pl svg { width: 15px; height: 15px; } .so-mu-r.on .so-mu-pl { background: #be123c; color: #fff; } html.dark .so-mu-r.on .so-mu-pl { background: #fb7185; color: #0f172a; }
+      @media (prefers-reduced-motion: reduce) { .so-mu-r { transition: none; } }
       @media (prefers-reduced-motion: reduce) { .so-reels { animation: none; } .so-rb { transition: none; } }
       .so-tabs { display: flex; gap: 0.3rem; padding: 0.25rem; border-radius: 999px; background: #f1f5f9; margin-bottom: 0.9rem; } html.dark .so-tabs { background: #111a2e; }
       .so-tabs button { flex: 1; min-height: 44px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: #64748b; background: transparent; transition: background-color var(--d-med) var(--e-out), color var(--d-med) var(--e-out); } .so-tabs button[aria-selected="true"] { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); } html.dark .so-tabs button[aria-selected="true"] { background: #243152; color: #f8fafc; } .so-tabs button:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-tabs button:focus-visible { outline-color: #e2e8f0; }
@@ -1016,7 +1031,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.ui2[data-view="social"] #msgBtn .so-mdot { top: 2px; right: 2px; width: 0.85rem; height: 0.85rem; }
       @keyframes ckPop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
       /* ซ่อนปุ่มแชทตอนเปิดแผ่นเขียนโพสต์/สตอรี่/Reels/รูปขยาย ไม่ให้บังปุ่มอื่น */
-      html:has(#soComp:not(.hidden), #soStory:not(.hidden), #soClipsPane:not(.hidden), #soProf:not(.hidden), #soClipComp:not(.hidden), #soClipView:not(.hidden), #lfZoom) #msgBtn { display: none !important; }
+      html:has(#soComp:not(.hidden), #soStory:not(.hidden), #soClipsPane:not(.hidden), #soMusicPane:not(.hidden), #soSongComp:not(.hidden), #soProf:not(.hidden), #soClipComp:not(.hidden), #soClipView:not(.hidden), #lfZoom) #msgBtn { display: none !important; }
       @media (min-width: 1024px) { html.ui2[data-view="social"] #msgBtn { bottom: 24px; right: 24px; } }
       @media (prefers-reduced-motion: reduce) { html.ui2[data-view="social"] #msgBtn { animation: none; transition: none; } }
       .so-rules { padding-bottom: 6rem; }
@@ -1048,7 +1063,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ig-cap { font-size: 0.92rem; line-height: 1.7; color: #0f172a; margin-bottom: 0.75rem; overflow-wrap: anywhere; } html.dark .ig-cap { color: #f1f5f9; } .ig-cap > b { font-weight: 600; } .ig-cap .so-ln { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
       .ig-k > .so-ac:last-child { margin-bottom: 0.35rem; }
       #soList.so-grid .ig-k .ig-dots { display: none; }
-      @media (min-width: 640px) { #soWall > :is(.so-srch, #soHot, #soSInfo, #soStories, #soStub, #soReelBar, #soEmpty, #soNote, #soNickBox, .so-rules), #soList:not(.so-grid) { max-width: 30rem; margin-left: auto; margin-right: auto; } }
+      @media (min-width: 640px) { #soWall > :is(.so-srch, #soHot, #soSInfo, #soStories, #soStub, #soReelBar, #soMusicBar, #soEmpty, #soNote, #soNickBox, .so-rules), #soList:not(.so-grid) { max-width: 30rem; margin-left: auto; margin-right: auto; } }
     </style>
   </head>
   <body class="h-full text-slate-800 antialiased bg-slate-50 flex flex-col">
@@ -1596,6 +1611,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="soStory" class="so-story hidden" role="dialog" aria-modal="true" aria-label="ดูโพสต์แบบสตอรี่"></div>
                 <div id="soStub" class="so-stub hidden"><button type="button" class="so-stubb" onclick="soCompOpen()"><span id="soStubAv" class="so-stub-av" aria-hidden="true"></span><span class="so-stubt">เขียนอะไรสักอย่างให้เพื่อนทั้งโรงเรียน…</span></button></div>
                 <button id="soReelBar" type="button" class="so-rb hidden" onclick="soReelsOpen()" aria-haspopup="dialog" aria-label="เปิด Reels คลิปจากเพื่อน"></button>
+                <button id="soMusicBar" type="button" class="so-rb hidden" onclick="soMusicOpen()" aria-haspopup="dialog" aria-label="เปิดหน้าเพลงที่เพื่อนแชร์"></button>
                 <div id="soList" role="feed" aria-label="โพสต์ของเพื่อนทั้งโรงเรียน" lang="th"></div>
                 <div id="soEmpty" class="so-empty hidden">ยังไม่มีโพสต์</div>
                 <button id="soFab" type="button" class="so-fab hidden" aria-label="เขียนโพสต์ใหม่" onclick="soCompOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1653,6 +1669,35 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div id="soGrid" class="so-grid" role="list" lang="th"></div>
                   <div id="soClipEmpty" class="so-empty hidden"></div>
                   <p class="so-hint so-center">คลิปเล่นผ่านตัวเล่นของ YouTube, TikTok, Instagram หรือ Facebook · ตัวเล่นโหลดเมื่อกดดูเท่านั้น</p>
+                </div>
+                <div id="soMusicPane" class="so-reels hidden" role="dialog" aria-modal="true" aria-label="เพลงที่เพื่อนแชร์">
+                  <div class="so-rl-h"><b>เพลง</b><button type="button" class="so-stx so-rl-x" onclick="soMusicClose()" aria-label="ปิดหน้าเพลง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+                  <section id="soMuNow" class="so-mu-now hidden" aria-label="เพลงที่เลือก">
+                    <div id="soMuFrame" class="so-cvf so-mu-f"></div>
+                    <div class="so-mu-meta"><b id="soMuT"></b><small id="soMuS"></small></div>
+                    <p id="soMuNote" class="so-pfb"></p>
+                    <div id="soMuAct" class="so-ac"></div>
+                  </section>
+                  <p class="so-mu-ad">บางเพลงมีโฆษณาก่อนเล่น เจ้าของคลิปบน YouTube เป็นคนเลือก ClassKhab ปิดโฆษณาไม่ได้ · กดเล่นในตัวเล่นแล้วเพลงถัดไปในรายการจะเล่นต่อเอง</p>
+                  <div class="so-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="soMuQ" type="search" placeholder="ค้นหาเพลง ชื่อศิลปิน หรือชื่อเล่นเพื่อน" aria-label="ค้นหาเพลง" autocomplete="off" oninput="soMusicRender()"></div>
+                  <button id="soMuAdd" type="button" class="so-btn so-btn-p so-new hidden" onclick="soSongCompOpen()">แชร์เพลง</button>
+                  <div id="soMuList" class="so-mu-list" role="list" aria-label="รายการเพลง" lang="th"></div>
+                  <div id="soMuEmpty" class="so-empty hidden"></div>
+                  <p class="so-hint so-center">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · ตัวเล่นโหลดเมื่อเลือกเพลงเท่านั้น</p>
+                </div>
+                <div id="soSongComp" class="pf-sheet hidden" onclick="if(event.target===this)soSongCompClose()">
+                  <div class="pf-panel" role="dialog" aria-label="แชร์เพลง">
+                    <div class="pf-ph"><b>แชร์เพลง</b><button type="button" onclick="soSongCompClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <label for="soSongUrl" class="so-lb">ลิงก์เพลงจาก YouTube</label>
+                    <input id="soSongUrl" class="so-in" inputmode="url" autocomplete="off" placeholder="วางลิงก์ youtube.com หรือ youtu.be" oninput="soSongCount()">
+                    <label for="soSongTitle" class="so-lb so-lb2">ชื่อเพลง - ศิลปิน <small>ไม่เกิน 60 ตัว</small></label>
+                    <input id="soSongTitle" class="so-in" maxlength="60" autocomplete="off" placeholder="เช่น ชื่อเพลง - ชื่อศิลปิน" oninput="soSongCount()">
+                    <label for="soSongNote" class="so-lb so-lb2">ทำไมชอบเพลงนี้ <small>ไม่บังคับ</small></label>
+                    <textarea id="soSongNote" class="so-ta" maxlength="120" rows="3" placeholder="เช่น ฟังตอนทำการบ้านแล้วสมาธิดี" oninput="soSongCount()"></textarea>
+                    <div class="so-row so-row-end"><span id="soSongCnt" class="so-cnt" aria-hidden="true">0/120</span><button id="soSongSend" type="button" class="so-btn so-btn-p" onclick="soSongPost()" disabled>แชร์</button></div>
+                    <p id="soSongMsg" class="so-msg hidden" role="status" aria-live="polite"></p>
+                    <p class="so-hint">รับเฉพาะลิงก์ YouTube และ YouTube Music (คลิปสาธารณะ) · ระบบตรวจชื่อคลิปจริงกับข้อความที่พิมพ์ก่อนขึ้น · ห้ามเพลงที่ไม่เหมาะกับนักเรียน · แชร์ได้วันละ 5 เพลง · แอดมินดูได้ว่าใครแชร์</p>
+                  </div>
                 </div>
                 <div id="soClipComp" class="pf-sheet hidden" onclick="if(event.target===this)soClipCompClose()">
                   <div class="pf-panel" role="dialog" aria-label="แชร์คลิป">
@@ -7537,6 +7582,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soNav(t) {
         if (t !== 'reels' && !document.getElementById('soClipsPane').classList.contains('hidden')) soReelsClose();
+        soMusicClose();
         if (t !== 'me') soProfClose();
         soNavMark(t);
         const md = document.getElementById('mainDashboard');
@@ -7562,6 +7608,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soCompOpen(mode) {
         if (!soCanPost) return;
         if (soTabNow === 'clips' && !mode) return soClipCompOpen();   // ปุ่ม + ในแท็บคลิป = แชร์คลิป
+        if (soTabNow === 'music' && !mode) return soSongCompOpen();   // ปุ่ม + ในหน้าเพลง = แชร์เพลง
         if (mode !== 'text' && mode !== 'story' && mode !== 'work') { document.getElementById('soPick').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); setTimeout(() => document.querySelector('#soPick .so-pk button').focus(), 30); return; }
         const p = { ...readProfile(), name: soNick || '' };
         paintAvatar(document.getElementById('soCompAv'), p); document.getElementById('soCompNick').textContent = soNick || '';
@@ -7584,7 +7631,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (soSt) { if (e.key === 'Escape') soStoryClose(); else if (e.key === 'ArrowRight') soStoryStep(1); else if (e.key === 'ArrowLeft') soStoryStep(-1); return; }
         if (e.key !== 'Escape') return;
         const open = (id) => !document.getElementById(id).classList.contains('hidden');
-        if (open('soClipView')) soClipViewClose(); else if (open('soClipComp')) soClipCompClose(); else if (open('soClipsPane')) soReelsClose(); else { soProfClose(); soCompClose(); }
+        if (open('soClipView')) soClipViewClose(); else if (open('soClipComp')) soClipCompClose(); else if (open('soClipsPane')) soReelsClose(); else if (open('soSongComp')) soSongCompClose(); else if (open('soMusicPane')) soMusicClose(); else { soProfClose(); soCompClose(); }
       });
       // ---- สตอรี่ (ปันขอ 13 ธ.ค. 2569): แยกจากโพสต์ · อยู่ 24 ชม. แล้วเซิร์ฟเวอร์ลบเอง · ข้อความบนพื้นสี / รูป (1 รูป = 1 หน้า) / วิดีโอ · แตะซ้าย/ขวาข้าม ----
       let soSt = null, soStOpener = null, soStoryItems = [];   // สตอรี่จริง (story = true จากเซิร์ฟเวอร์) แยกจากโพสต์ถาวร
@@ -7899,6 +7946,113 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.error === 'banned') { msg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
         msg(SO_ERR[r.error] || 'แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง', '');
       }
+      // ---- เพลง (ปันขอ 19 ธ.ค. 2569): เพื่อนแชร์ลิงก์ YouTube แล้วฟังผ่านตัวเล่นของ YouTube · ไม่เก็บไฟล์เสียง เก็บแค่รหัสคลิป ----
+      // โหลดรายการเมื่อเปิดหน้าเพลงเท่านั้น (ประหยัดโควตา Supabase) · ภาพปกมาจาก i.ytimg.com · ตัวเล่นโหลดเมื่อกดเลือกเพลง กดเล่นเอง
+      // เล่นจบแล้วต่อเพลงถัดไปในรายการด้วยพารามิเตอร์ playlist ของ YouTube เอง (ไม่โหลดสคริปต์ของ YouTube เข้าแอป)
+      Object.assign(SO_ERR, {
+        song_url: 'ใช้ได้เฉพาะลิงก์จาก YouTube หรือ YouTube Music ลองกดแชร์ > คัดลอกลิงก์ ในแอปแล้ววางใหม่', song_dup: 'มีคนแชร์เพลงนี้แล้ว ลองค้นหาในรายการเพลงดู',
+      });
+      let soSongs = [], soSongsAt = 0, soSongNow = null, soMuOpener = null;
+      const SO_YT_LINK = /^\s*(https?:\/\/)?((www|m|music)\.)?(youtube\.com|youtu\.be)\//i;
+      const soMuIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+      function soMusicBarBuild() {   // แถบเพลงบรรทัดเดียวในฟีด ใต้แถบ Reels (ไม่ดึงข้อมูลจนกว่าจะกดเปิด)
+        const b = document.getElementById('soMusicBar'); if (!b) return; b.classList.toggle('hidden', !soOpenNow); if (!soOpenNow || b.childElementCount) return;
+        const ic = mk('span', 'so-rb-i so-mu-i'); ic.innerHTML = soMuIc;
+        const t = mk('span', 'so-rb-t'); t.append(mk('b', '', 'เพลง'), mk('small', '', 'ฟังเพลงที่เพื่อนแชร์จาก YouTube'));
+        b.append(ic, t);
+      }
+      function soMusicOpen() {
+        soMuOpener = document.activeElement;
+        document.getElementById('soMusicPane').classList.remove('hidden'); document.body.style.overflow = 'hidden'; soTabNow = 'music';
+        document.querySelector('#soMusicPane .so-rl-x').focus();
+        if (Date.now() - soSongsAt > 60000) soMusicLoad(); else soMusicRender();
+      }
+      function soMusicClose() {
+        const p = document.getElementById('soMusicPane'); if (p.classList.contains('hidden')) return;
+        p.classList.add('hidden'); document.body.style.overflow = ''; if (soTabNow === 'music') soTabNow = 'feed';
+        soSongStop(); soSongCompClose();
+        if (soMuOpener && document.contains(soMuOpener) && soMuOpener.offsetParent) soMuOpener.focus();
+      }
+      async function soMusicLoad() {
+        const e = document.getElementById('soMuEmpty');
+        if (!soSongs.length) { e.textContent = 'กำลังโหลดเพลง…'; e.classList.remove('hidden'); }
+        const r = await soCall({ action: 'songs' });
+        if (r.ok && r.enabled) { soSongs = (r.items || []).filter((s) => SO_YT.test(s.yt)); soSongsAt = Date.now(); }
+        else if (!soSongs.length) { e.textContent = r.error === 'net' ? SO_ERR.net : 'โหลดเพลงไม่ได้ ลองใหม่อีกครั้ง'; return; }
+        soMusicRender();
+      }
+      function soMusicRows() { const q = soNorm(document.getElementById('soMuQ').value).trim(); return soSongs.filter((s) => !q || soNorm(s.title + ' ' + (s.yt_title || '') + ' ' + (s.note || '') + ' ' + s.nick).includes(q)); }
+      function soMusicRender() {
+        document.getElementById('soMuAdd').classList.toggle('hidden', !soCanPost);
+        const list = document.getElementById('soMuList'); list.textContent = '';
+        const rows = soMusicRows();
+        rows.forEach((s) => {
+          const on = soSongNow && soSongNow.id === s.id;
+          const b = mk('button', 'so-mu-r' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', (on ? 'เพลงที่เลือกอยู่ ' : 'เลือกเพลง ') + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
+          if (on) b.setAttribute('aria-current', 'true');
+          const img = mk('img', 'so-mu-th'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.src = 'https://i.ytimg.com/vi/' + s.yt + '/mqdefault.jpg'; img.onerror = () => { img.removeAttribute('src'); img.classList.add('bad'); };
+          const tx = mk('span', 'so-mu-tx'); tx.append(mk('b', '', s.title), mk('small', '', (s.own ? 'คุณ' : s.nick) + ' · ' + soAgo(s.created_at)));
+          const pl = mk('span', 'so-mu-pl'); pl.setAttribute('aria-hidden', 'true'); pl.innerHTML = on ? soMuIc : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+          b.append(img, tx, pl); b.onclick = () => soSongPick(s); list.appendChild(b);
+        });
+        const e = document.getElementById('soMuEmpty'); e.classList.toggle('hidden', rows.length > 0);
+        const q = document.getElementById('soMuQ').value.trim();
+        e.textContent = q ? 'ไม่เจอเพลงที่ตรงกับ "' + q + '"' : 'ยังไม่มีเพลง แชร์เพลงที่ชอบเป็นคนแรกได้เลย';
+      }
+      function soSongPick(s) {   // เลือกเพลง: โหลดตัวเล่น YouTube (กดเล่นในตัวเล่นเอง) แล้วต่อเพลงถัดไปในรายการตามลำดับ
+        soSongNow = s;
+        const rows = soMusicRows(), i = rows.findIndex((x) => x.id === s.id);
+        const next = rows.slice(i + 1).concat(rows.slice(0, Math.max(0, i))).map((x) => x.yt).filter((id) => id !== s.yt).slice(0, 40);
+        const fr = document.getElementById('soMuFrame'); fr.textContent = '';
+        const f = mk('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + s.yt + '?rel=0&playsinline=1' + (next.length ? '&playlist=' + [s.yt].concat(next).join(',') : '');   // ใส่เพลงที่เลือกเป็นตัวแรกของ playlist ด้วย ไม่งั้น YouTube ข้ามไปเพลงถัดไป
+        f.title = 'ตัวเล่น YouTube: ' + (s.yt_title || s.title); f.allow = 'encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox'); fr.appendChild(f);
+        document.getElementById('soMuT').textContent = s.title;
+        document.getElementById('soMuS').textContent = (s.yt_title && s.yt_title !== s.title ? s.yt_title + ' · ' : '') + 'แชร์โดย ' + (s.own ? 'คุณ' : s.nick);
+        document.getElementById('soMuNote').textContent = s.note || '';
+        const ac = document.getElementById('soMuAct'); ac.textContent = '';
+        const yt = mk('a', 'so-act', 'เปิดใน YouTube'); yt.href = 'https://www.youtube.com/watch?v=' + s.yt; yt.target = '_blank'; yt.rel = 'noopener noreferrer'; ac.appendChild(yt);
+        if (s.own) {
+          const del = mk('button', 'so-act', 'ลบ'); del.type = 'button';
+          del.onclick = async () => { if (!confirm('ลบเพลงนี้ออกจากรายการ?')) return; const r = await soCall({ action: 'clip_delete', id: s.id }); if (r.ok) { soSongs = soSongs.filter((x) => x.id !== s.id); soSongStop(); soMusicRender(); } else soNote(SO_ERR[r.error] || 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง', ''); };
+          ac.appendChild(del);
+        } else if (!s.reported) {
+          const rp = mk('button', 'so-act', 'รายงาน'); rp.type = 'button';
+          rp.onclick = () => { rp.disabled = true; ac.after(soReportBox(rp, (k) => soCall({ action: 'clip_report', id: s.id, reason: k }), (k) => { s.reported = true; if (k === 'selfharm') { soSongs = soSongs.filter((x) => x.id !== s.id); soSongStop(); soMusicRender(); } })); };
+          ac.appendChild(rp);
+        } else ac.appendChild(mk('span', 'so-act', 'รายงานแล้ว'));
+        const old = document.querySelector('#soMuNow .so-rep'); old && old.remove();
+        document.getElementById('soMuNow').classList.remove('hidden'); soMusicRender();
+        document.getElementById('soMusicPane').scrollTo({ top: 0, behavior: soReduce() ? 'auto' : 'smooth' });
+      }
+      function soSongStop() {   // ลบตัวเล่นทิ้งเพื่อหยุดเสียง
+        soSongNow = null; document.getElementById('soMuFrame').textContent = ''; document.getElementById('soMuNow').classList.add('hidden');
+        const r = document.querySelector('#soMuNow .so-rep'); r && r.remove();
+      }
+      function soSongCompOpen() {
+        if (!soCanPost) return;
+        document.getElementById('soSongMsg').className = 'so-msg hidden'; soSongCount();
+        document.getElementById('soSongComp').classList.remove('hidden'); setTimeout(() => document.getElementById('soSongUrl').focus(), 60);
+      }
+      function soSongCompClose() { document.getElementById('soSongComp').classList.add('hidden'); }
+      function soSongCount() {
+        const n = [...document.getElementById('soSongNote').value].length; document.getElementById('soSongCnt').textContent = n + '/120';
+        document.getElementById('soSongSend').disabled = !(document.getElementById('soSongUrl').value.trim() && document.getElementById('soSongTitle').value.trim()) || soBusy;
+      }
+      async function soSongPost() {
+        if (soBusy) return;
+        const g = (i) => document.getElementById(i).value.replace(/\s+/g, ' ').trim(), msg = (t, k) => soSay('soSongMsg', t, k);
+        const url = g('soSongUrl'), title = g('soSongTitle'), note = g('soSongNote'); if (!url || !title) return;
+        if (!SO_YT_LINK.test(url)) { msg(SO_ERR.song_url, ''); return; }
+        soBusy = true; soSongCount(); msg('กำลังตรวจเพลงและข้อความ…', 'ok');
+        const r = await soCall({ action: 'song_post', url, title, note, av: soMyAv() });
+        soBusy = false; soSongCount();
+        if (r.ok) { ['soSongUrl', 'soSongTitle', 'soSongNote'].forEach((i) => { document.getElementById(i).value = ''; }); soSongCompClose(); msg('', ''); await soMusicLoad(); const s = soSongs.find((x) => x.id === r.id); if (s) soSongPick(s); return; }
+        if (r.error === 'care') { msg('ข้อความนี้ยังไม่ขึ้น แต่เราห่วงคุณ ถ้าไม่สบายใจ โทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชม. หรือบอกครูที่ไว้ใจ', 'care'); return; }
+        if (r.error === 'banned') { msg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
+        if (r.error === 'clip_missing') { msg('เปิดคลิปนี้ไม่ได้ อาจเป็นคลิปส่วนตัวหรือถูกลบ ลองลิงก์อื่น', ''); return; }
+        msg(SO_ERR[r.error] || (r.status === 400 ? 'ระบบเพลงยังไม่พร้อม ลองใหม่ภายหลัง' : 'แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง'), '');
+      }
       // ---- ค้นหาโพสต์ + แฮชแท็ก: พิมพ์ #คำ ในโพสต์ได้ กดที่แฮชแท็กเพื่อค้นหา ค้นฝั่งเซิร์ฟเวอร์ (ข้อความ หัวข้อ ชื่อเล่น) ----
       let soQuery = '', soSearchTimer = null;
       const SO_HASH = /#[\p{L}\p{M}\p{N}_]{1,30}/gu;
@@ -7964,14 +8118,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const r = await soCall({ action: 'list', q: soQuery });
         const closedHint = document.getElementById('soNeedLogin');
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
-        if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); return; }
+        if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); soMusicBarBuild(); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
         soNick = r.nick || null; soItems = r.items || []; soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
         document.getElementById('soNickBox').classList.toggle('hidden', !!soNick || r.banned);
         document.getElementById('soReadonly').classList.toggle('hidden', r.posting !== false);
         soCanPost = !!soNick && r.posting !== false && !r.banned; soPaintNew(); soRender();
         if (soNick && !r.banned) soSyncProfile();
-        soReelsRefresh();
+        soReelsRefresh(); soMusicBarBuild();
       }
       async function soEnter() {
         if (!UI2) return;
@@ -8010,7 +8164,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         clearTimeout(soTimer); soTimer = null;
         if (soSt) soStoryClose();
         if (!document.getElementById('soClipsPane').classList.contains('hidden')) soReelsClose();
-        soCompClose(); soClipCompClose(); soProfClose();
+        soMusicClose(); soCompClose(); soClipCompClose(); soProfClose();
       }
       async function soSetNick() {
         const inp = document.getElementById('soNickIn'); const nick = inp.value.replace(/\s+/g, ' ').trim();
