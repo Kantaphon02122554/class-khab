@@ -998,6 +998,80 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .pb-err { background: #3b0d0d; border-color: #b91c1c; color: #fecaca; }
       html.dark .pb-hol { background: #3a0f3f; border-color: #a21caf; color: #f5d0fe; }
       html.dark .pb button { background: rgba(255, 255, 255, 0.12); }
+      /* ===== เพลง: หน้าเต็มจอแบบแอปฟังเพลง (พื้นดำ ชิปอารมณ์ การ์ดแนวนอน ตัวเล่น + คิวถัดไป แถบควบคุมด้านล่าง) ===== */
+      .mu-logo-i { flex: none; width: 2rem; height: 2rem; border-radius: 0.6rem; background: #272727; color: #fff; display: inline-flex; align-items: center; justify-content: center; } .mu-logo-i svg { width: 55%; height: 55%; }
+      .pf-sheet.mu-app { display: block; z-index: 88; padding: 0; background: #030303; color: #fff; animation: pfFade .2s ease-out; } .pf-sheet.mu-app.hidden { display: none; }
+      .mu-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } .mu-app.playing .mu-scroll { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+      .mu-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; padding-top: calc(0.7rem + env(safe-area-inset-top)); background: rgba(3, 3, 3, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #1f1f1f; }
+      .mu-back { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-back:hover { background: #272727; } .mu-back svg { width: 22px; height: 22px; } .mu-back:focus-visible, .mu-add:focus-visible, .mu-chip:focus-visible, .mu-card:focus-visible, .mu-r:focus-visible, .mu-pa:focus-visible, .mu-ctl button:focus-visible, .mu-mi:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      .mu-logo { display: flex; align-items: center; gap: 0.45rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; flex: none; }
+      .mu-srch { position: relative; flex: 1; min-width: 0; max-width: 36rem; margin: 0 auto; } .mu-srch svg { position: absolute; left: 0.9rem; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: #aaa; pointer-events: none; }
+      .mu-srch input { width: 100%; min-height: 44px; padding: 0 0.9rem 0 2.6rem; border-radius: 10px; border: 1px solid #333; background: #1d1d1d; color: #fff; font-size: 0.95rem; } .mu-srch input::placeholder { color: #8a8a8a; } .mu-srch input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+      .mu-add { flex: none; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #fff; color: #030303; font-weight: 600; font-size: 0.9rem; } .mu-add.hidden { display: none; }
+      @media (max-width: 639px) { .mu-top { flex-wrap: wrap; } .mu-srch { order: 3; flex-basis: 100%; max-width: none; } .mu-add { margin-left: auto; } }
+      .mu-in { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+      .mu-chips { display: flex; gap: 0.6rem; overflow-x: auto; padding: 1rem 0 0.4rem; scrollbar-width: none; } .mu-chips::-webkit-scrollbar { display: none; }
+      .mu-chip { flex: none; min-height: 36px; padding: 0 0.95rem; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 0.9rem; font-weight: 500; transition: background-color .15s ease-out; } .mu-chip:hover { background: rgba(255, 255, 255, 0.18); } .mu-chip[aria-pressed="true"] { background: #fff; color: #030303; }
+      .mu-sh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.6rem 0 0.9rem; } .mu-sh h3 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+      .mu-pa { flex: none; min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 1px solid #3f3f3f; color: #fff; font-weight: 600; font-size: 0.88rem; } .mu-pa:hover { background: #272727; }
+      .mu-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 17rem); gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #3f3f3f transparent; }
+      .mu-card { display: block; text-align: left; scroll-snap-align: start; color: #fff; border-radius: 10px; } .mu-cth { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #1d1d1d; } .mu-cth img { width: 100%; height: 100%; object-fit: cover; }
+      .mu-cpl { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(4px); transition: opacity .15s ease-out, transform .15s ease-out; } .mu-cpl svg { width: 1.1rem; height: 1.1rem; margin-left: 2px; }
+      .mu-card:hover .mu-cpl, .mu-card:focus-visible .mu-cpl, .mu-card.on .mu-cpl { opacity: 1; transform: none; } @media (hover: none) { .mu-cpl { opacity: 1; transform: none; } }
+      .mu-card b { display: block; margin-top: 0.6rem; font-size: 0.98rem; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-card small { display: block; font-size: 0.85rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-card.on b { color: #ff4e45; }
+      .mu-list { display: flex; flex-direction: column; } .mu-r { display: flex; align-items: center; gap: 0.85rem; width: 100%; min-height: 64px; padding: 0.45rem 0.5rem; border-radius: 8px; text-align: left; color: #fff; } .mu-r:hover { background: rgba(255, 255, 255, 0.08); } .mu-r.on { background: rgba(255, 255, 255, 0.12); }
+      .mu-rth { position: relative; flex: none; width: 48px; height: 48px; border-radius: 4px; overflow: hidden; background: #1d1d1d; } .mu-rth img { width: 100%; height: 100%; object-fit: cover; }
+      .mu-rtx { flex: 1; min-width: 0; line-height: 1.35; } .mu-rtx b { display: block; font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-rtx small { display: block; font-size: 0.82rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-rt { flex: none; font-size: 0.8rem; color: #aaa; }
+      .mu-eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 12px; background: rgba(0, 0, 0, 0.55); } .mu-eq i { width: 4px; height: 8px; border-radius: 1px; background: #fff; }
+      .mu-eq.go i { animation: muEq .9s ease-in-out infinite alternate; } .mu-eq.go i:nth-child(2) { animation-delay: -.3s; } .mu-eq.go i:nth-child(3) { animation-delay: -.6s; }
+      @keyframes muEq { from { height: 6px; } to { height: 22px; } }
+      .mu-now { display: grid; gap: 1.25rem; padding-top: 1rem; } .mu-now.hidden { display: none; }
+      @media (min-width: 1024px) { .mu-now { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; padding-top: 1.5rem; } }
+      .mu-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-width: 200px; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; } .mu-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .mu-note { margin-top: 0.6rem; font-size: 0.9rem; color: #ccc; overflow-wrap: anywhere; } .mu-note:empty { display: none; }
+      .mu-q { border-radius: 10px; } .mu-qh { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0 0.5rem 0.6rem; border-bottom: 2px solid #fff; margin-bottom: 0.4rem; } .mu-qh b { font-size: 0.95rem; letter-spacing: 0.04em; } .mu-qh small { font-size: 0.8rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .mu-queue { max-height: 19rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f3f3f transparent; } @media (min-width: 1024px) { .mu-queue { max-height: calc(100vh - 16rem); } }
+      .mu-ad { margin: 1.4rem 0 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: #1d1d1d; color: #ccc; font-size: 0.82rem; line-height: 1.55; }
+      .mu-foot { margin: 0.8rem 0 0; color: #717171; font-size: 0.78rem; text-align: center; }
+      .mu-empty { padding: 3rem 1rem; text-align: center; color: #aaa; font-size: 0.95rem; } .mu-empty.hidden, .mu-app section.hidden { display: none; }
+      .mu-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); background: #212121; border-top: 1px solid #2f2f2f; } .mu-bar.hidden { display: none; }
+      .mu-ctl { display: flex; align-items: center; gap: 0.2rem; flex: none; } .mu-ctl button { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-ctl button:hover { background: #333; } .mu-ctl svg { width: 22px; height: 22px; } .mu-ctl #muPP svg { width: 30px; height: 30px; }
+      .mu-cur { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; } .mu-cur img { flex: none; width: 56px; height: 40px; border-radius: 4px; object-fit: cover; background: #1d1d1d; } .mu-cur div { min-width: 0; line-height: 1.35; }
+      .mu-cur b { display: block; font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mu-cur small { display: block; font-size: 0.8rem; color: #aaa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      @media (max-width: 639px) { .mu-ctl #muPrev { display: none; } }
+      .mu-more { position: relative; flex: none; } .mu-more > button { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-more > button:hover { background: #333; } .mu-more > button svg { width: 22px; height: 22px; }
+      .mu-menu { position: absolute; right: 0; bottom: calc(100% + 0.5rem); min-width: 13rem; padding: 0.4rem; border-radius: 12px; background: #282828; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); } .mu-menu.hidden { display: none; }
+      .mu-mi { display: block; width: 100%; min-height: 44px; padding: 0.6rem 0.8rem; border-radius: 8px; text-align: left; color: #fff; font-size: 0.92rem; } a.mu-mi:hover, button.mu-mi:hover { background: #3a3a3a; } span.mu-mi { color: #aaa; }
+      .mu-menu .so-rep { margin-top: 0.3rem; } .mu-menu .so-rep button { background: #3a3a3a; color: #fff; border-color: transparent; }
+      .mu-toast { position: absolute; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 5; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: 0.7rem 1rem; border-radius: 8px; background: #fff; color: #030303; font-size: 0.9rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); } .mu-toast.hidden { display: none; }
+      #soSongComp { z-index: 96; } .so-moods { display: flex; flex-wrap: wrap; gap: 0.4rem; } .so-moods button { min-height: 36px; padding: 0 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; font-size: 0.85rem; color: #334155; } .so-moods button[aria-pressed="true"] { background: #0f172a; border-color: #0f172a; color: #fff; } html.dark .so-moods button { border-color: #334155; color: #cbd5e1; } html.dark .so-moods button[aria-pressed="true"] { background: #f1f5f9; border-color: #f1f5f9; color: #0f172a; }
+      html:has(#muApp:not(.hidden)) :is(#navV2, #navSo, #msgBtn) { display: none !important; }
+      /* เพลงบนมือถือ (ปันส่งภาพ YouTube Music กับ Spotify มา 19 ธ.ค.): พื้นไล่สีด้านบน · "มาใหม่จากเพื่อน" เป็นตารางปกสี่เหลี่ยม 3 ช่อง ชื่อเพลงทับบนปก · "เพลงที่ฉันแชร์" เป็นการ์ดเล็ก 2 คอลัมน์ · แถบเล่นด้านล่างเป็นการ์ดลอยมีปก */
+      @media (max-width: 639px) {
+        .mu-scroll { background: linear-gradient(180deg, #3a2d5c 0, #24193a 9rem, #120d1c 18rem, #030303 28rem) no-repeat, #030303; }
+        .mu-top { background: rgba(18, 13, 28, 0.72); border-bottom-color: transparent; }
+        .mu-chip { background: rgba(255, 255, 255, 0.12); }
+        #muNew.mu-row { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; gap: 0.5rem; overflow: visible; padding-bottom: 0; }
+        #muNew .mu-card:nth-child(n+10) { display: none; }
+        #muNew .mu-card { position: relative; border-radius: 8px; }
+        #muNew .mu-cth { aspect-ratio: 1 / 1; border-radius: 8px; }
+        #muNew .mu-cth::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78)); pointer-events: none; }
+        #muNew .mu-card b { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.45rem; z-index: 1; margin: 0; font-size: 0.85rem; line-height: 1.3; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+        #muNew .mu-card small, #muNew .mu-cpl, #muMine .mu-cpl, #muMine .mu-card small { display: none; }
+        #muNew .mu-card.on { box-shadow: 0 0 0 3px #fff; }
+        #muMine.mu-row { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 0.5rem; overflow: visible; padding-bottom: 0; }
+        #muMine .mu-card { display: flex; align-items: center; gap: 0.7rem; min-height: 56px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+        #muMine .mu-cth { flex: none; width: 56px; aspect-ratio: 1 / 1; border-radius: 0; }
+        #muMine .mu-card b { margin: 0; padding-right: 0.5rem; font-size: 0.85rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        #muMine .mu-card.on { background: rgba(255, 255, 255, 0.18); }
+        .mu-sh { margin: 1.4rem 0 0.75rem; } .mu-sh h3 { font-size: 1.3rem; }
+        .mu-bar { left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); padding: 0.4rem 0.4rem 0.4rem 0.5rem; border: 0; border-radius: 10px; background: #2b2140; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
+        .mu-cur { order: 1; } .mu-ctl { order: 2; } .mu-more { order: 3; }
+        .mu-cur img { display: block; width: 44px; height: 44px; border-radius: 6px; }
+        .mu-app.playing .mu-scroll { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+        .mu-toast { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+      }
+      @media (prefers-reduced-motion: reduce) { .pf-sheet.mu-app { animation: none; } .mu-eq.go i { animation: none; height: 14px; } .mu-cpl, .mu-chip { transition: none; } }
     </style>
     <style id="igFeedCss">
       /* โซเชียลแบบไอจี + ปุ่มแชทลอยแบบ Messenger (13 ธ.ค. 2569) · ใช้สีของ ClassKhab (อินดิโก→ไวโอเล็ต แบบเดียวกับแชท) ไม่ใช้โลโก้/ทรัพย์สินของไอจี */
@@ -1536,6 +1610,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button class="v2-item food-only" onclick="foodOpen()"><i data-lucide="utensils"></i><span class="grow">สั่งอาหาร</span><small>สั่งล่วงหน้า</small></button>
                 <a href="market.html" class="v2-item"><i data-lucide="store"></i><span class="grow">ร้านนักเรียน</span><small>เปิดร้านขายของในโรงเรียน</small></a>
                 <a href="games.html" class="v2-item"><i data-lucide="gamepad-2"></i><span class="grow">เกม</span><small>สั่ง AI ทำเกมเล่นเอง</small></a>
+                <button type="button" class="v2-item student-only" onclick="muOpen()"><i data-lucide="music"></i><span class="grow">ฟังเพลง</span><small>เพลงที่เพื่อนแชร์</small></button>
                 <button class="v2-item" onclick="frOpen()"><i data-lucide="door-open"></i><span class="grow">ห้องว่างตอนนี้</span><small>ห้องที่ไม่มีคาบเรียน</small></button>
                 <button class="v2-item" onclick="lfOpen()"><i data-lucide="search-check"></i><span class="grow">ของหายได้คืน</span><small>ของที่ครูและสภาเก็บได้</small><i data-lucide="chevron-right"></i></button>
                 <a href="map.html" class="v2-item" onclick="mapAva()"><i data-lucide="map"></i><span class="grow">แผนที่โรงเรียน</span><small>เดโม · กำลังพัฒนา</small></a>
@@ -2435,6 +2510,68 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         <button id="navPortfolio" style="display:none" onclick="setView('portfolio')"><i data-lucide="file-pen-line"></i><span>พอร์ต</span></button>
         <button id="navMenu" onclick="setView('menu')"><i data-lucide="menu"></i><span>โปรไฟล์</span></button>
       </nav>
+    </div>
+
+    <!-- เพลง (ปันขอ 19 ธ.ค. 2569): หน้าเต็มจอแบบ YouTube Music เปิดจากหน้าโปรไฟล์ · class pf-sheet ให้ปุ่มย้อนกลับของมือถือปิดได้ -->
+    <div id="muApp" class="pf-sheet mu-app hidden" role="dialog" aria-modal="true" aria-label="ฟังเพลง" lang="th" onclick="if(event.target===this)muClose()">
+      <div id="muScroll" class="mu-scroll">
+        <header class="mu-top">
+          <button id="muBack" type="button" class="mu-back" onclick="muClose()" aria-label="ปิดหน้าเพลง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="mu-logo"><span class="mu-logo-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="mu-lt">เพลง</span></span>
+          <div class="mu-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="muQ" type="search" placeholder="ค้นหาเพลง ศิลปิน หรือชื่อเล่นเพื่อน" aria-label="ค้นหาเพลง" autocomplete="off" oninput="muRender()"></div>
+          <button id="muAdd" type="button" class="mu-add hidden" onclick="muShareOpen()">+ แชร์เพลง</button>
+        </header>
+        <div class="mu-in">
+          <div id="muChips" class="mu-chips" role="group" aria-label="เลือกอารมณ์เพลง"></div>
+          <section id="muNow" class="mu-now hidden" aria-label="กำลังเล่น">
+            <div>
+              <div id="muFrame" class="mu-frame"></div>
+              <p id="muCurNote" class="mu-note"></p>
+            </div>
+            <div class="mu-q">
+              <div class="mu-qh"><b>ถัดไป</b><small>เล่นจาก <span id="muFrom">เพลงที่เพื่อนแชร์</span></small></div>
+              <div id="muQueue" class="mu-queue" role="list" aria-label="คิวเพลงถัดไป"></div>
+            </div>
+          </section>
+          <div id="muBrowse">
+            <section id="muNewS"><div class="mu-sh"><h3 id="muNewH">มาใหม่จากเพื่อน</h3><button type="button" class="mu-pa" onclick="muPlayAll()">เล่นทั้งหมด</button></div><div id="muNew" class="mu-row" role="list"></div></section>
+            <section id="muMineS" class="hidden"><div class="mu-sh"><h3>เพลงที่ฉันแชร์</h3></div><div id="muMine" class="mu-row" role="list"></div></section>
+            <section id="muAllS"><div class="mu-sh"><h3>ทั้งหมด</h3></div><div id="muAll" class="mu-list" role="list"></div></section>
+            <div id="muEmpty" class="mu-empty hidden"></div>
+            <p class="mu-ad">บางเพลงมีโฆษณาก่อนเล่น เจ้าของคลิปบน YouTube เป็นคนเลือก ClassKhab ปิดโฆษณาไม่ได้ · เล่นจบแล้วเพลงถัดไปในคิวเล่นต่อเอง · ออกจากหน้านี้แล้วเพลงหยุด</p>
+            <p class="mu-foot">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · แอดมินดูได้ว่าใครแชร์</p>
+          </div>
+        </div>
+      </div>
+      <footer id="muBar" class="mu-bar hidden" aria-label="ตัวควบคุมเพลง">
+        <div class="mu-ctl">
+          <button id="muPrev" type="button" onclick="muStep(-1)" aria-label="เพลงก่อนหน้า"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5.5v13L9.5 12z"/></svg></button>
+          <button id="muPP" type="button" onclick="muToggle()" aria-label="เล่น"></button>
+          <button id="muNext" type="button" onclick="muStep(1)" aria-label="เพลงถัดไป"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5.5v13L14.5 12z"/></svg></button>
+        </div>
+        <div class="mu-cur"><img id="muCurTh" alt="" referrerpolicy="no-referrer"><div><b id="muCurT"></b><small id="muCurS"></small></div></div>
+        <div class="mu-more">
+          <button id="muMore" type="button" onclick="muMenuToggle()" aria-haspopup="true" aria-expanded="false" aria-label="ตัวเลือกของเพลงนี้"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+          <div id="muMenu" class="mu-menu hidden"></div>
+        </div>
+      </footer>
+      <div id="muToast" class="mu-toast hidden" role="status" aria-live="polite"></div>
+    </div>
+    <div id="soSongComp" class="pf-sheet hidden" onclick="if(event.target===this)muShareClose()">
+      <div class="pf-panel" role="dialog" aria-label="แชร์เพลง">
+        <div class="pf-ph"><b>แชร์เพลง</b><button type="button" onclick="muShareClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+        <label for="soSongUrl" class="so-lb">ลิงก์เพลงจาก YouTube</label>
+        <input id="soSongUrl" class="so-in" inputmode="url" autocomplete="off" placeholder="วางลิงก์ youtube.com, youtu.be หรือ YouTube Music" oninput="muShareCount()">
+        <label for="soSongTitle" class="so-lb so-lb2">ชื่อเพลง - ศิลปิน <small>ไม่เกิน 60 ตัว</small></label>
+        <input id="soSongTitle" class="so-in" maxlength="60" autocomplete="off" placeholder="เช่น ชื่อเพลง - ชื่อศิลปิน" oninput="muShareCount()">
+        <p class="so-lb so-lb2" id="soSongMoodL">อารมณ์เพลง <small>ไม่บังคับ</small></p>
+        <div id="soSongMood" class="so-moods" role="group" aria-labelledby="soSongMoodL"></div>
+        <label for="soSongNote" class="so-lb so-lb2">ทำไมชอบเพลงนี้ <small>ไม่บังคับ</small></label>
+        <textarea id="soSongNote" class="so-ta" maxlength="120" rows="3" placeholder="เช่น ฟังตอนทำการบ้านแล้วสมาธิดี" oninput="muShareCount()"></textarea>
+        <div class="so-row so-row-end"><span id="soSongCnt" class="so-cnt" aria-hidden="true">0/120</span><button id="soSongSend" type="button" class="so-btn so-btn-p" onclick="muSharePost()" disabled>แชร์</button></div>
+        <p id="soSongMsg" class="so-msg hidden" role="status" aria-live="polite"></p>
+        <p class="so-hint">รับเฉพาะลิงก์ YouTube และ YouTube Music (คลิปสาธารณะ) · ระบบตรวจชื่อคลิปจริงกับข้อความที่พิมพ์ก่อนขึ้น · ห้ามเพลงที่ไม่เหมาะกับนักเรียน · แชร์ได้วันละ 5 เพลง · แอดมินดูได้ว่าใครแชร์</p>
+      </div>
     </div>
 
     <script>      const periods = [
@@ -7899,6 +8036,201 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.error === 'banned') { msg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
         msg(SO_ERR[r.error] || 'แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง', '');
       }
+      // ===== เพลง (ปันขอ 19 ธ.ค. 2569): หมวดฟังเพลงในหน้าโปรไฟล์ หน้าตาคล้าย YouTube Music =====
+      // เพื่อนแชร์ลิงก์ YouTube แล้วฟังผ่านตัวเล่นของ YouTube (youtube-nocookie) · ไม่เก็บไฟล์เสียง เก็บแค่รหัสคลิป 11 ตัว
+      // โหลดรายการเมื่อเปิดหน้าเพลงเท่านั้น (ข้อมูลไม่กี่ KB) · ภาพปกมาจาก i.ytimg.com · ตัวเล่นมองเห็นตลอดที่เล่น (ไม่ซ่อนตัวเล่นตามข้อกำหนด YouTube)
+      // ปุ่มเล่น/หยุด/ถัดไปคุยกับตัวเล่นผ่าน postMessage ของ YouTube (enablejsapi) ไม่โหลดสคริปต์ของ YouTube เข้าแอป · ถ้าคุยไม่ได้ก็โหลดตัวเล่นใหม่แทน
+      Object.assign(SO_ERR, {
+        song_url: 'ใช้ได้เฉพาะลิงก์จาก YouTube หรือ YouTube Music ลองกดแชร์ > คัดลอกลิงก์ ในแอปแล้ววางใหม่', song_dup: 'มีคนแชร์เพลงนี้แล้ว ลองค้นหาในรายการเพลงดู',
+        nick_needed: 'ตั้งชื่อเล่นในหน้าโซเชียลก่อน แล้วค่อยแชร์เพลง',
+      });
+      const MU_MOODS = [['', 'ทั้งหมด'], ['chill', 'ชิล'], ['focus', 'อ่านหนังสือ'], ['sad', 'เศร้า'], ['party', 'สนุก'], ['workout', 'ออกกำลัง'], ['love', 'รัก']];
+      const MU_MOOD_T = Object.fromEntries(MU_MOODS.filter(([k]) => k));
+      const MU_YT_ORIGIN = 'https://www.youtube-nocookie.com', MU_YT_LINK = /^\s*(https?:\/\/)?((www|m|music)\.)?(youtube\.com|youtu\.be)\//i;
+      let muSongs = [], muAt = 0, muLoadIdx = 0, muMood = '', muQueue = [], muCur = null, muState = -1, muApi = false, muHello = null, muPosting = false, muShareMood = '', muOpener = null;
+      const muEl = (id) => document.getElementById(id);
+      const muIcon = (d, fill) => '<svg viewBox="0 0 24 24" ' + (fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + ' aria-hidden="true">' + d + '</svg>';
+      const MU_PLAY = muIcon('<path d="M8 5.5v13l11-6.5z"/>', true), MU_PAUSE = muIcon('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>', true);
+      const muThumb = (id) => 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+      const muWho = (s) => (s.own ? 'คุณ' : s.nick) + (s.mood && MU_MOOD_T[s.mood] ? ' · ' + MU_MOOD_T[s.mood] : '');
+      function muOpen() {
+        muOpener = document.activeElement;
+        muEl('muApp').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+        muChips(); setTimeout(() => muEl('muBack').focus(), 30);
+        if (Date.now() - muAt > 60000) muLoad(); else muRender();
+      }
+      function muClose() {
+        const a = muEl('muApp'); if (a.classList.contains('hidden')) return;
+        muStop(); muShareClose(); a.classList.add('hidden'); document.body.style.overflow = '';
+        if (muOpener && document.contains(muOpener) && muOpener.offsetParent) muOpener.focus();
+      }
+      async function muLoad() {
+        const e = muEl('muEmpty');
+        if (!muSongs.length) { e.textContent = 'กำลังโหลดเพลง…'; e.classList.remove('hidden'); }
+        const r = await soCall({ action: 'songs' });
+        if (r.ok && r.enabled) { muSongs = (r.items || []).filter((s) => SO_YT.test(s.yt)); muAt = Date.now(); muPosting = r.posting !== false; }
+        else if (!muSongs.length) {
+          muPosting = false;
+          e.textContent = r.ok && r.enabled === false ? 'ห้องนี้ยังไม่เปิดโซเชียล จึงยังฟังเพลงที่เพื่อนแชร์ไม่ได้' : r.error === 'need_email_login' ? 'เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน แล้วค่อยเปิดหน้าเพลง' : r.error === 'net' ? SO_ERR.net : 'โหลดเพลงไม่ได้ ลองใหม่อีกครั้ง';
+          muEl('muAdd').classList.add('hidden'); muEl('muBrowse').querySelectorAll('section').forEach((x) => x.classList.add('hidden')); return;
+        }
+        muRender();
+      }
+      function muChips() {
+        const box = muEl('muChips'); box.textContent = '';
+        MU_MOODS.forEach(([k, t]) => { const b = mk('button', 'mu-chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(k === muMood)); b.onclick = () => { muMood = k; muChips(); muRender(); }; box.appendChild(b); });
+      }
+      function muRows() {
+        const q = soNorm(muEl('muQ').value).trim();
+        return muSongs.filter((s) => (!muMood || s.mood === muMood) && (!q || soNorm(s.title + ' ' + (s.yt_title || '') + ' ' + (s.note || '') + ' ' + s.nick).includes(q)));
+      }
+      function muCard(s, rows) {   // การ์ดแนวนอนแบบ "Music videos for you"
+        const b = mk('button', 'mu-card' + (muCur && muCur.id === s.id ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เล่น ' + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
+        const th = mk('span', 'mu-cth'); const img = mk('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.src = muThumb(s.yt); img.onerror = () => img.remove();
+        const pl = mk('span', 'mu-cpl'); pl.innerHTML = MU_PLAY; th.append(img, pl);
+        b.append(th, mk('b', '', s.title), mk('small', '', muWho(s) + ' · ' + soAgo(s.created_at)));
+        b.onclick = () => muPlay(rows, s); return b;
+      }
+      function muRowEl(s, rows, i) {   // แถวในรายการ (หน้าแรก "ทั้งหมด" และคิว "ถัดไป")
+        const on = muCur && muCur.id === s.id;
+        const b = mk('button', 'mu-r' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', (on ? 'กำลังเล่น ' : 'เล่น ') + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
+        if (on) b.setAttribute('aria-current', 'true');
+        const th = mk('span', 'mu-rth'); const img = mk('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.src = muThumb(s.yt); img.onerror = () => img.remove(); th.appendChild(img);
+        if (on) { const eq = mk('span', 'mu-eq' + (muState === 1 ? ' go' : '')); eq.setAttribute('aria-hidden', 'true'); eq.append(mk('i'), mk('i'), mk('i')); th.appendChild(eq); }
+        const tx = mk('span', 'mu-rtx'); tx.append(mk('b', '', s.title), mk('small', '', muWho(s)));
+        b.append(th, tx, mk('span', 'mu-rt', soAgo(s.created_at))); b.onclick = () => (rows ? muPlay(rows, s) : muJump(i)); return b;
+      }
+      function muRender() {
+        const rows = muRows(), q = muEl('muQ').value.trim();
+        muEl('muAdd').classList.toggle('hidden', !muPosting);
+        muEl('muBrowse').querySelectorAll('section').forEach((x) => x.classList.remove('hidden'));
+        const nw = muEl('muNew'); nw.textContent = ''; rows.slice(0, 12).forEach((s) => nw.appendChild(muCard(s, rows)));
+        const mine = rows.filter((s) => s.own); const ms = muEl('muMine'); ms.textContent = ''; mine.forEach((s) => ms.appendChild(muCard(s, mine)));
+        muEl('muMineS').classList.toggle('hidden', !mine.length);
+        const all = muEl('muAll'); all.textContent = ''; rows.forEach((s) => all.appendChild(muRowEl(s, rows)));
+        muEl('muNewS').classList.toggle('hidden', !rows.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
+        muEl('muNewH').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] + 'จากเพื่อน' : q ? 'ผลการค้นหา' : 'มาใหม่จากเพื่อน';
+        const e = muEl('muEmpty'); e.classList.toggle('hidden', rows.length > 0);
+        e.textContent = q ? 'ไม่เจอเพลงที่ตรงกับ "' + q + '"' : muMood ? 'ยังไม่มีเพลงหมวด' + MU_MOOD_T[muMood] + ' แชร์เพลงแรกของหมวดนี้ได้เลย' : 'ยังไม่มีเพลง แชร์เพลงที่ชอบเป็นคนแรกได้เลย';
+        muQueuePaint();
+      }
+      function muPlayAll() { const rows = muRows(); if (rows.length) muPlay(rows, rows[0]); }
+      function muPlay(rows, s) {   // เลือกเพลงจากรายการ: คิว = รายการที่เห็นอยู่ เริ่มที่เพลงที่กด แล้ววนต่อจนครบ (สูงสุด 50 เพลง)
+        const i = Math.max(0, rows.findIndex((x) => x.id === s.id));
+        muQueue = rows.slice(i).concat(rows.slice(0, i)).slice(0, 50);
+        muEl('muFrom').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] : muEl('muQ').value.trim() ? 'ผลการค้นหา' : 'เพลงที่เพื่อนแชร์';
+        muLoadAt(0);
+      }
+      function muLoadAt(i) {   // สร้างตัวเล่นใหม่ เริ่มที่เพลงลำดับ i ของคิว (กดเล่นเอง ไม่เล่นอัตโนมัติ) · เล่นจบแล้ว YouTube เล่นเพลงถัดไปในคิวเอง
+        const s = muQueue[i]; if (!s) return; muLoadIdx = i;
+        const ids = muQueue.slice(i).concat(muQueue.slice(0, i)).map((x) => x.yt);
+        const f = mk('iframe');
+        f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
+        f.title = 'ตัวเล่น YouTube'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox');
+        const fr = muEl('muFrame'); fr.textContent = ''; fr.appendChild(f);
+        muApi = false; muState = -1; clearInterval(muHello); let n = 0;
+        f.addEventListener('load', () => {   // ขอให้ตัวเล่นส่งสถานะกลับมา (โปรโตคอลเดียวกับ IFrame API ของ YouTube)
+          clearInterval(muHello);
+          muHello = setInterval(() => { if (muApi || ++n > 40 || !f.contentWindow) { clearInterval(muHello); return; } f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mu', channel: 'widget' }), MU_YT_ORIGIN); }, 250);
+        });
+        muSetCur(s); muEl('muNow').classList.remove('hidden'); muEl('muBar').classList.remove('hidden'); muEl('muApp').classList.add('playing');
+        muEl('muScroll').scrollTo({ top: 0, behavior: soReduce() ? 'auto' : 'smooth' });
+      }
+      function muSetCur(s) {
+        muCur = s; muMenuClose();
+        muEl('muCurT').textContent = s.title; muEl('muCurS').textContent = muWho(s) + (s.yt_title && s.yt_title !== s.title ? ' · ' + s.yt_title : '');
+        const t = muEl('muCurTh'); t.src = muThumb(s.yt); t.onerror = () => t.removeAttribute('src');
+        muEl('muCurNote').textContent = s.note ? '“' + s.note + '”' : '';
+        muRender();
+      }
+      function muQueuePaint() {
+        const box = muEl('muQueue'); box.textContent = ''; if (!muQueue.length) return;
+        const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id));
+        muQueue.slice(at).concat(muQueue.slice(0, at)).forEach((s) => box.appendChild(muRowEl(s, null, muQueue.indexOf(s))));
+        const pp = muEl('muPP'); pp.innerHTML = muState === 1 ? MU_PAUSE : MU_PLAY; pp.setAttribute('aria-label', muState === 1 ? 'หยุดชั่วคราว' : 'เล่น');
+      }
+      function muCmdArgs(func, args) { const f = muEl('muFrame').querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), MU_YT_ORIGIN); }
+      const muCmd = (func) => muCmdArgs(func, []);
+      function muJump(i) {   // กดเพลงในคิว "ถัดไป": สั่งตัวเล่นข้ามไปเพลงนั้น (ลำดับในตัวเล่นเริ่มที่เพลงที่โหลดไว้)
+        if (i < 0 || !muQueue[i]) return;
+        if (!muApi) { muLoadAt(i); return; }
+        muCmdArgs('playVideoAt', [(i - muLoadIdx + muQueue.length) % muQueue.length]); muSetCur(muQueue[i]);
+      }
+      function muStep(d) {
+        if (!muQueue.length) return;
+        if (muApi) { muCmd(d > 0 ? 'nextVideo' : 'previousVideo'); return; }
+        const at = Math.max(0, muQueue.findIndex((x) => muCur && x.id === muCur.id)); muLoadAt((at + d + muQueue.length) % muQueue.length);
+      }
+      function muToggle() { if (!muApi) { muEl('muFrame').querySelector('iframe')?.focus(); return; } muCmd(muState === 1 ? 'pauseVideo' : 'playVideo'); }
+      function muStop() {   // ลบตัวเล่นทิ้งเพื่อหยุดเสียง
+        clearInterval(muHello); muApi = false; muState = -1; muCur = null; muQueue = [];
+        muEl('muFrame').textContent = ''; muEl('muNow').classList.add('hidden'); muEl('muBar').classList.add('hidden'); muEl('muApp').classList.remove('playing'); muMenuClose();
+      }
+      window.addEventListener('message', (e) => {   // สถานะจากตัวเล่น: รับเฉพาะจาก youtube-nocookie และจากตัวเล่นของเราเท่านั้น
+        if (e.origin !== MU_YT_ORIGIN) return;
+        const f = muEl('muFrame') && muEl('muFrame').querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
+        let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+        if (!d || typeof d !== 'object') return;
+        muApi = true; let paint = false;
+        if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; }
+        const info = d.info && typeof d.info === 'object' ? d.info : null;
+        if (info && typeof info.playerState === 'number' && info.playerState !== muState) { muState = info.playerState; paint = true; }
+        const vid = info && info.videoData && typeof info.videoData.video_id === 'string' ? info.videoData.video_id : null;
+        if (vid && (!muCur || muCur.yt !== vid)) { const s = muQueue.find((x) => x.yt === vid); if (s) { muSetCur(s); paint = false; } }
+        if (paint) muQueuePaint();
+      });
+      function muMenuOpen() {
+        const s = muCur; if (!s) return; const m = muEl('muMenu'); m.textContent = '';
+        const yt = mk('a', 'mu-mi', 'เปิดใน YouTube'); yt.href = 'https://www.youtube.com/watch?v=' + s.yt; yt.target = '_blank'; yt.rel = 'noopener noreferrer'; m.appendChild(yt);
+        if (s.own) {
+          const del = mk('button', 'mu-mi', 'ลบเพลงนี้'); del.type = 'button';
+          del.onclick = async () => { if (!confirm('ลบเพลงนี้ออกจากรายการ?')) return; const r = await soCall({ action: 'clip_delete', id: s.id }); if (r.ok) { muSongs = muSongs.filter((x) => x.id !== s.id); muStop(); muRender(); } else muToast(SO_ERR[r.error] || 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง'); };
+          m.appendChild(del);
+        } else if (!s.reported) {
+          const rp = mk('button', 'mu-mi', 'รายงานเพลงนี้'); rp.type = 'button';
+          rp.onclick = () => { rp.disabled = true; m.appendChild(soReportBox(rp, (k) => soCall({ action: 'clip_report', id: s.id, reason: k }), (k) => { s.reported = true; muToast('ส่งรายงานให้แอดมินแล้ว ขอบคุณที่ช่วยดูแล'); if (k === 'selfharm') { muSongs = muSongs.filter((x) => x.id !== s.id); muStop(); muRender(); } })); };
+          m.appendChild(rp);
+        } else m.appendChild(mk('span', 'mu-mi', 'รายงานแล้ว'));
+        m.classList.remove('hidden'); muEl('muMore').setAttribute('aria-expanded', 'true'); m.querySelector('a, button').focus();
+      }
+      function muMenuClose() { const m = muEl('muMenu'); if (m) m.classList.add('hidden'); const b = muEl('muMore'); if (b) b.setAttribute('aria-expanded', 'false'); }
+      function muMenuToggle() { if (muEl('muMenu').classList.contains('hidden')) muMenuOpen(); else muMenuClose(); }
+      let muToastT = null;
+      function muToast(t) { const n = muEl('muToast'); n.textContent = t; n.classList.remove('hidden'); clearTimeout(muToastT); muToastT = setTimeout(() => n.classList.add('hidden'), 3000); }
+      // ---- แชร์เพลง ----
+      function muShareOpen() {
+        if (!muPosting) return;
+        muEl('soSongMsg').className = 'so-msg hidden'; muShareMood = ''; muMoodPick(); muShareCount();
+        muEl('soSongComp').classList.remove('hidden'); setTimeout(() => muEl('soSongUrl').focus(), 60);
+      }
+      function muShareClose() { muEl('soSongComp').classList.add('hidden'); }
+      function muMoodPick() {
+        const box = muEl('soSongMood'); box.textContent = '';
+        MU_MOODS.slice(1).forEach(([k, t]) => { const b = mk('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(k === muShareMood)); b.onclick = () => { muShareMood = muShareMood === k ? '' : k; muMoodPick(); }; box.appendChild(b); });
+      }
+      function muShareCount() {
+        const n = [...muEl('soSongNote').value].length; muEl('soSongCnt').textContent = n + '/120';
+        muEl('soSongSend').disabled = !(muEl('soSongUrl').value.trim() && muEl('soSongTitle').value.trim()) || soBusy;
+      }
+      async function muSharePost() {
+        if (soBusy) return;
+        const g = (i) => muEl(i).value.replace(/\s+/g, ' ').trim(), msg = (t, k) => soSay('soSongMsg', t, k);
+        const url = g('soSongUrl'), title = g('soSongTitle'), note = g('soSongNote'); if (!url || !title) return;
+        if (!MU_YT_LINK.test(url)) { msg(SO_ERR.song_url, ''); return; }
+        soBusy = true; muShareCount(); msg('กำลังตรวจเพลงและข้อความ…', 'ok');
+        const r = await soCall({ action: 'song_post', url, title, note, mood: muShareMood || undefined, av: soMyAv() });
+        soBusy = false; muShareCount();
+        if (r.ok) { ['soSongUrl', 'soSongTitle', 'soSongNote'].forEach((i) => { muEl(i).value = ''; }); muShareClose(); msg('', ''); muToast('แชร์เพลงแล้ว'); muAt = 0; await muLoad(); return; }
+        if (r.error === 'care') { msg('ข้อความนี้ยังไม่ขึ้น แต่เราห่วงคุณ ถ้าไม่สบายใจ โทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชม. หรือบอกครูที่ไว้ใจ', 'care'); return; }
+        if (r.error === 'banned') { msg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
+        if (r.error === 'clip_missing') { msg('เปิดคลิปนี้ไม่ได้ อาจเป็นคลิปส่วนตัวหรือถูกลบ ลองลิงก์อื่น', ''); return; }
+        msg(SO_ERR[r.error] || (r.status === 400 ? 'ระบบเพลงยังไม่พร้อม ลองใหม่ภายหลัง' : 'แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง'), '');
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || muEl('muApp').classList.contains('hidden')) return;
+        if (!muEl('soSongComp').classList.contains('hidden')) muShareClose(); else if (!muEl('muMenu').classList.contains('hidden')) { muMenuClose(); muEl('muMore').focus(); } else muClose();
+      });
       // ---- ค้นหาโพสต์ + แฮชแท็ก: พิมพ์ #คำ ในโพสต์ได้ กดที่แฮชแท็กเพื่อค้นหา ค้นฝั่งเซิร์ฟเวอร์ (ข้อความ หัวข้อ ชื่อเล่น) ----
       let soQuery = '', soSearchTimer = null;
       const SO_HASH = /#[\p{L}\p{M}\p{N}_]{1,30}/gu;
