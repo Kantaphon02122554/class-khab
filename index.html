@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=5" defer></script>
+    <script src="chatws.js?v=7" defer></script>
 
     <script>
       tailwind.config = {
@@ -140,6 +140,7 @@
       .so-mh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; } .so-mh h2 { font-size: 1.5rem; font-weight: 600; color: #0f172a; } html.dark .so-mh h2 { color: #f1f5f9; }
       #msgBtn { position: relative; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; background: rgba(15, 23, 42, 0.07); } #msgBtn:hover { background: rgba(15, 23, 42, 0.14); } html.dark #msgBtn { color: #f1f5f9; background: rgba(241, 245, 249, 0.12); } #msgBtn svg { width: 1.5rem; height: 1.5rem; }
       .so-mdot { position: absolute; top: 0.45rem; right: 0.45rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #e11d48; border: 2px solid #fff; } html.dark .so-mdot { border-color: #0b1220; }
+      html.ui2[data-view="msg"][data-room="inbox"] #msgBar { display: none !important; }   /* หน้ารายการแชทมีหัวของตัวเอง */
       .msg-bar { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.75rem; } .msg-bar button { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; } html.dark .msg-bar button { color: #f1f5f9; } .msg-bar button svg { width: 1.4rem; height: 1.4rem; } .msg-bar b { font-size: 1.15rem; font-weight: 600; color: #0f172a; } html.dark .msg-bar b { color: #f1f5f9; }
       .msg-row { display: flex; align-items: center; gap: 0.85rem; width: 100%; text-align: left; padding: 0.75rem 0.25rem; border-radius: 12px; } .msg-row:hover { background: rgba(100, 116, 139, 0.08); }
       .msg-ic { position: relative; flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #fff; } .msg-ic svg { width: 1.3rem; height: 1.3rem; } html.dark .msg-ic { background: #243152; }
@@ -1417,37 +1418,32 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <button type="button" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
               <b id="msgTitle">ข้อความ</b>
             </div>
+            <!-- ข้อความ (หน้ารายการแชท แบบ IG DM): หัว (ชื่อเรา + ดินสอเริ่มแชท) · ช่องค้นหา · แถวปักหมุด (โอเพ่นแชท แชทห้อง คุยกับแอดมิน / ห้องครู) · รายการแชทส่วนตัวและกลุ่ม -->
             <div id="inboxSection" class="v2-only v-msg-inbox">
-              <button id="inRoom" type="button" class="msg-row hidden" onclick="setView('msg','chat')">
-                <span class="msg-ic"><i data-lucide="users"></i></span>
-                <span class="msg-t"><b id="inRoomT">แชทห้อง</b><small>คุยกับเพื่อนในห้องเดียวกัน</small></span>
-              </button>
-              <button id="inDm" type="button" class="msg-row hidden" onclick="setView('msg','dm')">
-                <span class="msg-ic"><i data-lucide="message-circle"></i><span id="dmDot" class="msg-dot hidden"></span></span>
-                <span class="msg-t"><b>แชทส่วนตัวและกลุ่ม</b><small>คุยกับเพื่อนที่ติดตามกัน สร้างกลุ่มได้</small></span>
-              </button>
-              <button id="inOpen" type="button" class="msg-row hidden" onclick="setView('msg','open')">
-                <span class="msg-ic"><i data-lucide="globe"></i></span>
-                <span class="msg-t"><b>ทั้งโรงเรียน</b><small>โอเพ่นแชท คุยกับเพื่อนทุกห้อง</small></span>
-              </button>
-              <button id="inTeach" type="button" class="msg-row hidden" onclick="setView('msg','teach')">
-                <span class="msg-ic"><i data-lucide="graduation-cap"></i></span>
-                <span class="msg-t"><b>ห้องครู</b><small>คุยกับครูทั้งโรงเรียน นักเรียนไม่เห็น</small></span>
-              </button>
+              <div class="ckc-ihd">
+                <button type="button" class="ckc-ib" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <b id="inMe">ข้อความ</b>
+                <button id="inNew" type="button" class="ckc-ib hidden" onclick="inNewChat()" aria-label="เริ่มแชทใหม่หรือสร้างกลุ่ม"><i data-lucide="square-pen"></i></button>
+              </div>
+              <label class="ckc-search"><i data-lucide="search"></i><input id="inSearch" type="search" placeholder="ค้นหาแชท" autocomplete="off" oninput="inFilter(this.value)" /></label>
+              <div id="inPins" class="ckc-pins">
+                <button id="inOpen" type="button" class="ckc-pin p-open hidden" onclick="setView('msg','open')"><span class="ckc-pin-bub" id="inOpenB"></span><span class="ckc-pin-av"><i data-lucide="globe"></i><span id="openDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inOpenT">โอเพ่นแชท</span></button>
+                <button id="inRoom" type="button" class="ckc-pin  hidden" onclick="setView('msg','chat')"><span class="ckc-pin-bub" id="inRoomB"></span><span class="ckc-pin-av"><i data-lucide="users"></i><span id="roomDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inRoomT">แชทห้อง</span></button>
+                <button id="inTeach" type="button" class="ckc-pin  hidden" onclick="setView('msg','teach')"><span class="ckc-pin-bub" id="inTeachB"></span><span class="ckc-pin-av"><i data-lucide="graduation-cap"></i><span id="teachDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inTeachT">ห้องครู</span></button>
+                <button id="inAdmin" type="button" class="ckc-pin  hidden" onclick="setView('msg','admin')"><span class="ckc-pin-bub" id="inAdminB"></span><span class="ckc-pin-av"><i data-lucide="shield-check"></i><span id="inDot" class="ckc-pin-dot hidden"></span></span><span class="ckc-pin-nm" id="inAdminT">คุยกับแอดมิน</span></button>
+              </div>
+              <div id="inDm" class="hidden">
+                <div class="ckc-ih2"><b>ข้อความ</b><span id="dmDot" class="hidden"></span></div>
+                <!-- แชทส่วนตัว (1:1) และแชทกลุ่ม: วาดใน chatws.js (CKChat.Inbox แบบ ig) ห้องที่เปิดเป็นหน้าเต็มจอ -->
+                <div id="dmSection"></div>
+              </div>
               <button id="inAppt" type="button" class="msg-row hidden" onclick="apptOpen()">
                 <span class="msg-ic"><i data-lucide="calendar-clock"></i></span>
                 <span class="msg-t"><b>นัดนักเรียน</b><small>นัดมาพบที่โรงเรียน นักเรียนได้แจ้งเตือน</small></span>
               </button>
-              <button id="inAdmin" type="button" class="msg-row hidden" onclick="setView('msg','admin')">
-                <span class="msg-ic"><i data-lucide="shield-check"></i><span id="inDot" class="msg-dot hidden"></span></span>
-                <span class="msg-t"><b>คุยกับแอดมิน</b><small>ส่งข้อความส่วนตัว เพื่อนในห้องไม่เห็น</small></span>
-              </button>
-              <div id="chatPushRow" class="hidden pt-2"></div>   <!-- สวิตช์แจ้งเตือนแชท (เด้งแม้ปิดแอป) วาดโดย CKChat.pushSwitch -->
+              <div id="chatPushRow" class="hidden pt-3"></div>   <!-- สวิตช์แจ้งเตือนแชท (เด้งแม้ปิดแอป) วาดโดย CKChat.pushSwitch -->
               <p id="inEmpty" class="hidden pt-note">ตอนนี้ยังไม่มีบทสนทนาที่เปิดให้ห้องของคุณ</p>
             </div>
-
-            <!-- แชทส่วนตัว (1:1) และแชทกลุ่ม: วาดทั้งหมดใน chatws.js (CKChat.Inbox) -->
-            <div id="dmSection" class="v2-only v-room-dm"></div>
 
             <!-- ห้องครู: แชทเฉพาะครู (นักเรียนไม่เห็น) -->
             <div id="teachSection" class="v2-only v-room-teach">
@@ -4458,7 +4454,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if ((room === 'chat' || room === 'admin') && !fabAvail) room = 'inbox';
           if (room === 'open' && !openAvail) room = 'inbox';
           if (room === 'teach' && !teachAvail) room = 'inbox';
-          if (room === 'dm' && !dmAvail()) room = 'inbox';
+          if (room === 'dm') room = 'inbox';   // แชทส่วนตัว/กลุ่ม อยู่ในหน้ารายการแชทแล้ว
         }
         if (view === 'portfolio' && !PORTFOLIO_OPEN) view = 'home';   // ปิดแท็บพอร์ตไว้ก่อน (โค้ดยังอยู่ครบ) เปิดคืน: PORTFOLIO_OPEN = true แล้วลบ style="display:none" ที่ #navPortfolio
         if ((view === 'room' || view === 'portfolio') && document.body.classList.contains('teacher-mode')) view = 'home';   // ครูไม่มีแท็บห้องเรา (กดย้อนกลับจากประวัติของนักเรียนคนก่อน)
@@ -4479,7 +4475,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (wantTeach !== teachOn) { if (wantTeach) teachEnter(); else teachStop(); }
         const wantOpen = view === 'msg' && room === 'open';
         if (wantOpen !== openOn) { if (wantOpen) openEnter(); else openStop(); }
-        const wantDm = view === 'msg' && room === 'dm';
+        const wantDm = view === 'msg' && room === 'inbox';
         if (wantDm !== dmOn) { if (wantDm) dmEnter(); else dmStop(); }
         if (view === 'room' && room === 'study' && !studyOpen) toggleStudy(true);
         if (view === 'room' && room === 'work') workLoad();
@@ -4555,6 +4551,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         g('inTeach').classList.toggle('hidden', !teachAvail);
         g('inRoom').classList.toggle('hidden', !fabAvail); g('inAdmin').classList.toggle('hidden', !fabAvail); g('inOpen').classList.toggle('hidden', !openAvail);
         g('inRoomT').textContent = 'แชทห้อง ' + (currentGrade || '');
+        g('inNew').classList.toggle('hidden', !dmAvail());
+        { const nm = (document.getElementById('pfName') || {}).textContent; g('inMe').textContent = (nm && nm.trim()) || 'ข้อความ'; }
         g('inEmpty').classList.toggle('hidden', fabAvail || openAvail || teachAvail || teacherMode || dmAvail());
         const pr = g('chatPushRow'), canPush = dmAvail() || openAvail || teachAvail;   // พุชแชทมีเฉพาะแชทส่วนตัว/กลุ่ม โอเพ่นแชท ห้องครู
         if (pr) { pr.classList.toggle('hidden', !canPush); if (canPush && !pr.firstChild && window.CKChat) CKChat.pushSwitch(pr); }
@@ -4889,11 +4887,30 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // ===== แชทส่วนตัว (1:1) และแชทกลุ่ม =====
       let dmBox = null, dmOn = false;
       const dmAvail = () => !teacherMode && !!getSid();
+      // หน้ารายการแชท: รายการแชทส่วนตัว/กลุ่ม (นักเรียน) + ข้อความล่าสุด/ยังไม่อ่านของแถวปักหมุด (ทุกคน) โหลดครั้งเดียวตอนเปิดหน้า
       function dmEnter() {
         dmOn = true;
-        if (!dmBox) dmBox = new CKChat.Inbox(document.getElementById('dmSection'), { onUnread: (n) => document.getElementById('dmDot').classList.toggle('hidden', !n) });
-        dmBox.refresh();
+        if (dmAvail()) {
+          if (!dmBox) dmBox = new CKChat.Inbox(document.getElementById('dmSection'), { ig: true, onUnread: (n) => document.getElementById('dmDot').classList.toggle('hidden', !n), onPins: inPins });
+          dmBox.refresh();
+        } else if (window.CKChat && (openAvail || teachAvail)) CKChat.req({ t: 'inbox' }).then((r) => { if (r.ok) inPins(r.pins || null); });
       }
+      // แถวปักหมุด: ป้ายข้อความล่าสุดเหนือวงกลม + จุดแดงถ้ายังไม่อ่าน (เซิร์ฟเวอร์แชทรุ่นเก่ายังไม่ส่ง pins: แสดงแค่วงกลม)
+      function inPins(p) {
+        if (!p) return;
+        const set = (id, dot, x) => {
+          const b = document.getElementById(id + 'B'), d = document.getElementById(dot); if (!b) return;
+          b.textContent = x && x.last ? (x.last.own ? 'คุณ: ' : x.last.nick + ': ') + x.last.body : '';
+          if (d) d.classList.toggle('hidden', !(x && x.unread));
+        };
+        set('inOpen', 'openDot', p.open); set('inRoom', 'roomDot', p.class); set('inTeach', 'teachDot', p.teach);
+      }
+      function inFilter(q) {
+        const t = String(q || '').trim().toLowerCase();
+        ['inOpen', 'inRoom', 'inTeach', 'inAdmin'].forEach((id) => { const b = document.getElementById(id); b.style.display = !t || b.textContent.toLowerCase().includes(t) ? '' : 'none'; });
+        if (dmBox) dmBox.filter(t);
+      }
+      function inNewChat() { if (dmBox) dmBox.newChat(); }
       function dmStop() { dmOn = false; if (dmBox) dmBox.stop(); }
       // ===== นัดหมายของครู (ฟีดแบ็กข้อ 13) =====
       // ครู: นัดนักเรียนรายคน (เลขประจำตัว) หรือทั้งห้อง ที่สถานที่ในโรงเรียน (เลือกจากรายการ) จันทร์–ศุกร์ 07:00–17:00 เซิร์ฟเวอร์ตรวจซ้ำและเก็บประวัติให้แอดมิน
