@@ -630,7 +630,7 @@ function adminRow(r, reps) {
   const md = db.prepare('SELECT * FROM media WHERE message_id = ?').get(r.id);
   return {
     id: r.id, room: r.room_id, kind: KIND_OF(r.room_id), uid: r.uid, nick: r.nick, body: r.body, at: r.created_at, deleted: !!r.deleted,
-    yt: r.yt ? JSON.parse(r.yt) : null, img: md?.kind === 'img' ? IMG_BASE + md.id + '.jpg' : null, file: md?.kind === 'file' ? { name: md.name, bytes: md.bytes, gone: !!md.gone } : null,
+    yt: r.yt ? JSON.parse(r.yt) : null, img: md?.kind === 'img' ? IMG_BASE + md.id + '.jpg' : null, file: md?.kind === 'file' ? { id: md.id, name: md.name, bytes: md.bytes, gone: !!md.gone, expired: !!(md.expires_at && md.expires_at <= Date.now()) } : null,
     reports: reps,
   };
 }
@@ -665,7 +665,10 @@ async function admin(req, res) {
       db.prepare('UPDATE reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').run(Date.now(), id);
       const m = Q.one.get(id);
       if (m?.deleted) hardDelete(id);
-      else if (m) broadcast(m.room_id, (c) => ({ t: 'msg', room: m.room_id, item: present([m], c.u, KIND_OF(m.room_id))[0] }));
+      else if (m) {
+        for (const md of db.prepare("SELECT * FROM media WHERE message_id = ? AND kind = 'file'").all(id)) files.expireOne(md);   // หมดอายุระหว่างรอตรวจ → ลบตอนปิดเรื่อง
+      }
+      if (m && !m.deleted) broadcast(m.room_id, (c) => ({ t: 'msg', room: m.room_id, item: present([m], c.u, KIND_OF(m.room_id))[0] }));
       return jsonOut(res, 200, { ok: true });
     }
     case 'stats': {
@@ -676,6 +679,11 @@ async function admin(req, res) {
         open_reports: n('SELECT count(DISTINCT message_id) n FROM reports WHERE closed_at IS NULL'),
         rss_mb: Math.round(process.memoryUsage().rss / 1048576),
       });
+    }
+    case 'file': {   // แอดมินโหลดไฟล์ที่ถูกรายงานได้ (รวมที่หมดอายุแต่ยังไม่ลบเพราะรอตรวจ)
+      const md = /^[a-f0-9]{32}$/.test(String(d.id)) ? db.prepare("SELECT * FROM media WHERE id = ? AND kind = 'file' AND gone = 0").get(d.id) : null;
+      if (!md) return jsonOut(res, 404, { ok: false, error: 'file_gone' });
+      return jsonOut(res, 200, { ok: true, url: '/chat/file/' + md.id + '?t=' + encodeURIComponent(files.makeTicket(md.id, 'admin', 120)) });
     }
     case 'storage': return jsonOut(res, 200, { ok: true, ...(await files.storage(d.days)) });
     default: return jsonOut(res, 400, { ok: false });
