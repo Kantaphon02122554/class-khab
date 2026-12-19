@@ -1072,7 +1072,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         .mu-toast { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
       }
       /* คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569) */
-      .mu-grip { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 44px; margin-right: -0.3rem; color: #8a8a8a; cursor: grab; touch-action: none; } .mu-grip svg { width: 18px; height: 18px; } .mu-grip:hover { color: #fff; }
+      .mu-grip { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; margin-right: -0.3rem; color: #b3b3b3; cursor: grab; touch-action: none; }
+      #muQueue > [data-k], #muAlbList > [data-k] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .mu-dragging iframe { pointer-events: none; } .mu-dragging, .mu-dragging * { cursor: grabbing !important; } .mu-grip svg { width: 18px; height: 18px; } .mu-grip:hover { color: #fff; }
       .mu-drag { background: #2a2a2a !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); cursor: grabbing; position: relative; z-index: 2; }
       .mu-ar { display: flex; align-items: center; gap: 0.25rem; border-radius: 8px; } .mu-ar > .mu-r { flex: 1; min-width: 0; }
       .mu-x { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #aaa; } .mu-x:hover { background: #272727; color: #fff; } .mu-x svg { width: 18px; height: 18px; }
@@ -8088,23 +8089,41 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const muAlbSongs = (al) => al.items.map((id) => muSongs.find((x) => x.id === id)).filter(Boolean);
       const muAlbCur = () => muAlbs().find((x) => x.id === muAlbOpen) || null;
       function muImg(yt) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.src = muThumb(yt); i.onerror = () => i.remove(); return i; }
-      function muDrag(box, onDrop) {   // ลากด้วยจุดจับ (.mu-grip) ใช้ได้ทั้งเมาส์และนิ้ว แถวที่ลากได้มี data-k
+      function muDrag(box, onDrop) {   // ลากจัดลำดับ: เมาส์ลากทั้งแถวได้เลย · นิ้วแตะค้างที่แถวครู่หนึ่งแล้วลาก หรือลากที่จุดจับ (.mu-grip) ได้ทันที · แถวที่ลากได้มี data-k
         if (!box || box.dataset.drag) return; box.dataset.drag = '1';
+        let on = false;
+        box.addEventListener('touchmove', (e) => { if (on && e.cancelable) e.preventDefault(); }, { passive: false });   // ระหว่างลากด้วยนิ้ว ไม่ให้หน้าเลื่อน
+        box.addEventListener('contextmenu', (e) => { if (on || e.target.closest('.mu-grip')) e.preventDefault(); });
         box.addEventListener('pointerdown', (e) => {
-          const g = e.target.closest('.mu-grip'); const row = g && g.closest('[data-k]'); if (!row || !box.contains(row)) return;
-          e.preventDefault(); muDragged = false; row.classList.add('mu-drag');
+          if (e.button > 0 || on) return;
+          const row = e.target.closest('[data-k]'); if (!row || row.parentElement !== box) return;
+          const grip = !!e.target.closest('.mu-grip'), touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY;
+          let timer = 0; muDragged = false;
+          const start = () => {
+            if (on) return; on = true; muDragged = true; clearTimeout(timer); row.classList.add('mu-drag'); muEl('muApp').classList.add('mu-dragging');
+            if (touch && navigator.vibrate) try { navigator.vibrate(12); } catch (err) { /* ไม่มีการสั่นก็ไม่เป็นไร */ }
+          };
           const move = (ev) => {
-            muDragged = true; const y = ev.clientY, sc = box.scrollHeight > box.clientHeight ? box : muEl('muScroll');
+            if (!on) {
+              const dx = Math.abs(ev.clientX - x0), dy = Math.abs(ev.clientY - y0);
+              if (touch) { if (dx > 8 || dy > 8) end(); return; }   // นิ้วขยับก่อนครบเวลาแตะค้าง = ตั้งใจเลื่อนหน้า
+              if (dy < 6) return; start();
+            }
+            ev.preventDefault();
+            const y = ev.clientY, sc = box.scrollHeight > box.clientHeight ? box : muEl('muScroll');
             const sr = sc.getBoundingClientRect(); if (y < sr.top + 40) sc.scrollTop -= 10; else if (y > sr.bottom - 40) sc.scrollTop += 10;
             const next = [...box.querySelectorAll(':scope > [data-k]')].find((x) => x !== row && y < x.getBoundingClientRect().top + x.offsetHeight / 2);
             if (next) { if (row.nextElementSibling !== next) box.insertBefore(row, next); } else if (box.lastElementChild !== row) box.appendChild(row);
           };
-          const up = () => {
-            document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-            row.classList.remove('mu-drag'); const moved = muDragged; setTimeout(() => { muDragged = false; }, 0);
-            if (moved) onDrop([...box.querySelectorAll(':scope > [data-k]')].map((x) => x.dataset.k));
+          const end = () => {
+            clearTimeout(timer);
+            document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+            if (!on) return;
+            on = false; row.classList.remove('mu-drag'); muEl('muApp').classList.remove('mu-dragging'); setTimeout(() => { muDragged = false; }, 0);
+            onDrop([...box.querySelectorAll(':scope > [data-k]')].map((x) => x.dataset.k));
           };
-          document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);   // ฟังที่ document เพราะการย้ายแถวทำให้ pointer capture หลุด
+          if (grip) { e.preventDefault(); start(); } else if (touch) timer = setTimeout(start, 350);
+          document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);   // ฟังที่ document เพราะการย้ายแถวทำให้ pointer capture หลุด
         });
       }
       function muQueueSet(order) {   // จัดคิวใหม่: บอกตัวเล่นให้ใช้ลำดับใหม่ โดยเพลงที่เล่นอยู่เล่นต่อจากวินาทีเดิม
@@ -8243,7 +8262,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (on) { const eq = mk('span', 'mu-eq' + (muState === 1 ? ' go' : '')); eq.setAttribute('aria-hidden', 'true'); eq.append(mk('i'), mk('i'), mk('i')); th.appendChild(eq); }
         const tx = mk('span', 'mu-rtx'); tx.append(mk('b', '', s.title), mk('small', '', muWho(s)));
         b.append(th, tx, mk('span', 'mu-rt', soAgo(s.created_at))); if (move) {
-          const g = mk('span', 'mu-grip'); g.innerHTML = MU_GRIP; g.title = 'ลากเพื่อสลับลำดับ'; b.appendChild(g); b.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
+          const g = mk('span', 'mu-grip'); g.innerHTML = MU_GRIP; g.title = 'ลากเพื่อสลับลำดับ (หรือลากทั้งแถว / แตะค้างแล้วลาก)'; b.appendChild(g); b.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
           b.addEventListener('keydown', (e) => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); move(e.key === 'ArrowUp' ? -1 : 1); } });
         }
         b.onclick = (e) => { if (muDragged || (e.target.closest && e.target.closest('.mu-grip'))) return; if (rows) muPlay(rows, s); else muJump(i); }; return b;
