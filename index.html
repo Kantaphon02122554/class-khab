@@ -1033,6 +1033,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-queue { max-height: 19rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3f3f3f transparent; } @media (min-width: 1024px) { .mu-queue { max-height: calc(100vh - 16rem); } }
       .mu-ad { margin: 1.4rem 0 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: #1d1d1d; color: #ccc; font-size: 0.82rem; line-height: 1.55; }
       .mu-foot { margin: 0.8rem 0 0; color: #717171; font-size: 0.78rem; text-align: center; }
+      .mu-allmore { align-self: center; margin: 0.75rem auto 0; }
       .mu-empty { padding: 3rem 1rem; text-align: center; color: #aaa; font-size: 0.95rem; } .mu-empty.hidden, .mu-app section.hidden { display: none; }
       .mu-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); background: #212121; border-top: 1px solid #2f2f2f; } .mu-bar.hidden { display: none; }
       .mu-ctl { display: flex; align-items: center; gap: 0.2rem; flex: none; } .mu-ctl button { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; } .mu-ctl button:hover { background: #333; } .mu-ctl svg { width: 22px; height: 22px; } .mu-ctl #muPP svg { width: 30px; height: 30px; }
@@ -2624,7 +2625,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <section id="muAllS"><div class="mu-sh"><h3>ทั้งหมด</h3></div><div id="muAll" class="mu-list" role="list"></div></section>
             <div id="muEmpty" class="mu-empty hidden"></div>
             <p class="mu-ad">บางเพลงมีโฆษณาก่อนเล่น เจ้าของคลิปบน YouTube เป็นคนเลือก ClassKhab ปิดโฆษณาไม่ได้ · เล่นจบแล้วเพลงถัดไปในคิวเล่นต่อเอง · ออกจากหน้านี้แล้วเพลงหยุด</p>
-            <p class="mu-foot">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · แอดมินดูได้ว่าใครแชร์ · เพลงฮิตมาจากชาร์ตของ YouTube Music บางเพลงเปิดนอก YouTube ไม่ได้ ระบบจะข้ามให้เอง</p>
+            <p class="mu-foot">เพลงเล่นผ่านตัวเล่นของ YouTube · ClassKhab ไม่เก็บไฟล์เพลง · แอดมินดูได้ว่าใครแชร์ · เพลงฮิตมาจากชาร์ตของ YouTube Music และช่องทางการของค่ายเพลงและศิลปิน บางเพลงเปิดนอก YouTube ไม่ได้ ระบบจะข้ามให้เอง</p>
           </div>
         </div>
       </div>
@@ -8140,7 +8141,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const muWho = (s) => (s.own ? 'คุณ' : s.nick) + (s.mood && MU_MOOD_T[s.mood] ? ' · ' + MU_MOOD_T[s.mood] : '');
       // เพลงฮิตจากชาร์ตทางการของ YouTube Music (ปันขอ 19 ธ.ค. 2569): รายชื่อเก็บในไฟล์ music-hits.json บน GitHub Pages ไม่ใช้ฐานข้อมูล
       // แสดงเฉพาะในหมวด "ทั้งหมด" ไม่ขึ้นใน "มาใหม่จากเพื่อน" · เพลงที่เจ้าของคลิปไม่ให้เปิดนอก YouTube ตัวเล่นจะข้ามไปเพลงถัดไปเอง
-      let muHits = [], muHitsAt = 0, muSkipN = 0;
+      let muHits = [], muHitsAt = 0, muSkipN = 0, muAllN = 150;
       const MU_HIT_G = { th: 'เพลงฮิตไทย', intl: 'เพลงฮิตสากล' };
       async function muLoadHits() {
         if (muHitsAt && Date.now() - muHitsAt < 3600000) return;
@@ -8353,7 +8354,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const nw = muEl('muNew'); nw.textContent = ''; fr.slice(0, 12).forEach((s) => nw.appendChild(muCard(s, fr)));
         const mine = rows.filter((s) => s.own); const ms = muEl('muMine'); ms.textContent = ''; mine.forEach((s) => ms.appendChild(muCard(s, mine)));
         muEl('muMineS').classList.toggle('hidden', !mine.length);
-        const all = muEl('muAll'); all.textContent = ''; rows.forEach((s) => all.appendChild(muRowEl(s, rows)));
+        const all = muEl('muAll'); all.textContent = ''; rows.slice(0, muAllN).forEach((s) => all.appendChild(muRowEl(s, rows)));   // เพลงเยอะ (เพลงฮิตพันกว่าเพลง): วาดทีละ 150 แถวให้มือถือไม่ช้า
+        if (rows.length > muAllN) { const mb = mk('button', 'mu-pa mu-allmore', 'แสดงเพิ่ม (อีก ' + (rows.length - muAllN) + ' เพลง)'); mb.type = 'button'; mb.onclick = () => { muAllN += 150; muRender(); }; all.appendChild(mb); }
         muEl('muNewS').classList.toggle('hidden', !fr.length); muEl('muAllS').classList.toggle('hidden', !rows.length);
         muEl('muNewH').textContent = muMood ? 'เพลง' + MU_MOOD_T[muMood] + 'จากเพื่อน' : q ? 'ผลการค้นหา' : 'มาใหม่จากเพื่อน';
         const e = muEl('muEmpty'); e.classList.toggle('hidden', rows.length > 0);
