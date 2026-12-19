@@ -189,7 +189,7 @@
       no.onclick = function () { s.close(); };
       yes.onclick = function () { done = true; s.close(); resolve(true); };
       s.onclose = function () { if (!done) resolve(false); };
-      a.append(no, yes); s.body.append(a); yes.focus();
+      a.append(no, yes); s.body.append(a); no.focus();   // โฟกัสปุ่มยกเลิก กันกดยืนยันโดยไม่ตั้งใจ
     });
   }
   var toastEl = null, toastT = 0;
