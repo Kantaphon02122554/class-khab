@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=3" defer></script>
+    <script src="chatws.js?v=4" defer></script>
 
     <script>
       tailwind.config = {
@@ -114,7 +114,7 @@
       html.dark .tag-exam { background: #3b0d0d; color: #fecaca; }
       html.dark .tag-holiday { background: #3a0f3f; color: #f5d0fe; }
 
-      /* แชตห้อง: เด้งเข้าทีละข้อความ + แถบเลื่อนบาง */
+      /* แชทห้อง: เด้งเข้าทีละข้อความ + แถบเลื่อนบาง */
       @keyframes chatPop { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
       .chat-msg { animation: chatPop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
       .chat-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent; }
@@ -193,7 +193,7 @@ html.cards h2, html.cards h3, html.cards h4 { font-weight: 600; }
 html.cards [class*="from-indigo"], html.cards [class*="from-violet"], html.cards [class*="to-violet"], html.cards [class*="to-purple"] { background-image: none !important; background-color: #4f46e5; }
 html.cards .bg-clip-text { background-image: none !important; -webkit-text-fill-color: currentColor !important; color: #0f172a; }
 html.cards.dark .bg-clip-text { color: #f1f5f9; }
-      /* ปุ่มแชต: ลิควิดกลาส (โหมดการ์ด/โครงใหม่) — กระจกฝ้าโปร่ง ขอบสว่าง เงาใน ไฮไลต์มุมบน; จางลงตอนเลื่อน */
+      /* ปุ่มแชท: ลิควิดกลาส (โหมดการ์ด/โครงใหม่) — กระจกฝ้าโปร่ง ขอบสว่าง เงาใน ไฮไลต์มุมบน; จางลงตอนเลื่อน */
       html.cards body { padding-bottom: 5rem; }
       html.cards #dashCard { padding-top: 0.75rem; }
       html.cards #heroSection { padding-top: 0.5rem; padding-bottom: 0.5rem; }
@@ -208,7 +208,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html.cards #chatFab { background: rgba(241, 245, 249, 0.92) !important; } html.dark.cards #chatFab { background: rgba(30, 41, 59, 0.92) !important; } }
       /* ซ่อนตามหน้าจอด้วย id ตรงๆ (บางแถบถูกเขียนทับ className จึงใช้คลาสอย่างเดียวไม่พอ) */
       html.ui2:not([data-view="home"]) :is(#noticeBanner, #holidayBanner, #periodBanner, #offlineBar, #pushBanner, #homeCards, #nowNextGrid, #scheduleBlock, #eventsSection, .ap-strip[data-home]) { display: none !important; }
-      html.ui2 #chatPanel { position: static !important; max-height: none !important; width: auto !important; min-height: 60vh; margin: 0 !important; border-radius: 1rem !important; }
+      html.ui2 #chatPanel { position: fixed !important; max-height: none !important; margin: 0 !important; }   /* ห้องแชทเต็มจอแบบหน้าโซเชียล (ดู .ckc-room ใน chatws.js) */ html.ui2 #chatPanel:not(.hidden) { display: flex; }
       html.ui2 #chatPanel button[onclick="toggleChat(false)"] { display: none; }
       #navV2, #navSo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom)); }
       html.dark #navV2, html.dark #navSo { background: rgba(11, 18, 32, 0.96); border-top-color: #243152; }
@@ -661,7 +661,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .pf-presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-top: 0.4rem; } .pf-presets button { aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent; background-size: cover; background-position: center; } .pf-presets button.on { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; } html.dark .pf-presets button.on { border-color: #fff; }
       .pf-note { font-size: 0.75rem; color: #64748b; margin: -0.4rem 0 0.9rem; line-height: 1.5; } .pf-err { font-size: 0.8rem; color: #be123c; margin: 0 0 0.6rem; } html.dark .pf-err { color: #fda4af; }
       .pf-save { width: 100%; padding: 0.75rem; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 600; } html.dark .pf-save { background: #f1f5f9; color: #0f172a; }
-      /* ติดต่อ: แถวเรียบ ไอคอนคอลัมน์เดียว คำอธิบายบรรทัดเดียว จุดสถานะเล็กๆ บอกว่าแชตแอดมินเปิดอยู่ */
+      /* ติดต่อ: แถวเรียบ ไอคอนคอลัมน์เดียว คำอธิบายบรรทัดเดียว จุดสถานะเล็กๆ บอกว่าแชทแอดมินเปิดอยู่ */
       .ct-lead { font-size: 0.8rem; color: #64748b; margin: -0.25rem 0 0.75rem; } html.dark .ct-lead { color: #94a3b8; }
       .ct-list { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; } html.dark .ct-list { border-color: #243152; }
       .ct-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left; padding: 0.9rem 1rem; border-bottom: 1px solid #f1f5f9; color: inherit; transition-property: background-color, transform; transition-duration: .15s, var(--d-med); transition-timing-function: ease, var(--e-out); -webkit-tap-highlight-color: transparent; } html.dark .ct-row { border-bottom-color: #1a2540; }
@@ -968,7 +968,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .v2-switch { background: #3b82f6; } html.dark .v2-switch::after { left: 23px; }
       /* ตราโรงเรียน: พื้นดำมุมมน เส้นสีขาว (ในไฟล์ SVG) โหมดมืดเพิ่มขอบบางให้เห็นขอบพื้นดำ */
       .crest { display: block; }
-      /* โหมดครู: ซ่อนของที่ผูกกับห้อง (แจ้งเตือนห้อง ประกาศ แชต คลังชีท แชร์ภาพ ตรวจตาราง) */
+      /* โหมดครู: ซ่อนของที่ผูกกับห้อง (แจ้งเตือนห้อง ประกาศ แชท คลังชีท แชร์ภาพ ตรวจตาราง) */
       body.teacher-mode #annSection, body.teacher-mode #studySection, body.teacher-mode #chatFab, body.teacher-mode #shareBtn, body.teacher-mode #verifiedBadge, body.teacher-mode #reportModeBtn { display: none !important; }
       html.dark .crest { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); border-radius: 22%; }
 
@@ -999,7 +999,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .pb button { background: rgba(255, 255, 255, 0.12); }
     </style>
     <style id="igFeedCss">
-      /* โซเชียลแบบไอจี + ปุ่มแชทลอยแบบ Messenger (13 ธ.ค. 2569) · ใช้สีของ ClassKhab (อินดิโก→ไวโอเล็ต แบบเดียวกับแชต) ไม่ใช้โลโก้/ทรัพย์สินของไอจี */
+      /* โซเชียลแบบไอจี + ปุ่มแชทลอยแบบ Messenger (13 ธ.ค. 2569) · ใช้สีของ ClassKhab (อินดิโก→ไวโอเล็ต แบบเดียวกับแชท) ไม่ใช้โลโก้/ทรัพย์สินของไอจี */
       :root { --ck-g: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%); }
       .so-mh { gap: 0.5rem; } .so-mh-l { flex: 1; }
       #soNewBtn { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; background: transparent; } #soNewBtn:hover { background: rgba(15, 23, 42, 0.07); } html.dark #soNewBtn { color: #f1f5f9; } #soNewBtn svg { width: 1.6rem; height: 1.6rem; } #soNewBtn.hidden { display: none; }
@@ -1399,7 +1399,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div id="eventsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
             </div>
 
-            <!-- ห้องเรา (v2): หัวข้อ + แท็บ ประกาศ/การบ้าน · ชีท · แชต -->
+            <!-- ห้องเรา (v2): หัวข้อ + แท็บ ประกาศ/การบ้าน · ชีท · แชท -->
             <div id="roomTabs" class="v2-only">
               <h2 class="text-2xl font-semibold text-slate-900">ห้องเรา</h2>
               <p id="roomSub" class="text-xs text-slate-500 mb-2">เห็นเฉพาะคนในห้อง</p>
@@ -1407,7 +1407,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <button id="rtAnn" onclick="setView('room','ann')" class="on">ประกาศ/การบ้าน</button>
                 <button id="rtWork" onclick="setView('room','work')">งานจากครู</button>
                 <button id="rtStudy" onclick="setView('room','study')" class="hidden">ชีท</button>
-                <button id="rtChat" class="hidden" aria-hidden="true" tabindex="-1">แชต</button>
+                <button id="rtChat" class="hidden" aria-hidden="true" tabindex="-1">แชท</button>
                 <button id="rtOpen" class="hidden" aria-hidden="true" tabindex="-1">ทั้งโรงเรียน</button>
               </div>
             </div>
@@ -1420,7 +1420,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <div id="inboxSection" class="v2-only v-msg-inbox">
               <button id="inRoom" type="button" class="msg-row hidden" onclick="setView('msg','chat')">
                 <span class="msg-ic"><i data-lucide="users"></i></span>
-                <span class="msg-t"><b id="inRoomT">แชตห้อง</b><small>คุยกับเพื่อนในห้องเดียวกัน</small></span>
+                <span class="msg-t"><b id="inRoomT">แชทห้อง</b><small>คุยกับเพื่อนในห้องเดียวกัน</small></span>
               </button>
               <button id="inDm" type="button" class="msg-row hidden" onclick="setView('msg','dm')">
                 <span class="msg-ic"><i data-lucide="message-circle"></i><span id="dmDot" class="msg-dot hidden"></span></span>
@@ -1449,63 +1449,62 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <!-- แชทส่วนตัว (1:1) และแชทกลุ่ม: วาดทั้งหมดใน chatws.js (CKChat.Inbox) -->
             <div id="dmSection" class="v2-only v-room-dm"></div>
 
-            <!-- ห้องครู: แชตเฉพาะครู (นักเรียนไม่เห็น) -->
+            <!-- ห้องครู: แชทเฉพาะครู (นักเรียนไม่เห็น) -->
             <div id="teachSection" class="v2-only v-room-teach">
-              <div class="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
-                <div class="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-                  <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700"><i data-lucide="graduation-cap" class="w-4 h-4 text-white"></i></div>
-                  <div><h3 class="text-sm font-medium text-white">ห้องครู</h3><p class="text-xs text-white/40">เฉพาะครูที่ล็อกอินด้วยรหัสครู</p></div><span id="teachBell" class="ml-auto"></span>
+              <div class="ckc-box ckc-room">
+                <div class="ckc-hd"><button type="button" class="ckc-ib ckc-back" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <div class="ckc-av"><i data-lucide="graduation-cap"></i></div>
+                  <div><h3>ห้องครู</h3><p>เฉพาะครูที่ล็อกอินด้วยรหัสครู</p></div><span id="teachBell"></span><span id="teachRules"></span>
                 </div>
-                <div id="teachNotice" class="hidden mx-4 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"></div>
-                <div id="teachList" class="chat-scroll h-72 sm:h-96 space-y-3 overflow-y-auto p-4"></div>
-                <div class="border-t border-white/5 p-3">
-                  <form class="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-800/50 px-4 py-2 focus-within:border-white/20" onsubmit="teachSend(event)">
-                    <input id="teachInput" maxlength="500" autocomplete="off" placeholder="พิมพ์ข้อความถึงครูทุกท่าน…" class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30" />
-                    <button id="teachSendBtn" type="submit" aria-label="ส่งข้อความ" class="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-emerald-600 text-white transition-colors hover:bg-emerald-500 disabled:opacity-40">
+                <div id="teachNotice" class="hidden ckc-note"></div>
+                <div id="teachList" class="chat-scroll ckc-list"></div>
+                <div class="ckc-ft">
+                  <form class="ckc-form" onsubmit="teachSend(event)">
+                    <input id="teachInput" maxlength="500" autocomplete="off" placeholder="พิมพ์ข้อความถึงครูทุกท่าน…" />
+                    <button id="teachSendBtn" type="submit" aria-label="ส่งข้อความ" class="ckc-send">
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
                     </button>
                   </form>
-                  <p class="mt-2 px-1 text-[11px] text-white/40">ข้อความไม่ถูกลบอัตโนมัติ ผู้ดูแลระบบเท่านั้นที่ลบได้ ไม่ควรส่งข้อมูลส่วนตัวของนักเรียน</p>
                 </div>
               </div>
             </div>
 
             <!-- โอเพ่นแชท: ห้องคุยรวมทุกห้อง (ต้องล็อกอินอีเมลโรงเรียน ผ่านกติกา/คำถามทบทวน/ชื่อเล่นก่อนเข้า) -->
             <div id="openSection" class="v2-only">
-              <div class="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
-                <div class="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-                  <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700"><i data-lucide="globe" class="w-4 h-4 text-white"></i></div>
-                  <div><h3 class="text-sm font-medium text-white">โอเพ่นแชท ทั้งโรงเรียน</h3><p class="text-xs text-white/40">คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div><span id="openBell" class="ml-auto"></span>
+              <div class="ckc-box ckc-room">
+                <div class="ckc-hd"><button type="button" class="ckc-ib ckc-back" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <div class="ckc-av"><i data-lucide="globe"></i></div>
+                  <div><h3>โอเพ่นแชท ทั้งโรงเรียน</h3><p>คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div><span id="openBell"></span><span id="openRules"></span>
                 </div>
-                <div id="openNotice" class="hidden mx-4 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"></div>
-                <div id="openNeed" class="hidden space-y-2 p-4 text-sm text-white/70">
-                  <p class="font-medium text-white">ต้องเข้าด้วยอีเมลโรงเรียนก่อน</p>
-                  <p class="text-xs text-white/50">โอเพ่นแชทเปิดเฉพาะนักเรียนที่ล็อกอินด้วยเลขประจำตัวหรืออีเมล @thaboschool.ac.th เพื่อให้รู้ว่าเป็นนักเรียนจริง กดออกจากระบบ แล้วเข้าใหม่ด้วยอีเมลโรงเรียน</p>
+                <div id="openNotice" class="hidden ckc-note"></div>
+                <div id="openNeed" class="hidden ckc-scroll space-y-2 text-sm">
+                  <p class="font-semibold">ต้องเข้าด้วยอีเมลโรงเรียนก่อน</p>
+                  <p class="text-xs ckc-mu">โอเพ่นแชทเปิดเฉพาะนักเรียนที่ล็อกอินด้วยเลขประจำตัวหรืออีเมล @thaboschool.ac.th เพื่อให้รู้ว่าเป็นนักเรียนจริง กดออกจากระบบ แล้วเข้าใหม่ด้วยอีเมลโรงเรียน</p>
                 </div>
-                <form id="openGate" class="chat-scroll hidden space-y-3 overflow-y-auto p-4" onsubmit="openJoin(event)">
-                  <p class="text-sm font-medium text-white">ก่อนเข้าโอเพ่นแชท อ่านกติกา 3 ข้อ</p>
-                  <ol class="list-decimal space-y-1 pl-4 text-xs text-white/60">
+                <form id="openGate" class="chat-scroll ckc-scroll hidden space-y-3" onsubmit="openJoin(event)">
+                  <p class="text-base font-semibold">ก่อนเข้าโอเพ่นแชท อ่านกติกา 3 ข้อ</p>
+                  <ol class="list-decimal space-y-1 pl-4 text-sm">
                     <li>พูดสุภาพ ไม่ล้อเลียน ไม่ด่า ไม่แซะ ไม่ประจานใคร</li>
                     <li>ไม่ส่งเบอร์ ไอดี ลิงก์ ชื่อจริง หรือเรื่องส่วนตัวของคนอื่น ไม่ขายของ ไม่ชวนไปคุยที่อื่น หรือชวนนัดเจอ</li>
                     <li>ระบบตรวจข้อความทุกข้อความ ผิดกติกา 3 ครั้งใน 30 นาทีจะถูกระงับ 24 ชั่วโมง ผิดซ้ำจะนานขึ้นสูงสุด 7 วัน แอดมินเห็นเลขประจำตัวผู้ส่งทุกข้อความ แต่เพื่อนเห็นแค่ชื่อเล่น</li>
                   </ol>
-                  <div id="openQuiz" class="space-y-3 text-xs text-white/70"></div>
-                  <label class="flex items-start gap-2 text-xs text-white/70"><input id="openAgree" type="checkbox" class="mt-0.5"> <span>ฉันอ่านกติกาแล้ว และยอมรับว่าผิดกติกาจะถูกระงับ</span></label>
+                  <div id="openQuiz" class="space-y-3 text-sm"></div>
+                  <label class="flex items-start gap-2 text-sm"><input id="openAgree" type="checkbox" class="mt-0.5"> <span>ฉันอ่านกติกาแล้ว และยอมรับว่าผิดกติกาจะถูกระงับ</span></label>
                   <div id="openNickRow" class="flex gap-2">
-                    <input id="openNick" maxlength="16" placeholder="ชื่อเล่น (2–16 ตัว ไม่ซ้ำทั้งโรงเรียน)" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-800/50 px-4 py-2 text-sm text-white outline-none placeholder:text-white/30" />
+                    <input id="openNick" maxlength="16" placeholder="ชื่อเล่น (2–16 ตัว ไม่ซ้ำทั้งโรงเรียน)" class="ckc-in" />
                   </div>
-                  <button id="openJoinBtn" type="submit" class="w-full rounded-xl bg-slate-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-600">เข้าโอเพ่นแชท</button>
+                  <button id="openJoinBtn" type="submit" class="ckc-btn w-full">เข้าโอเพ่นแชท</button>
                 </form>
-                <div id="openBox" class="hidden">
-                  <div id="openList" class="chat-scroll h-72 sm:h-96 space-y-3 overflow-y-auto p-4"></div>
-                  <div class="border-t border-white/5 p-3">
-                    <form class="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-800/50 px-4 py-2 focus-within:border-white/20" onsubmit="openSend(event)">
-                      <input id="openInput" maxlength="300" autocomplete="off" placeholder="พิมพ์ข้อความ…" class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30" />
-                      <button id="openSendBtn" type="submit" aria-label="ส่งข้อความ" class="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-500 disabled:opacity-40">
+                <div id="openBox" class="hidden ckc-fill">
+                  <div id="openList" class="chat-scroll ckc-list"></div>
+                  <div class="ckc-ft">
+                    <form class="ckc-form" onsubmit="openSend(event)">
+                      <input id="openInput" maxlength="300" autocomplete="off" placeholder="พิมพ์ข้อความ…" />
+                      <button id="openSendBtn" type="submit" aria-label="ส่งข้อความ" class="ckc-send">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
                       </button>
                     </form>
-                    <p id="openHint" class="mt-2 px-1 text-[11px] text-white/40"></p>
+                    <p id="openHint" class="ckc-hint"></p>
                   </div>
                 </div>
               </div>
@@ -1588,7 +1587,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div id="soWall" class="so-w hidden" data-tab="feed">
                 <div id="soNeedLogin" class="pt-note hidden">ใช้ได้เมื่อเข้าด้วยเลขประจำตัวหรืออีเมลโรงเรียน ไปที่โปรไฟล์ → ออกจากระบบ → เข้าใหม่ด้วยเลขประจำตัว</div>
                 <div id="soNickBox" class="so-card2 hidden">
-                  <label for="soNickIn" class="so-lb">ตั้งชื่อเล่นก่อนโพสต์ <small>ใช้ชื่อเล่นเดียวกับแชต ตั้งแล้วเปลี่ยนเองไม่ได้</small></label>
+                  <label for="soNickIn" class="so-lb">ตั้งชื่อเล่นก่อนโพสต์ <small>ใช้ชื่อเล่นเดียวกับแชท ตั้งแล้วเปลี่ยนเองไม่ได้</small></label>
                   <div class="so-row"><input id="soNickIn" maxlength="16" placeholder="เช่น ปัน" autocomplete="off"><button type="button" class="so-btn" onclick="soSetNick()">ตั้งชื่อ</button></div>
                 </div>
                 <div id="soNote" class="so-msg hidden" role="status" aria-live="polite"></div>
@@ -2176,7 +2175,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
             </div>
 
-            <!-- ติดต่อ: รวมช่องทางที่มีอยู่แล้ว (แชตแอดมิน / แจ้งตารางผิด / เรื่องไม่สบายใจ) ไว้ที่เดียว ไม่มีช่องทางใหม่ที่ผมเดาเอง -->
+            <!-- ติดต่อ: รวมช่องทางที่มีอยู่แล้ว (แชทแอดมิน / แจ้งตารางผิด / เรื่องไม่สบายใจ) ไว้ที่เดียว ไม่มีช่องทางใหม่ที่ผมเดาเอง -->
             <div id="ctSheet" class="pf-sheet hidden" onclick="if(event.target===this)closeContact()">
               <div class="pf-panel" role="dialog" aria-label="ติดต่อ">
                 <div class="pf-ph"><b>ติดต่อ</b><button onclick="closeContact()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
@@ -2341,7 +2340,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div id="annList" class="space-y-2"><p class="text-sm text-slate-500">กำลังโหลด…</p></div>
             </div>
 
-            <!-- คลังสรุป/ชีทรายห้อง (ขึ้นเมื่อห้องนี้เปิดแชต) -->
+            <!-- คลังสรุป/ชีทรายห้อง (ขึ้นเมื่อห้องนี้เปิดแชท) -->
             <div id="studySection" class="hidden">
               <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 gap-2">
                 <h3 class="font-semibold text-slate-800 text-base"><i data-lucide="book-open" class="ic"></i> คลังสรุป/ชีท <span id="studyGrade"></span></h3>
@@ -2374,47 +2373,46 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="studyList" class="space-y-2"></div>
               </div>
             </div>
-            <!-- แชตห้อง (นำร่อง) -->
-            <button id="chatFab" onclick="toggleChat()" aria-label="เปิดแชตห้อง" title="แชตห้อง" class="hidden fixed right-4 bottom-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white ring-1 ring-white/10 shadow-lg transition-colors hover:bg-slate-800 active:scale-95">
+            <!-- แชทห้อง (นำร่อง) -->
+            <button id="chatFab" onclick="toggleChat()" aria-label="เปิดแชทห้อง" title="แชทห้อง" class="hidden fixed right-4 bottom-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white ring-1 ring-white/10 shadow-lg transition-colors hover:bg-slate-800 active:scale-95">
               <i data-lucide="message-circle" class="w-6 h-6"></i><span id="fabDot" class="hidden absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-zinc-900 bg-rose-500"></span>
             </button>
             <div id="chatSection">
-              <div id="chatPanel" class="chat-msg hidden fixed z-40 inset-x-0 bottom-0 sm:inset-x-auto sm:right-4 sm:bottom-24 sm:w-96 flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-white/10 bg-zinc-900 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.5)] max-h-[85vh]">
-                <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
-                  <div class="flex items-center gap-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700"><i data-lucide="users" class="w-4 h-4 text-white"></i></div>
-                    <div>
-                      <h3 class="text-sm font-medium text-white">แชตห้อง <span id="chatGrade"></span></h3>
-                      <p class="text-xs text-white/40">คุยกันสุภาพนะ</p>
-                    </div>
+              <div id="chatPanel" class="chat-msg ckc-box ckc-room hidden fixed z-40 inset-x-0 bottom-0 sm:inset-x-auto sm:right-4 sm:bottom-24 sm:w-96 flex-col shadow-[0_24px_64px_-16px_rgba(0,0,0,0.35)] max-h-[85vh]">
+                <div class="ckc-hd"><button type="button" class="ckc-ib ckc-back" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <div class="ckc-av"><i data-lucide="users"></i></div>
+                  <div>
+                    <h3>แชทห้อง <span id="chatGrade"></span></h3>
+                    <p>คุยกันสุภาพนะ</p>
                   </div>
-                  <button onclick="toggleChat(false)" aria-label="ปิดแชต" class="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white">ปิด</button>
+                  <span id="chatRules"></span>
+                  <button onclick="toggleChat(false)" aria-label="ปิดแชท" class="ckc-btn ckc-2 ckc-sm">ปิด</button>
                 </div>
-                <div id="chatTabs" class="flex gap-1.5 px-4 pt-3"><button id="tabClass" onclick="setChatChannel('class')" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors">ห้องเรา</button><button id="tabAdmin" onclick="setChatChannel('admin')" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors">คุยกับแอดมิน<span id="adminDot" class="hidden ml-1.5 inline-block h-2 w-2 rounded-full bg-rose-500"></span></button></div>
-                <div id="chatNotice" class="hidden mx-4 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"></div>
-                <form id="chatNickForm" class="chat-scroll hidden space-y-3 overflow-y-auto p-4" onsubmit="saveNick(event)">
-                  <p class="text-sm font-medium text-white">ก่อนเข้าแชต ตั้งชื่อเล่น</p>
-                  <ul class="list-disc space-y-1 pl-4 text-xs text-white/60">
+                <div id="chatTabs" class="flex gap-1.5 px-4 pt-3" style="background:var(--ck-bg)"><button id="tabClass" onclick="setChatChannel('class')" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors">ห้องเรา</button><button id="tabAdmin" onclick="setChatChannel('admin')" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors">คุยกับแอดมิน<span id="adminDot" class="hidden ml-1.5 inline-block h-2 w-2 rounded-full bg-rose-500"></span></button></div>
+                <div id="chatNotice" class="hidden ckc-note"></div>
+                <form id="chatNickForm" class="chat-scroll ckc-scroll hidden space-y-3" onsubmit="saveNick(event)">
+                  <p class="text-base font-semibold">ก่อนเข้าแชท ตั้งชื่อเล่น</p>
+                  <ul class="list-disc space-y-1 pl-4 text-sm">
                     <li>ใช้ชื่อเล่นหรือชื่อที่ไม่ใช่ชื่อจริง ห้ามใส่เบอร์โทร ไอดีไลน์ อีเมล หรือลิงก์</li>
                     <li>พูดจาสุภาพ ห้ามด่าทอ ล้อเลียน หรือแกล้งกัน ข้อความไม่เหมาะสมกดปุ่มธงเพื่อรายงานได้</li>
                     <li>ผู้ดูแลลบข้อความและระงับการใช้งานได้ ระบบเก็บรหัสเครื่องที่ส่งข้อความเพื่อตามเรื่องที่ร้องเรียน (ไม่มีชื่อจริง) และลบข้อความเก่าอัตโนมัติหลัง 30 วัน</li>
                     <li>ตั้งแล้วเปลี่ยนเองไม่ได้ ใช้ได้ 2–16 ตัวอักษร ไทย/อังกฤษ/ตัวเลข</li>
                   </ul>
                   <div class="flex gap-2">
-                    <input id="chatNick" maxlength="16" required placeholder="ชื่อเล่นในแชต" class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-800/50 px-4 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/20" />
-                    <button id="chatNickBtn" type="submit" class="flex-none rounded-xl bg-slate-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-600">ยอมรับกติกา เข้าแชต</button>
+                    <input id="chatNick" maxlength="16" required placeholder="ชื่อเล่นในแชท" class="ckc-in" />
+                    <button id="chatNickBtn" type="submit" class="ckc-btn flex-none">ยอมรับกติกา เข้าแชท</button>
                   </div>
                 </form>
-                <div id="chatBox" class="hidden">
-                  <div id="chatList" class="chat-scroll h-64 sm:h-80 space-y-3 overflow-y-auto p-4"></div>
-                  <div class="border-t border-white/5 p-3">
-                    <form id="chatForm" class="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-800/50 px-4 py-2 focus-within:border-white/20 focus-within:bg-zinc-800/70" onsubmit="sendChat(event)">
-                      <input id="chatInput" maxlength="300" autocomplete="off" placeholder="พิมพ์ข้อความ…" class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30" />
-                      <button id="chatSend" type="submit" aria-label="ส่งข้อความ" class="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-500 disabled:bg-white/5 disabled:text-white/30">
+                <div id="chatBox" class="hidden ckc-fill">
+                  <div id="chatList" class="chat-scroll ckc-list"></div>
+                  <div class="ckc-ft">
+                    <form id="chatForm" class="ckc-form" onsubmit="sendChat(event)">
+                      <input id="chatInput" maxlength="300" autocomplete="off" placeholder="พิมพ์ข้อความ…" />
+                      <button id="chatSend" type="submit" aria-label="ส่งข้อความ" class="ckc-send">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
                       </button>
                     </form>
-                    <p id="chatHint" class="mt-2 px-1 text-[11px] text-white/40"></p>
+                    <p id="chatHint" class="ckc-hint"></p>
                   </div>
                 </div>
               </div>
@@ -3525,8 +3523,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (open) document.getElementById('annTitle').focus();
       }
       const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.round(m / 60)} ชม.ที่แล้ว` : `${Math.round(m / 1440)} วันที่แล้ว`; };
-      // --- แชตห้อง (นำร่อง): ปุ่มลอยขึ้นเมื่อห้องนี้เปิดแชต ดึงข้อความเป็นช่วงๆ เฉพาะตอนเปิดแผงและแท็บไม่ถูกซ่อน ---
-      // มี 2 ช่อง: 'class' = แชตห้อง, 'admin' = คุยส่วนตัวกับแอดมิน (เห็นเฉพาะเครื่องตัวเองกับแอดมิน)
+      // --- แชทห้อง (นำร่อง): ปุ่มลอยขึ้นเมื่อห้องนี้เปิดแชท ดึงข้อความเป็นช่วงๆ เฉพาะตอนเปิดแผงและแท็บไม่ถูกซ่อน ---
+      // มี 2 ช่อง: 'class' = แชทห้อง, 'admin' = คุยส่วนตัวกับแอดมิน (เห็นเฉพาะเครื่องตัวเองกับแอดมิน)
       let chatOpen = false, chatChannel = 'class', chatLast = 0, chatTimer = null, chatIdle = 0, chatBusy = false, chatMyNick = '', fabAvail = false, adminSeenMax = 0;
       // ถ้อยคำรุนแรง: เตือนทีละครั้งพร้อมจำนวนที่นับ ครบแล้วระบบระงับอัตโนมัติ (r.left/r.hours มาจากเซิร์ฟเวอร์)
       function harshMsg(r, base) {
@@ -3538,7 +3536,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const CHAT_ERR = {
         filter_link: 'ห้ามส่งลิงก์', filter_contact: 'ห้ามส่งเบอร์โทร ไอดีไลน์ หรืออีเมล', filter_word: 'ข้อความมีคำที่ไม่อนุญาต ปรับถ้อยคำแล้วส่งใหม่', filter_empty: 'พิมพ์ข้อความก่อน',
         slow: 'ส่งเร็วเกินไป รอ 5 วินาทีแล้วส่งใหม่', rate: 'ส่งบ่อยเกินไป รอสักครู่', busy: 'ห้องนี้คุยกันถี่มาก รอสักครู่แล้วลองใหม่',
-        banned: 'ผู้ดูแลหรือระบบระงับการใช้งานแชตของคุณชั่วคราว', closed: 'ห้องนี้ปิดแชตอยู่',
+        banned: 'ผู้ดูแลหรือระบบระงับการใช้งานแชทของคุณชั่วคราว', closed: 'ห้องนี้ปิดแชทอยู่',
         nick_taken: 'ชื่อนี้มีคนใช้แล้ว เลือกชื่ออื่น', nick_length: 'ชื่อต้องยาว 2–16 ตัวอักษร', nick_chars: 'ใช้ได้เฉพาะตัวอักษรไทย อังกฤษ ตัวเลข และเว้นวรรค',
         nick_reserved: 'ชื่อนี้ใช้ไม่ได้ (คล้ายผู้ดูแล/ครู)', nick_word: 'ชื่อนี้มีคำที่ไม่อนุญาต',
       };
@@ -3555,7 +3553,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         updateRoomTabs();
         document.getElementById('chatFab').classList.toggle('hidden', !fabAvail || (chatOpen && window.innerWidth < 640));   // มือถือ: แผงเต็มล่าง ซ่อนปุ่มลอยตอนเปิด
       }
-      async function chatPeek() {   // ตอนเปิดเว็บ: ถามว่าห้องนี้เปิดแชตไหม (ปิด = ไม่แสดงปุ่ม)
+      async function chatPeek() {   // ตอนเปิดเว็บ: ถามว่าห้องนี้เปิดแชทไหม (ปิด = ไม่แสดงปุ่ม)
         const r = await chatCall({ action: 'peek' });
         fabAvail = r.error === 'auth' || (r.ok && r.enabled);   // ยังไม่มีโทเค็น: แสดงปุ่มไว้ให้กดแล้วบอกให้เข้าสู่ระบบใหม่
         updateFab();
@@ -3583,10 +3581,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function setHint() {
         const h = document.getElementById('chatHint'); h.textContent = '';
-        if (chatChannel === 'admin') { h.textContent = 'ข้อความถึงแอดมินเท่านั้น เพื่อนในห้องไม่เห็น · ห้ามส่งเบอร์/ไอดี/ลิงก์ · ส่งได้ทุก 5 วินาที'; return; }
-        h.append('คุณคือ ', mk('b', 'text-white/70', chatMyNick), ' · ห้ามส่งเบอร์/ไอดี/ลิงก์ (ยกเว้น YouTube) · ลบข้อความตัวเองได้');
+        if (chatChannel === 'admin') { h.textContent = 'ข้อความถึงแอดมินเท่านั้น เพื่อนในห้องไม่เห็น'; return; }
+        h.append('คุณคือ ', mk('b', null, chatMyNick));
       }
-      // ===== แชตห้อง ผ่านเซิร์ฟเวอร์แชท (WebSocket) · แท็บแอดมินยังใช้ฟังก์ชัน chat เดิม =====
+      // ===== แชทห้อง ผ่านเซิร์ฟเวอร์แชท (WebSocket) · แท็บแอดมินยังใช้ฟังก์ชัน chat เดิม =====
       let classView = null;
       function classClose() { if (classView) { classView.destroy(); classView = null; } }
       async function classOpen() {
@@ -3596,16 +3594,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (chatChannel !== 'class' || !chatOpen) return;
         if (!c.ok) { chatNotice(CKChat.err(c)); form.classList.add('hidden'); box.classList.add('hidden'); return; }
         const h = c.hello.rooms;
-        if (!h.class) { chatNotice('ห้องนี้ยังไม่เปิดให้ใช้แชต (กำลังทดลองกับบางห้อง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
+        if (!h.class) { chatNotice('ห้องนี้ยังไม่เปิดให้ใช้แชท (กำลังทดลองกับบางห้อง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
         if (!h.cn) { chatNotice(''); form.classList.remove('hidden'); box.classList.add('hidden'); return; }
         chatMyNick = c.hello.me.nick; form.classList.add('hidden'); box.classList.remove('hidden'); setHint();
         const input = document.getElementById('chatInput');
+        { const g = document.getElementById('chatRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาแชทห้อง', ['คุยได้เฉพาะเพื่อนในห้อง ใช้ชื่อเล่น', 'ห้ามส่งเบอร์ ไอดี หรือลิงก์ (ยกเว้น YouTube)', 'ลบข้อความของตัวเองได้ ข้อความที่ถูกรายงานหลายครั้งจะถูกซ่อน', 'รูปที่ได้รับจะเบลอไว้ก่อน แตะเพื่อดู'])); }
         classView = new CKChat.View({ room: h.class, list: document.getElementById('chatList'), form: input.closest('form'), input, notice: chatNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนดู' });
         classView.reopen();
       }
       function paintTabs() {
-        const on = 'bg-slate-600 text-white', off = 'bg-white/5 text-white/60 hover:bg-white/10';
-        const base = 'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ';
+        const on = '', off = ' ckc-2';
+        const base = 'ckc-btn ckc-sm';
         document.getElementById('tabClass').className = base + (chatChannel === 'class' ? on : off);
         document.getElementById('tabAdmin').className = base + (chatChannel === 'admin' ? on : off);
       }
@@ -3618,7 +3617,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function stopChatTimer() { clearTimeout(chatTimer); chatTimer = null; }
       function scheduleChat() {
         stopChatTimer();
-        if (!chatOpen || chatChannel !== 'admin') return;   // แชตห้องไม่ต้องถาม ข้อความใหม่มาทาง WebSocket
+        if (!chatOpen || chatChannel !== 'admin') return;   // แชทห้องไม่ต้องถาม ข้อความใหม่มาทาง WebSocket
         chatTimer = setTimeout(async () => { if (!document.hidden) await chatLoad(false); scheduleChat(); }, chatIdle >= 5 ? 15000 : 6000);
       }
       function toggleChat(force) {
@@ -3636,9 +3635,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const r = await chatCall({ action: ch === 'admin' ? 'admin_list' : 'list', after: full ? 0 : chatLast, ids: ch === 'admin' ? undefined : rxIds('class') });
           if (ch !== chatChannel) return;   // สลับแท็บระหว่างรอ
           const form = document.getElementById('chatNickForm'), box = document.getElementById('chatBox');
-          if (r.error === 'auth') { chatNotice('ต้องเข้าสู่ระบบห้องใหม่หนึ่งครั้งก่อนใช้แชต (กดออกจากระบบแล้วใส่รหัสห้องอีกครั้ง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
-          if (!r.ok) { chatNotice('โหลดแชตไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
-          if (!r.enabled) { chatNotice('ห้องนี้ยังไม่เปิดให้ใช้แชต (กำลังทดลองกับบางห้อง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
+          if (r.error === 'auth') { chatNotice('ต้องเข้าสู่ระบบห้องใหม่หนึ่งครั้งก่อนใช้แชท (กดออกจากระบบแล้วใส่รหัสห้องอีกครั้ง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
+          if (!r.ok) { chatNotice('โหลดแชทไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
+          if (!r.enabled) { chatNotice('ห้องนี้ยังไม่เปิดให้ใช้แชท (กำลังทดลองกับบางห้อง)'); form.classList.add('hidden'); box.classList.add('hidden'); return; }
           chatNotice(r.banned ? CHAT_ERR.banned : '');
           if (ch === 'class') {
             if (!r.nick) { form.classList.remove('hidden'); box.classList.add('hidden'); setDots(r.admin_last || 0); return; }
@@ -3656,7 +3655,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           chatIdle = r.items.length ? 0 : chatIdle + 1;
         } finally { chatBusy = false; }
       }
-      // ===== ตอบกลับ + อีโมจิตอบสนอง (ใช้ร่วมกันทั้งแชตห้อง / โอเพ่นแชท / ห้องครู) =====
+      // ===== ตอบกลับ + อีโมจิตอบสนอง (ใช้ร่วมกันทั้งแชทห้อง / โอเพ่นแชท / ห้องครู) =====
       // ตอบกลับ: เลือกข้อความแล้วกดลูกศรตอบกลับ ขึ้นแถบเหนือช่องพิมพ์ ส่งแล้วข้อความจะมีกรอบอ้างถึงต้นทาง (ต้นทางถูกลบ = "ข้อความถูกลบ")
       // อีโมจิ: 6 แบบ ใส่ได้อันเดียวต่อข้อความ กดอันเดิมซ้ำ = ถอน กดอันอื่น = เปลี่ยน; เซิร์ฟเวอร์ส่งจำนวนมาทุกรอบที่โหลด
       const RX_SET = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -3670,7 +3669,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         let bar = document.getElementById('rxBar-' + kind);
         if (!bar) {
           const form = document.getElementById(RX[kind].input).closest('form');
-          bar = mk('div', 'mb-2 flex items-center gap-2 rounded-lg border-l-2 border-sky-400/60 bg-white/5 px-3 py-1.5 text-xs text-white/60'); bar.id = 'rxBar-' + kind; bar.style.display = 'none';
+          bar = mk('div', 'ckc-rbar'); bar.id = 'rxBar-' + kind; bar.style.display = 'none';
           form.parentNode.insertBefore(bar, form);
         }
         return bar;
@@ -3679,8 +3678,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         rxReply[kind] = it ? it.id : null;
         const bar = rxBarEl(kind); bar.textContent = '';
         if (!it) { bar.style.display = 'none'; return; }
-        const txt = mk('div', 'min-w-0 flex-1'); txt.append(mk('div', 'truncate font-medium text-white/80', 'ตอบกลับ ' + it.nick), mk('div', 'truncate', it.body));
-        const x = micon('button', 'px-1 text-white/40 hover:text-white', 'x'); x.type = 'button'; x.title = 'ยกเลิกการตอบกลับ'; x.onclick = () => rxReplyTo(kind, null);
+        const txt = mk('div', 'min-w-0 flex-1'); txt.append(mk('b', 'block truncate', 'ตอบกลับ ' + it.nick), mk('div', 'truncate', it.body));
+        const x = micon('button', 'ckc-mb', 'x'); x.type = 'button'; x.title = 'ยกเลิกการตอบกลับ'; x.onclick = () => rxReplyTo(kind, null);
         bar.append(txt, x); bar.style.display = 'flex';
         document.getElementById(RX[kind].input).focus(); refreshIcons();
       }
@@ -3690,19 +3689,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function rxWrap(kind, it, row, own) {
         const bw = mk('div', 'flex min-w-0 flex-col ' + (own ? 'items-end' : 'items-start'));
         if (it.reply) {
-          const q = mk('div', 'mb-1 max-w-[16rem] rounded-lg border-l-2 border-sky-400/60 bg-white/5 px-2.5 py-1 text-[11px] text-white/50');
+          const q = mk('div', 'ckc-q');
           if (it.reply.gone) q.append(mk('div', 'italic', 'ข้อความถูกลบ'));
           else {
-            q.append(mk('div', 'truncate font-medium text-white/70', it.reply.nick), mk('div', 'truncate', it.reply.body)); q.classList.add('cursor-pointer');
+            q.append(mk('b', 'block truncate', it.reply.nick), mk('div', 'truncate', it.reply.body)); q.classList.add('cursor-pointer');
             q.onclick = () => {
               const target = document.getElementById(RX[kind].list).querySelector('[data-id="' + it.reply.id + '"]');
-              if (target) { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); target.classList.add('bg-white/10', 'rounded-xl'); setTimeout(() => target.classList.remove('bg-white/10', 'rounded-xl'), 1200); }
+              if (target) { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); target.classList.add('ckc-hl'); setTimeout(() => target.classList.remove('ckc-hl'), 1200); }
             };
           }
           bw.append(q);
         }
         const chips = mk('div', 'mt-1 flex-wrap gap-1'); chips.dataset.rx = '1'; chips.style.display = 'none';
-        const pick = mk('div', 'mt-1 gap-1 rounded-full border border-white/10 bg-zinc-800 px-2 py-1'); pick.dataset.pick = '1'; pick.style.display = 'none';
+        const pick = mk('div', 'ckc-pick mt-1'); pick.dataset.pick = '1'; pick.style.display = 'none';
         for (const e of RX_SET) {
           const b = mk('button', 'px-1 text-base transition-transform hover:scale-125', e); b.type = 'button';
           b.onclick = () => { pick.style.display = 'none'; rxReact(kind, it.id, e, row); };
@@ -3713,8 +3712,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       const rxPlace = (bw, bubble) => bw.insertBefore(bubble, bw.querySelector('[data-rx]'));
       function rxMeta(kind, it, meta, bw) {
-        const rep = micon('button', 'px-1 text-white/30 hover:text-sky-300', 'reply'); rep.type = 'button'; rep.title = 'ตอบกลับ'; rep.onclick = () => rxReplyTo(kind, it);
-        const sm = micon('button', 'px-1 text-white/30 hover:text-amber-300', 'smile-plus'); sm.type = 'button'; sm.title = 'ใส่อีโมจิ';
+        const rep = micon('button', 'ckc-mb', 'reply'); rep.type = 'button'; rep.title = 'ตอบกลับ'; rep.onclick = () => rxReplyTo(kind, it);
+        const sm = micon('button', 'ckc-mb', 'smile-plus'); sm.type = 'button'; sm.title = 'ใส่อีโมจิ';
         sm.onclick = () => { const p = bw.querySelector('[data-pick]'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; };
         meta.append(rep, sm);
       }
@@ -3725,7 +3724,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         chips.style.display = keys.length ? 'flex' : 'none';
         for (const k of keys) {
           const mine = e.m === k;
-          const b = mk('button', 'rounded-full px-2 py-0.5 text-xs ' + (mine ? 'bg-sky-500/25 text-white ring-1 ring-sky-400/60' : 'bg-white/10 text-white/70'), k + ' ' + c[k]); b.type = 'button';
+          const b = mk('button', 'ckc-rx' + (mine ? ' on' : ''), k + ' ' + c[k]); b.type = 'button';
           b.onclick = () => rxReact(kind, Number(row.dataset.id), k, row);
           chips.append(b);
         }
@@ -3737,50 +3736,48 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function rxReact(kind, id, emoji, row) {
         const r = await RX[kind].call({ action: RX[kind].act, id, emoji });
         if (r.ok && r.rx) rxPaint(row, r.rx, kind);
-        else if (r.error === 'banned') alert('คุณถูกระงับชั่วคราว ใส่อีโมจิไม่ได้ในตอนนี้');
+        else if (r.error === 'banned') CKChat.toast('คุณถูกระงับชั่วคราว ใส่อีโมจิไม่ได้ในตอนนี้');
       }
       // ข้อความของตัวเอง: ชื่อไว้บนฟอง เวลา+ถังขยะไว้ล่างฟอง; ของคนอื่น: ชื่อ+เวลา+ธงไว้บนฟองตามเดิม
       function chatOwnCol(col, meta, bubble, own, nick, teacher) {
         if (!own) { col.append(meta, bubble); return; }
-        const top = mk('div', 'mb-0.5 px-1 text-right text-[11px] font-medium text-white/70', nick);
-        if (teacher) top.append(mk('span', 'ml-1.5 rounded bg-emerald-600/30 px-1 text-emerald-300', 'ครู'));   // ป้ายครูอยู่บนข้างชื่อ
-        meta.className = meta.className.replace('mb-0.5', 'mt-1');
+        const top = mk('div', 'ckc-meta ckc-who', nick); top.style.justifyContent = 'flex-end';
+        if (teacher) top.append(mk('span', 'ckc-tag', 'ครู'));   // ป้ายครูอยู่บนข้างชื่อ
+        meta.style.marginTop = '.25rem'; meta.style.marginBottom = '0';
         col.append(top, bubble, meta);
       }
       function renderChat(items, full, ch, emptyText, rx) {
         const list = document.getElementById('chatList');
         const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
         if (full) list.textContent = '';
-        if (full && !items.length) { const hint = mk('p', 'text-xs text-white/40 text-center py-6', emptyText); hint.dataset.empty = '1'; list.append(hint); }
+        if (full && !items.length) { const hint = mk('p', 'ckc-empty', emptyText); hint.dataset.empty = '1'; list.append(hint); }
         else if (items.length) { const hint = list.querySelector('[data-empty]'); if (hint) hint.remove(); }
         for (const it of items) {
           if (list.querySelector(`[data-id="${it.id}"]`)) continue;
           const own = it.own;
           const row = mk('div', 'chat-msg flex w-full ' + (own ? 'justify-end' : 'justify-start')); row.dataset.id = it.id;
           const wrap = mk('div', 'flex max-w-[85%] items-end gap-2' + (own ? ' flex-row-reverse' : ''));
-          if (!own) { const av = mk('div', 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full ' + (it.admin ? 'bg-emerald-600' : 'bg-slate-600') + ' text-xs font-semibold text-white', it.admin ? 'A' : ''); if (!it.admin) avaPaint(av, it.ava, it.nick, '#475569'); wrap.append(av); }
+          if (!own) { const av = mk('div', 'ckc-mav' + (it.admin ? ' t' : ''), it.admin ? 'A' : ''); if (!it.admin) avaPaint(av, it.ava, it.nick, '#475569'); wrap.append(av); }
           const col = mk('div', 'min-w-0');
-          const meta = mk('div', 'mb-0.5 flex items-center gap-1.5 px-1 text-[10px] text-white/40' + (own ? ' justify-end' : ''));
-          if (!own) meta.append(mk('span', 'font-medium ' + (it.admin ? 'text-emerald-300' : 'text-white/70'), it.nick));
+          const meta = mk('div', 'ckc-meta'); if (own) meta.style.justifyContent = 'flex-end';
+          if (!own) meta.append(mk('span', 'ckc-who' + (it.admin ? ' t' : ''), it.nick));
           meta.append(mk('span', null, new Date(it.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })));
           const bw = ch === 'class' ? rxWrap('class', it, row, own) : null; if (bw) rxMeta('class', it, meta, bw);
           if (ch === 'class') {
             if (own) {
-              const del = micon('button', 'px-1 text-white/30 hover:text-rose-400', 'trash-2'); del.title = 'ลบข้อความของฉัน';
-              del.onclick = async () => { await chatCall({ action: 'delete', id: it.id }); row.remove(); };
+              const del = micon('button', 'ckc-mb', 'trash-2'); del.title = 'ลบข้อความของฉัน';
+              del.onclick = async () => { if (!(await CKChat.ask('ลบข้อความนี้?', '', 'ลบ', true))) return; await chatCall({ action: 'delete', id: it.id }); row.remove(); };
               meta.append(del);
             } else if (!it.reported) {
-              const rep = micon('button', 'px-1 text-white/30 hover:text-rose-400', 'flag'); rep.title = 'รายงานข้อความนี้';
+              const rep = micon('button', 'ckc-mb', 'flag'); rep.title = 'รายงานข้อความนี้';
               rep.onclick = async () => {
-                if (!confirm('รายงานข้อความนี้ว่าไม่เหมาะสม?\nถ้ามีหลายคนรายงาน ข้อความจะถูกซ่อน')) return;
-                const r = await chatCall({ action: 'report', id: it.id }); alert(r.ok ? 'ส่งรายงานแล้ว ขอบคุณครับ' : 'รายงานไม่สำเร็จ'); if (r.ok) rep.remove();
+                if (!(await CKChat.ask('รายงานข้อความนี้?', 'ถ้ามีหลายคนรายงาน ข้อความจะถูกซ่อน', 'รายงาน', true))) return;
+                const r = await chatCall({ action: 'report', id: it.id }); CKChat.toast(r.ok ? 'ส่งรายงานแล้ว ขอบคุณครับ' : 'รายงานไม่สำเร็จ'); if (r.ok) rep.remove();
               };
               meta.append(rep);
             }
           }
-          const bubble = mk('div', 'break-words whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ' + (own
-            ? 'rounded-tr-md bg-slate-600 text-white'
-            : 'rounded-tl-md border border-white/10 bg-zinc-800/90 text-zinc-100 shadow-[0_4px_12px_-2px_rgba(0,0,0,0.3)]'), it.body);
+          const bubble = mk('div', 'ckc-b' + (own ? ' me' : ''), it.body);
           if (bw) rxPlace(bw, bubble); chatOwnCol(col, meta, bw || bubble, own, it.nick, it.teacher); wrap.append(col); row.append(wrap);
           list.append(row);
         }
@@ -3805,7 +3802,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.ok) { input.value = ''; rxReplyTo('class', null); chatNotice(''); chatIdle = 0; await chatLoad(false); }
         else chatNotice(harshMsg(r, CHAT_ERR.filter_word) || CHAT_ERR[r.error] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง');
       }
-      // --- คลังสรุป/ชีทรายห้อง: ใครในห้องก็เพิ่มได้ (ข้อความ/ลิงก์ที่อนุญาต/รูป/PDF) เห็นเฉพาะในห้อง; ขึ้นเมื่อห้องเปิดแชต ---
+      // --- คลังสรุป/ชีทรายห้อง: ใครในห้องก็เพิ่มได้ (ข้อความ/ลิงก์ที่อนุญาต/รูป/PDF) เห็นเฉพาะในห้อง; ขึ้นเมื่อห้องเปิดแชท ---
       let studyOpen = false, studyFilterSubject = '', studyFilterKind = '', studyItems = [];
       const STUDY_ERR = {
         filter_link: 'ห้ามใส่ลิงก์ในข้อความ ใส่ในช่อง "ลิงก์" แทน', filter_contact: 'ห้ามใส่เบอร์โทร ไอดีไลน์ หรืออีเมล', filter_word: 'ข้อความมีคำที่ไม่อนุญาต',
@@ -4448,7 +4445,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         window.addEventListener('popstate', (e) => { const s = e.state; if (soProfPopped() || sheetPopped()) return; if (s && s.v) setView(s.v, s.r, true); else setView('home', null, true); });
         if (window.lucide) lucide.createIcons();
       }
-      // สลับหน้าจอ: home | room(ann|study|chat) | menu  (แชต/ชีทโหลดเมื่อเปิดแท็บนั้นเท่านั้น — ประหยัดโควตา)
+      // สลับหน้าจอ: home | room(ann|study|chat) | menu  (แชท/ชีทโหลดเมื่อเปิดแท็บนั้นเท่านั้น — ประหยัดโควตา)
       function setView(view, room, noPush) {
         if (!UI2) return;
         const de = document.documentElement;
@@ -4472,7 +4469,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         moveNavInd();
         window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0;   // พื้นที่เลื่อนจริงคือ #mainDashboard
         de.dataset.view = view; if (view === 'room' || view === 'msg') de.dataset.room = room;
-        if (view === 'msg') { document.getElementById('msgTitle').textContent = { inbox: 'ข้อความ', chat: 'แชตห้อง ' + (currentGrade || ''), open: 'ทั้งโรงเรียน', teach: 'ห้องครู', admin: 'คุยกับแอดมิน', dm: 'แชทส่วนตัวและกลุ่ม' }[room] || 'ข้อความ'; updateMsgUi(); }
+        if (view === 'msg') { document.getElementById('msgTitle').textContent = { inbox: 'ข้อความ', chat: 'แชทห้อง ' + (currentGrade || ''), open: 'ทั้งโรงเรียน', teach: 'ห้องครู', admin: 'คุยกับแอดมิน', dm: 'แชทส่วนตัวและกลุ่ม' }[room] || 'ข้อความ'; updateMsgUi(); }
         const wantChat = view === 'msg' && (room === 'chat' || room === 'admin');
         if (wantChat) {
           const ch = room === 'admin' ? 'admin' : 'class';
@@ -4539,7 +4536,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           apply(); if (mq.addEventListener) mq.addEventListener('change', apply);
         } catch (e) {}
       })();
-      function updateRoomTabs() {   // ซ่อนแท็บที่ห้องนี้ยังไม่เปิด (ชีท/แชต) จะได้ไม่มีคำถามว่าทำไมใช้ไม่ได้
+      function updateRoomTabs() {   // ซ่อนแท็บที่ห้องนี้ยังไม่เปิด (ชีท/แชท) จะได้ไม่มีคำถามว่าทำไมใช้ไม่ได้
         if (!UI2) return;
         const hasStudy = !document.getElementById('studySection').classList.contains('hidden');
         document.getElementById('rtStudy').classList.toggle('hidden', !hasStudy);
@@ -4557,7 +4554,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         g('inAppt').classList.toggle('hidden', !teacherMode);
         g('inTeach').classList.toggle('hidden', !teachAvail);
         g('inRoom').classList.toggle('hidden', !fabAvail); g('inAdmin').classList.toggle('hidden', !fabAvail); g('inOpen').classList.toggle('hidden', !openAvail);
-        g('inRoomT').textContent = 'แชตห้อง ' + (currentGrade || '');
+        g('inRoomT').textContent = 'แชทห้อง ' + (currentGrade || '');
         g('inEmpty').classList.toggle('hidden', fabAvail || openAvail || teachAvail || teacherMode || dmAvail());
         const pr = g('chatPushRow'), canPush = dmAvail() || openAvail || teachAvail;   // พุชแชทมีเฉพาะแชทส่วนตัว/กลุ่ม โอเพ่นแชท ห้องครู
         if (pr) { pr.classList.toggle('hidden', !canPush); if (canPush && !pr.firstChild && window.CKChat) CKChat.pushSwitch(pr); }
@@ -4799,7 +4796,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         quiz: 'ตอบคำถามทบทวนไม่ถูก อ่านกติกาอีกครั้งแล้วลองใหม่', agree: 'ต้องกดยอมรับกติกาก่อน', banned: 'คุณถูกระงับการใช้งานโอเพ่นแชทชั่วคราว',
         nick_taken: 'ชื่อนี้มีคนใช้แล้ว เลือกชื่ออื่น', nick_length: 'ชื่อต้องยาว 2–16 ตัวอักษร', nick_chars: 'ใช้ได้เฉพาะตัวอักษรไทย/อังกฤษ ตัวเลข และเว้นวรรค', nick_reserved: 'ชื่อนี้ใช้ไม่ได้ (คล้ายผู้ดูแล/ครู)', nick_word: 'ชื่อนี้มีคำที่ไม่อนุญาต',
         filter_link: 'ห้ามส่งลิงก์', filter_contact: 'ห้ามส่งเบอร์โทร ไอดีไลน์ หรืออีเมล', filter_empty: 'พิมพ์ข้อความก่อนส่ง', filter_word: 'ข้อความมีคำที่ไม่อนุญาต',
-        ai_bullying: 'ข้อความนี้ถูกมองว่าล้อเลียนหรือไม่สุภาพ', ai_sexual: 'ข้อความนี้ไม่เหมาะสม', ai_private: 'ห้ามใส่ข้อมูลส่วนตัว (ชื่อจริง เบอร์ ไอดี ที่อยู่) ของตัวเองหรือคนอื่น', ai_other: 'ข้อความนี้ใช้ไม่ได้ในแชต (ขายของ ลิงก์ ชวนไปที่อื่น หรือชวนนัดเจอ)',
+        ai_bullying: 'ข้อความนี้ถูกมองว่าล้อเลียนหรือไม่สุภาพ', ai_sexual: 'ข้อความนี้ไม่เหมาะสม', ai_private: 'ห้ามใส่ข้อมูลส่วนตัว (ชื่อจริง เบอร์ ไอดี ที่อยู่) ของตัวเองหรือคนอื่น', ai_other: 'ข้อความนี้ใช้ไม่ได้ในแชท (ขายของ ลิงก์ ชวนไปที่อื่น หรือชวนนัดเจอ)',
         slow: 'ส่งเร็วเกินไป รอ 5 วินาทีแล้วส่งใหม่', rate: 'ส่งบ่อยเกินไป รอสักครู่', busy: 'ตอนนี้คนคุยเยอะมาก รอสักครู่แล้วลองใหม่',
         review_unavailable: 'ระบบตรวจข้อความยังใช้ไม่ได้ชั่วคราว ลองใหม่ภายหลัง', join_needed: 'ต้องผ่านกติกาก่อนเข้า', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่',
       };
@@ -4845,11 +4842,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!openOn) return;
           if (!c.ok) { openNotice(CKChat.err(c)); return; }
           openNick = p && p.nick || c.hello.me.nick; openShow('openBox');
-          const h = document.getElementById('openHint'); h.textContent = ''; h.append('คุณคือ ', mk('b', 'text-white/70', openNick || ''), ' · ระบบตรวจทุกข้อความและรูป ห้ามส่งเบอร์/ไอดี/ลิงก์ (ยกเว้น YouTube) · ส่งได้ทุก 5 วินาที');
+          const h = document.getElementById('openHint'); h.textContent = ''; h.append('คุณคือ ', mk('b', null, openNick || ''));
           if (openView) openView.destroy();
           const inp = document.getElementById('openInput');
-          { const b = document.getElementById('openBell'); if (b && !b.firstChild) b.append(CKChat.bell('o')); }
-          openView = new CKChat.View({ room: 'o', list: document.getElementById('openList'), form: inp.closest('form'), input: inp, notice: openNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนต่างห้องดู', ownCls: 'bg-slate-600 text-white' });
+          { const b = document.getElementById('openBell'); if (b && !b.firstChild) b.append(CKChat.bell('o')); const g = document.getElementById('openRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('กติกาโอเพ่นแชท', ['พูดสุภาพ ไม่ล้อเลียน ไม่ด่า ไม่แซะ ไม่ประจานใคร', 'ห้ามส่งเบอร์ ไอดี ลิงก์ (ยกเว้น YouTube) ชื่อจริง หรือเรื่องส่วนตัวของคนอื่น ไม่ขายของ ไม่ชวนไปคุยที่อื่นหรือนัดเจอ', 'ระบบตรวจทุกข้อความและรูป ส่งได้ทุก 5 วินาที ผิดกติกา 3 ครั้งใน 30 นาทีถูกระงับ 24 ชั่วโมง', 'แตะชื่อเพื่อนเพื่อแท็ก @ชื่อ คนที่ถูกแท็กหรือถูกตอบกลับจะได้แจ้งเตือน', 'ลบข้อความเองไม่ได้ แอดมินเท่านั้นที่ลบได้'])); }
+          openView = new CKChat.View({ room: 'o', list: document.getElementById('openList'), form: inp.closest('form'), input: inp, notice: openNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนต่างห้องดู' });
           openView.reopen();
         } finally { openBusy = false; }
       }
@@ -4872,7 +4869,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       let openView = null;
       function openEnter() { openOn = true; openLoad(true); }
       function openStop() { openOn = false; if (openView) { openView.destroy(); openView = null; } }
-      // ===== ห้องครู (แชตเฉพาะครู) =====
+      // ===== ห้องครู (แชทเฉพาะครู) =====
       function teachNotice(msg) { const n = document.getElementById('teachNotice'); n.textContent = msg || ''; n.classList.toggle('hidden', !msg); }
       let teachView = null;
       async function teachSend(e) {
@@ -4884,8 +4881,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function teachEnter() {
         teachOn = true; if (teachView) teachView.destroy();
         const inp = document.getElementById('teachInput');
-        { const b = document.getElementById('teachBell'); if (b && !b.firstChild) b.append(CKChat.bell('t')); }
-        teachView = new CKChat.View({ room: 't', list: document.getElementById('teachList'), form: inp.closest('form'), input: inp, notice: teachNotice, empty: 'ยังไม่มีข้อความ ทักทายเพื่อนครูได้เลย', ownCls: 'bg-emerald-700 text-white' });
+        { const b = document.getElementById('teachBell'); if (b && !b.firstChild) b.append(CKChat.bell('t')); const g = document.getElementById('teachRules'); if (g && !g.firstChild) g.append(CKChat.infoBtn('ห้องครู', ['เฉพาะครูที่ล็อกอินด้วยรหัสครู นักเรียนไม่เห็น', 'ข้อความไม่ถูกลบอัตโนมัติ ผู้ดูแลระบบเท่านั้นที่ลบได้', 'ไม่ควรส่งข้อมูลส่วนตัวของนักเรียน'])); }
+        teachView = new CKChat.View({ room: 't', list: document.getElementById('teachList'), form: inp.closest('form'), input: inp, notice: teachNotice, empty: 'ยังไม่มีข้อความ ทักทายเพื่อนครูได้เลย' });
         teachView.reopen();
       }
       function teachStop() { teachOn = false; if (teachView) { teachView.destroy(); teachView = null; } }
@@ -6887,7 +6884,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!(await foAsk('ยกเลิกออเดอร์ #' + (id % 1000) + '?', 'ยกเลิกได้ถ้ายังไม่จ่าย ที่ของคุณจะว่างให้คนอื่นสั่ง', 'ยกเลิกออเดอร์', 'ไม่ยกเลิก'))) return;
         const r = await foodCall({ action: 'cancel', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ยกเลิกไม่สำเร็จ'); else foNote(''); await foodLoad();
       }
-      // ===== เพื่อนติว (ฟีดแบ็กข้อ 17 ส่วนที่ 2): แชตบอท Haiku ถามเรื่องเรียน · ประวัติอยู่ในเครื่อง (ปิดหน้าต่างแล้วหาย) ส่งเฉพาะ 4 รอบล่าสุด =====
+      // ===== เพื่อนติว (ฟีดแบ็กข้อ 17 ส่วนที่ 2): แชทบอท Haiku ถามเรื่องเรียน · ประวัติอยู่ในเครื่อง (ปิดหน้าต่างแล้วหาย) ส่งเฉพาะ 4 รอบล่าสุด =====
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
       const TT_ERR = { login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิดเพื่อนติวชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
@@ -7035,8 +7032,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // ---- ติดต่อ ----
       function openContact() {
         const b = document.getElementById('ctAdmin'), sub = document.getElementById('ctAdminSub');
-        b.disabled = !fabAvail;   // แชตแอดมินใช้ได้เฉพาะห้องที่เปิดแชต
-        sub.textContent = fabAvail ? 'ส่งข้อความส่วนตัว เพื่อนในห้องไม่เห็น' : 'ห้องของคุณยังไม่เปิดแชต ถ้ามีปัญหา บอกหัวหน้าห้องให้ช่วยส่งต่อ';
+        b.disabled = !fabAvail;   // แชทแอดมินใช้ได้เฉพาะห้องที่เปิดแชท
+        sub.textContent = fabAvail ? 'ส่งข้อความส่วนตัว เพื่อนในห้องไม่เห็น' : 'ห้องของคุณยังไม่เปิดแชท ถ้ามีปัญหา บอกหัวหน้าห้องให้ช่วยส่งต่อ';
         b.classList.toggle('ct-new', !document.getElementById('menuAdminDot').classList.contains('hidden'));
         document.getElementById('ctSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
       }
@@ -7062,7 +7059,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         review_unavailable: 'ตอนนี้ตรวจข้อความไม่ได้ ลองใหม่ภายหลัง', nick_taken: 'ชื่อเล่นนี้มีคนใช้แล้วในห้อง', nick_length: 'ชื่อเล่นต้องยาว 2–16 ตัวอักษร',
         nick_chars: 'ใช้ได้เฉพาะตัวอักษรไทย อังกฤษ ตัวเลข และเว้นวรรค', nick_reserved: 'ชื่อนี้สงวนไว้ เลือกชื่ออื่น', nick_word: 'ชื่อนี้ไม่อนุญาต เลือกชื่ออื่น',
         img: 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปใหม่ (แนบได้ไม่เกิน 4 รูป)', rate_photo_try: 'วันนี้ส่งรูปให้ตรวจครบจำนวนแล้ว พรุ่งนี้ลองใหม่ หรือโพสต์เป็นข้อความได้ตามปกติ', photos_off: 'ตอนนี้แอดมินปิดการแนบรูปชั่วคราว โพสต์เป็นข้อความได้ตามปกติ', rate_photo: 'วันนี้โพสต์แนบรูปครบ 3 ครั้งแล้ว พรุ่งนี้ส่งต่อได้',
-        aiimg_sexual: 'รูปนี้ไม่เหมาะกับพื้นที่นี้ เลือกรูปอื่น', aiimg_violence: 'รูปนี้มีความรุนแรงหรือภาพที่น่ากลัว เลือกรูปอื่น', aiimg_private: 'รูปมีข้อมูลส่วนตัว (เช่น บัตร เอกสาร หน้าจอแชต ป้ายทะเบียน) ครอบหรือเปลี่ยนรูปแล้วลองใหม่',
+        aiimg_sexual: 'รูปนี้ไม่เหมาะกับพื้นที่นี้ เลือกรูปอื่น', aiimg_violence: 'รูปนี้มีความรุนแรงหรือภาพที่น่ากลัว เลือกรูปอื่น', aiimg_private: 'รูปมีข้อมูลส่วนตัว (เช่น บัตร เอกสาร หน้าจอแชท ป้ายทะเบียน) ครอบหรือเปลี่ยนรูปแล้วลองใหม่',
         aiimg_bullying: 'รูปนี้อาจทำให้เพื่อนอับอายหรือไม่สบายใจ เลือกรูปอื่น', aiimg_other: 'รูปนี้ใช้ไม่ได้ที่นี่ (ไม่โฆษณา ไม่ขายของ ไม่มีของต้องห้าม ไม่มี QR/ลิงก์) เลือกรูปอื่น',
       };
       let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soNick = null, soCanPost = false, soPhotosOn = false, soVideosOn = false, soPics = [], soVid = null;
@@ -8396,7 +8393,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 28px 40px;font-size:12px;color:v
           sk + sec(L.about, (P.intro ? `<p class="intro" data-r="100">${E(P.intro)}</p>` : '') + (stats ? `<div class="stats">${stats}</div>` : '')) + sec(L.works, works) + sec(L.acts, P.acts.length ? `<ul class="rows">${rows(P.acts)}</ul>` : '') + sec(L.awards, P.awards.length ? `<ul class="rows">${rows(P.awards)}</ul>` : '') +
           `<div class="cta"><h2 data-split>${P.contact ? L.cta : L.thanks}</h2>${P.contact ? `<p data-r="300">${E(P.contact)}</p>` : ''}</div><footer>${E(P.upd)}</footer>${AI_FONTS}${c.still ? '' : AI_JS}</body></html>`;
       }
-      // แบบ "3 มิติ": พื้นกรมท่าเข้ม การ์ดกระจก ดาวโคจรบนวงแหวน ผนังแกลเลอรีเอียงที่ตามเมาส์ พื้นตารางที่ไหลตามการเลื่อน และฟองแชตติดต่อที่ทยอยขึ้น
+      // แบบ "3 มิติ": พื้นกรมท่าเข้ม การ์ดกระจก ดาวโคจรบนวงแหวน ผนังแกลเลอรีเอียงที่ตามเมาส์ พื้นตารางที่ไหลตามการเลื่อน และฟองแชทติดต่อที่ทยอยขึ้น
       function aiBuildGallery(P, c) {
         const E = aiEsc, L = P.L;
         const cards = P.works.map((w, i) => `<article class="card ${i % 2 ? 'r' : 'l'}" data-tilt data-r="${Math.min(i, 4) * 110}">${w.img ? `<img src="${w.img}" alt="${E(w.title)}">` : '<div class="noimg"></div>'}<h3>${E(w.title)}</h3>${w.meta ? `<div class="m">${E(w.meta)}</div>` : ''}${w.sum ? `<p>${E(w.sum)}</p>` : ''}${w.url ? `<a href="${E(w.url)}" target="_blank" rel="noopener noreferrer">${L.visit} →</a>` : ''}</article>`).join('');

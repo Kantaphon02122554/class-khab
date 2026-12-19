@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th" class="ui2">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ตัวอย่างหน้าแชท (ข้อมูลจำลอง)</title>
+<!-- หน้าทดสอบหน้าตาแชทด้วยข้อมูลจำลอง ไม่ต่อเซิร์ฟเวอร์จริง
+     ?dark=1 โหมดมืด · ?room=dm|group เปิดห้อง · ?sheet=report|rules เปิดแผ่นเลื่อนขึ้น · ?js=<url> ใช้ chatws.js ตัวอื่น (เทียบก่อน/หลัง) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js"></script>
+<style>
+  body { font-family: 'Noto Sans Thai', system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+  html.dark body { background: #0b1220; color: #e5ecf6; }
+  .bar { display: flex; align-items: center; gap: .5rem; padding: .9rem 1rem; font-weight: 600; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<div class="bar">‹ ข้อความ</div>
+<div style="padding: 0 1rem 2rem; max-width: 44rem; margin: 0 auto"><div id="dmSection"></div></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('dark') === '1') document.documentElement.classList.add('dark');
+  var NOW = Date.now(), MIN = 60000;
+  var IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><rect width="480" height="320" fill="url(#g)"/><circle cx="360" cy="90" r="46" fill="#fde047"/><path d="M0 260 L140 150 L250 240 L340 180 L480 270 L480 320 L0 320Z" fill="#15803d"/></svg>');
+  var room = q.get('room') === 'group' ? 'g:demo-group' : 'd:demo-dm';
+  var items = [
+    { id: 1, h: 'b', nick: 'มายด์', body: 'พรุ่งนี้ส่งงานคณิตกี่โมงนะ', at: NOW - 42 * MIN },
+    { id: 2, h: 'a', nick: 'ปัน', own: true, body: 'ก่อนเที่ยงครับ ครูบอกในห้องเมื่อวาน', at: NOW - 40 * MIN },
+    { id: 3, h: 'b', nick: 'มายด์', body: 'โอเค ขอบใจ 🙏', at: NOW - 39 * MIN, rx: { c: { '❤️': 1 }, m: '❤️' } },
+    { id: 4, h: 'b', nick: 'มายด์', body: 'นี่รูปตอนไปทัศนศึกษา', img: IMG, at: NOW - 20 * MIN },
+    { id: 5, h: 'a', nick: 'ปัน', own: true, body: '', file: { id: 'f'.repeat(32), name: 'สรุปบทที่ 3 ฟังก์ชัน.pdf', bytes: 245760, ext: 'pdf', gone: false }, at: NOW - 12 * MIN },
+    { id: 6, h: 'b', nick: 'มายด์', body: 'เดี๋ยวอ่านคืนนี้เลย', reply: { id: 5, nick: 'ปัน', body: '[ไฟล์]' }, at: NOW - 5 * MIN },
+  ].map(function (x) { return Object.assign({ room: room, teacher: false, own: false, reported: false, yt: null, img: null, file: null, reply: null, rx: null }, x); });
+  function FakeWS() {
+    var me = this; me.readyState = 0; me.bufferedAmount = 0;
+    setTimeout(function () { me.readyState = 1; me.onopen && me.onopen(); }, 10);
+  }
+  FakeWS.prototype.send = function (raw) {
+    var d = JSON.parse(raw), me = this, out;
+    if (d.t === 'auth') out = { t: 'hello', me: { h: 'a', nick: 'ปัน', teacher: false }, sk: 'demo', rooms: { dm: true } };
+    else if (d.t === 'inbox') out = { t: 'r', q: d.q, ok: true, invites: [{ room: 'g:x', title: 'ติวฟิสิกส์ ม.5', by: 'โฟกัส' }], rooms: [
+      { room: 'd:demo-dm', kind: 'dm', title: 'มายด์', unread: 2, last: { body: 'เดี๋ยวอ่านคืนนี้เลย', own: false, nick: 'มายด์' } },
+      { room: 'g:demo-group', kind: 'group', title: 'กลุ่มงานวิทย์', unread: 0, last: { body: 'ส่งสไลด์แล้วนะ', own: true, nick: 'ปัน' } }] };
+    else if (d.t === 'open') out = { t: 'r', q: d.q, ok: true, room: d.room, items: items, more: false, cursor: null, info: { kind: room[0] === 'g' ? 'group' : 'dm', nick: 'ปัน', blur: true, delOwn: true, banned: 0, title: 'มายด์', role: 'owner' } };
+    else if (d.t === 'push_prefs') out = { t: 'r', q: d.q, ok: true, off: false, muted: [] };
+    else out = { t: 'r', q: d.q, ok: true };
+    setTimeout(function () { me.onmessage && me.onmessage({ data: JSON.stringify(out) }); }, 5);
+  };
+  FakeWS.prototype.close = function () {};
+  window.WebSocket = FakeWS;
+  window.CKCHAT_DEV = { url: 'wss://demo.invalid/chat', http: 'https://demo.invalid', ticket: function () { return Promise.resolve({ ok: true, ticket: 'demo' }); } };
+  var s = document.createElement('script');
+  s.src = q.get('js') || '../../chatws.js';
+  s.onload = function () {
+    CKChat.init({ anon: '', auth: function () { return {}; } });
+    var box = new CKChat.Inbox(document.getElementById('dmSection'), {});
+    box.refresh().then(function () {
+      if (q.get('room')) box.open(room, room[0] === 'g' ? 'กลุ่มงานวิทย์' : 'มายด์', room[0] === 'g' ? 'group' : 'dm');
+      setTimeout(function () {
+        if (q.get('sheet') === 'report') { var f = document.querySelector('[aria-label="รายงานข้อความนี้"]'); if (f) f.click(); }
+        if (q.get('sheet') === 'rules') { var r = document.querySelector('[aria-label="กติกาของห้องนี้"]'); if (r) r.click(); }
+        if (window.lucide) lucide.createIcons();
+      }, 400);
+    });
+  };
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
