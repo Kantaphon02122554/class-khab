@@ -45,6 +45,8 @@
     { id: 5, h: 'a', nick: 'ปัน', own: true, body: '', file: { id: 'f'.repeat(32), name: 'สรุปบทที่ 3 ฟังก์ชัน.pdf', bytes: 245760, ext: 'pdf', gone: false }, at: NOW - 12 * MIN },
     { id: 6, h: 'b', nick: 'มายด์', body: 'เดี๋ยวอ่านคืนนี้เลย', reply: { id: 5, nick: 'ปัน', body: '[ไฟล์]' }, at: NOW - 5 * MIN },
     { id: 7, h: 'c', nick: 'โฟกัส', body: 'ขอด้วยคน 😆', at: NOW - 3 * MIN },
+    { id: 8, h: 'a', nick: 'ปัน', own: true, body: '', img: IMG, at: NOW - 2 * MIN },
+    { id: 9, h: 'b', nick: 'มายด์', body: '', img: '/chat-img/' + '0'.repeat(32) + '.jpg', at: NOW - 1 * MIN },   // ที่อยู่แบบเซิร์ฟเวอร์ (โหลดไม่ได้ในหน้าตัวอย่าง)
   ].map(function (x) { return Object.assign({ room: room, teacher: false, own: false, reported: false, yt: null, img: null, file: null, reply: null, rx: null }, x); });
   function FakeWS() {
     var me = this; me.readyState = 0; me.bufferedAmount = 0;

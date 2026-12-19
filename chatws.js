@@ -147,7 +147,11 @@
       '.ckc-pick{gap:.15rem;margin-top:.25rem;padding:.2rem .4rem;border-radius:999px;background:var(--ck-bg);border:1px solid var(--ck-bd);box-shadow:0 6px 20px -8px rgba(15,23,42,.25)}',
       '.ckc-card{width:16rem;max-width:100%;margin-bottom:.25rem;border-radius:16px;border:1px solid var(--ck-bd);background:var(--ck-bg);overflow:hidden}.ckc-card .ckc-cap{padding:.5rem .75rem;font-size:.8rem;color:var(--ck-tx)}',
       '.ckc-file{display:flex;align-items:center;gap:.6rem;padding:.6rem .5rem .6rem .75rem}.ckc-fic{flex:none;width:2.5rem;height:2.5rem;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--ck-soft);color:var(--ck-tx)}.ckc-fic svg,.ckc-fic i{width:1.25rem;height:1.25rem}',
-      '.ckc-img{position:relative;margin-bottom:.25rem;border-radius:16px;overflow:hidden;border:1px solid var(--ck-bd);background:var(--ck-soft)}',
+      '.ckc-img{position:relative;display:block;width:max-content;max-width:16rem;min-width:9rem;min-height:7rem;margin-bottom:.25rem;border-radius:16px;overflow:hidden;border:1px solid var(--ck-bd);background:var(--ck-soft)}',
+      '.ckc-img img{display:block;max-width:16rem;max-height:18rem;min-width:9rem;min-height:7rem;object-fit:cover;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+      '.ckc-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border:0;background:rgba(15,23,42,.45);color:#fff;font-size:.8rem;font-weight:600;cursor:pointer}.ckc-cover svg,.ckc-cover i{width:1.6rem;height:1.6rem}',
+      '.ckc-imgrf{position:absolute;right:.4rem;top:.4rem;z-index:2;display:flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}.ckc-imgrf svg,.ckc-imgrf i{width:.95rem;height:.95rem}.ckc-imgrf:hover{color:#fda4af}',
+      '.ckc-imgbad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;width:9rem;height:7rem;color:var(--ck-mu);font-size:.75rem}.ckc-imgbad svg,.ckc-imgbad i{width:1.4rem;height:1.4rem}',
       '.ckc-empty{margin:auto;padding:1.5rem 1rem;text-align:center;font-size:.85rem;color:var(--ck-mu)}.ckc-hl{background:var(--ck-acs);border-radius:14px}',
       '.ckc-row{display:flex;width:100%;align-items:center;gap:.75rem;padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--ck-bd);color:var(--ck-tx)}.ckc-row:last-child{border-bottom:0}.ckc-row:hover{background:var(--ck-soft)}.ckc-row small{color:var(--ck-mu)}',
       '.ckc-badge{border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:700;background:#e11d48;color:#fff}',
@@ -387,18 +391,24 @@
         col.append(q);
       }
       if (it.img) {
-        var fig = el('div', 'ckc-img');
-        var im = el('img', 'block max-h-72 w-auto max-w-[16rem] select-none'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = 'รูปในแชท'; im.draggable = false; im.src = it.img;
+        // เซิร์ฟเวอร์ส่งที่อยู่รูปแบบ /chat-img/… (อยู่บน play.classkhab.com ไม่ใช่เว็บหลัก) ต้องเติมโดเมนเซิร์ฟเวอร์แชทก่อน
+        var fig = el('div', 'ckc-img'), src = /^\/[^/]/.test(it.img) ? HTTP + it.img : it.img;
+        var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = 'รูปในแชท'; im.draggable = false; im.referrerPolicy = 'no-referrer'; im.src = src;
         im.oncontextmenu = function (e) { e.preventDefault(); };   // ไม่มีปุ่มส่งต่อ/บันทึก
         fig.append(im);
+        var cover = null;
         if (info && info.blur && !own) {   // รูปที่ได้รับแสดงแบบเบลอก่อน กดเพื่อดู
           im.style.filter = 'blur(24px)'; im.style.transform = 'scale(1.1)';
-          var cover = el('button', 'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/40 text-xs text-white'); cover.type = 'button';
-          cover.append(icon('eye-off', 'h-5 w-5'), el('span', null, 'แตะเพื่อดูรูป'));
-          cover.onclick = function (e) { e.stopPropagation(); im.style.filter = ''; im.style.transform = ''; cover.remove(); };
+          cover = el('button', 'ckc-cover'); cover.type = 'button'; cover.setAttribute('aria-label', 'แตะเพื่อดูรูป');
+          cover.append(icon('eye-off', 'h-6 w-6'), el('span', null, 'แตะเพื่อดูรูป'));
+          cover.onclick = function (e) { e.stopPropagation(); im.style.filter = ''; im.style.transform = ''; cover.remove(); cover = null; };
           fig.append(cover);
         }
-        if (!own) { var rf = el('button', 'absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white/80 hover:text-rose-300'); rf.type = 'button'; rf.title = 'รายงานรูปนี้'; rf.append(icon('flag', 'h-3 w-3'), document.createTextNode('รายงานรูป')); rf.onclick = function (e) { e.stopPropagation(); report(it, 'img', rf); }; fig.append(rf); }
+        im.onerror = function () {   // รูปหมดอายุ/ถูกลบ/เน็ตหลุด: แสดงกล่องบอก ไม่ให้เป็นไอคอนรูปเสีย
+          im.remove(); if (cover) { cover.remove(); cover = null; }
+          var bad = el('div', 'ckc-imgbad'); bad.append(icon('image-off', 'h-5 w-5'), el('span', null, 'โหลดรูปไม่ได้')); fig.prepend(bad); icons();
+        };
+        if (!own) { var rf = btn('ckc-imgrf', 'flag', 'รายงานรูปนี้'); rf.onclick = function (e) { e.stopPropagation(); report(it, 'img', rf); }; fig.append(rf); }
         col.append(fig);
       }
       if (it.file) col.append((o.renderFile || fileCard)(it, report, own));
