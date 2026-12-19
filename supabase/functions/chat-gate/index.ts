@@ -1,14 +1,14 @@
 // ประตูแชท: เชื่อม Supabase กับเซิร์ฟเวอร์แชทบน DigitalOcean (play.classkhab.com/chat)
 // 1) หน้าเว็บ: action 'ticket' ตรวจโทเค็น ClassKhab (แบบเดียวกับ game-ticket) แล้วออกตั๋วอายุ 2 นาที เซ็นด้วย CHAT_SECRET
 //    action 'admin_ticket' ตรวจรหัสแอดมิน (ADMIN_HASH เดียวกับ admin-status) ออกตั๋วแอดมินอายุ 30 นาที
-// 2) เซิร์ฟเวอร์แชท (เซ็นคำขอด้วย CHAT_SECRET): identity, mutual, mutuals, strike, mod_text, mod_img, push, push_teachers
+// 2) เซิร์ฟเวอร์แชท (เซ็นคำขอด้วย CHAT_SECRET): identity, mutual, mutuals, strike, mod_text, mod_img, push, push_many, teachers, push_teachers
 // เครื่อง DigitalOcean ไม่มี TOKEN_SECRET / service role key · คีย์แชทแตกจาก GAME_SECRET ที่มีทั้งสองฝั่งอยู่แล้ว
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyToken, verifyTeacherToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
 import { checkText } from '../_shared/chatfilter.ts';
 import { nextStrike, recordStrike } from '../_shared/strikes.ts';
-import { pushToPerson } from '../_shared/push.ts';
+import { pushToPerson, sendPush } from '../_shared/push.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 // คีย์แชท = CHAT_SECRET ถ้าตั้งไว้ ไม่งั้นแตกจาก GAME_SECRET ด้วย HMAC (เครื่อง DigitalOcean มี GAME_SECRET อยู่แล้ว คำนวณได้ตรงกัน)
@@ -225,6 +225,39 @@ async function server(b: any): Promise<Response> {
       if (!/^(\d{4,8}|T:[A-Z0-9]{4})$/.test(uid)) return json({ ok: false }, 400);
       await pushToPerson(db, uid, { title: clean(b.title, 60), body: clean(b.body, 80) + ' · กดดูในแอป', url: './?msg=1', tag: clean(b.tag, 40) }, clean(b.key, 80), Number(b.secs) || 120);
       return json({ ok: true });
+    }
+    case 'push_many': {   // พุชแชทเป็นชุด (เซิร์ฟเวอร์แชทรวบไว้แล้ว: ห้องละ 1 พุช/คน/นาที) ใช้ subscription เดิมของตารางเรียน
+      const items = Array.isArray(b.items) ? b.items.slice(0, 300) : [];
+      const ok = items.filter((x: { uid?: unknown }) => typeof x?.uid === 'string' && /^(\d{4,8}|T:[A-Z0-9]{4})$/.test(x.uid));
+      const sids = [...new Set(ok.filter((x: { uid: string }) => !x.uid.startsWith('T:')).map((x: { uid: string }) => x.uid))];
+      const tids = [...new Set(ok.filter((x: { uid: string }) => x.uid.startsWith('T:')).map((x: { uid: string }) => x.uid.slice(2)))];
+      type Sub = { endpoint: string; p256dh: string; auth: string };
+      const subs = new Map<string, Sub[]>();
+      const add = (k: string, s: Sub) => { const a = subs.get(k) ?? []; if (a.length < 5) a.push(s); subs.set(k, a); };
+      for (let i = 0; i < sids.length; i += 200) {
+        const { data } = await db.from('push_subscriptions').select('student_id, endpoint, p256dh, auth').in('student_id', sids.slice(i, i + 200));
+        for (const r of data ?? []) add(String(r.student_id), r);
+      }
+      for (let i = 0; i < tids.length; i += 200) {
+        const { data } = await db.from('teacher_push').select('code_id, endpoint, p256dh, auth').in('code_id', tids.slice(i, i + 200));
+        for (const r of data ?? []) add('T:' + r.code_id, r);
+      }
+      let sent = 0, next = 0;
+      async function worker() {
+        while (next < ok.length) {
+          const x = ok[next++], list = subs.get(x.uid);
+          if (!list?.length) continue;
+          const room = typeof x.room === 'string' && /^(o|t|c:[^\s&#]{1,20}|[dg]:[A-Za-z0-9_-]{6,30})$/.test(x.room) ? x.room : '';
+          const r = await sendPush(db, list, { title: clean(x.title, 60), body: clean(x.body, 80), url: './?msg=1' + (room ? '&room=' + encodeURIComponent(room) : ''), tag: clean(x.tag, 40) || 'chat' }, x.uid.startsWith('T:') ? 'teacher_push' : 'push_subscriptions');
+          sent += r.sent;
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(10, ok.length) }, worker));
+      return json({ ok: true, sent });
+    }
+    case 'teachers': {   // ครูที่เปิดแจ้งเตือนไว้ (เซิร์ฟเวอร์แชทใช้พุชห้องครู แคชไว้ 10 นาที)
+      const { data: tp } = await db.from('teacher_push').select('code_id').limit(1000);
+      return json({ ok: true, uids: [...new Set((tp ?? []).map((r: { code_id: string }) => 'T:' + r.code_id))] });
     }
     case 'push_teachers': {   // ห้องครู: แจ้งครูคนอื่นที่เปิดแจ้งเตือน (ครูละไม่เกิน 1 ครั้ง/นาที เหมือนเดิม)
       const except = String(b.except || '').replace(/^T:/, '');

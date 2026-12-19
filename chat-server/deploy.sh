@@ -42,7 +42,7 @@ install -d -o classkhab -g classkhab -m 755 $DATA/img
 
 # โค้ด
 TMP=$(mktemp -d)
-for f in server.mjs chat/index.mjs chat/db.mjs chat/bridge.mjs chat/secret.mjs chat/filter.mjs chat/files.mjs chat/migrate.mjs test/t1.mjs test/run1.mjs test/run2.mjs test/cleanup.mjs; do
+for f in server.mjs chat/index.mjs chat/db.mjs chat/bridge.mjs chat/secret.mjs chat/filter.mjs chat/files.mjs chat/push.mjs chat/migrate.mjs test/t1.mjs test/run1.mjs test/run2.mjs test/cleanup.mjs; do
   mkdir -p "$TMP/$(dirname $f)"
   curl -fsSL "$RAW/$f" -o "$TMP/$f"
 done

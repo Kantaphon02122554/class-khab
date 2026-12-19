@@ -9,6 +9,7 @@ import { db, IMG_DIR } from './db.mjs';
 import { bridge, cached, forget } from './bridge.mjs';
 import { checkText, checkOpenText, takeYouTube } from './filter.mjs';
 import * as files from './files.mjs';
+import * as pushQ from './push.mjs';
 
 import { CHAT_SECRET as SECRET } from './secret.mjs';
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://classkhab.com').split(',');
@@ -266,23 +267,47 @@ export function postMessage(u, roomId, a, { body, yt, reply }, media) {
   })();
   const row = Q.one.get(id);
   broadcast(roomId, (c) => ({ t: 'msg', room: roomId, item: present([row], c.u, a.kind)[0] }));
-  if (a.kind === 'dm' || a.kind === 'group') notifyMembers(u, roomId, a, body || (media ? (media.kind === 'img' ? '[รูป]' : '[ไฟล์] ' + media.name) : '[คลิป]'));
-  if (a.kind === 'teach') notifyTeachers(u, body || '[รูป/ไฟล์]');
+  notifyPush(u, roomId, a, row, media);
   return id;
 }
 
-function notifyMembers(u, roomId, a, preview) {
-  const mem = db.prepare("SELECT uid FROM members WHERE room_id = ? AND role != 'invited' AND uid != ?").all(roomId, u.uid);
-  const title = a.kind === 'dm' ? u.dn : (a.room?.title || 'กลุ่ม') + ' · ' + u.dn;
-  for (const { uid } of mem) {
-    toUid(uid, { t: 'bump', room: roomId });
-    const watching = [...(byUid.get(uid) || [])].some((c) => c.rooms.has(roomId));
-    if (!watching && !isTest(uid)) bridge('push', { uid, title, body: Array.from(preview).slice(0, 60).join(''), tag: 'cm-' + roomId.slice(0, 20), key: 'cm:' + roomId + ':' + uid, secs: 120 });
-  }
+// ---------- พุชแจ้งเตือน (เด้งแม้ปิดแอป) ดู push.mjs ----------
+// แชทส่วนตัว/กลุ่ม: ทุกข้อความ · ห้องครู: ครูทุกคนที่เปิดแจ้งเตือน · โอเพ่นแชท: เฉพาะคนที่ถูกตอบกลับหรือถูกแท็ก @ชื่อ · แชทห้อง: ไม่พุช
+const watchingRoom = (uid, room) => [...(byUid.get(uid) || [])].some((c) => c.rooms.has(room) && c.ws.readyState === 1);
+const openNickQ = db.prepare("SELECT nick, uid FROM messages WHERE room_id = 'o' AND created_at > ? GROUP BY nick, uid ORDER BY max(created_at) DESC LIMIT 2000");
+let openNicks = { at: 0, list: [] };
+function openMentions(body) {
+  if (!body || !body.includes('@')) return [];
+  if (Date.now() - openNicks.at > 300000) openNicks = { at: Date.now(), list: openNickQ.all(Date.now() - 60 * DAY).sort((a, b) => b.nick.length - a.nick.length) };
+  const out = new Set();
+  for (const p of openNicks.list) { if (body.includes('@' + p.nick)) out.add(p.uid); if (out.size >= 5) break; }
+  return [...out];
 }
-function notifyTeachers(u, preview) {
-  if (isTest(u.uid)) return;
-  bridge('push_teachers', { except: u.uid, title: 'ห้องครู · ' + (u.tf || 'ครู'), body: Array.from(preview).slice(0, 60).join('') });
+async function notifyPush(u, roomId, a, row, media) {
+  try {
+    const what = media ? (media.kind === 'img' ? 'ส่งรูป' : 'ส่งไฟล์') : (row.body || (row.yt ? 'ส่งคลิป' : ''));
+    const line = a.nick + ': ' + what;
+    const base = { room: roomId, watching: watchingRoom, tag: 'cm-' + roomId.slice(0, 30) };
+    if (a.kind === 'dm' || a.kind === 'group') {
+      const mem = db.prepare("SELECT uid FROM members WHERE room_id = ? AND role != 'invited' AND uid != ?").all(roomId, u.uid).map((m) => m.uid);
+      for (const uid of mem) toUid(uid, { t: 'bump', room: roomId });
+      pushQ.notify({ ...base, uids: mem.filter((x) => !isTest(x)), title: a.kind === 'dm' ? a.nick : (a.room?.title || 'กลุ่ม'), body: line });
+    } else if (a.kind === 'teach') {
+      if (isTest(u.uid)) return;
+      const all = (await pushQ.teachers()).filter((x) => x !== u.uid);
+      pushQ.notify({ ...base, uids: all, title: 'ห้องครู', body: line });
+    } else if (a.kind === 'open') {
+      if (isTest(u.uid)) return;
+      const rep = row.reply_to ? Q.one.get(row.reply_to) : null;
+      const to = new Set(openMentions(row.body));
+      if (rep && rep.room_id === 'o') to.add(rep.uid);
+      to.delete(u.uid);
+      for (const uid of [...to]) if (isTest(uid)) to.delete(uid);
+      if (rep && to.has(rep.uid)) pushQ.notify({ ...base, uids: [rep.uid], title: 'ทั้งโรงเรียน', body: a.nick + ' ตอบกลับคุณ: ' + what, tag: 'cm-o-' + rep.uid.slice(-6) });
+      const tagged = [...to].filter((x) => !rep || x !== rep.uid);
+      if (tagged.length) pushQ.notify({ ...base, uids: tagged, title: 'ทั้งโรงเรียน', body: a.nick + ' แท็กคุณ: ' + what });
+    }
+  } catch (e) { console.error('chat push', e); }
 }
 
 // ---------- คำสั่งจากหน้าเว็บ ----------
@@ -468,6 +493,13 @@ async function handle_(c, d) {
       kickFromRoom(u.uid, d.room);
       groupChanged(d.room);
       return ok();
+    }
+    case 'push_prefs': return ok(pushQ.prefs(u.uid));
+    case 'push_off': pushQ.setOff(u.uid, !!d.off); return ok(pushQ.prefs(u.uid));
+    case 'mute': {   // ปิด/เปิดเสียงพุชรายห้อง (ต้องเข้าห้องนั้นได้)
+      if (!access(u, d.room)) return no('room');
+      pushQ.setMute(u.uid, d.room, !!d.on);
+      return ok(pushQ.prefs(u.uid));
     }
     case 'ping': return ok();
     default: return no('bad');

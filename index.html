@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=2" defer></script>
+    <script src="chatws.js?v=3" defer></script>
 
     <script>
       tailwind.config = {
@@ -1442,6 +1442,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <span class="msg-ic"><i data-lucide="shield-check"></i><span id="inDot" class="msg-dot hidden"></span></span>
                 <span class="msg-t"><b>คุยกับแอดมิน</b><small>ส่งข้อความส่วนตัว เพื่อนในห้องไม่เห็น</small></span>
               </button>
+              <div id="chatPushRow" class="hidden pt-2"></div>   <!-- สวิตช์แจ้งเตือนแชท (เด้งแม้ปิดแอป) วาดโดย CKChat.pushSwitch -->
               <p id="inEmpty" class="hidden pt-note">ตอนนี้ยังไม่มีบทสนทนาที่เปิดให้ห้องของคุณ</p>
             </div>
 
@@ -1453,7 +1454,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
                 <div class="flex items-center gap-2 border-b border-white/5 px-4 py-3">
                   <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700"><i data-lucide="graduation-cap" class="w-4 h-4 text-white"></i></div>
-                  <div><h3 class="text-sm font-medium text-white">ห้องครู</h3><p class="text-xs text-white/40">เฉพาะครูที่ล็อกอินด้วยรหัสครู</p></div>
+                  <div><h3 class="text-sm font-medium text-white">ห้องครู</h3><p class="text-xs text-white/40">เฉพาะครูที่ล็อกอินด้วยรหัสครู</p></div><span id="teachBell" class="ml-auto"></span>
                 </div>
                 <div id="teachNotice" class="hidden mx-4 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"></div>
                 <div id="teachList" class="chat-scroll h-72 sm:h-96 space-y-3 overflow-y-auto p-4"></div>
@@ -1474,7 +1475,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
                 <div class="flex items-center gap-2 border-b border-white/5 px-4 py-3">
                   <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700"><i data-lucide="globe" class="w-4 h-4 text-white"></i></div>
-                  <div><h3 class="text-sm font-medium text-white">โอเพ่นแชท ทั้งโรงเรียน</h3><p class="text-xs text-white/40">คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div>
+                  <div><h3 class="text-sm font-medium text-white">โอเพ่นแชท ทั้งโรงเรียน</h3><p class="text-xs text-white/40">คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div><span id="openBell" class="ml-auto"></span>
                 </div>
                 <div id="openNotice" class="hidden mx-4 mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"></div>
                 <div id="openNeed" class="hidden space-y-2 p-4 text-sm text-white/70">
@@ -4558,6 +4559,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         g('inRoom').classList.toggle('hidden', !fabAvail); g('inAdmin').classList.toggle('hidden', !fabAvail); g('inOpen').classList.toggle('hidden', !openAvail);
         g('inRoomT').textContent = 'แชตห้อง ' + (currentGrade || '');
         g('inEmpty').classList.toggle('hidden', fabAvail || openAvail || teachAvail || teacherMode || dmAvail());
+        const pr = g('chatPushRow'), canPush = dmAvail() || openAvail || teachAvail;   // พุชแชทมีเฉพาะแชทส่วนตัว/กลุ่ม โอเพ่นแชท ห้องครู
+        if (pr) { pr.classList.toggle('hidden', !canPush); if (canPush && !pr.firstChild && window.CKChat) CKChat.pushSwitch(pr); }
       }
       function openAdminChat() { setView('msg', 'admin'); }
       // ===== โปรไฟล์ (เก็บในเครื่องนี้เท่านั้น: ชื่อเล่น/คำอธิบาย/รูป/สี) =====
@@ -4845,6 +4848,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const h = document.getElementById('openHint'); h.textContent = ''; h.append('คุณคือ ', mk('b', 'text-white/70', openNick || ''), ' · ระบบตรวจทุกข้อความและรูป ห้ามส่งเบอร์/ไอดี/ลิงก์ (ยกเว้น YouTube) · ส่งได้ทุก 5 วินาที');
           if (openView) openView.destroy();
           const inp = document.getElementById('openInput');
+          { const b = document.getElementById('openBell'); if (b && !b.firstChild) b.append(CKChat.bell('o')); }
           openView = new CKChat.View({ room: 'o', list: document.getElementById('openList'), form: inp.closest('form'), input: inp, notice: openNotice, empty: 'ยังไม่มีข้อความ ลองทักทายเพื่อนต่างห้องดู', ownCls: 'bg-slate-600 text-white' });
           openView.reopen();
         } finally { openBusy = false; }
@@ -4880,6 +4884,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function teachEnter() {
         teachOn = true; if (teachView) teachView.destroy();
         const inp = document.getElementById('teachInput');
+        { const b = document.getElementById('teachBell'); if (b && !b.firstChild) b.append(CKChat.bell('t')); }
         teachView = new CKChat.View({ room: 't', list: document.getElementById('teachList'), form: inp.closest('form'), input: inp, notice: teachNotice, empty: 'ยังไม่มีข้อความ ทักทายเพื่อนครูได้เลย', ownCls: 'bg-emerald-700 text-white' });
         teachView.reopen();
       }
@@ -6346,6 +6351,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       { const qzq = new URLSearchParams(location.search).get('quiz'); if (/^\d+$/.test(qzq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) quizOpen(Number(qzq)); }, 1200)); }
       { const qs = new URLSearchParams(location.search), dc = Number(qs.get('dlchat')) || 0; if (qs.get('food') === '1') addEventListener('load', () => setTimeout(async () => { if (getToken() || teacherMode) { await foodOpen(); if (dc) foDlChat(dc); } }, 1200)); }   // ?food=1&dlchat=ID จากแจ้งเตือนแชทคนส่ง
       { if (new URLSearchParams(location.search).get('so') === 'followers') addEventListener('load', () => setTimeout(async () => { if (getToken() || teacherMode) { setView('social'); setTimeout(async () => { if (!soOpenNow) return; await soMeOpen(); soFwOpen('followers'); }, 1500); } }, 1200)); }   // แจ้งเตือน "มีคนติดตามคุณ" → เปิดรายชื่อผู้ติดตาม
+      { const qs = new URLSearchParams(location.search), cr = qs.get('room') || ''; if (qs.get('msg') === '1') addEventListener('load', () => setTimeout(() => {   // แตะพุชแชท → เปิดห้องนั้นตรงๆ
+          if (!getToken() && !teacherMode) return;
+          if (cr === 'o') setView('msg', 'open');
+          else if (cr === 't') setView('msg', 'teach');
+          else if (/^c:/.test(cr)) setView('msg', 'chat');
+          else if (/^[dg]:/.test(cr)) { setView('msg', 'dm'); setTimeout(() => { if (dmBox) dmBox.open(cr, '', cr[0] === 'g' ? 'group' : 'dm'); }, 300); }
+          else setView('msg', 'inbox');
+        }, 1200)); }
       { const hwq = new URLSearchParams(location.search).get('hw'); if (/^\d+$/.test(hwq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) hwOpen(Number(hwq)); }, 1200)); }
       // ===== จองไข่ข้น (ร้าน ก.ไก่ ข.ไข่) · จองคิวรับเท่านั้น ไม่แตะเงิน =====
       const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
