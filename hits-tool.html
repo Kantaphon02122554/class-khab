@@ -16,7 +16,8 @@ function ids(pl) {
   });
 }
 async function info(id) {
-  try { const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); const d = await r.json(); return d.error ? null : [d.title || '', d.author_name || '']; } catch (e) { return undefined; }
+  const ck = 'ckh:' + id, c = localStorage.getItem(ck); if (c) return JSON.parse(c);
+  try { const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); const d = await r.json(); const r2 = d.error ? null : [d.title || '', d.author_name || '']; try { localStorage.setItem(ck, JSON.stringify(r2)); } catch (x) {} return r2; } catch (e) { return undefined; }
 }
 (async () => {
   const seen = new Map(); const per = [];
@@ -33,7 +34,8 @@ async function info(id) {
   if (q.get('img')) toImg(document.getElementById('out').textContent);
 })();
 function toImg(text) {   // ส่งผลออกเป็นภาพ: ไบต์ UTF-8 ใส่ในช่อง RGB ของพิกเซล (หัว 8 ไบต์ = ความยาว + ผลรวม)
-  const b = new TextEncoder().encode(text), W = innerWidth, H = innerHeight, cap = W * H * 3 - 16;
+  document.getElementById('out').style.display = 'none'; document.getElementById('fr').style.display = 'none'; document.documentElement.style.overflow = 'hidden';
+  const b = new TextEncoder().encode(text), W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, cap = W * H * 3 - 16;
   let sum = 0; for (const x of b) sum = (sum + x) >>> 0;
   const pages = Math.ceil(b.length / cap); let pg = 0;
   const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'position:fixed;left:0;top:0;width:' + W + 'px;height:' + H + 'px;image-rendering:pixelated;z-index:9';
@@ -45,7 +47,7 @@ function toImg(text) {   // ส่งผลออกเป็นภาพ: ไ�
     const im = c.getContext('2d').createImageData(W, H);
     for (let i = 0, j = 0; j < all.length; i += 4, j += 3) { im.data[i] = all[j]; im.data[i + 1] = all[j + 1] || 0; im.data[i + 2] = all[j + 2] || 0; im.data[i + 3] = 255; }
     for (let i = Math.ceil(all.length / 3) * 4; i < im.data.length; i += 4) im.data[i + 3] = 255;
-    c.getContext('2d').putImageData(im, 0, 0); st('img page ' + pg + '/' + pages + ' bytes ' + b.length);
+    c.getContext('2d').putImageData(im, 0, 0); st('img page ' + pg + '/' + pages + ' bytes ' + b.length + ' size ' + W + 'x' + H); document.getElementById('st').style.cssText = 'position:fixed;bottom:0;left:0;z-index:10;background:#fff';
   };
   draw(); addEventListener('keydown', (e) => { if (e.key === 'n' && pg < pages - 1) { pg++; draw(); } });
 }
