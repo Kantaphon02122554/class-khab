@@ -1472,7 +1472,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       todo('open', oms.filter((m) => m.reports && !m.deleted).length);
       if (!om.ok) box.append(mk('div', 'muted', 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้'));
       for (const m of oms) {
-        box.append(chatMsgRow(m, loadOpen, (row) => {   // แชทใหม่: ผู้ใช้ลบเองไม่ได้ แอดมินลบได้คนเดียว
+        box.append(chatMsgRow(m, loadOpen, (row) => {   // ผู้ใช้ลบเองได้ (ซ่อนจากแชท) แต่ยังขึ้นที่นี่ว่า "ผู้ส่งลบแล้ว" จนกว่าแอดมินกดลบ
           const b1 = mk('button', null, 'ระงับ 24 ชม.'); b1.onclick = async () => { await api({ action: 'open_ban', student_id: m.uid, hours: 24 }); loadOpen(); };
           const b2 = mk('button', null, 'ระงับถาวร'); b2.onclick = async () => { if (confirm('ระงับ ' + m.uid + ' จากโอเพ่นแชทถาวร (1 ปี)?')) { await api({ action: 'open_ban', student_id: m.uid, hours: 8760 }); loadOpen(); } };
           row.append(b1, b2);
