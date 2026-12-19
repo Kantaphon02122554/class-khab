@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f1f5f9">
+<title>ตัวละครของฉัน · ClassKhab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+<style>
+:root{--bg:#f1f5f9;--surface:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--acc:#2563eb}
+html.dark{--bg:#0b1220;--surface:#111a2e;--line:#243152;--text:#e5ecf6;--muted:#93a1ba;--acc:#60a5fa}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Anuphan',system-ui,sans-serif}
+body{max-width:560px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom));min-height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+header a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 8px 6px 0}
+h1{font-size:17px;font-weight:600;margin:0;flex:1}
+#stage{position:relative;height:min(62dvh,520px);min-height:320px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#cfe6ff,#f4f8fc 70%);touch-action:none;cursor:grab}
+html.dark #stage{background:linear-gradient(#1b2a4a,#0f1a30 70%)}
+#stage canvas{display:block;width:100%;height:100%}
+#stage .tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,23,42,.7);color:#fff;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap;pointer-events:none}
+.row{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.lab{font-size:13px;color:var(--muted);width:100%}
+.pick{flex:1;min-width:120px;border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px;font:600 15px 'Anuphan';cursor:pointer}
+.pick[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc)}
+.go{display:block;text-align:center;margin-top:16px;background:var(--acc);color:#fff;text-decoration:none;border-radius:12px;padding:12px;font-weight:600}
+.small{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="index.html">‹ กลับ</a><h1>ตัวละครของฉัน</h1></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="ตัวละคร 3 มิติ ลากเพื่อหมุนดูรอบตัว"></canvas><div class="tip">ลากเพื่อหมุน · แตะตัวละครเพื่อเลือก</div></div>
+<div class="row" role="group" aria-label="เลือกตัวละคร">
+  <button class="pick" id="pm" type="button" aria-pressed="true">ชาย</button>
+  <button class="pick" id="pf" type="button" aria-pressed="false">หญิง</button>
+</div>
+<div class="row" role="group" aria-label="แบบตัวละคร">
+  <button class="pick" id="sr" type="button" aria-pressed="true">คนสมจริง</button>
+  <button class="pick" id="st" type="button" aria-pressed="false">การ์ตูน</button>
+</div>
+<div class="row" id="sws" role="group" aria-label="สีประจำตัว"><span class="lab">สีประจำตัว (ผ้าพันคอ/โบว์และขอบชุด ของแบบการ์ตูน)</span></div>
+<div class="row"><button class="pick" id="walkBtn" type="button" aria-pressed="false">ลองเดิน</button></div>
+<a class="go" href="map.html?walk=1">ไปเดินในแผนที่โรงเรียน</a>
+<p class="small">ตัวละครจะใช้ในโหมด "เดินสำรวจ" ของแผนที่ เก็บไว้ในเครื่องนี้เท่านั้น · ตัวละครคนสมจริงจาก Mixamo (Adobe) แต่งเป็นชุดนักเรียน</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="avatar3d.js"></script>
+<script>
+(function () {
+  var KEY = 'classkhab_map_char', COLORS = ['#2563eb', '#db2777', '#8b5cf6', '#059669', '#ea580c', '#0891b2', '#dc2626', '#ca8a04'];
+  var $ = function (i) { return document.getElementById(i); };
+  var st = { g: 'm', s: 'real', c: '' };
+  try { var s0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s0 && (s0.g === 'm' || s0.g === 'f')) st.g = s0.g; if (s0 && /^#[0-9a-f]{6}$/i.test(s0.c || '')) st.c = s0.c; if (s0 && s0.s === 'toon') st.s = 'toon'; } catch (e) {}
+  if (!st.c) { try { var a = JSON.parse(sessionStorage.getItem('classkhab_map_ava') || 'null'); if (a && /^#[0-9a-f]{6}$/i.test(a.c || '')) st.c = a.c; } catch (e) {} }
+  if (!st.c) st.c = COLORS[0];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  if (!window.THREE || !window.CKAvatar3D) { $('stage').querySelector('.tip').textContent = 'โหลดภาพ 3 มิติไม่ได้'; return; }
+  var cv = $('cv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true;
+  var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.8));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(2, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = sun.shadow.camera.bottom = -3; sun.shadow.camera.right = sun.shadow.camera.top = 3; scene.add(sun);
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 48), new THREE.MeshToonMaterial({ color: 0xdfe8f2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.42, 40), new THREE.MeshBasicMaterial({ color: st.c })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.005; scene.add(ring);
+  var spin = new THREE.Group(); scene.add(spin);
+  var av = {}, walking = false, gen = 0, TIP = 'ลากเพื่อหมุน · แตะตัวละครเพื่อเลือก';
+  function place(k, a) {
+    if (av[k]) { spin.remove(av[k].root); av[k].dispose(); }
+    av[k] = a; var i = k === 'f' ? 1 : 0;
+    a.root.position.x = (i ? 1 : -1) * 0.55; a.root.rotation.y = (i ? -1 : 1) * 0.25; spin.add(a.root);
+  }
+  function build() {   // ตัวการ์ตูนขึ้นก่อนทันที แบบสมจริงโหลดเสร็จแล้วสลับเข้าแทน
+    var my = ++gen, tip = $('stage').querySelector('.tip'), left = 2;
+    tip.textContent = st.s === 'real' ? 'กำลังโหลดตัวละครสมจริง…' : TIP;
+    ['m', 'f'].forEach(function (k) {
+      place(k, CKAvatar3D.make(THREE, { g: k, c: st.c }));
+      if (st.s !== 'real') return;
+      CKAvatar3D.loadReal(THREE, k).then(function (a) { if (my !== gen) { a.dispose(); return; } place(k, a); if (!--left) tip.textContent = TIP; })
+        .catch(function () { if (my === gen) tip.textContent = 'โหลดแบบสมจริงไม่ได้ ใช้แบบการ์ตูนแทน'; });
+    });
+    $('sr').setAttribute('aria-pressed', st.s === 'real'); $('st').setAttribute('aria-pressed', st.s === 'toon');
+    $('sws').style.display = st.s === 'toon' ? '' : 'none';
+    pick(st.g);
+  }
+  function pick(k) {
+    st.g = k; save(); $('pm').setAttribute('aria-pressed', k === 'm'); $('pf').setAttribute('aria-pressed', k === 'f');
+    ring.position.x = k === 'm' ? -0.55 : 0.55;
+  }
+  COLORS.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'สี ' + c);
+    b.setAttribute('aria-pressed', c === st.c); b.onclick = function () { st.c = c; save(); ring.material.color.set(c); Array.prototype.forEach.call(document.querySelectorAll('.sw'), function (x) { x.setAttribute('aria-pressed', x === b); }); build(); };
+    $('sws').appendChild(b);
+  });
+  $('sr').onclick = function () { if (st.s !== 'real') { st.s = 'real'; save(); build(); } }; $('st').onclick = function () { if (st.s !== 'toon') { st.s = 'toon'; save(); build(); } };
+  $('pm').onclick = function () { pick('m'); }; $('pf').onclick = function () { pick('f'); };
+  $('walkBtn').onclick = function () { walking = !walking; this.setAttribute('aria-pressed', walking); this.textContent = walking ? 'หยุดเดิน' : 'ลองเดิน'; };
+  build();
+
+  // ลากหมุน / แตะเลือก
+  var yaw = 0, drag = null, moved = 0, rc = new THREE.Raycaster();
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y0: yaw }; moved = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; var d = e.clientX - drag.x; moved = Math.max(moved, Math.abs(d)); yaw = drag.y0 + d * 0.012; });
+  cv.addEventListener('pointerup', function (e) {
+    if (drag && moved < 6) {
+      var r = cv.getBoundingClientRect(); rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+      var hit = rc.intersectObject(spin, true)[0];
+      if (hit) { var o = hit.object; while (o && o.parent !== spin) o = o.parent; if (o === av.m.root) pick('m'); else if (o === av.f.root) pick('f'); }
+    }
+    drag = null;
+  });
+  function size() { var w = cv.clientWidth, h = cv.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; var d = w < h ? 4.4 : 3.6; cam.position.set(0, 1.25, d); cam.lookAt(0, 0.88, 0); cam.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size();
+  var last = 0;
+  function loop(t) {
+    var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+    if (!drag) yaw += dt * (walking ? 0 : 0.15);
+    spin.rotation.y = yaw;
+    av.m.update(dt, walking ? 1 : 0); av.f.update(dt, walking ? 1 : 0);
+    R.render(scene, cam); requestAnimationFrame(loop);
+  }
+  if (/[?&]still=1/.test(location.search)) { window.ckStill = function (dt, w, y) { spin.rotation.y = y || 0; av.m.update(dt, w); av.f.update(dt, w); R.render(scene, cam); }; return; }   // ใช้ทดสอบภาพนิ่งเท่านั้น
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

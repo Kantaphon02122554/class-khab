@@ -139,6 +139,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
   <div class="tools">
     <button id="zin" type="button" aria-label="ซูมเข้า">+</button><button id="zout" type="button" aria-label="ซูมออก">−</button><button id="rst" type="button" aria-label="รีเซ็ตมุม">⟲</button>
     <button id="camv" type="button" class="hidden" aria-label="สลับมุมกล้อง: หลังตัวละคร หรือสายตา"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="chr" type="button" class="hidden" aria-label="สลับตัวละคร ชาย/หญิง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></button>
     <button id="fs" type="button" class="hidden" aria-label="เต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
   </div>
   <div id="hud" class="hud hidden">
@@ -177,6 +178,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="build.js"><\/script><script src="mood.js"><\/script><script src="mapgame.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="avatar3d.js"></script>
 <script src="mapnet.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
@@ -781,6 +783,22 @@ function avatarTexture(d) {   // หน้าอวตารแบบเดี�
   }
   return tex;
 }
+function charPref() {   // ตัวละครที่เลือกไว้ในหน้า avatar.html (เก็บในเครื่อง): g = 'm' ชาย / 'f' หญิง · s = 'real' คนสมจริง / 'toon' การ์ตูน · c = สีประจำตัว (แบบการ์ตูน)
+  var p = null; try { p = JSON.parse(localStorage.getItem('classkhab_map_char') || 'null'); } catch (e) { p = null; }
+  p = p && typeof p === 'object' ? p : {};
+  return { g: p.g === 'f' ? 'f' : 'm', s: p.s === 'toon' ? 'toon' : 'real', c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '' };
+}
+var charGen = 0;
+function setChar(body, d, g) {   // ใส่ตัวละคร 3 มิติลงใน body (สูง ~0.19 หน่วย = 1.9 ม.) · คืน false ถ้าใช้ไม่ได้
+  if (!window.CKAvatar3D) return false;
+  var p = charPref(); if (g) { p.g = g; try { localStorage.setItem('classkhab_map_char', JSON.stringify(p)); } catch (e) {} }
+  var put = function (av) { var old = body.userData.av; if (old) { body.remove(old.root); old.dispose(); } av.root.scale.setScalar(0.19 / av.height); body.add(av.root); body.userData.av = av; req(); };
+  var av; try { av = CKAvatar3D.make(THREE, { g: p.g, c: p.c || d.c }); } catch (e) { return false; }
+  put(av);   // ตัวการ์ตูนขึ้นทันที · แบบสมจริงโหลดเสร็จ (~2 MB) แล้วสลับเข้าแทน · โหลดไม่ได้ก็ใช้ตัวการ์ตูนต่อ
+  var my = ++charGen;
+  if (p.s === 'real' && CKAvatar3D.loadReal) CKAvatar3D.loadReal(THREE, p.g).then(function (r) { if (my === charGen) put(r); else r.dispose(); }).catch(function () {});
+  return true;
+}
 function initGround() {
   pcam = new THREE.PerspectiveCamera(55, 1, 0.02, 400); tv = new THREE.Vector3(); rc2 = new THREE.Raycaster();
   var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -798,11 +816,14 @@ function initGround() {
   roads();
   loadModels();
   plantTrees();
-  // ตัวละคร (สูงราว 1.9 ม. ใหญ่กว่าคนจริงนิดหน่อยให้เห็นชัด): ลำตัว + หน้าอวตาร (หันหากล้องเสมอ) + ลูกศรบอกทิศหน้า + เงา
+  // ตัวละคร (สูงราว 1.9 ม. ใหญ่กว่าคนจริงนิดหน่อยให้เห็นชัด): ตัวละคร 3 มิติชาย/หญิง (avatar3d.js เลือกใน avatar.html) + เงา
+  // โหลด avatar3d.js ไม่ได้ → ใช้แบบเดิม: ลำตัว + หน้าอวตาร (หันหากล้องเสมอ) + ลูกศรบอกทิศหน้า
   var d = avaData(), body = new THREE.Group();
-  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.1, 16), new THREE.MeshLambertMaterial({ color: d.c })); torso.position.y = 0.05; torso.castShadow = true; body.add(torso);
-  var head = new THREE.Sprite(new THREE.SpriteMaterial({ map: avatarTexture(d) })); head.scale.set(0.1, 0.1, 1); head.position.y = 0.145; body.add(head);
-  var nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 3), new THREE.MeshBasicMaterial({ color: 0x2563eb })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.01, 0.075); body.add(nose); body.userData.nose = nose;
+  if (!setChar(body, d)) {
+    var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.1, 16), new THREE.MeshLambertMaterial({ color: d.c })); torso.position.y = 0.05; torso.castShadow = true; body.add(torso);
+    var head = new THREE.Sprite(new THREE.SpriteMaterial({ map: avatarTexture(d) })); head.scale.set(0.1, 0.1, 1); head.position.y = 0.145; body.add(head);
+  }
+  var nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 3), new THREE.MeshBasicMaterial({ color: 0x2563eb })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.01, 0.075); nose.visible = !body.userData.av; body.add(nose); body.userData.nose = nose;
   var sh = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; body.add(sh);
   body.visible = false; scene.add(body); walk.body = body;
   var bc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
@@ -1334,7 +1355,8 @@ function stepWalk(dt) {
   var gy = walk.yv * S, inB = walk.y > 2.5 || !!walk.inn;   // ชั้นบน/ในโถงบันไดอาคาร 4 แคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
   var nr = inB ? 0.006 : 0.02; if (pcam.near !== nr) { pcam.near = nr; pcam.updateProjectionMatrix(); }   // ในทางเดินแคบ ลดระยะตัดภาพใกล้
   var eyeM = walk.eye || inB; if (eyeM !== walk.eyeLast) { walk.snap = true; walk.eyeLast = eyeM; }
-  var b = walk.body; b.position.set(walk.x, gy + (mvn && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.bh;
+  var b = walk.body, av = b.userData.av; b.position.set(walk.x, gy + (mvn && !RM && !av ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.bh;
+  if (av) av.update(dt, mvn && !RM ? mg : 0);   // ท่าเดิน/ยืนของตัวละคร 3 มิติ (ลดการเคลื่อนไหว = ยืนนิ่ง)
   var fx = Math.sin(walk.h), fz = Math.cos(walk.h);
   if (eyeM) {
     b.visible = false; var fo = inB ? 0 : 0.03; pcam.position.set(walk.x + fx * fo, gy + 0.16, walk.z + fz * fo); pcam.lookAt(walk.x + fx * 5, gy + 0.16, walk.z + fz * 5);
@@ -1470,7 +1492,7 @@ function setView(v) {
   [['vMap', 'map'], ['vWalk', 'walk'], ['vTour', 'tour']].forEach(function (x) { $(x[0]).setAttribute('aria-pressed', x[1] === v ? 'true' : 'false'); });
   var ground = v !== 'map';
   ['zin', 'zout', 'rst'].forEach(function (id) { $(id).classList.toggle('hidden', ground); });
-  $('camv').classList.toggle('hidden', v !== 'walk');
+  $('camv').classList.toggle('hidden', v !== 'walk'); $('chr').classList.toggle('hidden', v !== 'walk' || !walk.body.userData.av);
   $('fs').classList.toggle('hidden', !ground || !document.documentElement.requestFullscreen);
   $('hud').classList.toggle('hidden', v !== 'walk'); $('cap').classList.toggle('hidden', v !== 'tour'); $('legend').classList.toggle('hidden', v === 'tour');
   walk.body.visible = v === 'walk';
@@ -1494,6 +1516,7 @@ function setGame(on, v) {
 }
 window.addEventListener('popstate', function () { if (popSkip) { popSkip = false; return; } if (isGame()) setView('map'); });
 $('gEnter').onclick = function () { setView('walk'); };
+if (/[?&]walk=1/.test(location.search)) (function waitWalk(n) { if (gl && plane && n > 8) setView('walk'); else if (n < 200) setTimeout(function () { waitWalk(n + 1); }, 150); })(0);   // มาจากหน้าเลือกตัวละคร
 if (/[?&]tour=1/.test(location.search)) (function waitTour(n) { if (gl && STOPS.length && n > 8) setView('tour'); else if (n < 200) setTimeout(function () { waitTour(n + 1); }, 150); })(0);   // ลิงก์ทัวร์ตรง (วันรับสมัคร/แขก)
 $('gExit').onclick = function () { setView('map'); };
 $('gWhere').onclick = function () { $('where').onclick.call($('where')); };
@@ -1530,6 +1553,7 @@ $('vMap').onclick = function () { setView('map'); };
 $('vWalk').onclick = function () { setView('walk'); };
 $('vTour').onclick = function () { setView('tour'); };
 $('camv').onclick = function () { walk.eye = !walk.eye; walk.snap = true; this.setAttribute('aria-pressed', walk.eye ? 'true' : 'false'); };
+$('chr').onclick = function () { var b = walk.body; if (!b.userData.av) return; setChar(b, avaData(), b.userData.av.gender === 'm' ? 'f' : 'm'); req(); };   // สลับชาย/หญิงทันที (เปลี่ยนสีได้ที่ avatar.html)
 $('fs').onclick = function () { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else document.documentElement.requestFullscreen().catch(function () {}); };   // ทั้งหน้า (ไม่ใช่แค่ stage) การ์ดที่ลอยอยู่จะได้ยังเห็น
 document.addEventListener('fullscreenchange', function () { resize(); });
 
@@ -1828,7 +1852,8 @@ function qzStep(dt) {
     walk.x = Math.max(A.x0, Math.min(A.x1, walk.x + mx / m * sp)); walk.z = Math.max(A.z0, Math.min(A.z1, walk.z + mz / m * sp));
     walk.h = Math.atan2(mx, mz); walk.bob += dt * 11;
   }
-  var b = walk.body; b.visible = true; b.position.set(walk.x, 0.02 + (m > 0.05 && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
+  var b = walk.body, av = b.userData.av; b.visible = true; b.position.set(walk.x, 0.02 + (m > 0.05 && !RM && !av ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
+  if (av) av.update(dt, m > 0.05 && !RM ? Math.min(1, m) : 0);
   var asp = pcam.aspect || 1, k = asp < 1 ? (1 - asp) : 0, fx = A.x + (walk.x - A.x) * 0.3;
   pcam.position.set(fx, 1.15 + k * 0.9, A.z - 2.95 - k * 2.2); pcam.lookAt(fx, 0.3, A.z + 0.75);
   if (QZ.phase === 'q') {
@@ -1917,7 +1942,7 @@ function qzEnter() {
   setMode(true); try { localStorage.setItem('classkhab_map_mode', QZ.savedMode); } catch (e) { /* ไม่เป็นไร */ }
   ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); });
   setView('walk');
-  ['hud', 'camv', 'labels', 'legend', 'tgt'].forEach(function (id) { $(id).classList.add('hidden'); });
+  ['hud', 'camv', 'chr', 'labels', 'legend', 'tgt'].forEach(function (id) { $(id).classList.add('hidden'); });
   walk.beacon.visible = false; $('qzHud').classList.remove('hidden');
 }
 function qzQuestion(q, left) {
