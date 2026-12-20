@@ -8266,7 +8266,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         try {
           const r = await fetch('music-hits.json', { cache: 'no-cache' }); if (!r.ok) return;
           const d = await r.json(), seen = new Set();
-          muHits = (d && Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x.yt === 'string' && SO_YT.test(x.yt) && typeof x.t === 'string' && x.t.trim() && !seen.has(x.yt) && seen.add(x.yt)).slice(0, 3000)
+          muHits = (d && Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x.yt === 'string' && SO_YT.test(x.yt) && typeof x.t === 'string' && x.t.trim() && !seen.has(x.yt) && seen.add(x.yt)).slice(0, 12000)
             .map((x, k) => {   // a = ชื่อศิลปิน, v = ยอดวิวบน YouTube ตอนเพิ่มเพลง (ไม่มีก็ได้)
               const artist = typeof x.a === 'string' ? x.a.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
               return { id: 'h' + x.yt, yt: x.yt, title: x.t.trim().slice(0, 120), yt_title: '', note: '', mood: '', nick: artist || MU_HIT_G[x.g] || 'เพลงฮิต', artist, g: x.g, st: typeof x.s === 'string' ? x.s : '', views: Number.isFinite(x.v) && x.v > 0 ? x.v : 0, ord: k, hit: true, own: false, reported: false, created_at: null };
