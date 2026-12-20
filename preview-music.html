@@ -1780,6 +1780,23 @@ const soCall = async (b) => b.action === 'songs' ? { ok: true, enabled: true, po
         if (!muEl('muMenu').classList.contains('hidden')) { muMenuClose(); (muMenuFrom || muEl('muMore')).focus(); } else if (muEl('muApp').classList.contains('mu-qopen')) { muQSheet(false); muEl('muQHandle').focus(); } else if (muEl('muApp').classList.contains('mu-full')) muFull(false); else if (muAlbOpen) muAlbClose(); else muClose();
       }
 
+      const sheetStack = []; let sheetPopping = false, sheetSkip = 0;
+      function sheetPopped() {
+        if (sheetSkip) { sheetSkip--; return true; }
+        const el = sheetStack[sheetStack.length - 1]; if (!el) return false;
+        sheetPopping = true; el.click();   // แผ่นปิดด้วยการกดพื้นหลัง (event.target === แผ่น)
+        if (!el.classList.contains('hidden')) { sheetPopping = false; history.pushState({ ...(history.state || {}), sheet: el.id }, ''); }
+        return true;
+      }
+      (() => {
+        const obs = new MutationObserver((ms) => { for (const m of ms) {
+          const el = m.target, open = !el.classList.contains('hidden'), i = sheetStack.indexOf(el);
+          if (open && i < 0) { sheetStack.push(el); history.pushState({ ...(history.state || {}), sheet: el.id }, ''); }
+          else if (!open && i >= 0) { sheetStack.splice(i, 1); if (sheetPopping) sheetPopping = false; else { sheetSkip++; history.back(); } }
+        } });
+        document.querySelectorAll('.pf-sheet').forEach((el) => { if (el.id !== 'soProf') obs.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+      })();
+      window.addEventListener('popstate', () => { sheetPopped(); });   // พรีวิว: ปุ่มย้อนกลับแบบเดียวกับเว็บจริง
 const st = new URLSearchParams(location.search).get('s') || 'menu';
 if (st === 'before') document.querySelector('[onclick="muOpen()"].v2-item').remove();
 if (st === 'dark') document.documentElement.classList.add('dark');
