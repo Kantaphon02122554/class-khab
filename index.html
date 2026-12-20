@@ -1685,7 +1685,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
               </div>
               <button class="pf-edit" onclick="openProfileEdit()">แก้ไขโปรไฟล์</button>
-              <div class="pf-note"><span id="menuWho2">เพื่อนเห็นแค่ชื่อเล่น</span> · โปรไฟล์เก็บในเครื่องนี้เท่านั้น</div>
+              <div class="pf-note"><span id="menuWho2">เพื่อนเห็นแค่ชื่อเล่น</span> · <span id="pfWhere">โปรไฟล์เก็บในเครื่องนี้เท่านั้น</span></div>
               <div class="v2-group">เรียน</div>
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
@@ -2644,7 +2644,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <button id="muAlbBack" type="button" class="mu-albback" onclick="muAlbClose()">‹ อัลบั้มทั้งหมด</button>
             <div class="mu-albhd"><span id="muAlbCov" class="mu-albcov" aria-hidden="true"></span><div><small>อัลบั้มของฉัน</small><h3 id="muAlbT"></h3><p id="muAlbN"></p></div></div>
             <div class="mu-albact"><button id="muAlbPlayB" type="button" class="mu-add" onclick="muAlbPlay()">เล่นทั้งหมด</button><button id="muAlbAddB" type="button" class="mu-pa" onclick="muAlbToggleAdd()" aria-expanded="false">+ เพิ่มเพลง</button><button type="button" class="mu-pa" onclick="muAlbRename()">เปลี่ยนชื่อ</button><button type="button" class="mu-pa" onclick="muAlbDelete()">ลบอัลบั้ม</button></div>
-            <p class="mu-albhint">ลากจุดทางขวาของเพลงเพื่อจัดลำดับ (คีย์บอร์ด: Alt + ลูกศรขึ้น/ลง) · อัลบั้มเก็บในเครื่องนี้เท่านั้น</p>
+            <p class="mu-albhint">ลากจุดทางขวาของเพลงเพื่อจัดลำดับ (คีย์บอร์ด: Alt + ลูกศรขึ้น/ลง) · <span>อัลบั้มตามบัญชีไปทุกเครื่องเมื่อล็อกอินด้วยอีเมลโรงเรียน</span></p>
             <div id="muAlbList" class="mu-list" role="list" aria-label="เพลงในอัลบั้ม"></div>
             <div id="muAlbPick" class="hidden"><div class="mu-sh"><h3>เพิ่มเพลงจากเพื่อน</h3></div><div id="muAlbPickL" class="mu-list" role="list"></div></div>
           </section>
@@ -4822,7 +4822,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (pr) { pr.classList.toggle('hidden', !canPush); if (canPush && !pr.firstChild && window.CKChat) CKChat.pushSwitch(pr); }
       }
       function openAdminChat() { setView('msg', 'admin'); }
-      // ===== โปรไฟล์ (เก็บในเครื่องนี้เท่านั้น: ชื่อเล่น/คำอธิบาย/รูป/สี) =====
+      // ===== โปรไฟล์ (ชื่อเล่น/คำอธิบาย/รูป/สี): เก็บในเครื่อง และซิงก์ตามบัญชีเมื่อล็อกอินอีเมลโรงเรียน/รหัสครู (ดู pfPull) =====
       const PF_KEY = 'classkhab_profile', PF_COLORS = ['#0f172a', '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed'];
       let pfDraft = null, pfOrig = null;
       function readProfile() { try { return JSON.parse(localStorage.getItem(PF_KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -4975,6 +4975,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!o || localStorage.getItem('classkhab_ava_osig') === sig) return;
           const r = await avaCall({ action: 'set_outfit', outfit: o });
           if (r.ok || r.error === 'outfit') localStorage.setItem('classkhab_ava_osig', sig);
+          if (r.ok) pfNoteAva(r.ava);
         } catch (e) { /* ลองใหม่ครั้งหน้า */ }
       }
       async function avaAutoSync() {
@@ -4988,8 +4989,72 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const r = photo ? await avaCall({ action: 'set_photo', file: { data: photo.split(',')[1] } }) : await avaCall({ action: 'set_preset', preset });
           const retry = r.error === 'net' || r.error === 'review_unavailable' || r.error === 'slow' || r.error === 'auth' || r.status >= 500;
           if (!retry) localStorage.setItem('classkhab_ava_sig', sig);
+          if (r.ok) pfNoteAva(r.ava);
         } catch (e) { /* ไม่เป็นไร ลองใหม่ครั้งหน้า */ }
       }
+      // ===== ซิงก์โปรไฟล์ + อัลบั้มเพลงข้ามเครื่อง (บัญชีอีเมลโรงเรียน/รหัสครู) =====
+      // ชื่อเล่น คำอธิบาย สี และอัลบั้มของฉันเก็บบนเซิร์ฟเวอร์ (ตาราง user_prefs เจ้าของเห็นคนเดียว) · รูป/อวตาร/ชุดแต่งตัวดึงจากตาราง profiles
+      // สถานะในเครื่อง: pst/ast = เวลาบนเซิร์ฟเวอร์ของฉบับที่เครื่องนี้มี · pdirty/adirty = แก้ในเครื่องแล้วยังส่งไม่สำเร็จ · avk = หน้าตาอวตารบนเซิร์ฟเวอร์ครั้งล่าสุดที่เห็น
+      // กติกา: เครื่องนี้มีของที่ยังไม่ส่ง = ส่งขึ้น (ล่าสุดชนะ) · เซิร์ฟเวอร์ใหม่กว่า = ดึงลงมาแทน
+      const PF_SYNC = 'classkhab_pf_sync';
+      const pfAcct = () => (teacherMode ? 'T' + String(teacherToken() || '').slice(-16) : 'S' + String(getSid() || '').slice(-16));
+      function pfSyncGet() { const a = pfAcct(); try { const s = JSON.parse(localStorage.getItem(PF_SYNC) || '{}') || {}; return s.acct === a ? s : { acct: a }; } catch (e) { return { acct: a }; } }
+      function pfSyncSet(patch) { try { localStorage.setItem(PF_SYNC, JSON.stringify({ ...pfSyncGet(), ...patch, acct: pfAcct() })); } catch (e) { /* ไม่มี storage */ } }
+      const avaSigOf = (p) => { const ph = typeof p.img === 'string' && p.img.startsWith('data:image/jpeg') ? p.img : ''; return (teacherMode ? 'T' : 'S') + ':' + (ph ? 'p' + ph.length + ph.slice(-24) : (Number.isInteger(p.preset) ? 'a' + p.preset : '')); };
+      const avaKeyOf = (a) => (!a ? '' : a.k === 'p' ? 'p' + a.n : a.k === 'u' ? 'u' + a.key : '') + '|' + ((a && a.o) || '');
+      function pfNoteAva(a) { pfSyncSet({ avk: avaKeyOf(a) }); }   // หลังเครื่องนี้ตั้งรูปสำเร็จ: จำไว้ จะได้ไม่ดึงรูปตัวเองกลับลงมาซ้ำ
+      async function pfPushPrefs() {
+        pfSyncSet({ pdirty: true }); if (!avaCanSync()) return;
+        const p = readProfile(), r = await avaCall({ action: 'set_prefs', name: p.name || '', bio: p.bio || '', color: p.color || '' });
+        if (r.ok && r.at) pfSyncSet({ pst: r.at, pdirty: false });
+      }
+      let pfAlbTimer = 0;
+      function pfPushAlbumsSoon() { pfSyncSet({ adirty: true }); clearTimeout(pfAlbTimer); pfAlbTimer = setTimeout(pfPushAlbums, 1500); }
+      async function pfPushAlbums() {
+        if (!avaCanSync()) return;
+        const r = await avaCall({ action: 'set_albums', albums: muAlbs() });
+        if (r.ok && r.at) pfSyncSet({ ast: r.at, adirty: false }); else if (r.error === 'albums' || r.error === 'too_big') pfSyncSet({ adirty: false });
+      }
+      async function pfPhotoData(u) {   // ลิงก์รูปจากเซิร์ฟเวอร์หมดอายุใน 1 ชม. จึงเก็บเป็น data URL ในเครื่อง
+        const res = await fetch(u); if (!res.ok) throw new Error('photo ' + res.status);
+        const bl = await res.blob(); if (bl.size > 120000) throw new Error('big');
+        return await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).replace(/^data:[^;,]*/, 'data:image/jpeg')); fr.onerror = no; fr.readAsDataURL(bl); });
+      }
+      let pfPullAt = 0, pfPulling = null;
+      function pfPull() { if (!pfPulling) pfPulling = pfPullRun().finally(() => { pfPulling = null; }); return pfPulling; }
+      async function pfPullRun() {
+        if (!avaCanSync()) return;
+        const r = await avaCall({ action: 'mine' }); if (!r.ok) return;
+        pfPullAt = Date.now();
+        const s = pfSyncGet(); let p = readProfile(), ch = false;
+        // ชื่อเล่น/คำอธิบาย/สี
+        if (r.prefs && !s.pdirty && (!s.pst || r.prefs.at > s.pst)) {
+          p = { ...p, name: r.prefs.name || '', bio: r.prefs.bio || '', color: r.prefs.color || p.color || '' }; ch = true; pfSyncSet({ pst: r.prefs.at });
+        } else if (s.pdirty || (!r.prefs && (p.name || p.bio || p.color))) pfPushPrefs();
+        // รูป/อวตาร/ชุดแต่งตัว: ถ้าเครื่องนี้มีรูปที่ยังไม่ขึ้นเซิร์ฟเวอร์ ปล่อยให้ avaAutoSync ส่งขึ้นก่อน
+        const a = r.ava, key = avaKeyOf(a), hasLocal = !!p.img || Number.isInteger(p.preset);
+        let pending = false; try { pending = (hasLocal && localStorage.getItem('classkhab_ava_sig') !== avaSigOf(p)) || (!!p.outfit && localStorage.getItem('classkhab_ava_osig') !== (teacherMode ? 'T' : 'S') + ':' + p.outfit); } catch (e) { /* ข้าม */ }
+        if (!r.hidden && !pending && key !== s.avk && (s.avk !== undefined || key !== '|')) {
+          let ok = true;
+          if (a && a.k === 'u') { try { p = { ...p, img: await pfPhotoData(a.u), preset: null }; } catch (e) { ok = false; } }
+          else if (a && a.k === 'p') p = { ...p, img: '', preset: a.n };
+          else p = { ...p, img: '', preset: null };
+          if (ok) {
+            p.outfit = (a && a.o) || ''; ch = true; pfSyncSet({ avk: key });
+            try { localStorage.setItem('classkhab_ava_sig', avaSigOf(p)); localStorage.setItem('classkhab_ava_osig', (teacherMode ? 'T' : 'S') + ':' + p.outfit); } catch (e) { /* ข้าม */ }
+          }
+        } else if (!r.hidden && !pending && s.avk === undefined) pfSyncSet({ avk: key });
+        if (ch) { try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e) { /* ที่เก็บเต็ม */ } renderProfile(); mapAva(); try { updateMsgUi(); } catch (e) { /* ยังไม่พร้อม */ } }
+        // อัลบั้มของฉัน
+        const s2 = pfSyncGet();
+        if (r.albums && Array.isArray(r.albums.items) && !s2.adirty && (!s2.ast || r.albums.at > s2.ast)) {
+          try { localStorage.setItem(MU_ALB_KEY, JSON.stringify(r.albums.items.slice(0, 30))); } catch (e) { /* ที่เก็บเต็ม */ }
+          pfSyncSet({ ast: r.albums.at });
+          if (!muEl('muApp').classList.contains('hidden')) { try { muAlbView(); muRender(); } catch (e) { /* หน้าเพลงยังไม่พร้อม */ } }
+        } else if (s2.adirty || (!r.albums && muAlbs().length)) pfPushAlbums();
+      }
+      async function pfSyncAll() { await pfPull().catch(() => {}); avaAutoSync(); }
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pfPullAt && Date.now() - pfPullAt > 60000) pfPull().catch(() => {}); });
       const AVA_ERR = {
         need_email_login: 'รูปที่เพื่อนเห็นต้องล็อกอินด้วยอีเมลโรงเรียนก่อน (ตอนนี้บันทึกไว้ในเครื่องนี้เท่านั้น)',
         review_unavailable: 'ระบบตรวจรูปใช้ไม่ได้ชั่วคราว ลองใหม่ภายหลัง หรือเลือกอวตารสำเร็จรูปแทน',
@@ -5009,6 +5074,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         paintAvatar(a, p);
         document.getElementById('pfName').textContent = p.name || 'ตั้งชื่อเล่น';
         document.getElementById('pfBio').textContent = p.bio || '';
+        const w = document.getElementById('pfWhere'); if (w) w.textContent = avaCanSync() ? 'โปรไฟล์ตามบัญชีไปทุกเครื่อง' : 'โปรไฟล์เก็บในเครื่องนี้ (ล็อกอินอีเมลโรงเรียนเพื่อใช้ทุกเครื่อง)';
       }
       // แท็บ คน/สัตว์ ของอวตารสำเร็จรูป: แสดงทีละ 36 แบบ ไม่ต้องเลื่อนยาว
       function pfAvTab(k) {
@@ -5034,7 +5100,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!r.ok || !r.ava || !pfDraft || pfDraft.img || Number.isInteger(pfDraft.preset)) return;
           if (r.ava.o && !pfDraft.outfit) { pfDraft.outfit = r.ava.o; pfOrig.outfit = r.ava.o; pfOutfitBuild(); }
           if (r.ava.k === 'p') { pfDraft.preset = r.ava.n; pfOrig.preset = r.ava.n; [...pbox.children].forEach((x) => x.classList.toggle('on', Number(x.dataset.n) === r.ava.n)); pfAvThumb(); }
-          else { pfDraft.img = r.ava.u; pfOrig.img = r.ava.u; }
+          else if (r.ava.k === 'u') { pfDraft.img = r.ava.u; pfOrig.img = r.ava.u; }
           paintAvatar(document.getElementById('pfPrev'), { ...pfDraft, name: document.getElementById('pfInName').value });
         });
         pfOutfitBuild();
@@ -8274,12 +8340,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const b = mk('button', 'mu-arl', s.artist); b.type = 'button'; b.setAttribute('aria-label', 'เปิดหน้าศิลปิน ' + s.artist); b.onclick = () => muArtShow(s.artist); el.appendChild(b);
       }
 
-      // คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569): อัลบั้มเก็บรหัสเพลงไว้ในเครื่องนี้ (localStorage) ไม่ส่งขึ้นเซิร์ฟเวอร์
+      // คิวลากสลับได้ + อัลบั้มของฉัน (ปันขอ 19 ธ.ค. 2569): อัลบั้มเก็บรหัสเพลงไว้ในเครื่อง (localStorage) และซิงก์ตามบัญชีผ่าน pfPushAlbums/pfPull เมื่อล็อกอินอีเมลโรงเรียน
       // เล่นได้เฉพาะเพลงที่ยังอยู่ในรายการจากเซิร์ฟเวอร์ เพลงที่ถูกซ่อน/ลบ/รายงานจนซ่อนจะไม่เล่นจากอัลบั้ม
       let muTime = 0, muOwn = false, muAlbOpen = null, muAlbAdd = false, muDragged = false;
       const MU_ALB_KEY = 'ckMuAlbums', MU_GRIP = muIcon('<circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>', true);
       function muAlbs() { try { const a = JSON.parse(localStorage.getItem(MU_ALB_KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.items)) : []; } catch (e) { return []; } }
-      function muAlbSave(a) { try { localStorage.setItem(MU_ALB_KEY, JSON.stringify(a.slice(0, 30))); } catch (e) { muToast('บันทึกอัลบั้มไม่ได้ ที่เก็บในเครื่องเต็ม'); } }
+      function muAlbSave(a) { try { localStorage.setItem(MU_ALB_KEY, JSON.stringify(a.slice(0, 30))); } catch (e) { muToast('บันทึกอัลบั้มไม่ได้ ที่เก็บในเครื่องเต็ม'); return; } pfPushAlbumsSoon(); }
       const muAlbSongs = (al) => { const a = muAll(); return al.items.map((id) => a.find((x) => x.id === id)).filter(Boolean); };
       const muAlbCur = () => muAlbs().find((x) => x.id === muAlbOpen) || null;
       function muImg(yt) { const i = mk('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.src = muThumb(yt); i.onerror = () => i.remove(); return i; }
@@ -8409,7 +8475,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const f = m.querySelector('button'); if (f) f.focus();
       }
       function muOpen() {
-        muOpener = document.activeElement;
+        muOpener = document.activeElement; if (Date.now() - pfPullAt > 30000) pfPull().catch(() => {});   // อัลบั้มที่แก้จากเครื่องอื่น
         muEl('muApp').classList.remove('hidden'); document.body.style.overflow = 'hidden';
         muChips(); setTimeout(() => muEl('muBack').focus(), 30);
         muDrag(muEl('muQueue'), (keys) => muQueueSet(keys.map((k) => muQueue[+k])));
@@ -9562,11 +9628,13 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
           if ((!r || r.ok) && (p.outfit || '') !== (pfOrig.outfit || '')) { btn.disabled = true; r = await avaCall({ action: 'set_outfit', outfit: p.outfit || '' }); }
           btn.disabled = false; btn.textContent = 'บันทึก';
           if (r && !r.ok) { err.textContent = AVA_ERR[r.error] || 'บันทึกรูปไม่สำเร็จ ลองใหม่'; err.classList.remove('hidden'); return; }
+          if (r && r.ok) pfNoteAva(r.ava);
         }
         pfDraft.imgNew = false;
         try { localStorage.setItem('classkhab_ava_osig', (teacherMode ? 'T' : 'S') + ':' + (p.outfit || '')); } catch (e) { /* ไม่เป็นไร */ }
         try { const ph = p.img && p.img.startsWith('data:image/jpeg') ? p.img : ''; localStorage.setItem('classkhab_ava_sig', (teacherMode ? 'T' : 'S') + ':' + (ph ? 'p' + ph.length + ph.slice(-24) : (p.preset !== null ? 'a' + p.preset : ''))); } catch (e) { /* ไม่เป็นไร */ }
         try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e) { alert('บันทึกไม่ได้ (พื้นที่เก็บข้อมูลเต็ม ลองเอารูปออก)'); return; }
+        pfPushPrefs();   // ชื่อเล่น/คำอธิบาย/สี ตามบัญชีไปเครื่องอื่น
         closeProfileEdit(); renderProfile();
       }
       function updateMenuV2() {
@@ -9712,7 +9780,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         logVisit();
         updateOfflineBar();
         updateMenuV2();
-        avaAutoSync();
+        pfSyncAll();
         livePeek();
         if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); }
         else { loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
