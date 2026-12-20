@@ -31,11 +31,15 @@ r = await B.req({ t: 'del', room: 'c:X1', id: firstId }); ok(!r.ok, 'B cannot de
 // report then delete -> soft
 r = await B.req({ t: 'report', room: 'c:X1', id: firstId }); ok(r.ok, 'B report');
 r = await A.req({ t: 'del', room: 'c:X1', id: firstId }); ok(r.ok, 'A delete reported msg');
-// open chat: no delete
+// open chat: own delete allowed, copy kept for admin
 r = await T.req({ t: 'open', room: 'o' }); ok(r.ok, 'teacher open chat');
 r = await T.req({ t: 'send', room: 'o', body: 'สวัสดีนักเรียน' }); ok(r.ok, 'teacher send open');
 const oid = r.id;
-r = await T.req({ t: 'del', room: 'o', id: oid }); ok(!r.ok && r.error === 'forbidden', 'no self delete in open chat');
+r = await A.req({ t: 'open', room: 'o' }); r = await A.req({ t: 'del', room: 'o', id: oid }); ok(!r.ok, 'cannot delete others in open chat');
+r = await T.req({ t: 'del', room: 'o', id: oid }); ok(r.ok, 'own delete in open chat');
+{ const H = process.env.HTTP || 'http://127.0.0.1:8787';
+  const j = await fetch(H + '/chat/admin', { method: 'POST', headers: { authorization: 'Bearer ' + tk({ u: 'admin', k: 'a' }), 'content-type': 'application/json' }, body: JSON.stringify({ action: 'room', room: 'o' }) }).then((x) => x.json());
+  ok(j.ok && j.items.some((m) => m.id === oid && m.deleted), 'admin still sees deleted open chat msg'); }
 r = await A.req({ t: 'open', room: 't' }); ok(!r.ok, 'student cannot open teacher room');
 r = await T.req({ t: 'open', room: 't' }); ok(r.ok, 'teacher room');
 // DM (test users mutual)
