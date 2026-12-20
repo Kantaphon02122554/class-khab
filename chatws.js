@@ -1,6 +1,6 @@
 // แชท ClassKhab ผ่าน WebSocket (wss://play.classkhab.com/chat) ใช้ร่วมกัน: แชทห้อง โอเพ่นแชท ห้องครู แชทส่วนตัว และแชทกลุ่ม
 // ไม่มี polling: ต่อครั้งเดียว ข้อความใหม่ถูกส่งมาเอง หลุดแล้วต่อใหม่อัตโนมัติ
-// เปิดห้อง = โหลดเฉพาะข้อความวันนี้ (เวลาไทย) ถ้ายังไม่มี โหลด 30 ข้อความล่าสุด · เลื่อนขึ้นถึงบนสุดจึงโหลดเก่ากว่าทีละ 50
+// เปิดห้อง = โหลดเฉพาะข้อความวันนี้ (เวลาไทย) ถ้ายังไม่มี โหลด 30 ข้อความล่าสุด · เลื่อนขึ้นถึงบนสุดจึงโหลดเก่ากว่าทีละ 50 (ถ้าข้อความไม่เต็มจอ โหลดเก่ากว่าต่อเองจนเต็มจอ)
 // ลิงก์ YouTube แสดงเป็นตัวอย่างคลิป ลิงก์อื่นเป็นข้อความธรรมดา (ไม่ทำเป็นลิงก์กดได้)
 (function (g) {
   'use strict';
@@ -457,8 +457,16 @@
       if (where === 'start') list.insertBefore(frag, list.firstChild); else list.append(frag);
       icons();
     }
-    function onScroll() {
-      if (list.scrollTop > 40 || !more || loadingOld || !cursor) return;
+    function onScroll() { if (list.scrollTop <= 40) loadOlder(); }
+    // ข้อความวันนี้น้อยจนไม่เต็มจอ = เลื่อนขึ้นไม่ได้ ข้อความเก่าเลยไม่โหลด → โหลดต่อเองจนเต็มจอหรือหมด
+    function fillUp(n) {
+      n = n || 0;
+      if (!alive || !more || loadingOld || !cursor) return;
+      if (!list.clientHeight) { if (n < 20) setTimeout(function () { fillUp(n + 1); }, 150); return; }   // ห้องยังไม่ขึ้นจอ รอสักครู่
+      if (list.scrollHeight <= list.clientHeight + 40) loadOlder();
+    }
+    function loadOlder() {
+      if (!more || loadingOld || !cursor) return;
       loadingOld = true;
       var h0 = list.scrollHeight, spin = el('p', 'ckc-empty', 'กำลังโหลดข้อความเก่า…'); list.insertBefore(spin, list.firstChild);
       req({ t: 'older', room: o.room, before: cursor }).then(function (r) {
@@ -467,6 +475,7 @@
         more = r.more; cursor = r.cursor || cursor;
         add(r.items, 'start');
         list.scrollTop += list.scrollHeight - h0;   // คงตำแหน่งที่อ่านอยู่
+        fillUp();
       });
     }
     list.addEventListener('scroll', onScroll, { passive: true });
@@ -480,6 +489,7 @@
         more = r.more; cursor = r.cursor;
         if (!r.items.length) emptyHint(true); else add(r.items, 'end');
         list.scrollTop = list.scrollHeight;
+        setTimeout(fillUp, 0);
         if (o.onInfo) o.onInfo(info);
         return r;
       });
