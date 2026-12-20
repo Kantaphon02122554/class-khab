@@ -1158,7 +1158,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .mu-albcov { flex: none; width: 7.5rem; height: 7.5rem; border-radius: 8px; overflow: hidden; background: #272727; display: grid; place-items: center; font-size: 2rem; color: #777; } .mu-albcov img { width: 100%; height: 100%; object-fit: cover; }
       .mu-albact { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.25rem; } .mu-albact .mu-add:disabled { opacity: 0.5; }
       .mu-albhint { font-size: 0.8rem; color: #8a8a8a; margin: 0.4rem 0 0.5rem; }
-      .mu-shb { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; } .mu-sqcode { color: #fff; letter-spacing: 0.12em; font-weight: 700; }
+      .mu-shb { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
       .mu-sqth { background: linear-gradient(135deg, #ff4e45, #7b2cbf); } .mu-sqth .mu-albe { color: #fff; } .mu-sqtag { display: inline-block; font-size: 0.7rem; font-weight: 700; background: #ff4e45; color: #fff; border-radius: 4px; padding: 0 0.3rem; margin-right: 0.3rem; }
       .mu-sqno { flex: none; width: 1.6rem; text-align: center; font-size: 0.85rem; color: #aaa; font-variant-numeric: tabular-nums; } .mu-sqsrch { margin: 0 0 0.5rem; max-width: none; } .mu-sqsrch input { padding-left: 0.9rem; }
       .mu-cth.mu-albth { aspect-ratio: 1 / 1; display: grid; place-items: center; } .mu-albth.q { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; } .mu-albe { font-size: 2.2rem; color: #8a8a8a; }
@@ -2662,7 +2662,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           <!-- คิวเพลงรวม (ปันขอ 20 ธ.ค. 2569): อัลบั้มพิเศษแบบเปิดเพลงในรถทัวร์ เพื่อนเข้ามาใส่เพลงต่อคิว เครื่องเจ้าของคิวเปิดเพลงตามลำดับ เล่นจบแล้วลบออกจากคิว -->
           <section id="muSqV" class="mu-albv hidden" aria-label="คิวเพลงรวม">
             <button id="muSqBack" type="button" class="mu-albback" onclick="muSqClose()">‹ กลับ</button>
-            <div class="mu-albhd"><span id="muSqCov" class="mu-albcov" aria-hidden="true">♪</span><div><small>คิวเพลงรวม · รหัส <b id="muSqCode" class="mu-sqcode"></b></small><h3 id="muSqT"></h3><p id="muSqN"></p></div></div>
+            <div class="mu-albhd"><span id="muSqCov" class="mu-albcov" aria-hidden="true">♪</span><div><small>คิวเพลงรวม</small><h3 id="muSqT"></h3><p id="muSqN"></p></div></div>
             <div class="mu-albact"><button id="muSqPlayB" type="button" class="mu-add hidden" onclick="muSqPlay()">เปิดเพลงตามคิว</button><button id="muSqAddB" type="button" class="mu-pa" onclick="muSqToggleAdd()" aria-expanded="false">+ ใส่เพลงลงคิว</button><button type="button" class="mu-pa" onclick="muSqShare()">ชวนเพื่อน</button><button id="muSqEndB" type="button" class="mu-pa" onclick="muSqEnd()">ออกจากคิว</button></div>
             <p id="muSqHint" class="mu-albhint"></p>
             <div id="muSqList" class="mu-list" role="list" aria-label="เพลงในคิว"></div>
@@ -8490,12 +8490,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const f = m.querySelector('button'); if (f) f.focus();
       }
       // ---- คิวเพลงรวม (ปันขอ 20 ธ.ค. 2569): อัลบั้มพิเศษแบบเปิดเพลงในรถทัวร์ ----
-      // เจ้าของสร้างคิว ได้รหัส 6 ตัว + ลิงก์ ?sq=รหัส · เพื่อนที่มีรหัสเข้ามาใส่เพลงต่อท้ายคิว (คนละไม่เกิน 5 เพลงที่รออยู่)
+      // เจ้าของสร้างคิวแล้วกด "ชวนเพื่อน" ส่งลิงก์ ?sq=รหัส · เพื่อนกดลิงก์แล้วเข้ามาใส่เพลงต่อท้ายคิว (เข้าคิวได้ทางลิงก์อย่างเดียว ปันขอ 20 ธ.ค. 2569) (คนละไม่เกิน 5 เพลงที่รออยู่)
       // เครื่องเจ้าของกด "เปิดเพลงตามคิว" แล้วเล่นทีละเพลงจากบนลงล่าง เล่นจบ (หรือกดถัดไป) = ลบเพลงนั้นออกจากคิวแล้วเล่นเพลงต่อไป
       // เก็บคิวบนเซิร์ฟเวอร์ (ฟังก์ชัน songq) · ดึงคิวใหม่ทุก 5 วินาทีตอนเปิดหน้าคิวอยู่ หรือเครื่องเจ้าของกำลังเปิดเพลงตามคิว
       const MU_SQ_KEY = 'ckMuSQ';
       Object.assign(SO_ERR, {
-        no_queue: 'ไม่เจอคิวนี้ รหัสอาจผิด หรือเจ้าของปิดคิวไปแล้ว', dup: 'เพลงนี้อยู่ในคิวแล้ว', per_user: 'ใส่เพลงรอได้ทีละ 5 เพลง รอให้เพลงของคุณเล่นก่อนแล้วค่อยใส่เพิ่ม',
+        no_queue: 'ไม่เจอคิวนี้ ลิงก์อาจผิด หรือเจ้าของปิดคิวไปแล้ว', dup: 'เพลงนี้อยู่ในคิวแล้ว', per_user: 'ใส่เพลงรอได้ทีละ 5 เพลง รอให้เพลงของคุณเล่นก่อนแล้วค่อยใส่เพิ่ม',
         full: 'คิวเต็มแล้ว (150 เพลง)', no_song: 'เพลงนี้ใส่คิวไม่ได้ อาจถูกซ่อนหรือลบไปแล้ว', name: 'ชื่อคิวมีคำที่ใช้ไม่ได้ ลองชื่ออื่น', too_many: 'สร้างคิวได้สูงสุด 5 คิว ปิดคิวเก่าก่อน', not_host: 'เฉพาะเจ้าของคิวเท่านั้น',
       });
       let muSqOpen = null, muSqData = null, muSqAdd = false, muSqHost = null, muSqTimer = null, muSqBusy = false, muSqWait = false, muSqMine = [];
@@ -8513,25 +8513,23 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function muSqAll() { const seen = new Set(), out = []; muSqMine.concat(muSqList()).forEach((x) => { if (!seen.has(x.code)) { seen.add(x.code); out.push(x); } }); return out; }
       async function muSqLoadMine() { const r = await sqCall({ action: 'mine' }); if (r.ok && Array.isArray(r.items)) { muSqMine = r.items.filter((x) => x && /^[A-Z2-9]{6}$/.test(x.code)); muAlbRender(); } }
       function muSqCard(q) {
-        const b = mk('button', 'mu-card'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เปิดคิวเพลงรวม ' + q.name + ' รหัส ' + q.code);
+        const b = mk('button', 'mu-card'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เปิดคิวเพลงรวม ' + q.name);
         const th = mk('span', 'mu-cth mu-albth mu-sqth'); th.appendChild(mk('span', 'mu-albe', '♫'));
         const t = mk('b'); t.append(mk('span', 'mu-sqtag', 'คิว'), document.createTextNode(q.name));
-        b.append(th, t, mk('small', '', 'คิวเพลงรวม · ' + q.code)); b.onclick = () => muSqShow(q.code); return b;
+        b.append(th, t, mk('small', '', 'คิวเพลงรวม')); b.onclick = () => muSqShow(q.code); return b;
       }
       const muSqSong = (it) => {   // แถวในคิว → เพลงในหน้าเพลง (ใช้ข้อมูลเพลงเดิมถ้ามี จะได้เพิ่มลงอัลบั้ม/ไปหน้าศิลปินได้)
         const o = muAll().find((x) => String(x.id) === it.src);
         return { ...(o || { id: /^\d+$/.test(it.src) ? Number(it.src) : it.src, yt: it.yt, title: it.title, yt_title: '', note: '', mood: '', nick: it.artist || 'เพลง', artist: it.artist || '', hit: true, own: false, reported: false, created_at: it.at }), qid: it.id, qby: it.nick };
       };
-      function muSqNew() {
-        const mode = prompt('คิวเพลงรวม: ให้เพื่อนเข้ามาใส่เพลงต่อคิว แล้วเครื่องคุณเปิดเพลงตามลำดับ (เหมือนเปิดเพลงในรถทัวร์)\n\nพิมพ์ชื่อคิวเพื่อสร้างคิวใหม่ หรือพิมพ์รหัส 6 ตัวที่เพื่อนส่งมาเพื่อเข้าคิว', '');
-        const v = (mode || '').replace(/\s+/g, ' ').trim(); if (!v) return;
-        if (/^[A-Za-z2-9]{6}$/.test(v) && /\d/.test(v) && !/[^\x00-\x7f]/.test(v)) { muSqShow(v.toUpperCase()); return; }   // รหัสคิวมีตัวเลขเสมอ (สุ่มจากอักษร+ตัวเลข) ชื่อภาษาอังกฤษล้วน 6 ตัวจึงไม่ถูกตีเป็นรหัส
+      function muSqNew() {   // สร้างคิวใหม่ (เพื่อนเข้าคิวผ่านลิงก์ "ชวนเพื่อน" อย่างเดียว)
+        const v = (prompt('คิวเพลงรวม: ให้เพื่อนกดลิงก์เข้ามาใส่เพลงต่อคิว แล้วเครื่องคุณเปิดเพลงตามลำดับ (เหมือนเปิดเพลงในรถทัวร์)\n\nตั้งชื่อคิว', 'ปาร์ตี้') || '').replace(/\s+/g, ' ').trim(); if (!v) return;
         muSqCreate(v.slice(0, 40));
       }
       async function muSqCreate(name) {
         const r = await sqCall({ action: 'create', name });
         if (!r.ok || !r.code) { muToast(muSqErr(r, 'สร้างคิวไม่สำเร็จ ลองใหม่อีกครั้ง')); return; }
-        muSqRemember(r.code, r.name); muSqMine.unshift({ code: r.code, name: r.name }); muToast('สร้างคิวแล้ว รหัส ' + r.code + ' ส่งให้เพื่อนเข้ามาใส่เพลงได้เลย');
+        muSqRemember(r.code, r.name); muSqMine.unshift({ code: r.code, name: r.name }); muToast('สร้างคิวแล้ว กด "ชวนเพื่อน" เพื่อส่งลิงก์ให้เพื่อนเข้ามาใส่เพลง');
         muSqShow(r.code);
       }
       function muSqShow(code) {
@@ -8563,13 +8561,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         muEl('muBrowse').classList.toggle('hidden', !!(on || muArt || muAlbOpen)); muEl('muChips').classList.toggle('hidden', !!(on || muArt || muAlbOpen));
         if (!on) return;
         const d = muSqData && muSqData.code === muSqOpen ? muSqData : null, items = d ? d.items : [], host = !!(d && d.host), playing = muSqHost === muSqOpen;
-        muEl('muSqCode').textContent = muSqOpen; muEl('muSqT').textContent = d ? d.name : 'กำลังโหลดคิว…';
+        muEl('muSqT').textContent = d ? d.name : 'กำลังโหลดคิว…';
         muEl('muSqN').textContent = d ? (items.length ? items.length + ' เพลงในคิว' : 'ยังไม่มีเพลงในคิว') + (host ? ' · คุณเป็นเจ้าของคิว' : '') : '';
         const cov = muEl('muSqCov'); if (items[0] && cov.dataset.yt !== items[0].yt) { cov.textContent = ''; cov.appendChild(muImg(items[0].yt)); cov.dataset.yt = items[0].yt; } else if (!items[0]) { cov.textContent = '♪'; cov.dataset.yt = ''; }
         const pb = muEl('muSqPlayB'); pb.classList.toggle('hidden', !host); pb.textContent = playing ? 'กำลังเปิดตามคิว · ข้ามเพลงนี้' : 'เปิดเพลงตามคิว'; pb.disabled = !items.length && !playing;
         muEl('muSqEndB').textContent = host ? 'ปิดคิว' : 'ออกจากคิว';
         muEl('muSqHint').textContent = host
-          ? 'กด "เปิดเพลงตามคิว" ที่เครื่องนี้ (เช่น เครื่องที่ต่อลำโพง) เพลงเล่นจากบนลงล่าง เล่นจบแล้วหายออกจากคิวเอง · ส่งรหัส ' + muSqOpen + ' หรือกด "ชวนเพื่อน" ให้เพื่อนเข้ามาใส่เพลง · เปิดหน้าเพลงค้างไว้ระหว่างเปิดเพลง'
+          ? 'กด "เปิดเพลงตามคิว" ที่เครื่องนี้ (เช่น เครื่องที่ต่อลำโพง) เพลงเล่นจากบนลงล่าง เล่นจบแล้วหายออกจากคิวเอง · กด "ชวนเพื่อน" ส่งลิงก์ให้เพื่อนเข้ามาใส่เพลง · เปิดหน้าเพลงค้างไว้ระหว่างเปิดเพลง'
           : 'ใส่เพลงที่อยากฟังต่อท้ายคิวได้คนละ 5 เพลงที่รออยู่ เครื่องเจ้าของคิวเป็นคนเปิดเพลงตามลำดับ เล่นจบแล้วเพลงหายออกจากคิวเอง';
         const box = muEl('muSqList'); box.textContent = '';
         if (d && !items.length) box.appendChild(mk('p', 'mu-empty', 'ยังไม่มีเพลงในคิว กด "+ ใส่เพลงลงคิว" เพื่อเลือกเพลง'));
@@ -8619,9 +8617,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function muSqShare() {
         const code = muSqOpen, name = muSqData ? muSqData.name : ''; if (!code) return;
-        const url = location.origin + location.pathname + '?sq=' + code, text = 'มาใส่เพลงในคิว "' + name + '" กัน รหัสคิว ' + code;
+        const url = location.origin + location.pathname + '?sq=' + code, text = 'มาใส่เพลงในคิว "' + name + '" กัน กดลิงก์นี้เลย';
         if (navigator.share) { try { await navigator.share({ title: 'คิวเพลงรวม ' + name, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-        try { await navigator.clipboard.writeText(text + ' ' + url); muToast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย (รหัส ' + code + ')'); } catch (e) { muToast('รหัสคิว ' + code + ' ส่งให้เพื่อนพิมพ์ใน "+ คิวเพลงรวม"'); }
+        try { await navigator.clipboard.writeText(text + ' ' + url); muToast('คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย'); } catch (e) { prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน', url); }
       }
       async function muSqEnd() {
         const d = muSqData, code = muSqOpen; if (!code) return;
@@ -8629,7 +8627,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!confirm('ปิดคิว "' + d.name + '"? เพลงในคิวจะหายหมด และเพื่อนจะใส่เพลงไม่ได้อีก')) return;
           const r = await sqCall({ action: 'close', code }); if (!r.ok) { muToast(muSqErr(r, 'ปิดคิวไม่สำเร็จ ลองใหม่อีกครั้ง')); return; }
           if (muSqHost === code) muStop(); muSqMine = muSqMine.filter((x) => x.code !== code); muToast('ปิดคิวแล้ว');
-        } else muToast('ออกจากคิวแล้ว ใช้รหัส ' + code + ' เข้าใหม่ได้');
+        } else muToast('ออกจากคิวแล้ว กดลิงก์ชวนอีกครั้งเพื่อเข้าใหม่ได้');
         muSqForget(code); muSqData = null; muSqClose();
       }
       // ---- เครื่องเจ้าของคิว: เปิดเพลงตามคิว ----
