@@ -8392,7 +8392,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const s = muQueue[i]; if (!s) return; muLoadIdx = i; muOwn = false; muTime = 0;
         const ids = muQueue.slice(i).concat(muQueue.slice(0, i)).map((x) => x.yt);
         const f = mk('iframe');
-        f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
+        f.src = MU_YT_ORIGIN + '/embed/' + s.yt + '?rel=0&playsinline=1&enablejsapi=1&controls=0&fs=0&disablekb=1&iv_load_policy=3&cc_load_policy=0&origin=' + encodeURIComponent(location.origin) + (ids.length > 1 ? '&playlist=' + ids.join(',') : '');
         f.title = 'ตัวเล่น YouTube'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
         f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox');
         const fr = muEl('muFrame'); fr.textContent = ''; fr.appendChild(f);
@@ -8546,6 +8546,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (d.event === 'onError') { if ([100, 101, 150].includes(+d.info)) setTimeout(muSkip, 0); return; }
         const was = muState;
         if (d.event === 'onStateChange' && typeof d.info === 'number') { muState = d.info; paint = true; if (muState === 1) muSkipN = 0; }
+        if (muState === 1 && was !== 1) muCmdArgs('unloadModule', ['captions']);   // ปิดซับทุกครั้งที่เริ่มเล่น (ปันขอ 20 ธ.ค. 2569) · cc_load_policy=0 อย่างเดียวไม่พอถ้าบัญชีตั้งให้เปิดซับ
         const info = d.info && typeof d.info === 'object' ? d.info : null;
         if (info && typeof info.playerState === 'number' && info.playerState !== muState) { muState = info.playerState; paint = true; }
         if (muState !== was) { if (was === 1 && muTimeAt) muTime += (performance.now() - muTimeAt) / 1000; muTimeAt = performance.now(); }
