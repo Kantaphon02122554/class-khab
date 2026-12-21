@@ -424,6 +424,11 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     </section>
 
     <section id="viewUsers" data-view="users" class="stack hidden">
+      <div class="card" id="sec-gaps"><h2>นักเรียนที่ยังเข้าระบบไม่ได้</h2>
+        <div class="stats" id="gStats"></div>
+        <p class="sub" id="gNote">กำลังโหลด…</p>
+        <div class="chips" id="gClass" style="margin-top:12px"></div>
+      </div>
       <div class="card" id="sec-logins"><h2>บัญชีที่ล็อกอินแล้ว</h2>
         <div class="stats" id="lStats"></div>
         <p class="sub" id="lNote"></p>
@@ -660,6 +665,19 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         $('lNote').textContent = `นับ 1 ครั้งต่อบัญชี ไม่ว่าจะใช้กี่เครื่อง · ก่อนวันที่ 14 ธ.ค. 2569 นับย้อนหลังได้ ${g.seeded} บัญชีจากการใช้งาน จำนวนจริงอาจมากกว่านี้ · ไม่รวมครูที่เข้าด้วยรหัสครู`;
         const lc = $('lClass'); lc.textContent = ''; g.by_class.slice().sort((a, b) => a.class.localeCompare(b.class, 'th', { numeric: true })).forEach((x) => { const c = mk('span', 'chip', x.class); c.append(mk('b', null, ` ${x.n}/${x.all}`)); lc.append(c); });
       }
+      const gp = s.login_gaps;   // นับเป็นตัวเลขต่อห้องเท่านั้น (admin_login_gaps) ไม่มีชื่อหรือเลขประจำตัว
+      if (gp) {
+        statBox($('gStats'), [['ยังไม่เคยเข้า จาก ' + gp.total, gp.never], ['ในนั้นยังไม่มีอีเมล ndlp', gp.never_no_ndlp], ['ขอรหัสแล้วเข้าไม่สำเร็จ', gp.stuck_otp],
+          ['อีเมล ndlp ที่ยังไม่ผูก (7 วัน)', gp.unlinked_ndlp.last7d], ['คำขอผูกที่รออนุมัติ', gp.link_requests_pending]]);
+        $('gNote').textContent = `ยังไม่เคยเข้า = ไม่เคยล็อกอินด้วยรหัสทางอีเมลเลย (อาจใช้รหัสห้องอยู่) · ยังไม่มีอีเมล ndlp = เข้าได้ทางอีเมลโรงเรียนทางเดียว ถ้ารับอีเมลโรงเรียนไม่ได้จะติด · ขอรหัสแล้วเข้าไม่สำเร็จ = ขอรหัสแล้วไม่ได้กรอกหรือกรอกผิดจนหมดเวลา · อีเมล ndlp ที่ยังไม่ผูก = มีคนพิมพ์อีเมล ndlp ที่ระบบไม่รู้ว่าเป็นของใคร (ทั้งหมด ${gp.unlinked_ndlp.total}, 24 ชม. ${gp.unlinked_ndlp.last24h}) · ห้องเรียงจากคนที่ยังไม่เข้ามากไปน้อย ตัวเลข = ยังไม่เข้า/ทั้งห้อง`;
+        const gc = $('gClass'); gc.textContent = '';
+        gp.by_class.filter((x) => x.never > 0).sort((a, b) => b.never / b.all - a.never / a.all || b.never - a.never || a.class.localeCompare(b.class, 'th', { numeric: true })).forEach((x) => {
+          const c = mk('span', 'chip', x.class); c.append(mk('b', null, ` ${x.never}/${x.all}`));
+          c.title = `ยังไม่เคยเข้า ${x.never} จาก ${x.all} · ไม่มีอีเมล ndlp ${x.no_ndlp} · ขอรหัสแล้วเข้าไม่สำเร็จ ${x.stuck}`;
+          if (x.stuck) c.append(mk('span', null, ` · ติดรหัส ${x.stuck}`));
+          gc.append(c);
+        });
+      } else $('gNote').textContent = 'ยังไม่มีข้อมูล (ต้องขึ้นฟังก์ชันฐานข้อมูล admin_login_gaps ก่อน)';
       const vc = vClass; vc.textContent = ''; if (s.today_by_class.length) vc.append(mk('span', 'muted', 'วันนี้แยกตามห้อง:')); s.today_by_class.forEach((x) => { const c = mk('span', 'chip', x.class); c.append(mk('b', null, x.n)); vc.append(c); });
       // เครื่องแจ้งเตือนสะสม = ยอดตอนนี้ ลบด้วยที่เพิ่มหลังวันนั้น
       const add = Object.fromEntries(s.push_new.map((x) => [x.day, x.n])); let after = 0; const cum = [];
