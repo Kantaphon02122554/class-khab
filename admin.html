@@ -429,6 +429,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <p class="sub" id="lNote"></p>
         <div class="chips" id="lClass" style="margin-top:12px"></div>
       </div>
+      <details class="fold" id="sec-ndlp" open><summary>คำขอผูกอีเมล ndlp<span class="bd" id="bd-ndlp"></span></summary>
+        <p class="sub">นักเรียนที่เข้าด้วยรหัสห้องส่งคำขอผูกอีเมล @ndlp.go.th กับเลขประจำตัว เทียบชื่อที่กรอกกับชื่อในทะเบียนก่อนอนุมัติ (อนุมัติแล้วระบบส่งอีเมลแจ้งนักเรียน)</p>
+        <div id="ndlpBox" class="muted">กำลังโหลด…</div>
+      </details>
       <div class="card" id="sec-push"><h2>เครื่องที่เปิดแจ้งเตือน</h2>
         <div class="big" id="pushTotal">—</div><div class="sub">เพิ่มใหม่ 24 ชม. <b id="pushNew">—</b></div>
         <div class="chips" id="byClass" style="margin-top:12px"></div>
@@ -840,7 +844,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   // ---------- "ควรเปิดดู": รวมเรื่องที่ต้องกดจากทุกส่วนไว้หน้าแรก ----------
   const TODO = {};
   const TODO_AT = { msg: ['ข้อความจากนักเรียนที่ยังไม่อ่าน', 'rooms'], posts: ['โพสต์ที่ถูกรายงาน', 'rooms'], sched: ['คาบที่มีคนแจ้งว่าตารางผิด', 'rooms'],
-    market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], games: ['เกมที่ถูกรายงานหรือซ่อน', 'community', 'sec-games'],
+    market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], ndlp: ['คำขอผูกอีเมล ndlp ที่รออนุมัติ', 'users', 'sec-ndlp'], games: ['เกมที่ถูกรายงานหรือซ่อน', 'community', 'sec-games'],
     open: ['ข้อความในโอเพ่นแชทที่ถูกรายงาน', 'community', 'sec-open'], dl: ['ข้อความแชทส่งอาหารที่ถูกรายงาน', 'food', 'sec-dl'] };
   function todo(key, n) {
     TODO[key] = n || 0;
@@ -1168,6 +1172,38 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         if (g.status !== 'hidden') btn('ซ่อน', async () => { const x = await gameApi({ action: 'admin_hide', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         btn('ลบ', async () => { if (!confirm('ลบเกม "' + g.title + '" ถาวร? ย้อนกลับไม่ได้')) return; const x = await gameApi({ action: 'admin_delete', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         row.append(act); box.append(row);
+      }
+    } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
+  }
+
+  // ---------- คำขอผูกอีเมล ndlp (ฟังก์ชัน ndlp-link ด้วยรหัสแอดมินเดียวกัน) ----------
+  async function ndlpApi(extra) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/ndlp-link`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password: store.get(), ...extra }) });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && body.error === 'admin') { signOut(); throw new Error('auth'); }
+    return body;
+  }
+  async function loadNdlp() {
+    const box = $('ndlpBox'); if (!box) return;
+    try {
+      const r = await ndlpApi({ action: 'admin_list' });
+      if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นฟังก์ชัน ndlp-link?)'; setBd('ndlp', ''); return; }
+      box.textContent = '';
+      todo('ndlp', r.items.length);
+      setBd('ndlp', (r.items.length ? r.items.length + ' รออนุมัติ · ' : '') + 'อีเมลที่ยังไม่ผูก ' + r.unlinked.total);
+      box.append(mk('p', 'muted', 'อีเมล ndlp ที่มาขอรหัสแต่ยังไม่ได้ผูก: ' + r.unlinked.total + ' อีเมล (24 ชม. ล่าสุด ' + r.unlinked.last24h + ')'));
+      if (!r.items.length) { box.append(mk('p', 'muted', 'ไม่มีคำขอรออนุมัติ')); return; }
+      for (const x of r.items) {
+        const row = mk('div', 'muted'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px solid rgba(128,128,128,.25)';
+        const warn = [];
+        if (!x.roster_name) warn.push('ไม่มีในทะเบียน');
+        if (x.roster_class && x.roster_class !== x.class_id) warn.push('ห้องในทะเบียน ' + x.roster_class);
+        if (x.has_ndlp) warn.push('เลขนี้มีอีเมล ndlp อยู่แล้ว');
+        row.append(mk('span', null, fmt(x.created_at) + ' · ห้อง ' + x.class_id + ' · เลข ' + x.student_id + ' · กรอก "' + x.name_given + '" · ทะเบียน "' + (x.roster_name || '—') + '" · ใกล้ ' + Math.round(x.score * 100) + '% · ' + x.email + (warn.length ? ' · ⚠ ' + warn.join(', ') : '')));
+        const act = (text, approve) => { const b = mk('button', approve ? 'pri' : null, text); b.type = 'button'; b.onclick = async () => {
+          let note = null; if (!approve) { note = prompt('เหตุผลที่ปฏิเสธ (ไม่บังคับ)'); if (note === null) return; } else if (!confirm('ผูกอีเมลนี้กับเลข ' + x.student_id + ' ?')) return;
+          b.disabled = true; try { const y = await ndlpApi({ action: 'admin_decide', id: x.id, approve, note }); if (!y.ok) alert(y.error === 'taken' ? 'อีเมลนี้ผูกกับคนอื่นแล้ว ปฏิเสธคำขอให้อัตโนมัติ' : y.error === 'gone' ? 'คำขอนี้ถูกจัดการไปแล้ว' : 'ทำรายการไม่สำเร็จ'); else if (approve && y.mailed === false) alert('ผูกแล้ว แต่ส่งอีเมลแจ้งไม่สำเร็จ'); loadNdlp(); } catch (e) { b.disabled = false; } }; return b; };
+        row.append(act('อนุมัติ', true), act('ปฏิเสธ', false)); box.append(row);
       }
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
@@ -1527,7 +1563,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         tb2.append(tg);
       }
     } catch (e) { if (e.message !== 'auth') tb2.textContent = 'เชื่อมต่อไม่ได้'; }
-    loadFoodShops(); loadDelivery(); loadGames(); loadMarket();
+    loadFoodShops(); loadDelivery(); loadGames(); loadMarket(); loadNdlp();
     const qb = $('quizBox');
     if (qb) try {
       const r = await api({ action: 'quiz_list' });

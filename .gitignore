@@ -1,0 +1,5 @@
+
+# ไฟล์ตรวจจับคู่อีเมล ndlp มีชื่อ/อีเมลนักเรียน ห้าม commit
+ndlp-review*.csv
+*ndlp-map*.json
+*ndlp-ids*.txt
