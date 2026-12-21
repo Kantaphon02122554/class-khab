@@ -136,6 +136,23 @@ const PRICE_IN = 0.10, PRICE_OUT = 0.50;
 const MONTHLY_USD = Number(Deno.env.get('AI_MONTHLY_USD') ?? 4);
 const anon = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 6)
  .map((x) => x.toString(16).padStart(2, '0')).join('');
+// รหัสคน (u) สำหรับเปิดโปรไฟล์/ติดตามคนที่ยังไม่เคยโพสต์: เข้ารหัส poster ด้วย AES-GCM ผูกกับคนดู (me) ไม่ส่ง poster ตรงๆ และคนอื่นเอารหัสไปใช้ต่อไม่ได้
+const te = new TextEncoder();
+const hKey = crypto.subtle.digest('SHA-256', te.encode('social-u|' + (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''))).then((d) => crypto.subtle.importKey('raw', d, 'AES-GCM', false, ['encrypt', 'decrypt']));
+const b64u = (a) => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const handleOf = async (viewer, poster) => {
+ const iv = crypto.getRandomValues(new Uint8Array(12));
+ const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(viewer) }, await hKey, te.encode(poster)));
+ return b64u(new Uint8Array([...iv, ...ct]));
+};
+const posterOfHandle = async (viewer, u) => {
+ if (typeof u !== 'string' || u.length < 20 || u.length > 120 || !/^[A-Za-z0-9_-]+$/.test(u)) return null;
+ try {
+  const raw = Uint8Array.from(atob(u.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12), additionalData: te.encode(viewer) }, await hKey, raw.slice(12));
+  return new TextDecoder().decode(pt);
+ } catch { return null; }
+};
 const bkkMonth = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7);
 const clean = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const av5 = (v) => (Number.isInteger(v) && v >= 0 && v <= 5 ? v : 0);
@@ -502,36 +519,60 @@ Deno.serve(async (req) => {
  }
  if (!enabled) return json({ ok: false, error: 'closed' }, 403);
  if (banned) return json({ ok: false, error: 'banned' }, 403);
+ // คนจากรหัส u: ต้องตั้งชื่อเล่นแล้ว (chat_members) และห้องของเขาเปิดโซเชียลอยู่
+ const personByHandle = async (u) => {
+  const poster = await posterOfHandle(me, u);
+  if (!poster) return null;
+  const { data: m } = await db.from('chat_members').select('class_id, poster, nick, student_id').eq('poster', poster).maybeSingle();
+  if (!m) return null;
+  const [{ data: rm }, { data: pf }] = await Promise.all([
+   db.from('social_rooms').select('enabled').eq('class_id', m.class_id).maybeSingle(),
+   db.from('social_profiles').select('av').eq('poster', poster).maybeSingle(),
+  ]);
+  if (!rm?.enabled) return null;
+  return { ...m, av: pf?.av ?? 0 };
+ };
  // ===== ค้นหาเพื่อนจากชื่อเล่น (แถบค้นหาในโซเชียล) =====
- // ค้นจากชื่อเล่นปัจจุบัน (chat_members) และชื่อบนโพสต์ · เปิดโปรไฟล์ได้เฉพาะคนที่มีโพสต์ (อ้างคนผ่าน id โพสต์ล่าสุด pid เหมือน action profile) ไม่ส่ง poster ออกไป
+ // ค้นจากชื่อเล่นปัจจุบัน (chat_members) และชื่อบนโพสต์ · อ้างคนผ่าน id โพสต์ล่าสุด (pid) หรือรหัส u สำหรับคนที่ยังไม่เคยโพสต์ ไม่ส่ง poster ออกไป
  if (b.action === 'people') {
   if (!enabled) return json({ ok: true, enabled: false, items: [] });
   const q = typeof b.q === 'string' ? b.q.replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30) : '';
   if (!q) return json({ ok: true, items: [] });
-  const [{ data: ms }, { data: ks }] = await Promise.all([
-   db.from('chat_members').select('poster').ilike('nick', `%${q}%`).limit(60),
+  // ทุกคนที่ตั้งชื่อเล่นแล้วในห้องที่เปิดโซเชียล (ไม่ต้องเคยโพสต์) + ชื่อบนโพสต์ (เช่น ครู)
+  const [{ data: ms }, { data: ks }, { data: rooms }] = await Promise.all([
+   db.from('chat_members').select('class_id, poster, nick, student_id').ilike('nick', `%${q}%`).limit(80),
    db.from('social_kudos').select('poster').ilike('nick', `%${q}%`).eq('hidden', false).eq('story', false).order('id', { ascending: false }).limit(150),
+   db.from('social_rooms').select('class_id').eq('enabled', true),
   ]);
-  const cand = [...new Set([...(ms ?? []), ...(ks ?? [])].map((r) => r.poster))].slice(0, 60);
+  const open = new Set((rooms ?? []).map((r) => r.class_id));
+  const mem = new Map((ms ?? []).filter((m) => open.has(m.class_id)).map((m) => [m.poster, m]));
+  const cand = [...new Set([...mem.keys(), ...(ks ?? []).map((r) => r.poster)])].slice(0, 60);
   if (!cand.length) return json({ ok: true, items: [] });
-  const lastPosts = await Promise.all(cand.map((p) => db.from('social_kudos').select('id, nick, av, student_id').eq('poster', p).eq('hidden', false).eq('story', false).order('id', { ascending: false }).limit(1).maybeSingle()));
-  const people = cand.map((p, i) => [p, lastPosts[i]?.data ?? null]).filter(([, lp]) => lp).slice(0, 20);
+  const missing = cand.filter((p) => !mem.has(p));
+  const [lastPosts, { data: mx }] = await Promise.all([
+   Promise.all(cand.map((p) => db.from('social_kudos').select('id, nick, av, student_id').eq('poster', p).eq('hidden', false).eq('story', false).order('id', { ascending: false }).limit(1).maybeSingle())),
+   missing.length ? db.from('chat_members').select('class_id, poster, nick, student_id').in('poster', missing) : Promise.resolve({ data: [] }),
+  ]);
+  for (const m of mx ?? []) if (open.has(m.class_id)) mem.set(m.poster, m);
+  const people = cand.map((p, i) => [p, lastPosts[i]?.data ?? null]).filter(([p, lp]) => lp || mem.has(p)).slice(0, 20);
   if (!people.length) return json({ ok: true, items: [] });
   const ps = people.map(([p]) => p);
-  const [{ data: profs }, { data: mems }, { data: myF }] = await Promise.all([
+  const [{ data: profs }, { data: myF }] = await Promise.all([
    db.from('social_profiles').select('poster, av, bio').in('poster', ps),
-   db.from('chat_members').select('poster, nick').in('poster', ps),
    db.from('social_follows').select('following_id').eq('follower_id', me).in('following_id', ps),
   ]);
   const prof = new Map((profs ?? []).map((p) => [p.poster, p]));
-  const mem = new Map((mems ?? []).map((m) => [m.poster, m]));
   const iFollow = new Set((myF ?? []).map((r) => r.following_id));
-  const avas = await avatarsFor(db, people.map(([, lp]) => lp.student_id));
+  const stuOf = ([p, lp]) => lp?.student_id ?? mem.get(p)?.student_id ?? null;
+  const avas = await avatarsFor(db, people.map(stuOf));
   const ql = q.toLowerCase();
-  const items = people.map(([p, lp]) => ({
-   pid: lp.id, nick: mem.get(p)?.nick ?? lp.nick, av: prof.get(p)?.av ?? lp.av ?? 0, ava: avas.get(lp.student_id) ?? null,
-   teacher: String(lp.student_id ?? '').startsWith('T:'), bio: prof.get(p)?.bio ?? null, me: p === me, is_following: iFollow.has(p),
-  })).sort((x, y) => (x.nick.toLowerCase().startsWith(ql) ? 0 : 1) - (y.nick.toLowerCase().startsWith(ql) ? 0 : 1) || x.nick.localeCompare(y.nick, 'th'));
+  const items = (await Promise.all(people.map(async ([p, lp]) => {
+   const stu = stuOf([p, lp]);
+   return {
+    pid: lp?.id ?? null, u: mem.has(p) && p !== me ? await handleOf(me, p) : undefined, nick: mem.get(p)?.nick ?? lp.nick, av: prof.get(p)?.av ?? lp?.av ?? 0, ava: avas.get(stu) ?? null,
+    teacher: String(stu ?? '').startsWith('T:'), bio: prof.get(p)?.bio ?? null, me: p === me, is_following: iFollow.has(p),
+   };
+  }))).sort((x, y) => (x.nick.toLowerCase().startsWith(ql) ? 0 : 1) - (y.nick.toLowerCase().startsWith(ql) ? 0 : 1) || x.nick.localeCompare(y.nick, 'th'));
   return json({ ok: true, items });
  }
  if (b.action === 'nick') {
@@ -568,6 +609,11 @@ Deno.serve(async (req) => {
    const { data: k } = await db.from('social_kudos').select('id, class_id, poster, av, student_id, hidden').eq('id', pid).maybeSingle();
    if (!k || k.hidden) return json({ ok: false }, 404);
    target = k.poster; tk = k;
+  }
+  else if (b.u != null) {
+   const m = await personByHandle(b.u);
+   if (!m) return json({ ok: false }, 404);
+   target = m.poster; tk = { class_id: m.class_id, poster: m.poster, av: m.av, student_id: m.student_id };
   }
   if (b.action === 'follow' || b.action === 'unfollow') {
    if (!tk) return json({ ok: false }, 400);
@@ -615,14 +661,14 @@ Deno.serve(async (req) => {
   const iFollow = new Set((myF ?? []).map((r) => r.following_id));
   const last = new Map(people.map((p, i) => [p, lastPosts[i]?.data ?? null]));
   const avas = await avatarsFor(db, people.map((p) => last.get(p)?.student_id ?? mem.get(p)?.student_id ?? null));
-  const items = people.map((p) => {
+  const items = await Promise.all(people.map(async (p) => {
    const lp = last.get(p), m = mem.get(p), stu = lp?.student_id ?? m?.student_id ?? null;
    return {
-    pid: lp?.id ?? null, nick: m?.nick ?? lp?.nick ?? (String(stu ?? '').startsWith('T:') ? 'ครู' : 'เพื่อน'),
+    pid: lp?.id ?? null, u: !lp && m && p !== me ? await handleOf(me, p) : undefined, nick: m?.nick ?? lp?.nick ?? (String(stu ?? '').startsWith('T:') ? 'ครู' : 'เพื่อน'),
     av: prof.get(p)?.av ?? lp?.av ?? 0, ava: avas.get(stu) ?? null, teacher: String(stu ?? '').startsWith('T:'),
     bio: prof.get(p)?.bio ?? null, me: p === me, is_following: iFollow.has(p),
    };
-  });
+  }));
   return json({ ok: true, items, more, page });
  }
  const profileOf = async (poster) => {
@@ -989,6 +1035,12 @@ Deno.serve(async (req) => {
   const reason = REASONS.includes(b.reason) ? b.reason : 'other';
   await db.from('social_creports').upsert({ comment_id: cid, reporter: me, reason }, { onConflict: 'comment_id,reporter', ignoreDuplicates: true });
   return json({ ok: true });
+ }
+ if (b.action === 'profile' && b.id == null && b.u != null) {
+  const m = await personByHandle(b.u);
+  if (!m) return json({ ok: false }, 404);
+  const d = await profileOf(m.poster);
+  return json({ ok: true, nick: m.nick, ...d, av: d.av ?? m.av, own: m.poster === me });
  }
  const id = Number(b.id);
  if (!Number.isInteger(id)) return json({ ok: false }, 400);
