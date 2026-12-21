@@ -214,6 +214,22 @@
       a.append(no, yes); s.body.append(a); no.focus();   // โฟกัสปุ่มยกเลิก กันกดยืนยันโดยไม่ตั้งใจ
     });
   }
+  // กล่องพิมพ์ข้อความ (เช่น เปลี่ยนชื่อเล่น) · submit(value) คืน null = สำเร็จ ปิดกล่อง / ข้อความ = แสดงข้อผิดพลาดแล้วให้แก้ต่อ
+  function askText(title, text, value, okLabel, submit, maxLen) {
+    var s = sheetEl(title), f = el('form');
+    if (text) f.append(el('p', 'ckc-mu', text));
+    var inp = el('input', 'ckc-in'); inp.value = value || ''; inp.maxLength = maxLen || 40; inp.autocomplete = 'off'; inp.style.marginTop = '.75rem';
+    var err = el('p', 'ckc-mu'); err.style.cssText = 'color:#e11d48;min-height:1.25rem;margin-top:.35rem;font-size:.85rem'; err.setAttribute('role', 'alert');
+    var a = el('div', 'ckc-acts');
+    var no = el('button', 'ckc-btn ckc-2', 'ยกเลิก'); no.type = 'button'; no.onclick = function () { s.close(); };
+    var yes = el('button', 'ckc-btn', okLabel || 'บันทึก'); yes.type = 'submit';
+    f.onsubmit = function (e) {
+      e.preventDefault(); yes.disabled = true; err.textContent = '';
+      Promise.resolve(submit(inp.value)).then(function (m) { yes.disabled = false; if (m) { err.textContent = m; inp.focus(); } else s.close(); }, function () { yes.disabled = false; err.textContent = 'ไม่สำเร็จ ลองใหม่'; });
+    };
+    a.append(no, yes); f.append(inp, err, a); s.body.append(f); inp.focus(); inp.select();
+    return s;
+  }
   var toastEl = null, toastT = 0;
   function toast(m) {
     css();
@@ -817,6 +833,6 @@
     hello: function () { return hello; },
     View: View, Inbox: Inbox,
     pushPrefs: pushPrefs, setPushOff: setPushOff, mute: mute, bell: bell, pushSwitch: pushSwitch,
-    ask: ask, toast: toast, info: info, infoBtn: infoBtn, ago: ago,
+    ask: ask, askText: askText, toast: toast, info: info, infoBtn: infoBtn, ago: ago,
   };
 })(window);

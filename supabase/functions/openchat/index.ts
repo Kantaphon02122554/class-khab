@@ -1,5 +1,5 @@
 // โอเพ่นแชท / ห้องครู เดิม (Supabase) · ข้อความย้ายไปเซิร์ฟเวอร์แชท play.classkhab.com แล้ว
-// เหลือเฉพาะด่านเข้า: peek (เปิดไหม/ผ่านกติกาหรือยัง), join (ตอบคำถามทบทวน + ตั้งชื่อเล่น), tpeek (ห้องครูเปิดไหม)
+// เหลือเฉพาะด่านเข้า: peek (เปิดไหม/ผ่านกติกาหรือยัง), join (ตอบคำถามทบทวน + ตั้งชื่อเล่น), rename (เปลี่ยนชื่อเล่น), tpeek (ห้องครูเปิดไหม)
 // list / post / react / report / delete และ tlist / tpost / treact / tdelete / treport ปิดแล้ว (ตอบ 410 moved)
 // ตาราง open_* และ tchat_* เดิมเก็บไว้ ไม่ลบ
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -19,6 +19,7 @@ const json = (body: unknown, status = 200) =>
 
 const RULES_V = 1;                  // เปลี่ยนเลขเมื่อแก้กติกา แล้วทุกคนต้องยอมรับใหม่
 const QUIZ_ANSWERS = [1, 0, 2];     // เฉลยคำถามทบทวน 3 ข้อ (ข้อความคำถามอยู่ที่หน้าเว็บ)
+const RENAME_GAP = 7 * 86400_000;   // เปลี่ยนชื่อเล่นได้ 7 วันครั้ง กันเปลี่ยนชื่อหนีหรือปลอมเป็นคนอื่นบ่อยๆ
 const MOVED = ['list', 'post', 'react', 'report', 'delete', 'tlist', 'tpost', 'treact', 'tdelete', 'treport'];
 
 Deno.serve(async (req) => {
@@ -61,14 +62,37 @@ Deno.serve(async (req) => {
   if (!sid) return json({ ok: true, enabled: true, need_email_login: true });
 
   const [{ data: memberRow }, { data: ban }] = await Promise.all([
-    teacher ? Promise.resolve({ data: null }) : db.from('open_members').select('nick, rules_v').eq('student_id', sid).maybeSingle(),
+    teacher ? Promise.resolve({ data: null }) : db.from('open_members').select('nick, rules_v, nick_changed_at').eq('student_id', sid).maybeSingle(),
     db.from('open_bans').select('until').eq('student_id', sid).maybeSingle(),
   ]);
-  const member = teacher ? { nick: teacher.nick, rules_v: RULES_V } : memberRow;
+  const member: { nick: string; rules_v: number; nick_changed_at?: string | null } | null = teacher ? { nick: teacher.nick, rules_v: RULES_V } : memberRow;
   const banned = !!ban && new Date(ban.until).getTime() > Date.now();
   const joined = !!member && member.rules_v >= RULES_V;
 
-  if (b.action === 'peek') return json({ ok: true, enabled: true, joined, nick: member?.nick ?? null, banned, rules_v: RULES_V });
+  const renameAt = member?.nick_changed_at ? new Date(member.nick_changed_at).getTime() + RENAME_GAP : 0;   // เวลาที่เปลี่ยนชื่อได้อีกครั้ง (0 = ได้เลย)
+  const renameOk = renameAt > Date.now() ? renameAt : 0;
+
+  if (b.action === 'peek') return json({ ok: true, enabled: true, joined, nick: member?.nick ?? null, banned, rules_v: RULES_V, rename_at: teacher ? null : renameOk });
+
+  if (b.action === 'rename') {
+    if (teacher) return json({ ok: false, error: 'teacher_profile' }, 403);   // ครูใช้ชื่อจากโปรไฟล์
+    if (!member || !joined) return json({ ok: false, error: 'join_needed' }, 403);
+    if (banned) return json({ ok: false, error: 'banned' }, 403);
+    const nick = typeof b.nick === 'string' ? b.nick.replace(/\s+/g, ' ').trim() : '';
+    if (nick === member.nick) return json({ ok: true, nick, rename_at: renameOk });
+    if (renameOk) return json({ ok: false, error: 'rename_wait', rename_at: renameOk }, 429);
+    const bad = checkNick(nick);
+    if (bad) return json({ ok: false, error: 'nick_' + bad }, 422);
+    const now = new Date();
+    const { error } = await db.from('open_members').update({ nick, nick_changed_at: now.toISOString() }).eq('student_id', sid);
+    if (error) {
+      if (error.code === '23505') return json({ ok: false, error: 'nick_taken' }, 409);
+      console.error(error); return json({ ok: false }, 500);
+    }
+    const { error: le } = await db.from('open_nick_log').insert({ student_id: sid, old_nick: member.nick, new_nick: nick, changed_at: now.toISOString() });
+    if (le) console.error(le);
+    return json({ ok: true, nick, rename_at: now.getTime() + RENAME_GAP });
+  }
 
   if (b.action === 'join') {
     if (banned) return json({ ok: false, error: 'banned' }, 403);
