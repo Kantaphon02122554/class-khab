@@ -860,6 +860,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       #soWall.so-searching :is(#soStories, #soStub, #soReelBar) { display: none !important; }
       .so-ht { display: inline; padding: 0; min-height: 0; background: transparent; font: inherit; font-weight: 600; color: #2563eb; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(37, 99, 235, 0.35); text-underline-offset: 3px; } html.dark .so-ht { color: #93c5fd; text-decoration-color: rgba(147, 197, 253, 0.4); } .so-ht:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 3px; }
       .so-hc { flex: none; min-height: 36px; padding: 0 0.7rem; border-radius: 10px; border: 1px solid transparent; background: #f1f5f9; color: #1d4ed8; font-size: 0.85rem; font-weight: 600; } html.dark .so-hc { background: #1a2540; border-color: transparent; color: #93c5fd; } .so-hc:active { transform: scale(0.96); } .so-hc:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-hc:focus-visible { outline-color: #e2e8f0; }
+      .so-ppl { margin-bottom: 0.9rem; } .so-ppl.hidden { display: none; } .so-ppl h3 { margin: 0 0 0.2rem; font-size: 0.85rem; font-weight: 700; color: #475569; } html.dark .so-ppl h3 { color: #cbd5e1; } .so-ppl .so-fwl li { padding: 0.35rem 0; } .so-ppl .so-fwp:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; } .so-ppl .so-fol-t { flex: none; font-size: 0.8rem; color: #64748b; } .so-ppl .so-act { margin-top: 0.3rem; }
       .so-sinfo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.7rem; font-size: 0.85rem; color: #475569; overflow-wrap: anywhere; } html.dark .so-sinfo { color: #cbd5e1; } .so-sinfo.hidden { display: none; } .so-sinfo .so-act { flex: none; }
       /* แท็บคลิป: สลับ ฟีด | คลิป, ช่องค้นหา, กริดการ์ดแบบ Pinterest, ตัวดูคลิป */
       /* Reels: แถบบรรทัดเดียวในฟีด กดแล้วเปิดหน้าเต็มจอ (กริดคลิป + ค้นหา) ไม่เบียดฟีด */
@@ -1759,9 +1760,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <div id="soNote" class="so-msg hidden" role="status" aria-live="polite"></div>
                 <div id="soReadonly" class="pt-note hidden">ตอนนี้ดูได้อย่างเดียว แอดมินปิดการโพสต์ชั่วคราว</div>
-                <div class="so-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="soSearch" type="search" placeholder="ค้นหา" aria-label="ค้นหาโพสต์" autocomplete="off" oninput="soSearchInput()" onblur="if(!this.value.trim())soNavMark('feed')"><button id="soVT" type="button" class="so-vt" aria-pressed="false" aria-label="สลับเป็นมุมมองกริด" onclick="soViewToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></button></div>
+                <div class="so-srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="soSearch" type="search" placeholder="ค้นหาโพสต์หรือชื่อเพื่อน" aria-label="ค้นหาโพสต์หรือชื่อเพื่อน" autocomplete="off" oninput="soSearchInput()" onblur="if(!this.value.trim())soNavMark('feed')"><button id="soVT" type="button" class="so-vt" aria-pressed="false" aria-label="สลับเป็นมุมมองกริด" onclick="soViewToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></button></div>
                 <div id="soHot" class="so-chips hidden" role="group" aria-label="แฮชแท็กที่เพื่อนใช้ช่วงนี้"></div>
                 <div id="soSInfo" class="so-sinfo hidden" role="status" aria-live="polite"></div>
+                <section id="soPpl" class="so-ppl hidden" aria-labelledby="soPplH"><h3 id="soPplH">บัญชี</h3><ul id="soPplL" class="so-fwl"></ul><button id="soPplMore" type="button" class="so-act hidden" onclick="soPplAll=true;soPplPaint()">ดูทั้งหมด</button></section>
                 <div id="soStories" class="so-stories hidden" role="list" aria-label="สตอรี่ของเพื่อน (หายใน 24 ชั่วโมง)"></div>
                 <div id="soStory" class="so-story hidden" role="dialog" aria-modal="true" aria-label="ดูโพสต์แบบสตอรี่"></div>
                 <div id="soStub" class="so-stub hidden"><button type="button" class="so-stubb" onclick="soCompOpen()"><span id="soStubAv" class="so-stub-av" aria-hidden="true"></span><span class="so-stubt">เขียนอะไรสักอย่างให้เพื่อนทั้งโรงเรียน…</span></button></div>
@@ -9032,10 +9034,37 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (last < line.length) p.appendChild(document.createTextNode(line.slice(last)));
         return p;
       }
-      function soSearchSet(q) { const i = document.getElementById('soSearch'); i.value = q; clearTimeout(soSearchTimer); soQuery = q.trim(); soLoad(); window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0; }
+      function soSearchSet(q) { const i = document.getElementById('soSearch'); i.value = q; clearTimeout(soSearchTimer); soQuery = q.trim(); soLoad(); soPplLoad(); window.scrollTo(0, 0); const md = document.getElementById('mainDashboard'); if (md) md.scrollTop = 0; }
       function soSearchInput() {
         clearTimeout(soSearchTimer);
-        soSearchTimer = setTimeout(() => { const v = document.getElementById('soSearch').value.trim(); if (v === soQuery) return; soQuery = v; soLoad(); }, 350);
+        soSearchTimer = setTimeout(() => { const v = document.getElementById('soSearch').value.trim(); if (v === soQuery) return; soQuery = v; soLoad(); soPplLoad(); }, 350);
+      }
+      // ค้นหาเพื่อนจากชื่อเล่น: แสดงหัวข้อ "บัญชี" เหนือโพสต์ที่ค้นเจอ แตะเพื่อเปิดโปรไฟล์ (แฮชแท็กไม่ค้นคน)
+      let soPpl = [], soPplSeq = 0, soPplAll = false;
+      async function soPplLoad() {
+        const seq = ++soPplSeq, q = soQuery; soPplAll = false;
+        if (!q || q.startsWith('#')) { soPpl = []; soPplPaint(); return; }
+        const r = await soCall({ action: 'people', q });
+        if (seq !== soPplSeq) return;
+        soPpl = r.ok ? (r.items || []) : []; soPplPaint();
+      }
+      function soPplPaint() {
+        const box = document.getElementById('soPpl'), ul = document.getElementById('soPplL'), more = document.getElementById('soPplMore');
+        ul.textContent = ''; box.classList.toggle('hidden', !soQuery || !soPpl.length);
+        const show = soPplAll ? soPpl : soPpl.slice(0, 3);
+        show.forEach((it) => {
+          const li = mk('li'), p = mk('button', 'so-fwp'); p.type = 'button';
+          const av = mk('span', 'pf-av'); soAvatar(av, { ...it, own: !!it.me }); av.setAttribute('aria-hidden', 'true');
+          const t = mk('span', 'so-fwt'); t.append(mk('b', '', it.me ? it.nick + ' (ฉัน)' : it.nick)); if (it.bio) t.append(mk('small', '', it.bio));
+          p.append(av, t);
+          p.setAttribute('aria-label', it.me ? 'ดูโปรไฟล์ของฉัน' : 'ดูโปรไฟล์ของ ' + it.nick);
+          p.onclick = () => { if (it.me) { soNavMark('me'); soMeOpen(); } else soProfOpen({ id: it.pid, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); };
+          li.appendChild(p);
+          if (it.is_following && !it.me) li.appendChild(mk('span', 'so-fol-t', 'กำลังติดตาม'));
+          ul.appendChild(li);
+        });
+        more.classList.toggle('hidden', soPplAll || soPpl.length <= 3);
+        if (soQuery) soEmptyCheck();
       }
       function soHotBuild() {   // แฮชแท็กที่เพื่อนใช้ใน 7 วัน (นับจากโพสต์ที่โหลดมา) แสดงเป็นชิปเลื่อนข้าง
         const box = document.getElementById('soHot'); box.textContent = '';
@@ -9058,6 +9087,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const n = document.getElementById('soList').children.length;
         const e = document.getElementById('soEmpty'); e.classList.toggle('hidden', n > 0);
         e.textContent = soQuery ? 'ไม่เจอโพสต์ที่ตรงกับ "' + soQuery + '"' : 'ยังไม่มีโพสต์';
+        if (soQuery && soPpl.length) e.textContent = 'ไม่เจอโพสต์ที่ตรงกับ "' + soQuery + '" แต่เจอบัญชีด้านบน';
       }
       function soRender() {
         const list = document.getElementById('soList'); list.textContent = '';
