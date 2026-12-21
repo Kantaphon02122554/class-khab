@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=10" defer></script>
+    <script src="chatws.js?v=11" defer></script>
 
     <script>
       tailwind.config = {
@@ -1640,7 +1640,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="ckc-box ckc-room">
                 <div class="ckc-hd"><button type="button" class="ckc-ib ckc-back" onclick="msgBack()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
                   <div class="ckc-av"><i data-lucide="globe"></i></div>
-                  <div><h3>โอเพ่นแชท ทั้งโรงเรียน</h3><p>คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div><span id="openBell"></span><button id="openRename" type="button" class="ckc-ib hidden" title="เปลี่ยนชื่อเล่น" aria-label="เปลี่ยนชื่อเล่น" onclick="openRenameAsk()"><i data-lucide="pencil"></i></button><span id="openRules"></span>
+                  <div><h3>โอเพ่นแชท ทั้งโรงเรียน</h3><p>คุยกับเพื่อนทุกห้อง ใช้ชื่อเล่นเท่านั้น</p></div><span id="openBell"></span><button id="openRename" type="button" class="ckc-ib" style="display:none" title="เปลี่ยนชื่อเล่น" aria-label="เปลี่ยนชื่อเล่น" onclick="openRenameAsk()"><i data-lucide="pencil"></i></button><span id="openRules"></span>
                 </div>
                 <div id="openNotice" class="hidden ckc-note"></div>
                 <div id="openNeed" class="hidden ckc-scroll space-y-2 text-sm">
@@ -5183,7 +5183,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!openOn) return;
           if (!c.ok) { openNotice(CKChat.err(c)); return; }
           openNick = p && p.nick || c.hello.me.nick; if (p) openRenameAt = p.rename_at; openShow('openBox');
-          document.getElementById('openRename').classList.toggle('hidden', teacherMode || openRenameAt === null);
+          document.getElementById('openRename').style.display = teacherMode || openRenameAt == null ? 'none' : '';   // ใช้ style เพราะ .ckc-ib ทับคลาส hidden
           const h = document.getElementById('openHint'); h.textContent = '';   // ชื่อเล่นของเราอยู่ในปุ่ม i แล้ว
           if (openView) openView.destroy();
           const inp = document.getElementById('openInput');
@@ -5204,6 +5204,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function openRenameWhen(at) { return new Date(at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.'; }
       function openRenameAsk() {   // เปลี่ยนชื่อเล่นในโอเพ่นแชท (7 วันครั้ง ข้อความเก่ายังแสดงชื่อเดิม)
         if (openRenameAt && openRenameAt > Date.now()) { CKChat.info('เปลี่ยนชื่อเล่น', ['ชื่อเล่นตอนนี้: ' + (openNick || '-'), 'เปลี่ยนชื่อได้ 7 วันครั้ง เปลี่ยนได้อีกครั้ง ' + openRenameWhen(openRenameAt)]); return; }
+        if (!CKChat.askText) { location.reload(); return; }   // ไฟล์แชทเก่าค้างในแคช: โหลดหน้าใหม่ให้ได้ไฟล์ล่าสุด
         CKChat.askText('เปลี่ยนชื่อเล่น', 'ชื่อใหม่จะใช้กับข้อความต่อจากนี้ ข้อความเก่ายังเป็นชื่อเดิม เปลี่ยนได้ 7 วันครั้ง', openNick || '', 'เปลี่ยนชื่อ', async (v) => {
           const nick = v.replace(/\s+/g, ' ').trim();
           if (nick === openNick) return null;
