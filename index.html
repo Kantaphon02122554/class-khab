@@ -8266,7 +8266,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         try {
           const r = await fetch('music-hits.json', { cache: 'no-cache' }); if (!r.ok) return;
           const d = await r.json(), seen = new Set();
-          muHits = (d && Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x.yt === 'string' && SO_YT.test(x.yt) && typeof x.t === 'string' && x.t.trim() && !seen.has(x.yt) && seen.add(x.yt)).slice(0, 20000)
+          muHits = (d && Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x.yt === 'string' && SO_YT.test(x.yt) && typeof x.t === 'string' && x.t.trim() && !seen.has(x.yt) && seen.add(x.yt)).slice(0, 40000)
             .map((x, k) => {   // a = ชื่อศิลปิน, v = ยอดวิวบน YouTube ตอนเพิ่มเพลง (ไม่มีก็ได้)
               const artist = typeof x.a === 'string' ? x.a.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
               return { id: 'h' + x.yt, yt: x.yt, title: x.t.trim().slice(0, 120), yt_title: '', note: '', mood: '', nick: artist || MU_HIT_G[x.g] || 'เพลงฮิต', artist, g: x.g, st: typeof x.s === 'string' ? x.s : '', views: Number.isFinite(x.v) && x.v > 0 ? x.v : 0, ord: k, hit: true, own: false, reported: false, created_at: null };
@@ -8297,6 +8297,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           v += c.views ? Math.log10(c.views) / 4 : 0.5;
           pool.push({ c, v: v + Math.random() * 1.5 });
         });
+        pool.sort((a, b) => b.v - a.v); if (pool.length > Math.max(400, n * 8)) pool.length = Math.max(400, n * 8);   // เพลงเยอะ: เลือกจากกลุ่มคะแนนสูงสุดพอ ไม่ต้องไล่ทั้งรายการทุกรอบ
         const out = [], seen = new Map([[seed.artist || '', 1]]);   // ศิลปินเดียวกันได้ แต่ยิ่งซ้ำยิ่งลดคะแนน ไม่ให้คิวเป็นศิลปินเดียวทั้งหมด
         while (out.length < n && pool.length) {
           let bi = 0, bv = -Infinity;
@@ -8339,7 +8340,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function muArtCards(q) {   // ตอนค้นหา: ศิลปินที่ชื่อตรงกับคำค้น เรียงตามจำนวนเพลง
         const box = muEl('muArts'); box.textContent = ''; const n = new Map();
-        if (q && !muMood) muHits.forEach((s) => { if (s.artist && soNorm(s.artist).includes(q)) n.set(s.artist, (n.get(s.artist) || 0) + 1); });
+        if (q && !muMood) muHits.forEach((s) => { if (s.artist && (s._qa || (s._qa = soNorm(s.artist))).includes(q)) n.set(s.artist, (n.get(s.artist) || 0) + 1); });
         const list = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
         list.forEach(([name, c]) => {
           const top = muArtSongs(name)[0], b = mk('button', 'mu-card'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เปิดหน้าศิลปิน ' + name + ' ' + c + ' เพลง');
@@ -8699,7 +8700,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const f = muSongs.filter((s) => (!muMood || s.mood === muMood) && (!q || soNorm(s.title + ' ' + (s.yt_title || '') + ' ' + (s.note || '') + ' ' + s.nick).includes(q)));
         if (muMood) return f;
         const have = new Set(f.map((s) => s.yt));
-        return f.concat(muHits.filter((s) => !have.has(s.yt) && (!q || soNorm(s.title + ' ' + s.nick).includes(q))));
+        return f.concat(muHits.filter((s) => !have.has(s.yt) && (!q || (s._q || (s._q = soNorm(s.title + ' ' + s.nick))).includes(q))));   // เก็บข้อความค้นหาที่แปลงแล้วไว้ในเพลง ไม่ต้องแปลงใหม่ทุกครั้งที่พิมพ์
       }
       function muCard(s, rows) {   // การ์ดแนวนอนแบบ "Music videos for you"
         const b = mk('button', 'mu-card' + (muCur && muCur.id === s.id ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', 'เล่น ' + s.title + ' แชร์โดย ' + (s.own ? 'คุณ' : s.nick));
