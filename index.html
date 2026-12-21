@@ -1254,9 +1254,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         <div id="otpBox" class="hidden space-y-4">
           <div id="otpStep1" class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">เลขประจำตัวนักเรียน หรืออีเมลโรงเรียน (ครูใช้อีเมลของครู)</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">เลขประจำตัวนักเรียน อีเมลโรงเรียน หรืออีเมล @ndlp.go.th (ครูใช้อีเมลของครู)</label>
               <input type="text" id="otpEmail" inputmode="email" autocomplete="username" placeholder="เช่น 12345 หรือ 12345@thaboschool.ac.th" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" onkeydown="if(event.key==='Enter'){event.preventDefault();otpSend();}" />
-              <p class="text-[11px] text-slate-500 mt-1">ระบบจะส่งรหัส 6 หลักไปที่อีเมลโรงเรียนของคุณ และพาเข้าห้องของคุณอัตโนมัติ</p>
+              <p class="text-[11px] text-slate-500 mt-1">ระบบจะส่งรหัส 6 หลักไปที่อีเมลที่พิมพ์ และพาเข้าห้องของคุณอัตโนมัติ ใช้อีเมล @ndlp.go.th ได้ถ้าผูกกับเลขประจำตัวแล้ว</p>
             </div>
             <button type="button" id="otpSendBtn" onclick="otpSend()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-md transition-colors">ส่งรหัสเข้าอีเมล</button>
           </div>
@@ -1463,6 +1463,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <i data-lucide="graduation-cap" class="w-4 h-4"></i>
               <span>ดูเกรด (SGS)</span>
             </a>
+            <button onclick="nlOpen()" class="student-only w-full text-left p-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-xl flex items-center space-x-2">
+              <i data-lucide="mail-plus" class="w-4 h-4"></i>
+              <span>ผูกอีเมล ndlp</span>
+            </button>
             <button onclick="handleLogout()" class="w-full text-center py-2.5 text-sm font-semibold text-white bg-rose-600 rounded-xl">
               ออกจากระบบ
             </button>
@@ -1731,6 +1735,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <div class="v2-group">บัญชี</div>
               <div class="v2-list">
+                <button class="v2-item student-only" onclick="nlOpen()"><i data-lucide="mail-plus"></i><span class="grow">ผูกอีเมล ndlp <small>(ใช้อีเมล @ndlp.go.th เข้าแอป)</small></span></button>
                 <button class="v2-item" onclick="handleLogout()"><i data-lucide="graduation-cap"></i><span class="grow">เข้าด้วยรหัสครู <small>(เฉพาะครู)</small></span></button>
                 <button class="v2-item danger" onclick="handleLogout()"><i data-lucide="log-out"></i><span class="grow">ออกจากระบบ</span></button>
               </div>
@@ -2269,6 +2274,33 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <p id="atMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
                 <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">ข้อมูลการมาเรียนและใบลาดึงสดจากระบบ Smart School ของโรงเรียน แอปไม่ได้เก็บไว้ · ใบลาส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม</p>
+              </div>
+            </div>
+            <!-- ผูกอีเมล @ndlp.go.th (21 ธ.ค. 2569): เข้าด้วยอีเมลโรงเรียน = ผูกเองด้วยรหัสยืนยัน · เข้าด้วยรหัสห้อง = ส่งคำขอให้แอดมินตรวจ -->
+            <div id="nlSheet" class="pf-sheet hidden" onclick="if(event.target===this)nlClose()">
+              <div class="pf-panel" role="dialog" aria-label="ผูกอีเมล ndlp">
+                <div class="pf-ph"><b>ผูกอีเมล ndlp</b><button type="button" onclick="nlClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <p id="nlIntro" class="gf-sub"></p>
+                <div id="nlSelf" class="hidden">
+                  <label for="nlEmail" class="so-lb">อีเมล @ndlp.go.th ของคุณ</label>
+                  <input id="nlEmail" class="so-in" style="width:100%;margin-top:0.25rem" type="email" inputmode="email" autocomplete="off" placeholder="ชื่อ@ndlp.go.th" maxlength="80">
+                  <button id="nlSend" type="button" class="so-btn so-btn-p" style="width:100%;margin-top:0.7rem" onclick="nlSend()">ส่งรหัสยืนยันไปอีเมลนี้</button>
+                  <div id="nlStep2" class="hidden" style="margin-top:0.8rem">
+                    <label for="nlCode" class="so-lb">รหัส 6 หลักที่ส่งไปอีเมล ndlp</label>
+                    <input id="nlCode" class="so-in" style="width:100%;margin-top:0.25rem;letter-spacing:0.3em;text-align:center" inputmode="numeric" autocomplete="one-time-code" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')">
+                    <button id="nlConfirm" type="button" class="so-btn so-btn-p" style="width:100%;margin-top:0.7rem" onclick="nlConfirm()">ยืนยันและผูกอีเมล</button>
+                  </div>
+                </div>
+                <div id="nlAsk" class="hidden">
+                  <label for="nlSid" class="so-lb">เลขประจำตัวนักเรียน</label>
+                  <input id="nlSid" class="so-in" style="width:100%;margin-top:0.25rem" inputmode="numeric" maxlength="8" autocomplete="off">
+                  <label for="nlName" class="so-lb" style="margin-top:0.6rem;display:block">ชื่อ-นามสกุล (ตามทะเบียนโรงเรียน)</label>
+                  <input id="nlName" class="so-in" style="width:100%;margin-top:0.25rem" maxlength="80" autocomplete="off">
+                  <label for="nlAEmail" class="so-lb" style="margin-top:0.6rem;display:block">อีเมล @ndlp.go.th</label>
+                  <input id="nlAEmail" class="so-in" style="width:100%;margin-top:0.25rem" type="email" inputmode="email" autocomplete="off" placeholder="ชื่อ@ndlp.go.th" maxlength="80">
+                  <button id="nlAskBtn" type="button" class="so-btn so-btn-p" style="width:100%;margin-top:0.7rem" onclick="nlAsk()">ส่งคำขอให้แอดมินตรวจ</button>
+                </div>
+                <p id="nlMsg" class="gf-sub" role="status" aria-live="polite" style="margin-top:0.6rem"></p>
               </div>
             </div>
             <div id="frSheet" class="pf-sheet hidden" onclick="if(event.target===this)frClose()">
@@ -4486,6 +4518,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const OTP_DEFAULT = true, SCHOOL_DOMAIN = 'thaboschool.ac.th';
       const OTP_ON = OTP_DEFAULT ? new URLSearchParams(location.search).get('otp') !== '0' : (new URLSearchParams(location.search).get('otp') === '1' || (document.documentElement.classList.contains('ui2') && new URLSearchParams(location.search).get('otp') !== '0'));   // โครงใหม่ (?ui=2) ใช้อีเมลเป็นทางหลัก
       let otpEmail = '', otpTimer = null;
+      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') หรือรหัสห้อง แล้วกด "ผูกอีเมล ndlp" ในหน้าตั้งค่า';
       const otpErr = (m) => { const e = document.getElementById('otpError'); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
       function showRoomLogin(on) {   // true = โชว์ฟอร์มรหัสห้อง (ทางสำรอง) / false = โชว์ OTP
         const card = document.getElementById('authCard'); const setMode = () => { if (card && OTP_ON) card.dataset.mode = on ? 'room' : 'otp'; };
@@ -4527,7 +4560,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const m = raw.match(/^(\d{4,8})(?:@(.+))?$/);
         if (m && (!m[2] || m[2] === SCHOOL_DOMAIN)) otpEmail = `${m[1]}@${SCHOOL_DOMAIN}`;
         else if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(raw) && raw.length <= 80) otpEmail = raw;   // อีเมลครู (ระบบเทียบกับรายชื่อครูที่เซิร์ฟเวอร์ ไม่อยู่ในรายชื่อจะไม่มีอีเมลส่งไป)
-        else { otpErr('ใส่เลขประจำตัวหรืออีเมลโรงเรียนให้ถูกต้อง (เช่น 12345@' + SCHOOL_DOMAIN + ') หรืออีเมลของครู'); return; }
+        else { otpErr('ใส่เลขประจำตัว อีเมลโรงเรียน (เช่น 12345@' + SCHOOL_DOMAIN + ') อีเมล @ndlp.go.th หรืออีเมลของครูให้ถูกต้อง'); return; }
         const btn = document.getElementById('otpSendBtn'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'กำลังส่ง…';
         try {
           const r = await otpCall('otp-request', { email: otpEmail });
@@ -4535,7 +4568,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             document.getElementById('otpSentTo').textContent = otpEmail;
             document.getElementById('otpStep1').classList.add('hidden'); document.getElementById('otpStep2').classList.remove('hidden');
             document.getElementById('otpCode').value = ''; document.getElementById('otpCode').focus(); otpCooldown(60);
-          } else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว เข้าด้วยรหัสห้องไปก่อน แล้วพรุ่งนี้ค่อยล็อกอินอีเมล');
+          } else if (r.error === 'ndlp_unlinked') otpErr(NDLP_UNLINKED_MSG);
+          else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว เข้าด้วยรหัสห้องไปก่อน แล้วพรุ่งนี้ค่อยล็อกอินอีเมล');
           else if (r.status === 429) otpErr('ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่');
           else if (r.error === 'mail') otpErr('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง หรือเข้าด้วยรหัสห้องแทน');
           else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วลองใหม่ หรือเข้าด้วยรหัสห้องแทน');
@@ -4565,12 +4599,70 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             localStorage.setItem('classkhab_grade', currentGrade);
             clearInterval(otpTimer); document.getElementById('otpStep2').classList.add('hidden'); document.getElementById('otpStep1').classList.remove('hidden');
             showDashboard();
-          } else if (r.status === 429) otpErr('ใส่รหัสผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่');
+          } else if (r.error === 'ndlp_unlinked') otpErr(NDLP_UNLINKED_MSG);
+          else if (r.status === 429) otpErr('ใส่รหัสผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่');
           else if (r.error === 'wrong') { otpErr(`รหัสไม่ถูกต้อง (เหลืออีก ${r.left} ครั้ง)`); document.getElementById('otpCode').value = ''; }
           else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วกดยืนยันรหัสเดิมอีกครั้ง (ยังไม่ต้องขอใหม่)');
           else otpErr('รหัสหมดอายุหรือลองผิดเกินกำหนด กด "ขอรหัสใหม่"');
         } catch (e) { otpErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); }
         btn.disabled = false;
+      }
+      // ---- ผูกอีเมล ndlp (ฟังก์ชัน ndlp-link) ----
+      const nlMsg = (m, bad) => { const e = document.getElementById('nlMsg'); e.textContent = m || ''; e.style.color = bad ? '#dc2626' : ''; };
+      const nlSidTok = () => { try { return (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid || ''; } catch (e) { return ''; } };
+      const NL_ERR = {
+        format: 'ตรวจข้อมูลอีกครั้ง อีเมลต้องลงท้ายด้วย @ndlp.go.th', taken: 'อีเมลนี้ผูกกับนักเรียนคนอื่นแล้ว ถ้าเป็นอีเมลของคุณ แจ้งแอดมินในเมนูติดต่อ',
+        already: 'อีเมลนี้ผูกกับเลขประจำตัวนี้อยู่แล้ว ใช้อีเมลนี้เข้าแอปได้เลย', rate: 'ขอบ่อยเกินไป รอสักครู่แล้วลองใหม่', wait: 'เพิ่งส่งรหัสไป รอ 1 นาทีแล้วค่อยขอใหม่',
+        quota: 'วันนี้ส่งอีเมลครบจำนวนแล้ว ลองใหม่พรุ่งนี้', mail: 'ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง', expired: 'รหัสหมดอายุหรือลองผิดเกินกำหนด กดส่งรหัสใหม่',
+        auth: 'เซสชันหมดอายุ ออกจากระบบแล้วเข้าใหม่', not_in_class: 'ไม่พบเลขประจำตัวนี้ในห้องที่เข้าอยู่ ตรวจเลขอีกครั้ง', pending: 'มีคำขอของอีเมลนี้รอแอดมินตรวจอยู่แล้ว',
+      };
+      const nlErrText = (r, ask) => r.error === 'wrong' ? `รหัสไม่ถูกต้อง (เหลืออีก ${r.left} ครั้ง)` : ask && r.error === 'rate' ? 'วันนี้ห้องนี้ส่งคำขอครบ 3 ครั้งแล้ว ลองใหม่พรุ่งนี้ หรือเข้าด้วยอีเมลโรงเรียนแล้วผูกเอง' : (NL_ERR[r.error] || (r.status >= 500 ? 'เซิร์ฟเวอร์ขัดข้องชั่วคราว ลองใหม่อีกครั้ง' : 'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง'));
+      function nlOpen() {
+        const self = !!nlSidTok();
+        document.getElementById('nlSelf').classList.toggle('hidden', !self);
+        document.getElementById('nlAsk').classList.toggle('hidden', self);
+        document.getElementById('nlStep2').classList.add('hidden');
+        document.getElementById('nlIntro').textContent = self
+          ? 'ผูกอีเมล @ndlp.go.th กับเลขประจำตัวของคุณ แล้วครั้งหน้าเข้าแอปด้วยอีเมลนี้ได้ ระบบจะส่งรหัสยืนยันไปที่อีเมล ndlp ก่อน'
+          : 'ตอนนี้เข้าด้วยรหัสห้อง ระบบจึงยืนยันตัวตนรายคนไม่ได้ กรอกข้อมูลแล้วแอดมินจะตรวจกับทะเบียนก่อนผูก (ถ้าเข้าด้วยอีเมลโรงเรียนได้ ผูกเองได้ทันที)';
+        nlMsg(''); document.getElementById('nlSheet').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+      function nlClose() { document.getElementById('nlSheet').classList.add('hidden'); }
+      async function nlSend() {
+        const email = document.getElementById('nlEmail').value.trim().toLowerCase();
+        if (!/^[a-z0-9._%+-]+@ndlp\.go\.th$/.test(email)) { nlMsg(NL_ERR.format, true); return; }
+        const b = document.getElementById('nlSend'); b.disabled = true; nlMsg('กำลังส่ง…');
+        try {
+          const r = await otpCall('ndlp-link', { action: 'send', sid: nlSidTok(), email });
+          if (r.ok) { nlMsg('ส่งรหัสไปที่ ' + email + ' แล้ว (ใช้ได้ 10 นาที) ดูในกล่องจดหมายหรือจดหมายขยะ'); document.getElementById('nlStep2').classList.remove('hidden'); document.getElementById('nlCode').focus(); }
+          else nlMsg(nlErrText(r), true);
+        } catch (e) { nlMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', true); }
+        b.disabled = false;
+      }
+      async function nlConfirm() {
+        const email = document.getElementById('nlEmail').value.trim().toLowerCase(), code = document.getElementById('nlCode').value.replace(/\D/g, '');
+        if (code.length !== 6) { nlMsg('ใส่รหัส 6 หลัก', true); return; }
+        const b = document.getElementById('nlConfirm'); b.disabled = true;
+        try {
+          const r = await otpCall('ndlp-link', { action: 'confirm', sid: nlSidTok(), email, code });
+          if (r.ok) { nlMsg('ผูกอีเมลแล้ว ครั้งหน้าพิมพ์ ' + email + ' ในหน้าเข้าสู่ระบบได้เลย'); document.getElementById('nlStep2').classList.add('hidden'); }
+          else { nlMsg(nlErrText(r), true); if (r.error === 'wrong') document.getElementById('nlCode').value = ''; }
+        } catch (e) { nlMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', true); }
+        b.disabled = false;
+      }
+      async function nlAsk() {
+        const student_id = document.getElementById('nlSid').value.trim(), name = document.getElementById('nlName').value.trim(), email = document.getElementById('nlAEmail').value.trim().toLowerCase();
+        if (!/^\d{4,8}$/.test(student_id)) { nlMsg('ใส่เลขประจำตัว 4–8 หลัก', true); return; }
+        if (name.length < 3) { nlMsg('ใส่ชื่อ-นามสกุล', true); return; }
+        if (!/^[a-z0-9._%+-]+@ndlp\.go\.th$/.test(email)) { nlMsg(NL_ERR.format, true); return; }
+        const b = document.getElementById('nlAskBtn'); b.disabled = true;
+        try {
+          const r = await otpCall('ndlp-link', { action: 'ask', token: localStorage.getItem('classkhab_token') || '', student_id, name, email });
+          if (r.ok) nlMsg('ส่งคำขอแล้ว เมื่อแอดมินอนุมัติ ระบบจะส่งอีเมลแจ้งไปที่ ' + email);
+          else nlMsg(nlErrText(r, true), true);
+        } catch (e) { nlMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', true); }
+        b.disabled = false;
       }
       // ตรวจรหัสผ่านที่ Edge Function verify-class (ไม่เก็บรหัสในโค้ดฝั่งเบราว์เซอร์)
       async function handleLogin(e) {
