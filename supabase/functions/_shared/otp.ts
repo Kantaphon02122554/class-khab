@@ -86,13 +86,15 @@ export type LoginRoute =
   | { kind: 'ndlp_unlinked'; email: string }
   | { kind: 'teacher'; email: string }
   | { kind: 'format' };
-export async function routeLogin(raw: unknown, domain: string, findNdlp: (email: string) => Promise<string | null>): Promise<LoginRoute> {
+//  ครูที่ใช้อีเมล @ndlp.go.th และอยู่ใน teacher_emails (เทียบแฮช) ยังไปทางครูได้เหมือนเดิม
+export async function routeLogin(raw: unknown, domain: string, findNdlp: (email: string) => Promise<string | null>, isTeacher: (email: string) => Promise<boolean> = async () => false): Promise<LoginRoute> {
   const sid = parseStudentId(raw, domain);
   if (sid) return { kind: 'student', sid, mailTo: null };
   const nd = parseNdlpEmail(raw);
   if (nd) {
     const s = await findNdlp(nd);
-    return s ? { kind: 'student', sid: s, mailTo: nd } : { kind: 'ndlp_unlinked', email: nd };
+    if (s) return { kind: 'student', sid: s, mailTo: nd };
+    return (await isTeacher(nd)) ? { kind: 'teacher', email: nd } : { kind: 'ndlp_unlinked', email: nd };
   }
   const t = parseTeacherEmail(raw);
   return t ? { kind: 'teacher', email: t } : { kind: 'format' };

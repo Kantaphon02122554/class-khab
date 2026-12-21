@@ -19,6 +19,10 @@ const findNdlp = async (e: string) => {
   const { data } = await db.from('student_emails').select('student_id').eq('email', e).maybeSingle();
   return data?.student_id ?? null;
 };
+const isTeacher = async (e: string) => {
+  const { data } = await db.from('teacher_emails').select('email_hash').eq('email_hash', await teacherHash(e)).maybeSingle();
+  return !!data;
+};
 
 // หา/สร้างบัญชีครูของอีเมลนี้: code_id 4 ตัว [A-Z0-9] (รูปแบบเดียวกับรหัสครู) สุ่มจากแฮช ชนก็ขยับไปค่าถัดไป
 async function teacherAccount(h: string): Promise<{ id: string; name: string; schedule: unknown } | null> {
@@ -44,7 +48,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
   let b: any; try { b = await req.json(); } catch { return json({ ok: false }, 400); }
-  const r = await routeLogin(b?.email, DOMAIN, findNdlp);
+  const r = await routeLogin(b?.email, DOMAIN, findNdlp, isTeacher);
   if (r.kind === 'ndlp_unlinked') return json({ ok: false, error: 'ndlp_unlinked' });
   const sid = r.kind === 'student' ? r.sid : null;
   const temail = r.kind === 'teacher' ? r.email : null;

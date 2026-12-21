@@ -19,13 +19,17 @@ const findNdlp = async (e: string) => {
   const { data } = await db.from('student_emails').select('student_id').eq('email', e).maybeSingle();
   return data?.student_id ?? null;
 };
+const isTeacher = async (e: string) => {
+  const { data } = await db.from('teacher_emails').select('email_hash').eq('email_hash', await teacherHash(e)).maybeSingle();
+  return !!data;
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
   let b: any; try { b = await req.json(); } catch { return json({ ok: false }, 400); }
-  const r = await routeLogin(b?.email, DOMAIN, findNdlp);
+  const r = await routeLogin(b?.email, DOMAIN, findNdlp, isTeacher);
   if (r.kind === 'format') return json({ ok: false, error: 'format' }, 400);
   const ip = (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
 

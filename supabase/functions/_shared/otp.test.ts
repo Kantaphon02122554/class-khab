@@ -13,6 +13,11 @@ test('อีเมล ndlp ที่ผูกแล้ว → นักเรี
 test('อีเมล ndlp ที่ยังไม่ผูก → ndlp_unlinked ไม่ไหลไปทางครู', async () => {
   assert.deepEqual(await routeLogin('nobody@ndlp.go.th', D, find), { kind: 'ndlp_unlinked', email: 'nobody@ndlp.go.th' });
 });
+test('ครูที่ใช้อีเมล ndlp และอยู่ในรายชื่อครู → ทางครู', async () => {
+  const isT = async (e: string) => e === 'teacher.kru@ndlp.go.th';
+  assert.deepEqual(await routeLogin('teacher.kru@ndlp.go.th', D, find, isT), { kind: 'teacher', email: 'teacher.kru@ndlp.go.th' });
+  assert.deepEqual(await routeLogin('nobody@ndlp.go.th', D, find, isT), { kind: 'ndlp_unlinked', email: 'nobody@ndlp.go.th' });
+});
 test('อีเมลครู → ทางครูเหมือนเดิม', async () => {
   assert.deepEqual(await routeLogin('teacher.x@gmail.com', D, find), { kind: 'teacher', email: 'teacher.x@gmail.com' });
   assert.deepEqual(await routeLogin('t@sub.ndlp.go.th', D, find), { kind: 'teacher', email: 't@sub.ndlp.go.th' });
