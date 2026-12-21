@@ -7760,7 +7760,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soProfSeq++;
         document.getElementById('soProfNick').textContent = nick; document.getElementById('soProfBio').textContent = '';
         ['soProfNP', 'soProfNC', 'soProfNL', 'soProfNF', 'soProfNG'].forEach((i) => { document.getElementById(i).textContent = '–'; });
-        soFollowPaint(null); soProfPid = avIt.own ? null : (Number(avIt.id) || null); soProfAu = avIt.own ? null : (avIt.au || null);
+        soFollowPaint(null); soProfPid = avIt.own ? null : (Number(avIt.id) || avIt.u || null); soProfAu = avIt.own ? null : (avIt.au || null);
         soAvatar(document.getElementById('soProfAv'), avIt); document.getElementById('soProfPosts').textContent = '';
         soProfWho = { nick, own: !!avIt.own }; soProfRingSet(); soProfLinksPaint(null); document.getElementById('soProfStory').classList.add('hidden');
         document.getElementById('soProfEdit').classList.add('hidden'); soProfData = null; soProfTab('posts');
@@ -7919,6 +7919,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const open = !cell.classList.contains('open'); cell.classList.toggle('open', open); cell.setAttribute('aria-expanded', String(open));
       }
       // ===== กดติดตาม: ปุ่มบนโปรไฟล์ + รายชื่อผู้ติดตาม/กำลังติดตาม · โหลดตอนเปิดเท่านั้น ไม่มี polling/realtime =====
+      const soRef = (r) => typeof r === 'string' ? { u: r } : { id: r || undefined };   // อ้างคน: id โพสต์ (ตัวเลข) หรือรหัสคน u (คนที่ยังไม่เคยโพสต์ ได้จากการค้นหา)
       let soProfPid = null, soProfAu = null, soFollowBusy = false, soFwKind = 'followers', soFwPid = null, soFwPage = 0, soFwSeq = 0;
       // ปุ่ม "ติดตาม" ข้างชื่อบนโพสต์ในฟีด (แบบไอจี): กดแล้วซ่อนปุ่มของคนนั้นทุกโพสต์ · au = รหัสเจ้าของโพสต์ที่เซิร์ฟเวอร์ให้ (เดาตัวตนไม่ได้)
       function soFolBtn(it) {
@@ -7954,7 +7955,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (soFollowBusy || !soProfPid || !soProfData || !soProfData.follow) return;
         const on = !soProfData.follow.is_following, btn = document.getElementById('soProfFollow'), pid = soProfPid;
         soFollowBusy = true; btn.disabled = true;
-        const r = await soCall({ action: on ? 'follow' : 'unfollow', id: pid, av: soMyAv() });
+        const r = await soCall({ action: on ? 'follow' : 'unfollow', ...soRef(pid), av: soMyAv() });
         soFollowBusy = false; btn.disabled = false;
         if (pid !== soProfPid || !soProfData) return;
         if (r.ok) { soProfData.follow = { followers: r.followers, following: r.following, is_following: r.is_following, self: r.self }; soFollowPaint(soProfData.follow); soFolMark(soProfAu, !!r.is_following); return; }
@@ -7973,7 +7974,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function soFwLoad() {
         const seq = soFwSeq, more = document.getElementById('soFwMore'), empty = document.getElementById('soFwEmpty'), ul = document.getElementById('soFwList');
         more.classList.add('hidden');
-        const r = await soCall({ action: soFwKind === 'followers' ? 'list_followers' : 'list_following', id: soFwPid || undefined, page: soFwPage });
+        const r = await soCall({ action: soFwKind === 'followers' ? 'list_followers' : 'list_following', ...soRef(soFwPid), page: soFwPage });
         if (seq !== soFwSeq) return;
         if (!r.ok) { empty.textContent = 'โหลดรายชื่อไม่ได้'; empty.classList.remove('hidden'); more.textContent = 'ลองใหม่'; more.classList.remove('hidden'); return; }
         (r.items || []).forEach((it) => {
@@ -7981,7 +7982,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const av = mk('span', 'pf-av'); soAvatar(av, { ...it, own: !!it.me }); av.setAttribute('aria-hidden', 'true');
           const t = mk('span', 'so-fwt'); t.append(mk('b', '', it.me ? it.nick + ' (ฉัน)' : it.nick)); if (it.bio) t.append(mk('small', '', it.bio));
           p.append(av, t);
-          if (it.pid && !it.me) { p.setAttribute('aria-label', 'ดูโปรไฟล์ของ ' + it.nick); p.onclick = () => { soFwClose(); soProfOpen({ id: it.pid, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); }; } else p.disabled = true;
+          if ((it.pid || it.u) && !it.me) { p.setAttribute('aria-label', 'ดูโปรไฟล์ของ ' + it.nick); p.onclick = () => { soFwClose(); soProfOpen({ id: it.pid, u: it.u, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); }; } else p.disabled = true;
           li.appendChild(p);
           if (it.is_following && !it.me) li.appendChild(mk('span', 'so-fwt', 'กำลังติดตาม'));
           ul.appendChild(li);
@@ -7993,7 +7994,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const sh = document.getElementById('soProf'); delete sh.dataset.me; sh.classList.remove('hidden'); document.getElementById('soProfLb').textContent = 'โปรไฟล์';
         document.getElementById('soProfDlg').setAttribute('aria-label', 'โปรไฟล์ของ ' + it.nick);
         soProfReset(sh, it.nick, it); soProfPush(); const seq = soProfSeq;
-        const r = await soCall({ action: 'profile', id: it.id }); if (seq !== soProfSeq || sh.classList.contains('hidden')) return;
+        const r = await soCall({ action: 'profile', ...soRef(Number(it.id) || it.u) }); if (seq !== soProfSeq || sh.classList.contains('hidden')) return;
         if (!r.ok) { soProfFail(sh, () => soProfOpen(it)); return; }
         soProfFill(r);
       }
@@ -9286,7 +9287,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const t = mk('span', 'so-fwt'); t.append(mk('b', '', it.me ? it.nick + ' (ฉัน)' : it.nick)); if (it.bio) t.append(mk('small', '', it.bio));
           p.append(av, t);
           p.setAttribute('aria-label', it.me ? 'ดูโปรไฟล์ของฉัน' : 'ดูโปรไฟล์ของ ' + it.nick);
-          p.onclick = () => { if (it.me) { soNavMark('me'); soMeOpen(); } else soProfOpen({ id: it.pid, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); };
+          p.onclick = () => { if (it.me) { soNavMark('me'); soMeOpen(); } else soProfOpen({ id: it.pid, u: it.u, nick: it.nick, av: it.av, ava: it.ava, teacher: it.teacher }); };
           li.appendChild(p);
           if (it.is_following && !it.me) li.appendChild(mk('span', 'so-fol-t', 'กำลังติดตาม'));
           ul.appendChild(li);
