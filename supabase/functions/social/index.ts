@@ -736,7 +736,7 @@ Deno.serve(async (req) => {
   };
   const snip = (k) => { const s = String(k.kind === 'kudos' ? (k.line || '') : (k.title ? k.title + ' ' + (k.line || '') : (k.line || ''))).replace(/\s+/g, ' ').trim(); return s.length > 40 ? s.slice(0, 39) + '…' : s; };
   const items = [];
-  for (const r of fw ?? []) items.push({ type: 'follow', at: r.created_at, who: who(r.follower_id), pid: last.get(r.follower_id)?.id ?? null, back: iFollow.has(r.follower_id) });
+  for (const r of fw ?? []) items.push({ type: 'follow', at: r.created_at, who: who(r.follower_id), pid: last.get(r.follower_id)?.id ?? null, u: !last.has(r.follower_id) && mem.has(r.follower_id) ? await handleOf(me, r.follower_id) : undefined, back: iFollow.has(r.follower_id) });
   const byPost = new Map();
   for (const r of lk ?? []) { const e = byPost.get(r.kudos_id); if (e) { e.n++; if (e.who.length < 2) e.who.push(who(r.poster)); } else byPost.set(r.kudos_id, { at: r.created_at, n: 1, who: [who(r.poster)] }); }
   for (const [kid, e] of byPost) items.push({ type: 'like', at: e.at, post: kid, snip: snip(posts.get(kid)), n: e.n, who: e.who });

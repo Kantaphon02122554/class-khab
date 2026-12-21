@@ -8080,7 +8080,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function soNfGo(it, who) {   // แตะแจ้งเตือน: ผู้ติดตาม → เปิดโปรไฟล์เขา (กดติดตามกลับได้) · ใจ/ความเห็น → ไปที่โพสต์นั้น
         soNfClose();
-        if (it.type === 'follow') { if (it.pid) soProfOpen({ id: it.pid, nick: who.nick, av: who.av, ava: who.ava, teacher: who.teacher }); else { await soMeOpen(); soFwOpen('followers'); } return; }
+        if (it.type === 'follow') { if (it.pid || it.u) soProfOpen({ id: it.pid, u: it.u, nick: who.nick, av: who.av, ava: who.ava, teacher: who.teacher }); else { await soMeOpen(); soFwOpen('followers'); } return; }
         const card = document.querySelector('#soList .so-k[data-id="' + Number(it.post) + '"]');
         if (card && card.offsetParent && document.getElementById('soClipsPane').classList.contains('hidden')) {
           soProfClose(); soNavMark('feed');
