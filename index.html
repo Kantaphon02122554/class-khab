@@ -1174,6 +1174,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .so-mh { gap: 0.5rem; } .so-mh-l { flex: 1; }
       #soNewBtn { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; background: transparent; } #soNewBtn:hover { background: rgba(15, 23, 42, 0.07); } html.dark #soNewBtn { color: #f1f5f9; } #soNewBtn svg { width: 1.6rem; height: 1.6rem; } #soNewBtn.hidden { display: none; }
       #soNewBtn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+      /* กล่องแจ้งเตือนโซเชียล (กระดิ่งบนหัว): ผู้ติดตามใหม่ ใจ ความเห็น */
+      #soNfBtn { position: relative; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; background: transparent; } #soNfBtn:hover { background: rgba(15, 23, 42, 0.07); } html.dark #soNfBtn { color: #f1f5f9; } html.dark #soNfBtn:hover { background: rgba(241, 245, 249, 0.08); } #soNfBtn svg { width: 1.55rem; height: 1.55rem; } #soNfBtn.hidden { display: none; }
+      #soNfBtn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+      .so-nfn { position: absolute; top: 0.2rem; right: 0.15rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px; background: #e11d48; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 1.15rem; text-align: center; border: 2px solid #fff; box-sizing: content-box; } html.dark .so-nfn { border-color: #0b1220; } .so-nfn.hidden { display: none; }
+      .so-nfl li { align-items: flex-start; border-radius: 0.75rem; } .so-nfl li.new { background: rgba(99, 102, 241, 0.08); } html.dark .so-nfl li.new { background: rgba(129, 140, 248, 0.14); }
+      .so-nfl .so-fwp { align-items: flex-start; padding: 0.35rem 0.4rem; } .so-nfl .so-fwt { flex: 1; } .so-nfl .so-fwt span { display: block; font-size: 0.9rem; line-height: 1.35; overflow-wrap: anywhere; } .so-nfl .so-fwt q { display: block; color: #475569; font-size: 0.85rem; quotes: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.dark .so-nfl .so-fwt q { color: #cbd5e1; }
+      .so-nfl .so-fwt small { margin-top: 0.1rem; } .so-nfl .so-nfi { position: relative; flex: none; } .so-nfl .so-nfi i, .so-nfl .so-nfi svg.so-nft { position: absolute; right: -0.2rem; bottom: -0.2rem; width: 1.15rem; height: 1.15rem; padding: 0.18rem; border-radius: 50%; color: #fff; border: 2px solid #fff; box-sizing: border-box; } html.dark .so-nfl .so-nfi svg.so-nft { border-color: #111827; }
+      .so-nft.fw { background: #6366f1; } .so-nft.lk { background: #e11d48; } .so-nft.cm { background: #0ea5e9; }
+      .so-nfh { margin: 0.75rem 0 0; color: #94a3b8; font-size: 0.75rem; text-align: center; }
       #soFab { display: none !important; }   /* ปุ่ม + ย้ายไปหัวหน้า (มุมขวาบนแบบไอจี) ให้ขวาล่างเป็นของปุ่มแชท */
       /* ปุ่มแชทลอย (chat head) ขวาล่าง อยู่เหนือแถบล่างเสมอ · สีเดิมของปุ่มแชท (เทาอ่อน ไอคอนกรมท่า / โหมดมืดเทาเข้ม ไอคอนขาว) ตามที่ปันขอ */
       html.ui2[data-view="social"] #msgBtn { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; width: 58px; height: 58px; color: #0f172a; background: #eef0f3; border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.12); transition: transform 0.2s cubic-bezier(.2, .8, .2, 1); animation: ckPop .35s cubic-bezier(.2, .8, .2, 1.2); }
@@ -1740,6 +1749,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <div id="socialV2" class="v2-only v-social">
               <div class="so-mh">
                 <div class="so-mh-l"><button type="button" class="so-back" onclick="soExit()" aria-label="ออกจากโซเชียล กลับหน้าตาราง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>โซเชียล</h2></div>
+                <button id="soNfBtn" type="button" class="hidden" onclick="soNfOpen()" aria-haspopup="dialog" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="soNfDot" class="so-nfn hidden"></span></button>
                 <button id="soNewBtn" type="button" class="hidden" onclick="soCompOpen()" aria-label="เขียนโพสต์ใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg></button>
                 <button id="msgBtn" type="button" class="hidden" onclick="setView('msg','inbox')" aria-label="ข้อความ (แชทห้อง โอเพ่นแชท คุยกับแอดมิน)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
@@ -1874,6 +1884,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                     <ul id="soFwList" class="so-fwl"></ul>
                     <p id="soFwEmpty" class="ig-empty hidden"></p>
                     <button id="soFwMore" type="button" class="ig-retry hidden" onclick="soFwLoad()">ดูเพิ่ม</button>
+                  </div>
+                </div>
+                <div id="soNf" class="pf-sheet hidden" onclick="if(event.target===this)soNfClose()">
+                  <div class="pf-panel" role="dialog" aria-labelledby="soNfLb">
+                    <div class="pf-ph"><b id="soNfLb">การแจ้งเตือน</b><button type="button" onclick="soNfClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                    <ul id="soNfList" class="so-fwl so-nfl" aria-live="polite"></ul>
+                    <p id="soNfEmpty" class="ig-empty hidden"></p>
+                    <button id="soNfRetry" type="button" class="ig-retry hidden" onclick="soNfLoad(true)">ลองใหม่</button>
+                    <p class="so-nfh">แสดงการแจ้งเตือน 14 วันล่าสุด</p>
                   </div>
                 </div>
                 <div id="soSet" class="pf-sheet hidden" onclick="if(event.target===this)soSetClose()">
@@ -7692,7 +7711,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (t === 'works') { soProfWorks(g, r); return; }
         if (t === 'posts') {
           (r.posts || []).forEach((p) => {
-            const c = mk('button', 'ig-c'); c.type = 'button'; c.setAttribute('aria-expanded', 'false');
+            const c = mk('button', 'ig-c'); c.type = 'button'; c.setAttribute('aria-expanded', 'false'); c.dataset.id = String(p.id);
             if (p.photo && /^https:\/\//.test(p.photo)) { c.classList.add('ph'); c.style.backgroundImage = 'url("' + p.photo.replace(/["\\()\s]/g, encodeURIComponent) + '")'; } else c.classList.add('tx', 'g' + (Math.abs(Number(p.id) || 0) % 5));
             const lab = (p.kind === 'kudos' ? (p.line || SO_TAGS[p.tag] || 'ขอบคุณ') : (p.title ? p.title + ' ' + (p.line || '') : (p.line || ''))).slice(0, 80);
             c.setAttribute('aria-label', (p.photo ? 'โพสต์รูป' + (p.photo_n > 1 ? ' ' + p.photo_n + ' รูป' : '') + ': ' : 'โพสต์: ') + lab);
@@ -7912,6 +7931,71 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const r = await soCall({ action: 'me_profile' }); if (seq !== soProfSeq || sh.classList.contains('hidden')) return;
         if (!r.ok) { soProfFail(sh, () => soMeOpen()); return; }
         soProfFill(r);
+      }
+      // ===== กล่องแจ้งเตือนโซเชียล (กระดิ่งบนหัว · 21 ธ.ค. 2569): ผู้ติดตามใหม่ · ใจ (รวมต่อโพสต์) · ความเห็นบนโพสต์ของเรา =====
+      // ข้อมูลมาจาก action 'notifs' (14 วันล่าสุด) · "อ่านแล้ว" จำในเครื่องนี้ (เวลาที่เปิดกล่องครั้งล่าสุด) · โหลดพร้อมฟีด ไม่ถี่กว่า 1 นาที
+      let soNfItems = [], soNfAt = 0, soNfBusy = false, soNfSeq = 0;
+      const SO_NF_SEEN = 'classkhab_so_nf_seen';
+      const soNfSeen = () => { try { return localStorage.getItem(SO_NF_SEEN + (teacherMode ? ':' + soTeacherRoom : '')) || ''; } catch (e) { return ''; } };
+      function soNfShow(on) { document.getElementById('soNfBtn').classList.toggle('hidden', !on); if (!on) { soNfItems = []; soNfAt = 0; soNfBadge(); } }
+      function soNfBadge() {
+        const seen = soNfSeen(), n = soNfItems.filter((x) => x.at > seen).length, dot = document.getElementById('soNfDot'), b = document.getElementById('soNfBtn');
+        dot.textContent = n > 9 ? '9+' : String(n); dot.classList.toggle('hidden', !n);
+        b.setAttribute('aria-label', n ? 'การแจ้งเตือน มีใหม่ ' + n + ' รายการ' : 'การแจ้งเตือน');
+      }
+      async function soNfLoad(force) {
+        if (soNfBusy || (!force && Date.now() - soNfAt < 60000)) return;
+        soNfBusy = true; const seq = ++soNfSeq;
+        const r = await soCall({ action: 'notifs' }); soNfBusy = false;
+        if (seq !== soNfSeq) return;
+        if (r.ok && Array.isArray(r.items)) { soNfItems = r.items; soNfAt = Date.now(); soNfBadge(); }
+        if (!document.getElementById('soNf').classList.contains('hidden')) soNfPaint(!r.ok);
+      }
+      function soNfOpen() {
+        const sh = document.getElementById('soNf'); sh.dataset.seen = soNfSeen(); sh.classList.remove('hidden');
+        try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้ได้ */ }
+        soNfPaint(false); if (!soNfAt) document.getElementById('soNfEmpty').textContent = 'กำลังโหลด…';
+        soNfLoad(true).then(() => { try { localStorage.setItem(SO_NF_SEEN + (teacherMode ? ':' + soTeacherRoom : ''), new Date().toISOString()); } catch (e) { /* ไม่มี storage */ } soNfBadge(); });
+      }
+      function soNfClose() { document.getElementById('soNf').classList.add('hidden'); soNfBadge(); }
+      const SO_NF_IC = { fw: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>', lk: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="currentColor"/>', cm: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor"/>' };
+      function soNfPaint(failed) {
+        const ul = document.getElementById('soNfList'), empty = document.getElementById('soNfEmpty'), retry = document.getElementById('soNfRetry'), seen = document.getElementById('soNf').dataset.seen || '';
+        ul.textContent = ''; retry.classList.toggle('hidden', !failed);
+        soNfItems.forEach((it) => {
+          const li = mk('li'), p = mk('button', 'so-fwp'); p.type = 'button'; if (it.at > seen) li.classList.add('new');
+          const w = Array.isArray(it.who) ? it.who : [it.who], first = w[0] || { nick: 'เพื่อน' };
+          const ic = mk('span', 'so-nfi'), av = mk('span', 'pf-av'); soAvatar(av, first); ic.appendChild(av); ic.setAttribute('aria-hidden', 'true');
+          const k = it.type === 'follow' ? 'fw' : it.type === 'like' ? 'lk' : 'cm';
+          ic.insertAdjacentHTML('beforeend', '<svg class="so-nft ' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + SO_NF_IC[k] + '</svg>');
+          const t = mk('span', 'so-fwt'), line = mk('span'), post = it.snip ? 'โพสต์ “' + it.snip + '”' : 'โพสต์ของคุณ';
+          line.append(mk('b', '', first.nick));
+          if (it.type === 'follow') line.append(' เริ่มติดตามคุณ');
+          else if (it.type === 'like') { if (it.n > 1) line.append(w[1] && it.n === 2 ? ' และ ' : ' และอีก ' + (it.n - 1) + ' คน'); if (w[1] && it.n === 2) line.append(mk('b', '', w[1].nick)); line.append(' กดใจ' + post); }
+          else line.append(' แสดงความเห็นใน' + post);
+          t.append(line); if (it.type === 'comment' && it.body) t.append(mk('q', '', it.body));
+          t.append(mk('small', '', soAgo(it.at))); p.append(ic, t); p.setAttribute('aria-label', line.textContent + ' · ' + soAgo(it.at));
+          p.onclick = () => soNfGo(it, first);
+          li.appendChild(p);
+          if (it.type === 'follow' && it.back) li.appendChild(mk('span', 'so-fwt', 'ติดตามแล้ว'));
+          ul.appendChild(li);
+        });
+        if (!soNfItems.length) { empty.textContent = failed ? 'โหลดการแจ้งเตือนไม่ได้' : soNfAt ? 'ยังไม่มีการแจ้งเตือน เมื่อมีคนติดตาม กดใจ หรือแสดงความเห็นในโพสต์ของคุณ จะขึ้นที่นี่' : 'กำลังโหลด…'; empty.classList.remove('hidden'); } else empty.classList.add('hidden');
+      }
+      async function soNfGo(it, who) {   // แตะแจ้งเตือน: ผู้ติดตาม → เปิดโปรไฟล์เขา (กดติดตามกลับได้) · ใจ/ความเห็น → ไปที่โพสต์นั้น
+        soNfClose();
+        if (it.type === 'follow') { if (it.pid) soProfOpen({ id: it.pid, nick: who.nick, av: who.av, ava: who.ava, teacher: who.teacher }); else { await soMeOpen(); soFwOpen('followers'); } return; }
+        const card = document.querySelector('#soList .so-k[data-id="' + Number(it.post) + '"]');
+        if (card && card.offsetParent && document.getElementById('soClipsPane').classList.contains('hidden')) {
+          soProfClose(); soNavMark('feed');
+          card.scrollIntoView({ block: 'center', behavior: soReduce() ? 'auto' : 'smooth' });
+          card.classList.add('so-hl'); setTimeout(() => card.classList.remove('so-hl'), 1600);
+          if (it.type === 'comment' && !card.querySelector('.so-cm')) { const cb = card.querySelector('.so-act[aria-expanded]'); if (cb) cb.click(); }
+          return;
+        }
+        soNavMark('me'); await soMeOpen('posts');
+        const cell = document.querySelector('#soProfPosts .ig-c[data-id="' + Number(it.post) + '"]');
+        if (cell) { cell.scrollIntoView({ block: 'center', behavior: soReduce() ? 'auto' : 'smooth' }); if (!cell.classList.contains('open')) cell.click(); }
       }
       function soExit() { soStop(); setView('home'); }
       // ปุ่ม + (บนขวา/ลอย/แถบเขียน/วงกลมสตอรี่) เปิดตัวเลือก โพสต์ / สตอรี่ ก่อน แล้วค่อยเปิดแผ่นเขียน (ปันขอ 13 ธ.ค. 2569)
@@ -9084,14 +9168,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const r = await soCall({ action: 'list', q: soQuery });
         const closedHint = document.getElementById('soNeedLogin');
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
-        if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); return; }
+        if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); soNfShow(false); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
         soNick = r.nick || null; soItems = r.items || []; soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
         document.getElementById('soNickBox').classList.toggle('hidden', !!soNick || r.banned);
         document.getElementById('soReadonly').classList.toggle('hidden', r.posting !== false);
         soCanPost = !!soNick && r.posting !== false && !r.banned; soPaintNew(); soRender();
         if (soNick && !r.banned) soSyncProfile();
-        soReelsRefresh();
+        soReelsRefresh(); soNfShow(true); soNfLoad(false);
       }
       async function soEnter() {
         if (!UI2) return;
