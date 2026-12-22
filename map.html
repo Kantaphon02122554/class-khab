@@ -783,10 +783,10 @@ function avatarTexture(d) {   // หน้าอวตารแบบเดี�
   }
   return tex;
 }
-function charPref() {   // ตัวละครที่เลือกไว้ในหน้า avatar.html (เก็บในเครื่อง): g = 'm' ชาย / 'f' หญิง · s = 'real' คนสมจริง / 'anime' อนิเมะ 3D / 'toon' การ์ตูน · c = สีประจำตัว (แบบการ์ตูน)
+function charPref() {   // ตัวละครที่เลือกไว้ในหน้า avatar.html (เก็บในเครื่อง): g = 'm' ชาย / 'f' หญิง · s = 'anime' อนิเมะ 3D (ค่าเริ่มต้น) / 'real' คนสมจริง / 'toon' การ์ตูน · c = สีประจำตัว (แบบการ์ตูน)
   var p = null; try { p = JSON.parse(localStorage.getItem('classkhab_map_char') || 'null'); } catch (e) { p = null; }
   p = p && typeof p === 'object' ? p : {};
-  return { g: p.g === 'f' ? 'f' : 'm', s: p.s === 'toon' || p.s === 'anime' ? p.s : 'real', c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '' };
+  return { g: p.g === 'f' ? 'f' : 'm', s: p.s === 'toon' || p.s === 'real' ? p.s : 'anime', c: /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '' };
 }
 var charGen = 0;
 function setChar(body, d, g) {   // ใส่ตัวละคร 3 มิติลงใน body (สูง ~0.19 หน่วย = 1.9 ม.) · คืน false ถ้าใช้ไม่ได้

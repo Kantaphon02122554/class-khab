@@ -40,8 +40,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   <button class="pick" id="pf" type="button" aria-pressed="false">หญิง</button>
 </div>
 <div class="row" role="group" aria-label="แบบตัวละคร">
-  <button class="pick" id="sr" type="button" aria-pressed="true">คนสมจริง</button>
-  <button class="pick" id="sa" type="button" aria-pressed="false">อนิเมะ 3D</button>
+  <button class="pick" id="sa" type="button" aria-pressed="true">อนิเมะ 3D</button>
+  <button class="pick" id="sr" type="button" aria-pressed="false">คนสมจริง</button>
   <button class="pick" id="st" type="button" aria-pressed="false">การ์ตูน</button>
 </div>
 <div class="row" id="sws" role="group" aria-label="สีประจำตัว"><span class="lab">สีประจำตัว (ผ้าพันคอ/โบว์และขอบชุด ของแบบการ์ตูน)</span></div>
@@ -56,8 +56,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 (function () {
   var KEY = 'classkhab_map_char', COLORS = ['#2563eb', '#db2777', '#8b5cf6', '#059669', '#ea580c', '#0891b2', '#dc2626', '#ca8a04'];
   var $ = function (i) { return document.getElementById(i); };
-  var st = { g: 'm', s: 'real', c: '' };
-  try { var s0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s0 && (s0.g === 'm' || s0.g === 'f')) st.g = s0.g; if (s0 && /^#[0-9a-f]{6}$/i.test(s0.c || '')) st.c = s0.c; if (s0 && (s0.s === 'toon' || s0.s === 'anime')) st.s = s0.s; } catch (e) {}
+  var st = { g: 'm', s: 'anime', c: '' };
+  try { var s0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s0 && (s0.g === 'm' || s0.g === 'f')) st.g = s0.g; if (s0 && /^#[0-9a-f]{6}$/i.test(s0.c || '')) st.c = s0.c; if (s0 && (s0.s === 'toon' || s0.s === 'real')) st.s = s0.s; } catch (e) {}
   if (!st.c) { try { var a = JSON.parse(sessionStorage.getItem('classkhab_map_ava') || 'null'); if (a && /^#[0-9a-f]{6}$/i.test(a.c || '')) st.c = a.c; } catch (e) {} }
   if (!st.c) st.c = COLORS[0];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
