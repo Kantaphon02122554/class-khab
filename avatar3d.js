@@ -203,7 +203,7 @@
     }
     return { root: root, update: update, dispose: dispose, height: 1.76, gender: F ? 'f' : 'm' };
   }
-  // ---------- ตัวละครคนสมจริง (โมเดลจาก Mixamo: models/people/male.glb, female.glb มีท่า Idle + Walk) ----------
+  // ---------- ตัวละครอนิเมะ 3D (models/people/male.glb จาก Seed-san ของ VirtualCast, female.glb จาก VRM1 sample ของ pixiv · ท่า Idle + Walk จาก Mixamo) ----------
   // แต่งชุดนักเรียนไทยใน Blender แล้ว: ระบายสีผ้าใหม่ + ปก กระเป๋า กระดุม เข็มขัด (ชาย) / ปกบัว โบว์ กระโปรงจีบ (หญิง)
   // CKAvatar3D.loadReal(THREE, 'm' | 'f', { base: 'models/people/' }) → Promise ของ { root, update, dispose, height, gender, real: true }
   // ต้องมี THREE.GLTFLoader · ไฟล์ใช้ภาพ webp + KHR_mesh_quantization (three r128 อ่านได้)

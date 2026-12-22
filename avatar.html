@@ -40,13 +40,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   <button class="pick" id="pf" type="button" aria-pressed="false">หญิง</button>
 </div>
 <div class="row" role="group" aria-label="แบบตัวละคร">
-  <button class="pick" id="sr" type="button" aria-pressed="true">คนสมจริง</button>
+  <button class="pick" id="sr" type="button" aria-pressed="true">อนิเมะ 3D</button>
   <button class="pick" id="st" type="button" aria-pressed="false">การ์ตูน</button>
 </div>
 <div class="row" id="sws" role="group" aria-label="สีประจำตัว"><span class="lab">สีประจำตัว (ผ้าพันคอ/โบว์และขอบชุด ของแบบการ์ตูน)</span></div>
 <div class="row"><button class="pick" id="walkBtn" type="button" aria-pressed="false">ลองเดิน</button></div>
 <a class="go" href="map.html?walk=1">ไปเดินในแผนที่โรงเรียน</a>
-<p class="small">ตัวละครจะใช้ในโหมด "เดินสำรวจ" ของแผนที่ เก็บไว้ในเครื่องนี้เท่านั้น · ตัวละครคนสมจริงจาก Mixamo (Adobe) แต่งเป็นชุดนักเรียน</p>
+<p class="small">ตัวละครจะใช้ในโหมด "เดินสำรวจ" ของแผนที่ เก็บไว้ในเครื่องนี้เท่านั้น · ตัวละครอนิเมะ 3D ดัดแปลงจาก Seed-san (ชาย, Seed-san model by VirtualCast, Inc. · VRM Public License 1.0) และ VRM1 sample ของ pixiv Inc. (หญิง) แต่งเป็นชุดนักเรียน</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -79,12 +79,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   }
   function build() {   // ตัวการ์ตูนขึ้นก่อนทันที แบบสมจริงโหลดเสร็จแล้วสลับเข้าแทน
     var my = ++gen, tip = $('stage').querySelector('.tip'), left = 2;
-    tip.textContent = st.s === 'real' ? 'กำลังโหลดตัวละครสมจริง…' : TIP;
+    tip.textContent = st.s === 'real' ? 'กำลังโหลดตัวละครอนิเมะ…' : TIP;
     ['m', 'f'].forEach(function (k) {
       place(k, CKAvatar3D.make(THREE, { g: k, c: st.c }));
       if (st.s !== 'real') return;
       CKAvatar3D.loadReal(THREE, k).then(function (a) { if (my !== gen) { a.dispose(); return; } place(k, a); if (!--left) tip.textContent = TIP; })
-        .catch(function () { if (my === gen) tip.textContent = 'โหลดแบบสมจริงไม่ได้ ใช้แบบการ์ตูนแทน'; });
+        .catch(function () { if (my === gen) tip.textContent = 'โหลดแบบอนิเมะไม่ได้ ใช้แบบการ์ตูนแทน'; });
     });
     $('sr').setAttribute('aria-pressed', st.s === 'real'); $('st').setAttribute('aria-pressed', st.s === 'toon');
     $('sws').style.display = st.s === 'toon' ? '' : 'none';

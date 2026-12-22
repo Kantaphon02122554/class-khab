@@ -1,0 +1,11 @@
+# ที่มาของโมเดลตัวละคร
+
+- **male.glb** ดัดแปลงจาก Seed-san (VRM sample) — Seed-san model by VirtualCast, Inc.
+  ใบอนุญาต VRM Public License 1.0 (https://vrm.dev/licenses/1.0/) อนุญาตให้ดัดแปลงและเผยแพร่ต่อ ต้องให้เครดิต
+  ที่แก้: ถอดแขนกลกับเป้ ย้อมกางเกงเป็นกรมท่า เปลี่ยนเท้าเป็นรองเท้าดำ ใส่ท่ายืนและเดิน
+- **female.glb** ดัดแปลงจาก VRM1_Constraint_Twist_Sample — (c) 2022 pixiv Inc.
+  ใบอนุญาต VRM Public License 1.0 อนุญาตให้ดัดแปลงและเผยแพร่ต่อ ไม่บังคับเครดิต
+  ที่แก้: ผมดำ ย้อมกางเกงขาสั้นเป็นกรมท่า เพิ่มกระโปรงกรมท่ายาวคลุมเข่า เก็บชายเสื้อ ใส่ท่ายืนและเดิน
+- ท่ายืนและเดินจาก Mixamo (Adobe)
+
+ต้นฉบับ: https://github.com/vrm-c/vrm-specification/tree/master/samples
