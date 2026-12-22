@@ -2,9 +2,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyTeacherToken, verifyToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
 import { checkText } from '../_shared/chatfilter.ts';
+import { adminGate, ipOf } from '../_shared/admin.ts';
+import { roomsDay } from '../_shared/ssday.ts';
 import { sendPush } from '../_shared/push.ts';
 import { noRoute, ssConfigured, ssFetch, unwrapList } from '../_shared/smartschool.ts';
-import { activeHomerooms, baseRoom, type DayAtt, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, roomPath, termOf } from '../_shared/advisor.ts';
+import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, parseHomerooms, termOf } from '../_shared/advisor.ts';
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 // หน้าครูที่ปรึกษา (22 ธ.ค. 2569) · ข้อความเป็นทางเดียว ครู → นักเรียน มีแค่ปุ่มรับทราบ
@@ -18,7 +20,6 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const BODY_MAX = 500, SEND_PER_DAY = 30, INBOX_DAYS = 150;
-const enc = new TextEncoder();
 const clean = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
 const today = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000).toISOString();
@@ -29,19 +30,6 @@ async function rows(q: PromiseLike<{ data: any; error: any }>, what: string): Pr
   const { data, error } = await q;
   if (error) throw new Error(what + ' ' + (error.code ?? ''));
   return data ?? [];
-}
-
-const fromHex = (h: string) => new Uint8Array(h.match(/../g)!.map((x) => parseInt(x, 16)));
-async function passwordOk(pw: unknown): Promise<boolean> {   // เหมือน admin-status
-  const stored = Deno.env.get('ADMIN_HASH');
-  if (!stored || typeof pw !== 'string' || pw.length > 200) return false;
-  const [saltHex, hashHex] = stored.split(':');
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const got = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: 100_000 }, key, 256));
-  const want = fromHex(hashHex);
-  let diff = got.length ^ want.length;
-  for (let i = 0; i < got.length; i++) diff |= got[i] ^ (want[i] ?? 0);
-  return diff === 0;
 }
 
 type Stu = { student_id: string; name: string; no: number | null };
@@ -104,26 +92,7 @@ async function syncHomerooms() {
   return { status: 'ok', term: p.term, rooms: p.rooms.length, unmatched: p.unmatched, kept: p.kept };
 }
 
-// การมาเรียนวันนี้ทั้งห้อง: เก็บในหน่วยความจำ 5 นาที ไม่เขียนลงฐานข้อมูล · ห้องที่แยกกลุ่มภาษาถามทุกกลุ่มแล้วรวมกัน
-const dayCache = new Map<string, { at: number; v: Map<string, DayAtt> }>();
-async function roomDay(room: string): Promise<{ status: string; by?: Map<string, DayAtt> }> {
-  if (!ssConfigured()) return { status: 'off' };
-  const date = today(), key = room + '|' + date, hit = dayCache.get(key);
-  if (hit && Date.now() - hit.at < 300_000) return { status: 'ok', by: hit.v };
-  const list = [...new Set([room, ...await roomsOf(room)])];
-  const res = await Promise.all(list.map((c) => ssFetch(`/classes/${roomPath(c)}/attendance?date=${date}`, { timeoutMs: 8000 })));
-  const got = res.filter((r) => r.status === 200).map((r) => parseDay(r.body, date));
-  // กลุ่มใดกลุ่มหนึ่งล่ม = ไม่แสดงเลย ดีกว่าแสดงครึ่งห้อง · 404 บางกลุ่มได้ (Smart School อาจไม่มีห้องกลุ่มนั้น)
-  if (!got.length || got.includes(null) || res.some((r) => r.status !== 200 && r.status !== 404)) {
-    if (got.includes(null)) console.error('advisor day: รูปแบบไม่ตรงเอกสาร');
-    return { status: res.every((r) => r.status === 404) && res.some((r) => r.body?.error === 'class_not_found') ? 'no_class' : res.every((r) => noRoute(r)) ? 'not_live' : res.some((r) => r.status === 403) ? 'no_permission' : 'error' };
-  }
-  const by = new Map<string, DayAtt>();
-  for (const m of got) for (const [k, v] of m!) if (!by.has(k) || by.get(k)!.status === 'NO_DATA') by.set(k, v);
-  for (const [k, v] of dayCache) if (Date.now() - v.at >= 300_000) dayCache.delete(k);
-  dayCache.set(key, { at: Date.now(), v: by });
-  return { status: 'ok', by };
-}
+const roomDay = async (room: string) => roomsDay([room, ...await roomsOf(room)], today());
 
 // การมาเรียนรายคน 30 วัน (เส้นเดิมที่ smartschool-student ใช้อยู่) ดึงสด ไม่เก็บ
 async function attendance(sid: string) {
@@ -272,15 +241,8 @@ async function student(b: any, sid: string, classId: string) {
 
 // deno-lint-ignore no-explicit-any
 async function admin(b: any, ip: string) {
-  const ak = 'adv:' + ip;
-  const { data: blocked, error } = await db.rpc('auth_blocked', { p_key: ak, p_max: 10, p_window_secs: 600 });
-  if (error) throw new Error('auth_blocked ' + error.code);
-  if (blocked) return json({ ok: false, error: 'rate' }, 429);
-  if (!(await passwordOk(b.password))) {
-    await db.rpc('auth_fail', { p_key: ak, p_window_secs: 600 });
-    await new Promise((r) => setTimeout(r, 800));
-    return json({ ok: false, error: 'admin' }, 401);
-  }
+  const g = await adminGate(db, 'adv', ip, b.password);
+  if (g !== 'ok') return json({ ok: false, error: g }, g === 'rate' ? 429 : 401);
   const term = termOf(new Date());
   if (b.action === 'admin_list') {
     const [cls, ts, hr, msgs] = await Promise.all([
@@ -327,7 +289,7 @@ Deno.serve(async (req) => {
   let b: any; try { b = await req.json(); } catch { return json({ ok: false }, 400); }
   try {
     if (typeof b?.action !== 'string') return json({ ok: false }, 400);
-    if (b.action.startsWith('admin_')) return await admin(b, (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim());
+    if (b.action.startsWith('admin_')) return await admin(b, ipOf(req));
     if (b.ttoken) {
       const tid = await verifyTeacherToken(b.ttoken);
       return tid ? await teacher(b, tid) : json({ ok: false, error: 'auth' }, 401);

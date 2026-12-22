@@ -382,6 +382,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       html.dark .hr-row { border-color: #243152; border-left-color: #475569; } html.dark .hr-row > b { color: #94a3b8; } html.dark .hr-row.w1 { border-left-color: #f59e0b; background: #241f0f; } html.dark .hr-row.w2 { border-left-color: #ef4444; background: #2a1416; }
       .hr-ta { width: 100%; min-height: 6rem; margin-top: 0.25rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 1rem; background: #fff; color: #0f172a; } html.dark .hr-ta { background: #0b1220; border-color: #334155; color: #f1f5f9; }
       .hr-msg { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-top: 0.35rem; }
+      /* เช็กชื่อรายคาบ (ckSheet) */
+      .ck-item { display: none !important; } body.ck-on .ck-item { display: flex !important; }
+      #ckSheet .pf-panel { max-width: 46rem; min-height: 70vh; } #ckSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .ck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; padding: 0.45rem 0; border-bottom: 1px solid #e2e8f0; } .ck-row > b { flex: none; width: 1.7rem; text-align: right; font-weight: 600; color: #64748b; } .ck-row .grow { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; } .ck-row small { display: block; font-size: 0.75rem; color: #64748b; }
+      .ck-seg { display: flex; gap: 0.25rem; margin-left: auto; } .ck-seg button { width: 2.75rem; height: 2.75rem; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #475569; background: #fff; }
+      .ck-seg .on.PRESENT { background: #166534; border-color: #166534; color: #fff; } .ck-seg .on.LATE { background: #92400e; border-color: #92400e; color: #fff; } .ck-seg .on.ABSENT { background: #b91c1c; border-color: #b91c1c; color: #fff; } .ck-seg .on.LEAVE { background: #3730a3; border-color: #3730a3; color: #fff; } .ck-seg button:disabled:not(.on) { opacity: 0.35; }
+      .ck-foot { --p: calc(1.25rem + env(safe-area-inset-bottom)); position: sticky; bottom: calc(-1 * var(--p)); margin-bottom: calc(-1 * var(--p)); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.7rem 0 var(--p); background: #fff; border-top: 1px solid #e2e8f0; font-size: 0.88rem; font-weight: 600; }
+      html.dark .ck-row, html.dark .ck-foot { border-color: #243152; } html.dark .ck-row > b, html.dark .ck-row small { color: #94a3b8; } html.dark .ck-seg button:not(.on) { background: #0b1220; border-color: #334155; color: #cbd5e1; } html.dark .ck-foot { background: #111a2e; }
       /* ห้องว่างตอนนี้ */
       .fr-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
       .fr-chip { min-width: 2.5rem; padding: 0.4rem 0.65rem; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 500; color: #334155; background: #fff; }
@@ -1719,6 +1727,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
+                <button class="v2-item ck-item" onclick="ckOpen()"><i data-lucide="user-check"></i><span class="grow">เช็กชื่อรายคาบ</span><small>ส่งผลเข้า Smart School</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item hr-item" onclick="hrOpen()"><i data-lucide="users-round"></i><span class="grow">ห้องที่ปรึกษา</span><small>งานค้าง คำขอ ส่งข้อความ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="avOpen()"><i data-lucide="mail"></i><span class="grow">ข้อความจากครูที่ปรึกษา</span><small id="avCount">อ่านและกดรับทราบ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
@@ -2316,6 +2325,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <label class="gf-lb hidden" id="hrPickWrap">ห้อง<select id="hrPick" class="so-in" style="width:100%;margin-top:0.25rem" onchange="hrRoom=this.value;hrTab('o')"></select></label>
                 <div class="ss-tabs" role="tablist" style="margin-top:0.6rem"><button type="button" id="hrTabO" role="tab" onclick="hrTab('o')">นักเรียน</button><button type="button" id="hrTabM" role="tab" onclick="hrTab('m')">ข้อความ</button></div>
                 <div id="hrBody" aria-live="polite"></div>
+              </div>
+            </div>
+            <!-- เช็กชื่อรายคาบ (ครู) -->
+            <div id="ckSheet" class="pf-sheet hidden" onclick="if(event.target===this)ckClose()">
+              <div class="pf-panel" role="dialog" aria-label="เช็กชื่อรายคาบ">
+                <div class="pf-ph"><b id="ckTitle">เช็กชื่อรายคาบ</b><button type="button" onclick="ckClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="ckBody" aria-live="polite"></div>
               </div>
             </div>
             <!-- ข้อความจากครูที่ปรึกษา (นักเรียน) -->
@@ -4781,7 +4797,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
-        stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on'); try { localStorage.removeItem(AV_KEY); } catch (e) { /* ไม่มี storage */ }
+        stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on', 'ck-on'); try { localStorage.removeItem(CK_KEY); localStorage.removeItem(AV_KEY); } catch (e) { /* ไม่มี storage */ }
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
       }
@@ -5687,6 +5703,67 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // เปิดจากลิงก์แจ้งเตือน (?ss=1)
       if (/[?&]ss=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (typeof setView === 'function' && getToken()) { setView('menu'); ssOpen(ssData ? ssView : 't'); } }, 1200));
+      // ===== เช็กชื่อรายคาบ (Edge Function attend) · ผลเก็บใน Smart School · ที่กดไว้เก็บในเครื่องครูเฉพาะวันนี้ (ปิดแล้วเปิดใหม่ไม่หาย) =====
+      const CK_KEY = 'classkhab_att', CK_ST = [['PRESENT', 'มา'], ['LATE', 'สาย'], ['ABSENT', 'ขาด'], ['LEAVE', 'ลา']];
+      const CK_ERR = { auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', net: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', not_yours: 'คาบนี้ไม่อยู่ในตารางสอนของคุณวันนี้', early: 'ยังไม่ถึงเวลาคาบนี้', off: 'ยังไม่ได้ตั้งค่า Smart School', not_live: 'Smart School ยังไม่รับผลเช็กชื่อ ต้องอัปเดตก่อน แจ้งแอดมิน', missing_permission: 'Smart School ยังไม่ได้ติ๊กสิทธิ์รับผลเช็กชื่อ แจ้งแอดมิน', class_not_found: 'ไม่พบห้องนี้ใน Smart School', teacher_not_found: 'Smart School ยังไม่รู้จักรหัสครูของคุณ แจ้งแอดมิน', session_not_found: 'Smart School ไม่มีคาบนี้ในวันนี้ (วันหยุดหรือตารางไม่ตรง)', subject_mismatch: 'วิชาของคาบนี้ใน Smart School ไม่ตรงกับ ClassKhab แจ้งแอดมิน', session_cancelled: 'คาบนี้งดเรียนใน Smart School', busy: 'คาบนี้กำลังถูกบันทึกอยู่ รอสักครู่แล้วส่งใหม่' };
+      let ckSeq = 0, ckDate = '';
+      async function ckCall(body) {
+        const tt = teacherMode ? teacherToken() : null; if (!tt) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/attend`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ttoken: tt }) });
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      const ckErr = (r, t) => CK_ERR[r.error] || t || 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง', ckHm = (iso) => new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' });
+      const ckSaved = () => { try { const s = JSON.parse(localStorage.getItem(CK_KEY) || 'null'); return s && s.date === ckDate ? s : { date: ckDate, by: {} }; } catch (e) { return { date: ckDate, by: {} }; } };
+      const ckKeep = (k, v) => { try { const s = ckSaved(); s.by[k] = v; localStorage.setItem(CK_KEY, JSON.stringify(s)); } catch (e) { /* ไม่มี storage */ } };
+      async function ckPeek() { const r = await ckCall({ action: 'my-period' }); document.body.classList.toggle('ck-on', teacherMode && r.ok && r.enabled === true); }
+      function ckClose() { document.getElementById('ckSheet').classList.add('hidden'); ckSeq++; }
+      async function ckOpen(list) {   // list = true: อยู่ที่รายการคาบ ไม่กระโดดเข้าคาบปัจจุบัน
+        document.getElementById('ckSheet').classList.remove('hidden'); document.getElementById('ckTitle').textContent = 'เช็กชื่อรายคาบ';
+        const seq = ++ckSeq, box = document.getElementById('ckBody'); box.textContent = ''; box.append(mk('p', 'gf-empty', 'กำลังโหลด…'));
+        const r = await ckCall({ action: 'my-period' }); if (seq !== ckSeq) return; box.textContent = '';
+        if (!r.ok) { box.append(mk('p', 'gf-empty', ckErr(r))); return; }
+        ckDate = r.date; const now = r.items.filter((x) => x.now);
+        if (list !== true && now.length === 1 && !now[0].sent_at) { ckRoster(now[0]); return; }
+        if (!r.items.length) { box.append(mk('p', 'gf-empty', r.holiday !== null ? 'วันนี้วันหยุด' + (r.holiday ? ' · ' + r.holiday : '') : 'วันนี้ไม่มีคาบสอนในห้องที่เปิดให้เช็กชื่อ')); return; }
+        r.items.forEach((x) => {
+          const b = mk('button', 'hr-row' + (x.now ? ' w1' : '')), g = mk('span', 'grow', x.class_id + ' · ' + x.subject), tag = x.sent_at ? ['ok', 'ส่งแล้ว ' + ckHm(x.sent_at)] : x.now ? ['late', 'ตอนนี้'] : x.open ? ['no', 'ยังไม่ส่ง'] : ['', 'ยังไม่ถึงเวลา'];
+          b.type = 'button'; b.disabled = !x.open; if (!x.open) b.style.opacity = '0.55'; g.append(mk('div', 'gf-sub', 'คาบ ' + x.period + ' · ' + x.start + '–' + x.end + (x.room ? ' · ห้อง ' + x.room : '') + (x.sub ? ' · สอนแทน' : '')));
+          b.append(g, mk('span', 'gf-st ' + tag[0], tag[1])); b.onclick = () => ckRoster(x); box.append(b);
+        });
+      }
+      async function ckRoster(x) {
+        const seq = ++ckSeq, box = document.getElementById('ckBody'), k = x.class_id + '|' + x.period; box.textContent = ''; box.append(mk('p', 'gf-empty', 'กำลังโหลดรายชื่อ…'));
+        document.getElementById('ckTitle').textContent = x.class_id + ' คาบ ' + x.period;
+        const r = await ckCall({ action: 'roster', class_id: x.class_id, period: x.period }); if (seq !== ckSeq) return; box.textContent = '';
+        const bar = mk('div', 'hr-bar'); bar.append(hrBtn('‹ คาบวันนี้', () => ckOpen(true)), mk('span', 'gf-sub', x.subject + ' · ' + x.start + '–' + x.end)); box.append(bar);
+        if (!r.ok) { box.append(mk('p', 'gf-empty', ckErr(r))); return; }
+        if (!r.items.length) { box.append(mk('p', 'gf-empty', 'ยังไม่มีรายชื่อนักเรียนห้องนี้ในทะเบียน')); return; }
+        const old = ckSaved().by[k], st = {}; r.items.forEach((s) => { st[s.id] = s.lock ? 'LEAVE' : (old && old[s.id]) || 'PRESENT'; });
+        if (x.sent_at) box.append(mk('p', 'ss-note', 'คาบนี้ส่งแล้วเมื่อ ' + ckHm(x.sent_at) + (old ? ' ส่งใหม่ได้ถ้าต้องแก้' : ' จากเครื่องอื่น รายการด้านล่างเริ่มใหม่ทั้งห้อง ถ้าส่งอีกครั้งจะทับผลเดิม')));
+        if (r.leave !== 'ok') box.append(mk('p', 'gf-sub', 'ดึงใบลาจาก Smart School ไม่ได้ตอนนี้ คนที่มีใบลาอนุมัติแล้ว Smart School จะคงเป็นลาให้เอง'));
+        box.append(mk('p', 'gf-sub', 'ทุกคนเริ่มที่ "มา" แตะเฉพาะคนที่ไม่ใช่'));
+        const sum = mk('span'), n = (v) => Object.values(st).filter((s) => s === v).length, count = () => CK_ST.map(([v, t]) => t + ' ' + n(v)).join(' · ');
+        r.items.forEach((s) => {
+          const row = mk('div', 'ck-row'), g = mk('span', 'grow', s.name), seg = mk('span', 'ck-seg'), note = s.lock ? 'ใบลาอนุมัติแล้ว' : s.pending ? 'มีใบลารออนุมัติ' : s.day === 'ABSENT' ? 'วันนี้ถูกบันทึกว่าขาดเรียน' : s.day === 'NO_DATA' ? 'ยังไม่พบสแกนประตูวันนี้' : '';
+          if (note) g.append(mk('small', '', note)); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', s.name);
+          const bs = CK_ST.map(([v, t]) => { const b = mk('button', v, t); b.type = 'button'; b.disabled = s.lock; b.onclick = () => { st[s.id] = v; ckKeep(k, st); paint(); }; seg.append(b); return b; });
+          const paint = () => { bs.forEach((b, i) => { const on = CK_ST[i][0] === st[s.id]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sum.textContent = count(); };
+          row.append(mk('b', '', s.no == null ? '–' : String(s.no)), g, seg); box.append(row); paint();
+        });
+        const foot = mk('div', 'ck-foot'), err = mk('p', 'gf-sub'); err.style.color = '#dc2626'; err.setAttribute('role', 'alert');
+        const send = hrBtn('ส่งผล', async () => {
+          if (!confirm('ส่งผล ' + x.class_id + ' คาบ ' + x.period + '\n' + count() + (n('ABSENT') ? '\n\nผู้ปกครองของคนที่ขาดจะได้รับแจ้งจาก Smart School' : ''))) return;
+          send.disabled = true; send.textContent = 'กำลังส่ง…'; err.textContent = ''; ckKeep(k, st);
+          const q = await ckCall({ action: 'submit', class_id: x.class_id, period: x.period, items: r.items.map((s) => ({ id: s.id, status: st[s.id] })) }); if (seq !== ckSeq) return;
+          send.disabled = false; send.textContent = 'ส่งผล'; if (!q.ok) { err.textContent = ckErr(q, 'ส่งไม่สำเร็จ ผลที่กดไว้ยังอยู่ ลองส่งใหม่'); return; }
+          box.textContent = ''; box.append(mk('p', 'at-ok', 'ส่งแล้ว · ' + count()));
+          [['pending_approval', 'รอผู้บริหารอนุมัติการแก้ย้อนหลัง'], ['skipped_leave', 'คงเป็นลาเพราะมีใบลาอนุมัติแล้ว'], ['leave_unapproved', 'ลาแต่ยังไม่มีใบลาอนุมัติ'], ['unmatched', 'Smart School ไม่พบในห้องนี้ ยังไม่ได้บันทึก']].forEach(([f, t]) => { const v = q[f]; if (Array.isArray(v) ? v.length : v) box.append(mk('p', f === 'unmatched' ? 'ss-note' : 'gf-sub', t + ': ' + (Array.isArray(v) ? v.join(', ') : v + ' คน'))); });
+          const a = mk('div', 'gf-acts'); a.append(hrBtn('คาบวันนี้', () => ckOpen(true), true)); box.append(a);
+        }, true);
+        foot.append(sum, send); box.append(err, foot);
+      }
       // ===== ครูที่ปรึกษา (Edge Function advisor): ครูดูภาพรวมห้อง/ส่งข้อความ · นักเรียนอ่านและกดรับทราบ (ตอบกลับไม่ได้) =====
       let hrRoom = '', hrClasses = [], hrView = 'o', hrOnly = false, hrSeq = 0;
       const HR_ERR = { auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', not_advisor: 'คุณไม่ได้เป็นครูที่ปรึกษาห้องนี้ แจ้งแอดมินถ้าข้อมูลไม่ถูก', not_in_class: 'นักเรียนคนนี้ไม่อยู่ในห้องแล้ว', length: 'พิมพ์ข้อความก่อน (ไม่เกิน 500 ตัวอักษร)', words: 'ส่งไม่ได้ ข้อความมีลิงก์ ช่องทางติดต่อ หรือคำที่ไม่อนุญาต', rate: 'วันนี้ส่งครบ 30 ข้อความแล้ว', net: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', email: 'เข้าด้วยเลขประจำตัวหรืออีเมลโรงเรียนก่อน จึงจะอ่านข้อความจากครูที่ปรึกษาได้' };
@@ -10446,7 +10523,7 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         updateMenuV2();
         pfSyncAll();
         livePeek();
-        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); hrPeek(); }
+        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); hrPeek(); ckPeek(); }
         else { avPeek(); loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
         langGroupCheck();
         setTimeout(pushAskMaybe, 2500);
