@@ -5730,11 +5730,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         box.append(tiles);
         if (!r.hw_assigned) box.append(mk('p', 'gf-sub', 'ยังไม่มีงานที่ครูสั่งใน ClassKhab'));
         if (r.attendance === 'ok') {
-          const n = (...k) => L.filter((x) => k.includes(x.att.status)).length, none = n('NO_DATA'), t = mk('div', 'at-tiles'), pend = L.filter((x) => x.att.pending).length;
+          const n = (...k) => L.filter((x) => k.includes(x.att.status)).length, none = n('NO_DATA'), act = n('SCHOOL_ACTIVITY', 'EXCUSED'), t = mk('div', 'at-tiles'), pend = L.filter((x) => x.att.pending).length;
           t.append(hrTile('ok', n('PRESENT'), 'มาวันนี้'), hrTile('late', n('LATE'), 'สาย'), hrTile('no', n('ABSENT'), 'ขาด'), hrTile('lv', n('SICK_LEAVE', 'PERSONAL_LEAVE'), 'ลา')); tiles.before(t);
-          box.append(mk('p', 'gf-sub', 'การมาเรียนจาก Smart School อัปเดตทุก 5 นาที' + (none ? ' · ยังไม่มีข้อมูลวันนี้ ' + none + ' คน' : '')));
+          box.append(mk('p', 'gf-sub', 'การมาเรียนจาก Smart School อัปเดตทุก 5 นาที' + (act ? ' · ไปกิจกรรม/ได้รับอนุญาต ' + act + ' คน' : '') + (none ? ' · ยังไม่มีข้อมูลวันนี้ ' + none + ' คน' : '')));
           if (pend) box.append(mk('p', 'ss-note', 'มีใบลารออนุมัติ ' + pend + ' คน อนุมัติใน Smart School'));
-        } else box.append(mk('p', 'gf-sub', (r.attendance === 'not_live' || r.attendance === 'no_permission' ? 'การมาเรียนวันนี้ทั้งห้อง: รอ Smart School เปิดข้อมูลส่วนนี้' : 'ดึงการมาเรียนวันนี้จาก Smart School ไม่ได้ตอนนี้') + ' · กดชื่อเพื่อดู 30 วันล่าสุดรายคนได้'));
+        } else box.append(mk('p', 'gf-sub', (r.attendance === 'not_live' || r.attendance === 'no_permission' ? 'การมาเรียนวันนี้ทั้งห้อง: รอ Smart School เปิดข้อมูลส่วนนี้' : r.attendance === 'no_class' ? 'ไม่พบห้องนี้ใน Smart School' : 'ดึงการมาเรียนวันนี้จาก Smart School ไม่ได้ตอนนี้') + ' · กดชื่อเพื่อดู 30 วันล่าสุดรายคนได้'));
         const bar = mk('div', 'hr-bar'), lb = mk('label'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = hrOnly; lb.append(cb, document.createTextNode('เฉพาะคนที่มีเรื่อง')); bar.append(lb, hrBtn('ส่งข้อความถึงทั้งห้อง', () => hrCompose(null), true)); box.append(bar);
         const list = mk('div'); box.append(list);
         const A = (x) => x.att || {}, bad = (x) => A(x).status === 'ABSENT' || A(x).absent30 >= 3, some = (x) => x.hw + x.tr + x.pe > 0 || bad(x) || A(x).status === 'LATE' || A(x).pending;
@@ -5743,7 +5743,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (!show.length) list.append(mk('p', 'gf-empty', L.length ? 'ไม่มีใครมีเรื่องค้าง' : 'ยังไม่มีรายชื่อนักเรียนห้องนี้ในทะเบียน'));
           show.forEach((x) => {
             const b = mk('button', 'hr-row' + (x.hw >= 3 || bad(x) ? ' w2' : some(x) ? ' w1' : '')), ch = mk('span', 'at-chips'); b.type = 'button'; const a = A(x);
-            if (a.status === 'ABSENT') ch.append(mk('span', 'gf-st no', 'ขาดวันนี้')); if (a.status === 'LATE') ch.append(mk('span', 'gf-st late', 'สาย' + (a.late ? ' ' + a.late + ' นาที' : ''))); if (/_LEAVE$/.test(a.status || '')) ch.append(mk('span', 'gf-st lv', a.status === 'SICK_LEAVE' ? 'ลาป่วย' : 'ลากิจ'));
+            if (a.status === 'ABSENT') ch.append(mk('span', 'gf-st no', 'ขาดวันนี้')); if (a.status === 'LATE') ch.append(mk('span', 'gf-st late', 'สาย' + (a.late ? ' ' + a.late + ' นาที' : ''))); if (/_LEAVE$/.test(a.status || '')) ch.append(mk('span', 'gf-st lv', a.status === 'SICK_LEAVE' ? 'ลาป่วย' : 'ลากิจ')); if (a.status === 'SCHOOL_ACTIVITY') ch.append(mk('span', 'gf-st ok', 'กิจกรรม')); if (a.status === 'EXCUSED') ch.append(mk('span', 'gf-st ok', 'ได้รับอนุญาต'));
             if (a.absent30) ch.append(mk('span', 'gf-st ' + (a.absent30 >= 3 ? 'no' : 'late'), 'ขาด 30 วัน: ' + a.absent30)); if (a.pending) ch.append(mk('span', 'gf-st lv', 'รออนุมัติลา'));
             if (x.hw) ch.append(mk('span', 'gf-st ' + (x.hw >= 3 ? 'no' : 'late'), 'ค้าง ' + x.hw + ' งาน')); if (x.tr) ch.append(mk('span', 'gf-st lv', 'ปพ.1')); if (x.pe) ch.append(mk('span', 'gf-st lv', '0 ร มส. ' + x.pe));
             b.append(mk('b', '', x.no == null ? '–' : String(x.no)), mk('span', 'grow', x.name), ch); b.onclick = () => hrStudent(x.id); list.append(b);

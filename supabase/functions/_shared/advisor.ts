@@ -42,7 +42,9 @@ export function parseHomerooms(body: any, codes: Set<string>, byHash: Map<string
 }
 
 export type DayAtt = { status: string; late: number; absent30: number; pending: boolean };
-const DAY = ['PRESENT', 'LATE', 'ABSENT', 'SICK_LEAVE', 'PERSONAL_LEAVE'];
+const DAY = ['PRESENT', 'LATE', 'ABSENT', 'SICK_LEAVE', 'PERSONAL_LEAVE', 'SCHOOL_ACTIVITY', 'EXCUSED'];   // API.md 7.2 (v1.24.0)
+// ห้ามเข้ารหัสเครื่องหมาย / ในชื่อห้อง: Apache ตอบ 404 เมื่อ URL มี %2F
+export const roomPath = (room: string) => room.split('/').map(encodeURIComponent).join('/');
 // ผลจาก GET /classes/{room}/attendance → เลขประจำตัว → สถานะวันนี้ · รูปแบบไม่ตรงเอกสาร = null · สถานะที่ไม่รู้จัก = NO_DATA
 // deno-lint-ignore no-explicit-any
 export function parseDay(body: any, date: string): Map<string, DayAtt> | null {

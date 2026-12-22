@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, termOf } from './advisor.ts';
+import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, roomPath, termOf } from './advisor.ts';
 
 test('ห้องกลุ่มภาษาอยู่ห้องทะเบียนเดียวกัน', () => {
   assert.equal(baseRoom('ม.4/9(JAP)'), 'ม.4/9');
@@ -32,6 +32,7 @@ test('ครูที่ปรึกษาจาก Smart School: จับค�
   assert.deepEqual([p.term, p.unmatched, p.kept], ['2569/2', 1, 1]);
   for (const bad of [null, {}, { items: [] }, { academic_year: 'x', term: 2, items: [] }]) assert.equal(parseHomerooms(bad, new Set(), new Map(), () => new Set()), null);
 });
+test('ชื่อห้องใน URL คงเครื่องหมาย / ไว้', () => assert.equal(roomPath('ม.4/9(JAP)'), '%E0%B8%A1.4/9(JAP)'));
 test('การมาเรียนวันนี้: วันที่ต้องตรง สถานะแปลกเป็น NO_DATA', () => {
   const m = parseDay({ date: '2026-12-22', students: [{ student_code: 1001, status: 'LATE', late_minutes: 5, absent_30d: 1 }, { student_code: '1002', status: '???', leave_pending: true }] }, '2026-12-22')!;
   assert.deepEqual(m.get('1001'), { status: 'LATE', late: 5, absent30: 1, pending: false });

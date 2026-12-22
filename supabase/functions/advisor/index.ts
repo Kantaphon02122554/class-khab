@@ -4,7 +4,7 @@ import { studentOf } from '../_shared/student.ts';
 import { checkText } from '../_shared/chatfilter.ts';
 import { sendPush } from '../_shared/push.ts';
 import { noRoute, ssConfigured, ssFetch, unwrapList } from '../_shared/smartschool.ts';
-import { activeHomerooms, baseRoom, type DayAtt, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, termOf } from '../_shared/advisor.ts';
+import { activeHomerooms, baseRoom, type DayAtt, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, roomPath, termOf } from '../_shared/advisor.ts';
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 // หน้าครูที่ปรึกษา (22 ธ.ค. 2569) · ข้อความเป็นทางเดียว ครู → นักเรียน มีแค่ปุ่มรับทราบ
@@ -111,12 +111,12 @@ async function roomDay(room: string): Promise<{ status: string; by?: Map<string,
   const date = today(), key = room + '|' + date, hit = dayCache.get(key);
   if (hit && Date.now() - hit.at < 300_000) return { status: 'ok', by: hit.v };
   const list = [...new Set([room, ...await roomsOf(room)])];
-  const res = await Promise.all(list.map((c) => ssFetch(`/classes/${encodeURIComponent(c)}/attendance?date=${date}`, { timeoutMs: 8000 })));
+  const res = await Promise.all(list.map((c) => ssFetch(`/classes/${roomPath(c)}/attendance?date=${date}`, { timeoutMs: 8000 })));
   const got = res.filter((r) => r.status === 200).map((r) => parseDay(r.body, date));
   // กลุ่มใดกลุ่มหนึ่งล่ม = ไม่แสดงเลย ดีกว่าแสดงครึ่งห้อง · 404 บางกลุ่มได้ (Smart School อาจไม่มีห้องกลุ่มนั้น)
   if (!got.length || got.includes(null) || res.some((r) => r.status !== 200 && r.status !== 404)) {
     if (got.includes(null)) console.error('advisor day: รูปแบบไม่ตรงเอกสาร');
-    return { status: res.every((r) => noRoute(r)) ? 'not_live' : res.some((r) => r.status === 403) ? 'no_permission' : 'error' };
+    return { status: res.every((r) => r.status === 404) && res.some((r) => r.body?.error === 'class_not_found') ? 'no_class' : res.every((r) => noRoute(r)) ? 'not_live' : res.some((r) => r.status === 403) ? 'no_permission' : 'error' };
   }
   const by = new Map<string, DayAtt>();
   for (const m of got) for (const [k, v] of m!) if (!by.has(k) || by.get(k)!.status === 'NO_DATA') by.set(k, v);
