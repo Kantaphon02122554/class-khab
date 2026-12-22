@@ -1729,7 +1729,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   // สิทธิ์ที่ Smart School เปิดให้ token นี้ (มีเฉพาะ Smart School v1.17.5 ขึ้นไป)
   function ssPermText(x) {
     const p = x.permissions, w = x.webhook; if (!p && !w) return '';
-    const L = { read: 'อ่านข้อมูล', leave_submit: 'ส่งใบลา', timetable_push: 'ส่งตาราง/ครู', requests: 'คำขอ ปพ.1', notifications: 'แจ้งเตือนแทน Telegram' };
+    const L = { read: 'อ่านข้อมูล', leave_submit: 'ส่งใบลา', timetable_push: 'ส่งตาราง/ครู', requests: 'คำขอ ปพ.1', notifications: 'แจ้งเตือนแทน Telegram', attendance_read: 'อ่านการมาเรียนทั้งห้อง (หน้าครูที่ปรึกษา)', period_checks: 'รับผลเช็กชื่อรายคาบ' };
     const lines = p ? Object.keys(L).filter((k) => k in p).map((k) => (p[k] ? '✓ ' : '✗ ') + L[k]) : [];
     if (w) lines.push((w.url_set && w.secret_set ? '✓ ' : '✗ ') + 'Webhook' + (!w.url_set ? ' (ยังไม่ใส่ URL)' : !w.secret_set ? ' (ยังไม่ออกกุญแจ ให้กด "ออกกุญแจ Webhook ใหม่" แล้วใส่ใน Supabase secret)' : ''));
     const hd = x.hook_diag || {};
