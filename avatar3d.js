@@ -213,6 +213,26 @@
     AG = new T.DataTexture(new Uint8Array([25, 25, 25, 255, 60, 60, 60, 255]), 2, 1, T.RGBAFormat); AG.minFilter = AG.magFilter = T.NearestFilter; AG.generateMipmaps = false; AG.needsUpdate = true;
     return AG;
   }
+  // ลุคเกมอนิเมะ: เงาอมม่วงอุ่น + แสงขอบตัว (rim light) ให้ตัวละครเด่นจากฉาก
+  function animeLook(m) {
+    m.onBeforeCompile = function (sh) {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+        'float ckRim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);\n' +
+        'gl_FragColor.rgb += smoothstep(0.62, 0.78, ckRim) * 0.09;\n#include <dithering_fragment>');
+    };
+    m.customProgramCacheKey = function () { return 'ckAnime'; };
+  }
+  // เส้นขอบตัวแบบการ์ตูน: เมชเดิมดันออกตามแนวผิว วาดด้านหลังเป็นสีเข้ม (ใช้โครงกระดูกเดียวกัน ขยับตามท่า)
+  var OLM = null;
+  function outlineMat(T) {
+    if (OLM) return OLM;
+    OLM = new T.MeshBasicMaterial({ color: 0x2b2026, side: T.BackSide, skinning: true });
+    OLM.onBeforeCompile = function (sh) {
+      sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.0025;');
+    };
+    OLM.customProgramCacheKey = function () { return 'ckOutline'; };
+    return OLM;
+  }
   function loadReal(T, gen, opt) {
     opt = opt || {};
     var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + '.glb';
@@ -229,18 +249,29 @@
           o.castShadow = true; o.frustumCulled = false;   // โมเดลมีโครงกระดูก กรอบตัดภาพเดิมไม่ตรงท่าเดิน
           (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
             if (m.userData.ckFix) return; m.userData.ckFix = 1;   // วัสดุใช้ร่วมหลายชิ้น ปรับครั้งเดียว
-            if (anime && m.map) {   // ตัวละครอนิเมะ (VRoid) → ลงเงาการ์ตูนให้เข้ากับฉาก
+            if (anime) {   // ตัวละครอนิเมะ (VRoid) → ลงเงาการ์ตูนให้เข้ากับฉาก
+              if (!m.map && m.color && !opt.srgb) m.color.convertLinearToSRGB().multiplyScalar(1.6);   // ชิ้นที่เติมทีหลัง (ปก โบว์ กระโปรง รองเท้า) เก็บสีแบบเส้นตรง · เงาการ์ตูนมืดกว่า เลยยกสีขึ้น
               var tm = new T.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: animeGrad(T), skinning: !!o.isSkinnedMesh, transparent: m.transparent, alphaTest: m.alphaTest, side: m.side });
+              animeLook(tm);
               if (Array.isArray(o.material)) o.material[o.material.indexOf(m)] = tm; else o.material = tm;
               tm.userData.ckFix = 1; m = tm;
             }
             // แผนที่ใช้ค่าสีแบบเส้นตรง (ไม่แปลง sRGB ตอนแสดงผล) ให้ภาพผิว/ผ้าออกมาสีเดียวกับไฟล์
             if (!opt.srgb) [m.map, m.emissiveMap].forEach(function (t) { if (t) { t.encoding = T.LinearEncoding; t.needsUpdate = true; } });
-            if (!opt.srgb && !m.map && m.color) m.color.convertLinearToSRGB();   // ชิ้นที่ทำใน Blender (ปก กระดุม เข็มขัด กระโปรง) เก็บสีแบบเส้นตรง
+            if (!opt.srgb && !m.map && m.color && !anime) m.color.convertLinearToSRGB();   // ชิ้นที่ทำใน Blender (ปก กระดุม เข็มขัด กระโปรง) เก็บสีแบบเส้นตรง
             m.roughness = 0.9; m.metalness = 0; m.roughnessMap = m.metalnessMap = null; m.needsUpdate = true;   // ผิวไม่มันวาว
           });
         }
       });
+      if (anime && opt.outline !== false) {   // เส้นขอบ: เฉพาะชิ้นทึบ (ผิว ผม ผ้า) ไม่ใส่ที่ตา/ปาก/ชิ้นโปร่งใส
+        var ol = [];
+        sc.traverse(function (o) {
+          if (!o.isSkinnedMesh || Array.isArray(o.material)) return;
+          var mm = o.material; if (mm.side !== T.FrontSide || mm.transparent || mm.alphaTest > 0 || /EYE|Face(Mouth|Eyeline|Brow)|body_bake|body_nm|Body_00|huku/i.test(mm.name || '')) return;
+          ol.push(o);
+        });
+        ol.forEach(function (o) { var s2 = new T.SkinnedMesh(o.geometry, outlineMat(T)); s2.bind(o.skeleton, o.bindMatrix); s2.frustumCulled = false; s2.userData.ckOutline = 1; o.parent.add(s2); s2.position.copy(o.position); s2.quaternion.copy(o.quaternion); s2.scale.copy(o.scale); });
+      }
       var H = 1.76; sc.scale.multiplyScalar(H / (top || 178)); root.add(sc);
       var mix = new T.AnimationMixer(sc), act = {};
       gl.animations.forEach(function (c) { act[c.name] = mix.clipAction(c); act[c.name].play(); });
@@ -257,7 +288,7 @@
       function dispose() {
         mix.stopAllAction();
         root.traverse(function (o) {
-          if (!o.isMesh) return; o.geometry.dispose();
+          if (!o.isMesh || o.userData.ckOutline) return; o.geometry.dispose();
           (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { ['map', 'normalMap', 'emissiveMap'].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); });
         });
       }
