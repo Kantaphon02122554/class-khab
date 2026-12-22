@@ -1502,10 +1502,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <i data-lucide="graduation-cap" class="w-4 h-4"></i>
               <span>ดูเกรด (SGS)</span>
             </a>
-            <button onclick="nlOpen()" class="student-only w-full text-left p-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-xl flex items-center space-x-2">
-              <i data-lucide="mail-plus" class="w-4 h-4"></i>
-              <span>ผูกอีเมล ndlp</span>
-            </button>
             <button onclick="handleLogout()" class="w-full text-center py-2.5 text-sm font-semibold text-white bg-rose-600 rounded-xl">
               ออกจากระบบ
             </button>
@@ -1777,7 +1773,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <div class="v2-group">บัญชี</div>
               <div class="v2-list">
-                <button class="v2-item student-only" onclick="nlOpen()"><i data-lucide="mail-plus"></i><span class="grow">ผูกอีเมล ndlp <small>(ใช้อีเมล @ndlp.go.th เข้าแอป)</small></span></button>
                 <button class="v2-item" onclick="handleLogout()"><i data-lucide="graduation-cap"></i><span class="grow">เข้าด้วยรหัสครู <small>(เฉพาะครู)</small></span></button>
                 <button class="v2-item danger" onclick="handleLogout()"><i data-lucide="log-out"></i><span class="grow">ออกจากระบบ</span></button>
               </div>
@@ -4597,7 +4592,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const OTP_DEFAULT = true, SCHOOL_DOMAIN = 'thaboschool.ac.th';
       const OTP_ON = OTP_DEFAULT ? new URLSearchParams(location.search).get('otp') !== '0' : (new URLSearchParams(location.search).get('otp') === '1' || (document.documentElement.classList.contains('ui2') && new URLSearchParams(location.search).get('otp') !== '0'));   // โครงใหม่ (?ui=2) ใช้อีเมลเป็นทางหลัก
       let otpEmail = '', otpTimer = null;
-      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') แล้วกด "ผูกอีเมล ndlp" ในหน้าโปรไฟล์ ถ้าเปิดอีเมลโรงเรียนไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน';
+      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') หรือรหัสห้องแทน ถ้าเข้าไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน';
       const otpErr = (m) => { const e = document.getElementById('otpError'); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
       function showRoomLogin(on) {   // true = โชว์ฟอร์มรหัสห้อง (ทางสำรอง) / false = โชว์ OTP
         const card = document.getElementById('authCard'); const setMode = () => { if (card && OTP_ON) card.dataset.mode = on ? 'room' : 'otp'; };
