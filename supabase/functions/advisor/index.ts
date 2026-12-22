@@ -4,14 +4,15 @@ import { studentOf } from '../_shared/student.ts';
 import { checkText } from '../_shared/chatfilter.ts';
 import { sendPush } from '../_shared/push.ts';
 import { noRoute, ssConfigured, ssFetch, unwrapList } from '../_shared/smartschool.ts';
-import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, termOf } from '../_shared/advisor.ts';
+import { activeHomerooms, baseRoom, type DayAtt, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, roomPath, termOf } from '../_shared/advisor.ts';
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 // หน้าครูที่ปรึกษา (22 ธ.ค. 2569) · ข้อความเป็นทางเดียว ครู → นักเรียน มีแค่ปุ่มรับทราบ
 //  ครู {ttoken}: my-classes · overview {class_id} · student {class_id, student_id} · send {class_id, student_id?, body} · messages {class_id}
 //    ทุกคำขอตรวจว่าเป็นที่ปรึกษาห้องนั้นใน homeroom_teachers · เห็นแค่ส่ง/ยังไม่ส่ง ไม่ส่งคะแนนงานออกไป
 //  นักเรียน {token, sid}: inbox · ack {message_id}
-//  แอดมิน {password}: admin_list · admin_set {class_id, code_id, on} · admin_hide {id, hidden}
+//  แอดมิน {password}: admin_list · admin_set {class_id, code_id, on} · admin_hide {id, hidden} · admin_sync
+// ครูที่ปรึกษาจาก Smart School: ดึงไม่เกินทุก 12 ชม. ตอนครูเปิดแอป หรือเมื่อแอดมินกดดึง · ห้องที่แอดมินตั้งเองไม่ถูกทับ
 // ห้ามพิมพ์ชื่อ เลขประจำตัว หรือเนื้อความลง log
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -48,7 +49,7 @@ const roster = (c: string): Promise<Stu[]> => rows(db.from('student_roster').sel
 
 // การบ้านที่ครูสั่งในแอปและเลยกำหนดแล้ว + คู่ 'งาน|นักเรียน' ที่ส่งแล้ว (งานที่ไม่เก็บงาน grading = none ไม่นับ)
 async function homework(room: string, ids: string[]) {
-  const rooms = (await rows(db.from('classes').select('id').like('id', room + '%').limit(50), 'classes')).map((x) => x.id as string).filter((c) => baseRoom(c) === room);
+  const rooms = await roomsOf(room);
   const all = await rows(db.from('announcements').select('id, class_id, title, subject, due_at').in('class_id', rooms.length ? rooms : [room])
     .eq('kind', 'homework').not('teacher_id', 'is', null).neq('grading', 'none').order('due_at', { ascending: false }).limit(300), 'homework') as Hw[];
   const past = all.filter((h) => h.due_at && Date.parse(h.due_at) < Date.now());
@@ -76,6 +77,53 @@ const requests = async (ids: string[]) => ids.length ? await Promise.all([
   rows(db.from('transcript_requests').select('student_id, status, status_label, queue_no, created_at').in('student_id', ids).not('status', 'in', '(ready,cancelled)').limit(500), 'transcripts'),
   rows(db.from('grade_fix_petitions').select('student_id, status, status_label, subject_code, subject_name, grade, created_at').in('student_id', ids).in('status', ['pending', 'sending']).limit(500), 'petitions'),
 ]) : [[], []];
+
+const roomsOf = async (room: string) => (await rows(db.from('classes').select('id').like('id', room + '%').limit(50), 'classes')).map((x) => x.id as string).filter((c) => baseRoom(c) === room);
+
+// ครูที่ปรึกษาจาก Smart School (GET /classes/homerooms)
+async function syncHomerooms() {
+  if (!ssConfigured()) return { status: 'off' };
+  const r = await ssFetch('/classes/homerooms', { timeoutMs: 8000 });
+  if (r.status !== 200) return { status: noRoute(r) ? 'not_live' : r.status === 403 ? 'no_permission' : 'error' };
+  const [ts, hs, adm] = await Promise.all([
+    rows(db.from('teachers').select('code_id').limit(1000), 'teachers'),
+    rows(db.from('teacher_emails').select('email_hash, code_id').not('code_id', 'is', null).limit(1000), 'teacher_emails'),
+    rows(db.from('homeroom_teachers').select('class_id, term').eq('source', 'admin').limit(1000), 'homerooms'),
+  ]);
+  const codes = new Set(ts.map((t) => t.code_id as string));
+  const p = parseHomerooms(r.body, codes, new Map(hs.filter((h) => codes.has(h.code_id)).map((h) => [h.email_hash, h.code_id])), (term) => new Set(adm.filter((a) => a.term === term).map((a) => a.class_id)));
+  if (!p) { console.error('advisor homerooms: รูปแบบไม่ตรงเอกสาร'); return { status: 'bad_format' }; }
+  if (p.rows.length) {
+    const at = new Date().toISOString();
+    const { error } = await db.from('homeroom_teachers').upsert(p.rows.map((x) => ({ ...x, updated_at: at })), { onConflict: 'class_id,code_id,term' });
+    if (error) throw new Error('sync ' + error.code);
+    // ครูที่ไม่ได้อยู่ในผลรอบนี้แล้ว (เฉพาะห้องที่ได้ข้อมูลมา และเฉพาะแถวที่มาจากการซิงก์)
+    const { error: e } = await db.from('homeroom_teachers').delete().eq('source', 'ss').eq('term', p.term).in('class_id', p.rooms).lt('updated_at', at);
+    if (e) throw new Error('sync del ' + e.code);
+  }
+  return { status: 'ok', term: p.term, rooms: p.rooms.length, unmatched: p.unmatched, kept: p.kept };
+}
+
+// การมาเรียนวันนี้ทั้งห้อง: เก็บในหน่วยความจำ 5 นาที ไม่เขียนลงฐานข้อมูล · ห้องที่แยกกลุ่มภาษาถามทุกกลุ่มแล้วรวมกัน
+const dayCache = new Map<string, { at: number; v: Map<string, DayAtt> }>();
+async function roomDay(room: string): Promise<{ status: string; by?: Map<string, DayAtt> }> {
+  if (!ssConfigured()) return { status: 'off' };
+  const date = today(), key = room + '|' + date, hit = dayCache.get(key);
+  if (hit && Date.now() - hit.at < 300_000) return { status: 'ok', by: hit.v };
+  const list = [...new Set([room, ...await roomsOf(room)])];
+  const res = await Promise.all(list.map((c) => ssFetch(`/classes/${roomPath(c)}/attendance?date=${date}`, { timeoutMs: 8000 })));
+  const got = res.filter((r) => r.status === 200).map((r) => parseDay(r.body, date));
+  // กลุ่มใดกลุ่มหนึ่งล่ม = ไม่แสดงเลย ดีกว่าแสดงครึ่งห้อง · 404 บางกลุ่มได้ (Smart School อาจไม่มีห้องกลุ่มนั้น)
+  if (!got.length || got.includes(null) || res.some((r) => r.status !== 200 && r.status !== 404)) {
+    if (got.includes(null)) console.error('advisor day: รูปแบบไม่ตรงเอกสาร');
+    return { status: res.every((r) => r.status === 404) && res.some((r) => r.body?.error === 'class_not_found') ? 'no_class' : res.every((r) => noRoute(r)) ? 'not_live' : res.some((r) => r.status === 403) ? 'no_permission' : 'error' };
+  }
+  const by = new Map<string, DayAtt>();
+  for (const m of got) for (const [k, v] of m!) if (!by.has(k) || by.get(k)!.status === 'NO_DATA') by.set(k, v);
+  for (const [k, v] of dayCache) if (Date.now() - v.at >= 300_000) dayCache.delete(k);
+  dayCache.set(key, { at: Date.now(), v: by });
+  return { status: 'ok', by };
+}
 
 // การมาเรียนรายคน 30 วัน (เส้นเดิมที่ smartschool-student ใช้อยู่) ดึงสด ไม่เก็บ
 async function attendance(sid: string) {
@@ -108,7 +156,12 @@ async function teacher(b: any, tid: string) {
   const { data: t, error } = await db.from('teachers').select('code_id').eq('code_id', tid).maybeSingle();
   if (error) throw new Error('teacher ' + error.code);
   if (!t) return json({ ok: false, error: 'auth' }, 401);
-  const mineRooms = [...new Set((await rows(db.from('homeroom_teachers').select('class_id').eq('code_id', tid).limit(50), 'homerooms')).map((x) => x.class_id as string))];
+  const load = async () => [...new Set((await rows(db.from('homeroom_teachers').select('class_id').eq('code_id', tid).limit(50), 'homerooms')).map((x) => x.class_id as string))];
+  let mineRooms = await load();
+  if (b.action === 'my-classes' && ssConfigured() && (await db.rpc('push_allow', { p_key: 'hr-sync', p_secs: 43200 })).data) {
+    const job = syncHomerooms().catch((e) => console.error('advisor sync', String(e).slice(0, 120)));
+    if (mineRooms.length) EdgeRuntime.waitUntil(job); else { await job; mineRooms = await load(); }   // ยังไม่มีห้อง: รอผลเพื่อให้เมนูขึ้นรอบนี้เลย
+  }
   const all = mineRooms.length ? await rows(db.from('homeroom_teachers').select('class_id, code_id, term, source').in('class_id', mineRooms).limit(500), 'homerooms') as Homeroom[] : [];
   const mine = activeHomerooms(all, termOf(new Date())).filter((r) => r.code_id === tid).map((r) => r.class_id).sort(byRoom);
   if (b.action === 'my-classes') return json({ ok: true, classes: mine });
@@ -118,12 +171,13 @@ async function teacher(b: any, tid: string) {
 
   if (b.action === 'overview') {
     const list = await roster(room), ids = list.map((s) => s.student_id);
-    const [hw, [tr, pe]] = await Promise.all([homework(room, ids), requests(ids)]);
+    const [hw, [tr, pe], day] = await Promise.all([homework(room, ids), requests(ids), roomDay(room)]);
+    const at = (s: string) => day.by?.get(s) ?? { status: 'NO_DATA', late: 0, absent30: 0, pending: false };
     // deno-lint-ignore no-explicit-any
     const cnt = (r: any[], s: string) => r.filter((x) => x.student_id === s).length;
     return json({
-      ok: true, class_id: room, hw_assigned: hw.assigned, attendance: 'not_live',   // การมาเรียนทั้งห้องรอเส้นใหม่ของ Smart School
-      items: list.map((s) => ({ id: s.student_id, no: s.no, name: s.name, hw: hw.miss.get(s.student_id)?.length ?? 0, tr: cnt(tr, s.student_id), pe: cnt(pe, s.student_id) })),
+      ok: true, class_id: room, hw_assigned: hw.assigned, attendance: day.status,
+      items: list.map((s) => ({ id: s.student_id, no: s.no, name: s.name, hw: hw.miss.get(s.student_id)?.length ?? 0, tr: cnt(tr, s.student_id), pe: cnt(pe, s.student_id), ...(day.by ? { att: at(s.student_id) } : {}) })),
     });
   }
 
@@ -255,6 +309,7 @@ async function admin(b: any, ip: string) {
     }
     return json({ ok: true });
   }
+  if (b.action === 'admin_sync') { const r = await syncHomerooms(); return json({ ok: true, sync: r }); }
   if (b.action === 'admin_hide') {
     const id = Number(b.id);
     if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false }, 400);

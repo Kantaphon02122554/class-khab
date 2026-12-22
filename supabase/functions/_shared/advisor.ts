@@ -18,6 +18,44 @@ export function activeHomerooms(rows: Homeroom[], term: string): Homeroom[] {
   return ok.filter((r) => r.term === last.get(r.class_id));
 }
 
+// ผลจาก GET /classes/homerooms ของ Smart School → แถว homeroom_teachers
+// จับคู่ครูด้วย teacher_code ก่อน แล้วค่อย email_hash · keep = ห้องที่แอดมินตั้งเองของภาคนี้ (ห้ามทับ) · รูปแบบไม่ตรงเอกสาร = null (ไม่เขียนอะไรเลย)
+// deno-lint-ignore no-explicit-any
+export function parseHomerooms(body: any, codes: Set<string>, byHash: Map<string, string>, keep: (term: string) => Set<string>) {
+  const b = body?.data && !Array.isArray(body.data) ? body.data : body, year = Number(b?.academic_year), t = Number(b?.term);
+  if (!Number.isInteger(year) || ![1, 2, 3].includes(t) || !Array.isArray(b?.items)) return null;
+  const y = year < 2400 ? year + 543 : year;
+  if (y < 2560 || y > 2599) return null;
+  const term = `${y}/${t}`, skip = keep(term), rows = new Map<string, Homeroom>(), rooms = new Set<string>();
+  let unmatched = 0, kept = 0;
+  for (const it of b.items) {
+    const c = baseRoom(typeof it?.class === 'string' ? it.class.trim() : '');
+    if (!/^ม\.[1-6]\/\d{1,2}$/.test(c) || !Array.isArray(it.teachers)) continue;
+    if (skip.has(c)) { kept++; continue; }
+    for (const x of it.teachers.slice(0, 6)) {
+      const code = codes.has(x?.teacher_code) ? x.teacher_code as string : byHash.get(String(x?.email_hash ?? ''));
+      if (!code) { unmatched++; continue; }
+      rooms.add(c); rows.set(c + '|' + code, { class_id: c, code_id: code, term, source: 'ss' });
+    }
+  }
+  return { term, rooms: [...rooms], rows: [...rows.values()], unmatched, kept };
+}
+
+export type DayAtt = { status: string; late: number; absent30: number; pending: boolean };
+const DAY = ['PRESENT', 'LATE', 'ABSENT', 'SICK_LEAVE', 'PERSONAL_LEAVE', 'SCHOOL_ACTIVITY', 'EXCUSED'];   // API.md 7.2 (v1.24.0)
+// ห้ามเข้ารหัสเครื่องหมาย / ในชื่อห้อง: Apache ตอบ 404 เมื่อ URL มี %2F
+export const roomPath = (room: string) => room.split('/').map(encodeURIComponent).join('/');
+// ผลจาก GET /classes/{room}/attendance → เลขประจำตัว → สถานะวันนี้ · รูปแบบไม่ตรงเอกสาร = null · สถานะที่ไม่รู้จัก = NO_DATA
+// deno-lint-ignore no-explicit-any
+export function parseDay(body: any, date: string): Map<string, DayAtt> | null {
+  const b = body?.data && !Array.isArray(body.data) ? body.data : body;
+  if (!Array.isArray(b?.students) || b.date !== date) return null;
+  const num = (v: unknown) => Math.min(999, Math.max(0, Math.trunc(Number(v)) || 0));
+  const out = new Map<string, DayAtt>();
+  for (const x of b.students) if (x?.student_code != null) out.set(String(x.student_code), { status: DAY.includes(x.status) ? x.status : 'NO_DATA', late: num(x.late_minutes), absent30: num(x.absent_30d), pending: x.leave_pending === true });
+  return out;
+}
+
 export type Hw = { id: number; class_id: string; title: string; subject: string | null; due_at: string };
 // งานค้างต่อคน: เลยกำหนดแล้ว ไม่ได้ส่งในแอป และครูไม่ได้ติ๊กว่าส่งแล้ว/ส่งช้า
 // งานที่สั่งเฉพาะกลุ่มภาษา นับเฉพาะนักเรียนในกลุ่มนั้น (groupOf = ห้องจริงในตาราง students)

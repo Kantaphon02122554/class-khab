@@ -377,7 +377,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <div id="tchatBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="fold" id="sec-adv"><summary>ครูที่ปรึกษา<span class="bd" id="bd-adv"></span></summary>
-        <p class="sub">ครูที่ตั้งไว้จะเห็นเมนู "ห้องที่ปรึกษา" (งานค้าง คำขอ การมาเรียน) และส่งข้อความถึงนักเรียนห้องนั้นได้</p>
+        <p class="sub">ครูที่ตั้งไว้จะเห็นเมนู "ห้องที่ปรึกษา" (งานค้าง คำขอ การมาเรียน) และส่งข้อความถึงนักเรียนห้องนั้นได้ · ห้องที่ตั้งเองจะใช้ตามที่ตั้ง ห้องอื่นใช้รายชื่อจาก Smart School</p>
         <div id="advBox" class="muted">เปิดกล่องนี้เพื่อโหลด</div>
       </details>
       <details class="fold" id="sec-ss"><summary>Smart School<span class="bd" id="bd-ss"></span></summary>
@@ -1219,7 +1219,17 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       r.teachers.forEach((t) => { const o = mk('option'); o.value = t.name + ' [' + t.code_id + ']'; dl.append(o); });
       if (r.classes.includes(window._advC)) cs.value = window._advC;
       add.onclick = () => { const m = /\[([A-Z0-9]{4})\]$/.exec(ti.value.trim()); if (!m || !name.has(m[1])) { alert('เลือกชื่อครูจากรายการ'); return; } window._advC = cs.value; run(add, { action: 'admin_set', class_id: cs.value, code_id: m[1], on: true }); };
-      form.append(cs, ti, dl, add); box.append(form, mk('p', 'muted', 'ภาคเรียน ' + r.term));
+      const pull = mk('button', null, 'ดึงจาก Smart School'); pull.type = 'button';
+      pull.onclick = async () => {
+        pull.disabled = true;
+        try {
+          const x = await advApi({ action: 'admin_sync' }), s = x.sync || {};
+          alert(s.status === 'ok' ? 'ดึงแล้ว ' + s.rooms + ' ห้อง' + (s.kept ? ' · ข้ามห้องที่ตั้งเอง ' + s.kept : '') + (s.unmatched ? ' · จับคู่ครูไม่ได้ ' + s.unmatched + ' คน' : '')
+            : ({ off: 'ยังไม่ได้ตั้งค่า Smart School', not_live: 'Smart School ยังไม่มีข้อมูลส่วนนี้ (ต้องอัปเดตก่อน)', no_permission: 'Smart School ยังไม่ได้ติ๊กสิทธิ์ให้แอป classkhab', bad_format: 'ข้อมูลจาก Smart School ไม่ตรงเอกสาร ยังไม่ได้บันทึกอะไร' })[s.status] || 'ดึงไม่สำเร็จ ลองใหม่');
+          await loadAdv();
+        } catch (e) { pull.disabled = false; if (e.message !== 'auth') alert('เชื่อมต่อไม่ได้'); }
+      };
+      form.append(cs, ti, dl, add, pull); box.append(form, mk('p', 'muted', 'ภาคเรียน ' + r.term));
       for (const [c, l] of by) for (const h of l) {
         const row = mk('div', 'row'), b = mk('button', null, 'เอาออก'); b.type = 'button'; b.onclick = () => { if (confirm('เอา ' + (name.get(h.code_id) || h.code_id) + ' ออกจาก ' + c + ' ?')) run(b, { action: 'admin_set', class_id: c, code_id: h.code_id, on: false }); };
         row.append(mk('span', null, c + ' · ' + (name.get(h.code_id) || h.code_id) + (h.source === 'ss' ? ' (จาก Smart School)' : '')), b); box.append(row);

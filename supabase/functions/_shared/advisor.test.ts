@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, termOf } from './advisor.ts';
+import { activeHomerooms, baseRoom, type Homeroom, type Hw, missingWork, parseDay, parseHomerooms, roomPath, termOf } from './advisor.ts';
 
 test('ห้องกลุ่มภาษาอยู่ห้องทะเบียนเดียวกัน', () => {
   assert.equal(baseRoom('ม.4/9(JAP)'), 'ม.4/9');
@@ -21,4 +21,21 @@ test('งานค้าง: ส่งแล้วไม่นับ งาน�
   const m = missingWork([h(1, 'ม.4/9'), h(2, 'ม.4/9(JAP)')], ['100', '200'], new Map([['100', 'ม.4/9(JAP)'], ['200', 'ม.4/9(KOR)']]), new Set(['1|200']));
   assert.deepEqual(m.get('100')!.map((x) => x.id), [1, 2]);
   assert.deepEqual(m.get('200'), []);
+});
+test('ครูที่ปรึกษาจาก Smart School: จับคู่รหัสก่อนอีเมล ไม่ทับห้องที่แอดมินตั้ง', () => {
+  const body = { academic_year: '2569', term: 2, items: [
+    { class: 'ม.1/1', teachers: [{ teacher_code: 'AAAA' }, { teacher_code: 'ZZZZ', email_hash: 'h1' }, { teacher_code: 'YYYY' }] },
+    { class: 'ม.4/9(JAP)', teachers: [{ teacher_code: 'AAAA' }] }, { class: 'ม.4/9(KOR)', teachers: [{ teacher_code: 'AAAA' }] },
+    { class: 'ม.1/2', teachers: [{ teacher_code: 'AAAA' }] }, { class: 'ห้องแปลก', teachers: [{ teacher_code: 'AAAA' }] }] };
+  const p = parseHomerooms(body, new Set(['AAAA', 'BBBB']), new Map([['h1', 'BBBB']]), (t) => new Set(t === '2569/2' ? ['ม.1/2'] : []))!;
+  assert.deepEqual(p.rows.map((r) => r.class_id + r.code_id), ['ม.1/1AAAA', 'ม.1/1BBBB', 'ม.4/9AAAA']);
+  assert.deepEqual([p.term, p.unmatched, p.kept], ['2569/2', 1, 1]);
+  for (const bad of [null, {}, { items: [] }, { academic_year: 'x', term: 2, items: [] }]) assert.equal(parseHomerooms(bad, new Set(), new Map(), () => new Set()), null);
+});
+test('ชื่อห้องใน URL คงเครื่องหมาย / ไว้', () => assert.equal(roomPath('ม.4/9(JAP)'), '%E0%B8%A1.4/9(JAP)'));
+test('การมาเรียนวันนี้: วันที่ต้องตรง สถานะแปลกเป็น NO_DATA', () => {
+  const m = parseDay({ date: '2026-12-22', students: [{ student_code: 1001, status: 'LATE', late_minutes: 5, absent_30d: 1 }, { student_code: '1002', status: '???', leave_pending: true }] }, '2026-12-22')!;
+  assert.deepEqual(m.get('1001'), { status: 'LATE', late: 5, absent30: 1, pending: false });
+  assert.deepEqual(m.get('1002'), { status: 'NO_DATA', late: 0, absent30: 0, pending: true });
+  assert.equal(parseDay({ date: '2026-12-21', students: [] }, '2026-12-22'), null);
 });
