@@ -34,8 +34,8 @@ test('ครูที่ปรึกษาจาก Smart School: จับค�
 });
 test('ชื่อห้องใน URL คงเครื่องหมาย / ไว้', () => assert.equal(roomPath('ม.4/9(JAP)'), '%E0%B8%A1.4/9(JAP)'));
 test('การมาเรียนวันนี้: วันที่ต้องตรง สถานะแปลกเป็น NO_DATA', () => {
-  const m = parseDay({ date: '2026-12-22', students: [{ student_code: 1001, status: 'LATE', late_minutes: 5, absent_30d: 1 }, { student_code: '1002', status: '???', leave_pending: true }] }, '2026-12-22')!;
-  assert.deepEqual(m.get('1001'), { status: 'LATE', late: 5, absent30: 1, pending: false });
-  assert.deepEqual(m.get('1002'), { status: 'NO_DATA', late: 0, absent30: 0, pending: true });
+  const m = parseDay({ date: '2026-12-22', students: [{ student_code: 1001, status: 'LATE', late_minutes: 5, absent_30d: 1, early_leave_time: '14:00' }, { student_code: '1002', status: '???', leave_pending: true, approved_leave: 'SICK_LEAVE' }] }, '2026-12-22')!;
+  assert.deepEqual(m.get('1001'), { status: 'LATE', late: 5, absent30: 1, pending: false, leave: null, early: '14:00' });
+  assert.deepEqual(m.get('1002'), { status: 'NO_DATA', late: 0, absent30: 0, pending: true, leave: 'SICK_LEAVE', early: null });
   assert.equal(parseDay({ date: '2026-12-21', students: [] }, '2026-12-22'), null);
 });

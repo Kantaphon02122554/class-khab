@@ -41,7 +41,7 @@ export function parseHomerooms(body: any, codes: Set<string>, byHash: Map<string
   return { term, rooms: [...rooms], rows: [...rows.values()], unmatched, kept };
 }
 
-export type DayAtt = { status: string; late: number; absent30: number; pending: boolean };
+export type DayAtt = { status: string; late: number; absent30: number; pending: boolean; leave: string | null; early: string | null };   // leave = ใบลาทั้งวันที่อนุมัติแล้ว · early = เวลาขอกลับก่อนที่อนุมัติแล้ว
 const DAY = ['PRESENT', 'LATE', 'ABSENT', 'SICK_LEAVE', 'PERSONAL_LEAVE', 'SCHOOL_ACTIVITY', 'EXCUSED'];   // API.md 7.2 (v1.24.0)
 // ห้ามเข้ารหัสเครื่องหมาย / ในชื่อห้อง: Apache ตอบ 404 เมื่อ URL มี %2F
 export const roomPath = (room: string) => room.split('/').map(encodeURIComponent).join('/');
@@ -52,7 +52,7 @@ export function parseDay(body: any, date: string): Map<string, DayAtt> | null {
   if (!Array.isArray(b?.students) || b.date !== date) return null;
   const num = (v: unknown) => Math.min(999, Math.max(0, Math.trunc(Number(v)) || 0));
   const out = new Map<string, DayAtt>();
-  for (const x of b.students) if (x?.student_code != null) out.set(String(x.student_code), { status: DAY.includes(x.status) ? x.status : 'NO_DATA', late: num(x.late_minutes), absent30: num(x.absent_30d), pending: x.leave_pending === true });
+  for (const x of b.students) if (x?.student_code != null) out.set(String(x.student_code), { status: DAY.includes(x.status) ? x.status : 'NO_DATA', late: num(x.late_minutes), absent30: num(x.absent_30d), pending: x.leave_pending === true, leave: ['SICK_LEAVE', 'PERSONAL_LEAVE'].includes(x.approved_leave) ? x.approved_leave : null, early: /^\d{2}:\d{2}$/.test(x.early_leave_time ?? '') ? x.early_leave_time : null });
   return out;
 }
 
