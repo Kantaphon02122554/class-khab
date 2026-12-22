@@ -616,7 +616,16 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ap-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; font-weight: 500; } .ap-row span { flex: 1; min-width: 0; } .ap-row button { font-size: 0.75rem; color: #be123c; }
       .ap-strip { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 0.9rem; padding: 0.6rem; margin: 1.25rem 0 1.25rem; background: rgba(255,255,255,0.6); } .ap-strip .ap-h { display: flex; align-items: center; gap: 0.5rem; width: 100%; font-weight: 700; font-size: 0.85rem; text-align: left; } .ap-strip .ap-h i { width: 1rem; height: 1rem; } .ap-strip .ap-h small { margin-left: auto; font-weight: 600; color: #2563eb; } .ap-strip .ap-row { cursor: pointer; } html.dark .ap-strip { background: rgba(17, 26, 46, 0.8); border-color: #243152; color: #e2e8f0; } html.dark .ap-strip .ap-h small { color: #7dd3fc; } .ap-links { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.5rem; margin-top: 0.3rem; border-top: 1px solid rgba(100, 116, 139, 0.2); } .ap-links a { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: inherit; text-decoration: none; }
       .ap-hrow { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ap-hrow .ap-h { flex: 1 1 40%; min-width: 0; min-height: 3rem; padding: 0.5rem 0.75rem; border-radius: 0.8rem; background: rgba(37, 99, 235, 0.08); font-size: 0.9rem; -webkit-tap-highlight-color: transparent; } .ap-hrow .ap-h span { white-space: nowrap; } .ap-hrow .ap-h:active { transform: scale(0.98); } html.dark .ap-hrow .ap-h { background: rgba(125, 211, 252, 0.1); } .ap-strip .ap-row { min-height: 2.5rem; padding: 0.5rem 0.25rem; } .ap-links a { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
-      .tt-log { max-height: 42vh; overflow: auto; padding: 0.25rem 0; } .tt-b { padding: 0.5rem 0.75rem; border-radius: 0.9rem; margin: 0.35rem 0; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-width: 92%; } .tt-u { background: #2563eb; color: #fff; margin-left: auto; } .tt-a { background: #f1f3f6; color: #1e293b; } html.dark .tt-a { background: #1a2540; color: #e2e8f0; } .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; margin-top: 0.5rem; } .tt-row textarea { flex: 1; min-width: 0; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.8rem; padding: 0.5rem 0.7rem; font-size: 0.9rem; background: transparent; color: inherit; resize: none; } .tt-row button { background: #2563eb; color: #fff; font-weight: 700; font-size: 0.85rem; padding: 0.6rem 1rem; border-radius: 0.8rem; } .tt-row button:disabled { opacity: 0.5; }
+      /* เพื่อนติว: หน้าแชตเต็มจอ ช่องพิมพ์ติดล่าง */
+      #ttSheet .pf-panel { display: flex; flex-direction: column; height: 94vh; height: 94dvh; max-width: 34rem; overflow: hidden; padding: 0.75rem 0 0; } #ttSheet .pf-ph { margin: 0; padding: 0 1rem 0.5rem; gap: 0.25rem; } #ttSheet .pf-ph b { flex: 1; min-width: 0; } #ttSheet .pf-ph button { width: 2.75rem; height: 2.75rem; flex: none; } #ttClear { font-size: 0.8rem; font-weight: 600; color: #475569; width: auto !important; padding: 0 0.6rem; } html.dark #ttClear { color: #cbd5e1; }
+      .tt-top { display: flex; gap: 0.5rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid rgba(100, 116, 139, 0.2); } .tt-top select { flex: 1; min-width: 0; min-height: 2.5rem; padding: 0 0.6rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-size: 0.85rem; font-weight: 600; } html.dark .tt-top select { background: #0b1220; border-color: #334155; color: #f1f5f9; }
+      .tt-hw { flex: 1; min-width: 0; font-size: 0.85rem; } .tt-hw b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tt-hw span { color: #475569; } html.dark .tt-hw span { color: #cbd5e1; }
+      .tt-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; } .tt-b { padding: 0.6rem 0.85rem; border-radius: 1.1rem; font-size: 0.925rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 86%; flex: none; } .tt-u { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 0.35rem; } .tt-a { background: #f1f3f6; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 0.35rem; } html.dark .tt-a { background: #1a2540; color: #e2e8f0; } .tt-b img { display: block; max-width: 100%; max-height: 12rem; border-radius: 0.7rem; margin-bottom: 0.35rem; }
+      .tt-wait { display: inline-flex; gap: 0.3rem; align-items: center; min-height: 2.6rem; } .tt-wait i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #64748b; animation: ttDot 1.2s infinite ease-in-out; } .tt-wait i:nth-child(2) { animation-delay: 0.15s; } .tt-wait i:nth-child(3) { animation-delay: 0.3s; } @keyframes ttDot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .tt-wait i { animation: none; } }
+      .tt-foot { border-top: 1px solid rgba(100, 116, 139, 0.2); padding: 0.5rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); } .tt-foot .pf-err { margin: 0 0 0.4rem; } .tt-foot .pf-note { margin: 0.4rem 0 0; color: #64748b; } html.dark .tt-foot .pf-note { color: #94a3b8; }
+      .tt-chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .tt-chips::-webkit-scrollbar { display: none; } .tt-chips button { flex: none; min-height: 2.5rem; padding: 0 0.85rem; border-radius: 99px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #1d4ed8; background: #fff; } .tt-chips button:disabled { opacity: 0.5; } html.dark .tt-chips button { background: #0b1220; border-color: #334155; color: #93c5fd; }
+      .tt-pic { display: flex; align-items: center; gap: 0.6rem; padding-bottom: 0.5rem; font-size: 0.8rem; } .tt-pic.hidden { display: none; } .tt-pic img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.6rem; } .tt-pic span { flex: 1; min-width: 0; } .tt-pic button { min-height: 2.5rem; padding: 0 0.6rem; font-weight: 700; color: #dc2626; } html.dark .tt-pic button { color: #f87171; }
+      .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; border: 1px solid #cbd5e1; border-radius: 1.2rem; padding: 0.6rem 0.9rem; font-size: 1rem; line-height: 1.4; background: transparent; color: inherit; resize: none; } html.dark .tt-row textarea { border-color: #334155; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; color: #fff; } #ttPick { border: 1px solid #cbd5e1; } html.dark #ttPick { border-color: #334155; } .tt-row button:disabled { opacity: 0.5; }
       .qz-card { display: flex; gap: 0.75rem; align-items: center; width: 100%; text-align: left; padding: 0.75rem; margin: 0.5rem 0; border-radius: 0.875rem; border: 1px solid rgba(100, 116, 139, 0.18); background: #fff; transition: background-color 0.15s; } html.dark .qz-card { background: rgba(255, 255, 255, 0.03); } .qz-card:hover { background: #f8fafc; } html.dark .qz-card:hover { background: rgba(255, 255, 255, 0.06); } .qz-card:active { transform: scale(0.99); }
       .qz-ic { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; display: grid; place-items: center; color: #475569; background: rgba(100, 116, 139, 0.1); } html.dark .qz-ic { color: #cbd5e1; background: rgba(255, 255, 255, 0.06); } .qz-ic svg { width: 1.125rem; height: 1.125rem; stroke-width: 1.75; }
       .qz-ct { flex: 1; min-width: 0; } .qz-ct b { display: block; font-size: 0.95rem; font-weight: 600; } .qz-ct small { display: block; font-size: 0.75rem; color: #64748b; margin-top: 0.125rem; } html.dark .qz-ct small { color: #94a3b8; }
@@ -654,6 +663,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .hw-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid rgba(100, 116, 139, 0.15); font-size: 0.85rem; } .hw-row > span { flex: 1; font-variant-numeric: tabular-nums; }
       .hw-row select, .hw-row input { min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid rgba(100, 116, 139, .35); border-radius: 0.6rem; background: transparent; color: inherit; font-size: 0.9rem; } .hw-row input { width: 5rem; text-align: right; }
       .hw-in { width: 100%; padding: 0.55rem; border: 1px solid rgba(100, 116, 139, .35); border-radius: .7rem; background: transparent; color: inherit; margin: 0.25rem 0 0.6rem; font-size: 0.95rem; }
+      .hw-ai { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.6rem 0.9rem; margin: 0.25rem 0 1rem; border: 1px solid #bfdbfe; border-radius: 12px; background: #eff6ff; color: #1e3a8a; text-align: left; } .hw-ai svg { width: 1.35rem; height: 1.35rem; flex: none; } .hw-ai b { display: block; font-size: 0.92rem; } .hw-ai small { font-size: 0.78rem; } .hw-ai:disabled { opacity: 0.65; } html.dark .hw-ai { background: #0f1e3d; border-color: #1e3a8a; color: #bfdbfe; }
       .hw-seg { display: flex; gap: 0.4rem; margin: 0.25rem 0 0.6rem; } .hw-seg button { flex: 1; min-height: 2.5rem; border-radius: 0.7rem; border: 1px solid rgba(100, 116, 139, .35); font-weight: 600; font-size: 0.85rem; } .hw-seg button[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
       .qz-pod { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
       .qz-pcol { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; opacity: 0; transform: translateY(12px); animation: qzRise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
@@ -2162,15 +2172,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="foDetBody"></div>
               </div>
             </div>
-            <!-- เพื่อนติว (AI): ถามเรื่องเรียน จำกัดต่อคนต่อวัน ไม่เก็บบทสนทนา -->
+            <!-- เพื่อนติว (AI): ถามเรื่องเรียนทั่วไป หรือถามจากหน้าการบ้าน · จำกัดต่อคนต่อวัน · ประวัติอยู่ในเครื่องนี้เท่านั้น -->
             <div id="ttSheet" class="pf-sheet hidden" onclick="if(event.target===this)tutorClose()">
               <div class="pf-panel" role="dialog" aria-label="เพื่อนติว">
-                <div class="pf-ph"><b>เพื่อนติว (AI)</b><button onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                <div style="display:flex;gap:0.5rem"><label class="pf-l" style="flex:1">วิชา<select id="ttSubject"></select></label><label class="pf-l" style="flex:1">เตรียมสอบ<select id="ttExam"></select></label></div>
-                <div id="ttLog" class="tt-log"></div>
-                <p id="ttErr" class="pf-err hidden"></p>
-                <div class="tt-row"><textarea id="ttInput" rows="2" maxlength="600" placeholder="ถามเรื่องเรียน เช่น อธิบายสมการกำลังสองให้หน่อย"></textarea><button id="ttSend" onclick="tutorSend()">ถาม</button></div>
-                <p class="pf-note" id="ttNote">AI อาจตอบผิด ตรวจกับครูหรือหนังสือเรียนเสมอ · แนวข้อสอบเป็นโจทย์ฝึกที่ AI แต่งใหม่ ไม่ใช่ข้อสอบจริง · อย่าใส่ชื่อจริงหรือข้อมูลส่วนตัว · ไม่เก็บบทสนทนา</p>
+                <div class="pf-ph"><b>เพื่อนติว (AI)</b><button id="ttClear" type="button" onclick="ttForget()">ล้างแชต</button><button type="button" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div class="tt-top"><select id="ttSubject" aria-label="วิชา"></select><select id="ttExam" aria-label="เตรียมสอบ"></select><div id="ttHw" class="tt-hw hidden"></div></div>
+                <div id="ttLog" class="tt-log" role="log" aria-live="polite"></div>
+                <div class="tt-foot">
+                  <p id="ttErr" class="pf-err hidden" role="alert"></p>
+                  <div id="ttChips" class="tt-chips hidden"></div>
+                  <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
+                  <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="ข้อความถึงเพื่อนติว" placeholder="พิมพ์ถามเรื่องเรียน"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="send"></i></button></div>
+                  <p class="pf-note"><span id="ttLeft"></span>AI อาจตอบผิด ตรวจกับครูหรือหนังสือเสมอ · อย่าใส่ชื่อจริงหรือข้อมูลส่วนตัว</p>
+                </div>
               </div>
             </div>
             <!-- แนวข้อสอบ/ชีทจากครู: โพสต์ลงคลังของห้อง (ข้อความ + ลิงก์) -->
@@ -4797,7 +4811,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
-        stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on', 'ck-on'); try { localStorage.removeItem(CK_KEY); localStorage.removeItem(AV_KEY); } catch (e) { /* ไม่มี storage */ }
+        stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on', 'ck-on'); try { localStorage.removeItem(CK_KEY); localStorage.removeItem(AV_KEY); localStorage.removeItem(TT_KEY); tutorClose(); } catch (e) { /* ไม่มี storage */ }
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
       }
@@ -6721,6 +6735,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const HW_ERR = { title: 'ใส่หัวข้ออย่างน้อย 2 ตัวอักษร', classes: 'เลือกห้องอย่างน้อย 1 ห้อง (สูงสุด 30 ห้อง)', due: 'กำหนดส่งต้องอยู่ในอนาคต (ไม่เกิน 120 วัน)', start: 'วันเริ่มแจ้งต้องก่อนกำหนดส่งอย่างน้อย 5 นาที', max_score: 'ใส่คะแนนเต็ม 1–1000', rate: 'สั่งงานได้ไม่เกิน 20 งานต่อวัน', score: 'คะแนนเกินคะแนนเต็มหรือไม่ใช่ตัวเลข', invalid: 'ข้อมูลรายชื่อไม่ตรงกับห้อง ลองโหลดใหม่', gone: 'ไม่พบงานนี้ (อาจถูกลบ หรือยังไม่ถึงเวลาเริ่มแจ้ง)', not_your_room: 'สั่งได้เฉพาะห้องที่คุณสอน หรือห้องที่รับสอนแทนไว้', max_sheets: 'แนบใบงานได้สูงสุด 5 ไฟล์ต่องาน', file_type: 'ไฟล์ชนิดนี้แนบไม่ได้ แนบได้เฉพาะรูป PDF Word PowerPoint หรือ Excel', file_big: 'ไฟล์ใหญ่เกิน 5 MB', no_room: 'ยังไม่มีห้องที่คุณสอนในระบบ (ตารางสอนว่าง) ติดต่อแอดมินให้เพิ่มตารางสอนก่อน', auth: 'ต้องเข้าสู่ระบบก่อน', filter_link: 'ห้ามใส่ลิงก์ในหัวข้อ/รายละเอียด', filter_phone: 'ห้ามใส่เบอร์โทร', filter_word: 'มีถ้อยคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', login: 'เข้าสู่ระบบด้วยอีเมลโรงเรียนก่อนจึงจะส่งงานได้', empty: 'พิมพ์คำตอบ หรือแนบไฟล์อย่างน้อย 1 ไฟล์ก่อนส่ง', graded: 'ครูแจ้งผลตรวจงานนี้แล้ว แก้ไขไม่ได้', no_submit: 'งานนี้ไม่ได้เปิดให้ส่งในแอป', max_files: 'แนบได้สูงสุด 3 ไฟล์ ลบไฟล์เดิมก่อน', file_type_work: 'ไฟล์ชนิดนี้ส่งไม่ได้ ส่งได้เฉพาะรูป PDF หรือ Word', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล' };
       const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
+      const HW_AI = { hint: 'ใบ้เท่านั้น', explain: 'อธิบายได้', off: 'ปิด AI' };
+      const HW_AI_NOTE = { hint: 'เพื่อนติวใบ้ทีละขั้นและตรวจวิธีทำ แต่ไม่บอกคำตอบ', explain: 'เพื่อนติวอธิบายวิธีทำได้ และเฉลยได้ถ้านักเรียนลองทำแล้ว', off: 'งานนี้จะไม่มีปุ่มถาม AI' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
       const hwWhen = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
       const hwWhenFull = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
@@ -6748,6 +6764,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(dl);
         if (it.body) body.append(mk('div', 'hw-desc', it.body));
         if (it.files && it.files.length) body.append(mk('div', 'pf-l', 'ใบงาน'), hwFilesBox(it.files, { teacher: false }));
+        // เพื่อนติวเรื่องงานนี้: ซ่อนเมื่อครูปิด AI หรือเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai_mode มา)
+        if (it.kind === 'homework' && (it.ai_mode === 'hint' || it.ai_mode === 'explain')) {
+          const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถามเพื่อนติวเรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
+          ai.disabled = !r.login; ai.onclick = () => tutorOpen({ id: it.id, title: it.title, mode: it.ai_mode }); body.append(ai); if (window.lucide) lucide.createIcons();
+        }
         if (it.grading && it.grading !== 'none') {
           body.append(mk('div', 'pf-l', 'ผลของฉัน'));
           if (!r.login) body.append(mk('div', 'hw-me', 'เข้าสู่ระบบด้วยอีเมลโรงเรียนเพื่อดูสถานะการส่งและคะแนนของคุณ'));
@@ -6899,7 +6920,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const kt = x.kind && x.kind !== 'homework' ? HW_KIND_T[x.kind] + ': ' : '';
           d.append(mk('b', null, kt + x.title + (wait ? ' (ตั้งเวลาไว้)' : '')),
             mk('div', 'pf-note', [x.subject, 'ห้อง ' + x.classes.join(', ')].filter(Boolean).join(' · ')),
-            mk('div', 'pf-note', (wait ? 'เริ่มแจ้ง ' + hwWhen(x.start_at) + ' · ' : '') + (x.kind === 'announce' ? (x.due_at ? 'วันที่ ' + hwWhen(x.due_at) : 'ประกาศ') + ' · ' : (x.kind === 'exam' ? 'สอบ ' : 'ส่ง ') + hwWhen(x.due_at) + ' · ') + (x.kind && x.kind !== 'homework' ? 'แจ้งอย่างเดียว' : HW_GRADING[x.grading]) + (x.grading === 'score' ? ' (เต็ม ' + x.max_score + ')' : '') + (x.grading !== 'none' ? ' · บันทึกว่าส่งแล้ว ' + x.submitted + ' คน' + (x.graded ? ' · แจ้งผลแล้ว' : '') : '')));
+            mk('div', 'pf-note', (wait ? 'เริ่มแจ้ง ' + hwWhen(x.start_at) + ' · ' : '') + (x.kind === 'announce' ? (x.due_at ? 'วันที่ ' + hwWhen(x.due_at) : 'ประกาศ') + ' · ' : (x.kind === 'exam' ? 'สอบ ' : 'ส่ง ') + hwWhen(x.due_at) + ' · ') + (x.kind && x.kind !== 'homework' ? 'แจ้งอย่างเดียว' : HW_GRADING[x.grading]) + (x.grading === 'score' ? ' (เต็ม ' + x.max_score + ')' : '') + (x.grading !== 'none' ? ' · บันทึกว่าส่งแล้ว ' + x.submitted + ' คน' + (x.graded ? ' · แจ้งผลแล้ว' : '') : '') + (x.kind === 'homework' && HW_AI[x.ai_mode] ? ' · AI: ' + HW_AI[x.ai_mode] : '')));
           d.append(hwFilesBox(x.files || [], { teacher: true, gid: x.id, done: hwtList }));
           if (x.grading !== 'none') { const gb = mk('button', null, x.grading === 'score' ? 'กรอกคะแนน' : 'เช็กการส่ง'); gb.style.cssText = 'margin-right:0.75rem;color:#2563eb;font-weight:700'; gb.onclick = () => hwtRoster(x.id); d.append(gb); }
           const db2 = mk('button', null, 'ลบ'); db2.style.cssText = 'color:#dc2626;font-size:0.85rem;font-weight:700';
@@ -6953,6 +6974,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           seg.append(b);
         }
         seg.id = 'hwtGrading'; seg.dataset.v = grading; body.append(seg, maxL);
+        const aiBox = mk('div'), aseg = mk('div', 'hw-seg'), aNote = mk('p', 'pf-note'); aseg.id = 'hwtAi';
+        const setAi = (k) => { aseg.dataset.v = k; for (const x of aseg.children) x.setAttribute('aria-pressed', x.dataset.k === k); aNote.textContent = HW_AI_NOTE[k]; };
+        for (const [k, t] of Object.entries(HW_AI)) { const b = mk('button', null, t); b.type = 'button'; b.dataset.k = k; b.onclick = () => setAi(k); aseg.append(b); }
+        setAi('hint'); aiBox.append(mk('div', 'pf-l', 'ให้ AI ช่วยนักเรียนในงานนี้'), aseg, aNote); body.append(aiBox);
         const go = mk('button', 'fo-act', 'สั่งการบ้าน'); go.id = 'hwtGo'; go.onclick = hwtSubmit;
         const foot = mk('p', 'pf-note'); body.append(go, foot);
         // สลับประเภท: ประกาศ = ไม่ต้องมีวันที่/ไม่เก็บงาน · แจ้งสอบ = ช่องวันที่เป็นวันเวลาสอบ/ไม่เก็บงาน
@@ -6960,7 +6985,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           kseg.dataset.v = k; for (const x of kseg.children) x.setAttribute('aria-pressed', x.dataset.k === k);
           const hw = k === 'homework';
           duL.textContent = hw ? 'วันกำหนดส่ง' : k === 'exam' ? 'วันเวลาสอบ' : 'วันที่เกี่ยวข้อง (ไม่บังคับ)';
-          for (const el of [meBox, gL, seg]) el.style.display = hw ? '' : 'none';
+          for (const el of [meBox, gL, seg, aiBox]) el.style.display = hw ? '' : 'none';
           maxL.style.display = hw && seg.dataset.v === 'score' ? '' : 'none';
           go.textContent = hw ? 'สั่งการบ้าน' : k === 'exam' ? 'แจ้งสอบ' : 'ประกาศ';
           foot.textContent = hw ? 'นักเรียนห้องที่เลือกได้แจ้งเตือนเมื่อถึงวันเริ่มแจ้ง และเตือนอีกครั้งเย็นก่อนวันส่ง · คะแนนรายคนนักเรียนเห็นเฉพาะของตัวเอง หลังครูกด "แจ้งผลตรวจ"'
@@ -6975,7 +7000,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         g('hwtGo').disabled = true; hwNote('hwtErr', '');
         const files = hwtFiles.slice();
         const r = await apptCall({ action: 'hw_create', kind, defer_push: files.length > 0, title: g('hwtTitle').value, subject: g('hwtSubject').value, classes: hwtRooms, body: g('hwtBodyIn').value,
-          start_at: hwIso(g('hwtStart').value), due_at: g('hwtDue').value ? hwIso(g('hwtDue').value) : null, submit_method: kind === 'homework' ? g('hwtMethod').value : '', grading, max_score: grading === 'score' ? Number(g('hwtMax').value) : null }, 'announcements');
+          start_at: hwIso(g('hwtStart').value), due_at: g('hwtDue').value ? hwIso(g('hwtDue').value) : null, submit_method: kind === 'homework' ? g('hwtMethod').value : '', grading, max_score: grading === 'score' ? Number(g('hwtMax').value) : null, ai_mode: g('hwtAi').dataset.v }, 'announcements');
         if (!r.ok) { g('hwtGo').disabled = false; return hwNote('hwtErr', HW_ERR[r.error] || 'สั่งงานไม่สำเร็จ ลองใหม่อีกครั้ง'); }
         // อัปโหลดใบงานทีละไฟล์ แล้วค่อยแจ้งเตือนนักเรียน (นักเรียนเปิดมาจะเห็นใบงานครบ)
         const failed = [];
@@ -7610,11 +7635,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!(await foAsk('ยกเลิกออเดอร์ #' + (id % 1000) + '?', 'ยกเลิกได้ถ้ายังไม่จ่าย ที่ของคุณจะว่างให้คนอื่นสั่ง', 'ยกเลิกออเดอร์', 'ไม่ยกเลิก'))) return;
         const r = await foodCall({ action: 'cancel', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ยกเลิกไม่สำเร็จ'); else foNote(''); await foodLoad();
       }
-      // ===== เพื่อนติว (ฟีดแบ็กข้อ 17 ส่วนที่ 2): แชทบอท Haiku ถามเรื่องเรียน · ประวัติอยู่ในเครื่อง (ปิดหน้าต่างแล้วหาย) ส่งเฉพาะ 4 รอบล่าสุด =====
+      // ===== เพื่อนติว: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) · ส่งให้เซิร์ฟเวอร์เฉพาะ 4 รายการล่าสุด =====
+      // ประวัติอยู่ในเครื่องนี้เท่านั้น (TT_KEY) แยกแชตทั่วไปกับแชตของแต่ละงาน · ไม่เก็บรูป · ลบเองเมื่อครบ TT_DAYS วัน ออกจากระบบ หรือเปลี่ยนคน
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
-      const TT_ERR = { login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิดเพื่อนติวชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง' };
-      let ttHist = [], ttBusy = false;
+      const TT_ERR = { login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิดเพื่อนติวชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
+      const TT_KEY = 'classkhab_tutor', TT_DAYS = 30, TT_KEEP = 40, TT_CHATS = 12;
+      const TT_MODE = { hint: 'ครูให้ใบ้ได้อย่างเดียว ไม่บอกคำตอบ', explain: 'ครูให้อธิบายวิธีทำได้' };
+      const TT_CHIPS = [['ขอใบ้', 'ขอใบ้หน่อย ควรเริ่มจากตรงไหน'], ['ขั้นต่อไป', 'ขั้นต่อไปควรทำอะไร'], ['ตรวจวิธีของฉัน', null], ['อธิบายใหม่ง่ายกว่านี้', 'อธิบายใหม่ให้ง่ายกว่านี้หน่อย']];
+      let ttHist = [], ttBusy = false, ttHw = null, ttPic = null, ttSeq = 0;
       async function tutorCall(body) {
         const token = getToken(); if (!token) return { ok: false, error: 'auth' };
         try {
@@ -7622,27 +7651,94 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const j = await res.json().catch(() => ({})); return { ...j, status: res.status };
         } catch (e) { return { ok: false, error: 'net' }; }
       }
-      function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); }
-      function ttNote(msg, ok) { const e = document.getElementById('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); e.style.color = ok ? '#475569' : ''; }
-      function ttAdd(role, text) { const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')); b.textContent = text; const log = document.getElementById('ttLog'); log.append(b); log.scrollTop = log.scrollHeight; }
-      async function tutorOpen() {
-        const g = (id) => document.getElementById(id);
-        if (!g('ttSubject').childElementCount) { for (const s of TT_SUBJECTS) { const o = mk('option', null, s); o.value = s; g('ttSubject').append(o); } for (const [v, l] of TT_EXAMS) { const o = mk('option', null, l); o.value = v; g('ttExam').append(o); } }
-        g('ttSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
-        if (!g('ttLog').childElementCount) ttAdd('a', 'สวัสดี เป็นเพื่อนติวนะ ถามเรื่องเรียนหรือขอโจทย์ฝึกได้เลย ผมช่วยอธิบายเป็นขั้นตอน (วันนี้ถามได้จำกัดจำนวน)');
-        const q = await tutorCall({ action: 'quota' });
-        if (!q.ok) ttNote(TT_ERR[q.error] || 'โหลดไม่สำเร็จ'); else if (!q.enabled) ttNote(TT_ERR.off); else ttNote('วันนี้เหลือ ' + q.left + ' คำถาม', true);
+      const ttChat = () => (ttHw ? 'hw:' + ttHw.id : 'all');
+      const ttMe = () => { try { return String((JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).id || ''); } catch (e) { return ''; } };
+      function ttLoad() {   // {me, chats: {key: {at, m: [{r, t, p?}]}}} · ของคนอื่นที่เคยใช้เครื่องนี้ไม่แสดง
+        let d = null; try { d = JSON.parse(localStorage.getItem(TT_KEY) || 'null'); } catch (e) { d = null; }
+        if (!d || d.me !== ttMe() || typeof d.chats !== 'object' || !d.chats) return { me: ttMe(), chats: {} };
+        for (const k of Object.keys(d.chats)) if (!Array.isArray(d.chats[k].m) || !(d.chats[k].at > Date.now() - TT_DAYS * 864e5)) delete d.chats[k];
+        return d;
       }
-      async function tutorSend() {
+      function ttSave() {
+        const d = ttLoad();
+        if (ttHist.length) d.chats[ttChat()] = { at: Date.now(), m: ttHist }; else delete d.chats[ttChat()];
+        for (const k of Object.keys(d.chats).sort((a, b) => d.chats[b].at - d.chats[a].at).slice(TT_CHATS)) delete d.chats[k];
+        try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: คุยต่อได้ แค่ไม่จำ */ }
+      }
+      function ttForget() {
+        if (ttBusy || !ttHist.length || !confirm('ล้างแชตนี้ออกจากเครื่อง? กู้คืนไม่ได้')) return;
+        ttHist = []; ttSave(); ttDraw();
+      }
+      function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); }
+      function ttNote(msg) { const e = document.getElementById('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
+      function ttLeft(n) { document.getElementById('ttLeft').textContent = n === null ? '' : 'วันนี้เหลือ ' + n + ' ข้อความ · '; }
+      function ttAdd(role, text, pic) {
+        const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = document.getElementById('ttLog');
+        if (typeof pic === 'string') { const i = mk('img'); i.src = pic; i.alt = 'รูปที่ส่ง'; b.append(i); } else if (pic) b.append(mk('div', null, '[แนบรูป]'));
+        b.append(text); log.append(b);
+        // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
+        log.scrollTop = role === 'a' ? Math.min(log.scrollHeight, b.offsetTop - log.offsetTop - 12) : log.scrollHeight; return b;
+      }
+      function ttDraw() {
+        document.getElementById('ttLog').replaceChildren(); document.getElementById('ttClear').style.visibility = ttHist.length ? '' : 'hidden';
+        ttAdd('a', !ttHw ? 'สวัสดี เป็นเพื่อนติวนะ ถามเรื่องเรียนหรือขอโจทย์ฝึกได้เลย ถ่ายรูปโจทย์มาก็ได้'
+          : (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
+        for (const h of ttHist) ttAdd(h.r, h.t, h.p);
+        const log = document.getElementById('ttLog'); if (ttHist.length) log.scrollTop = log.scrollHeight;
+      }
+      async function tutorOpen(hw) {   // hw = {id, title, mode} จากหน้าการบ้าน · ไม่ใส่ = ถามทั่วไป
+        const g = (id) => document.getElementById(id);
+        if (ttBusy) { g('ttSheet').classList.remove('hidden'); return; }   // กำลังรอคำตอบเดิมอยู่ กลับไปแชตนั้นก่อน
+        ttHw = hw || null; const seq = ++ttSeq;
+        if (!g('ttSubject').childElementCount) {
+          for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; g('ttSubject').append(o); }
+          for (const [v, l] of TT_EXAMS) { const o = mk('option', null, v ? 'สอบ ' + l : 'ไม่ได้เตรียมสอบ'); o.value = v; g('ttExam').append(o); }
+          g('ttInput').addEventListener('input', ttGrow);
+          for (const [label, text] of TT_CHIPS) { const c = mk('button', null, label); c.type = 'button'; c.onclick = () => ttChip(text); g('ttChips').append(c); }
+        }
+        g('ttSubject').classList.toggle('hidden', !!ttHw); g('ttExam').classList.toggle('hidden', !!ttHw); g('ttHw').classList.toggle('hidden', !ttHw); g('ttChips').classList.toggle('hidden', !ttHw);
+        g('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
+        g('ttInput').value = ''; g('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : 'พิมพ์ถามเรื่องเรียน'; ttGrow(); ttPicSet(null); ttNote(''); ttLeft(null);
+        g('ttSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
+        ttHist = (ttLoad().chats[ttChat()] || { m: [] }).m; ttDraw();
+        const q = await tutorCall({ action: 'quota', hw_id: ttHw ? ttHw.id : undefined });
+        if (seq !== ttSeq) return;
+        if (!q.ok) ttNote(TT_ERR[q.error] || 'โหลดไม่สำเร็จ'); else if (!q.enabled) ttNote(TT_ERR.off); else ttLeft(q.left);
+      }
+      function ttGrow() { const t = document.getElementById('ttInput'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 128) + 'px'; }
+      function ttChip(text) {
+        if (text) return tutorSend(text);
+        const t = document.getElementById('ttInput'); if (!t.value) t.value = 'ช่วยตรวจวิธีทำของฉัน: '; ttGrow(); t.focus();   // ให้พิมพ์หรือแนบรูปวิธีทำก่อนส่ง
+      }
+      function ttPicSet(d) { ttPic = d; document.getElementById('ttPic').classList.toggle('hidden', !d); const i = document.getElementById('ttPicImg'); if (d) i.src = d; else i.removeAttribute('src'); }
+      // ย่อในเครื่องก่อนส่ง: กว้างไม่เกิน 1024 สูงไม่เกิน 1536 จุด JPEG ไม่เกิน 300 KB (วาดใหม่ = ไม่มีข้อมูลตำแหน่งติดไป)
+      async function ttShrink(file) {
+        const img = await createImageBitmap(file); let k = Math.min(1, 1024 / img.width, 1536 / img.height);
+        for (let n = 0; n < 4; n++, k *= 0.75) {
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          for (const q of [0.82, 0.68, 0.54]) { const d = c.toDataURL('image/jpeg', q); if ((d.length - 23) * 0.75 <= 300 * 1024) return d; }
+        }
+        throw new Error('image_big');
+      }
+      function ttPickImage() {
+        gfPick('image/*', async (file) => { const seq = ttSeq; ttNote(''); try { const d = await ttShrink(file); if (seq === ttSeq) ttPicSet(d); } catch (e) { ttNote(TT_ERR[e.message] || TT_ERR.image); } });
+      }
+      async function tutorSend(preset) {
         if (ttBusy) return;
-        const g = (id) => document.getElementById(id), q = g('ttInput').value.trim();
+        const g = (id) => document.getElementById(id), pic = ttPic, q = preset || g('ttInput').value.trim() || (pic ? 'ช่วยดูรูปนี้ให้หน่อย' : '');
         if (q.length < 2) return ttNote(TT_ERR.empty);
-        ttBusy = true; g('ttSend').disabled = true; ttNote('กำลังคิด…', true); ttAdd('u', q); g('ttInput').value = '';
-        const r = await tutorCall({ action: 'ask', question: q, subject: g('ttSubject').value, exam: g('ttExam').value, history: ttHist.slice(-4) });
-        ttBusy = false; g('ttSend').disabled = false;
-        if (!r.ok) { g('ttInput').value = q; ttNote(TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }   // คืนคำถามเข้าช่องให้กดส่งใหม่ได้
-        ttAdd('a', r.answer); ttHist.push({ r: 'u', t: q }, { r: 'a', t: r.answer }); ttHist = ttHist.slice(-4);
-        ttNote('วันนี้เหลือ ' + r.left + ' คำถาม', true);
+        const lock = (on) => { ttBusy = on; for (const e of [g('ttSend'), g('ttPick'), ...g('ttChips').children]) e.disabled = on; };
+        lock(true); ttNote(''); const mine = ttAdd('u', q, pic); if (!preset) { g('ttInput').value = ''; ttGrow(); } ttPicSet(null);
+        const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); g('ttLog').append(wait); g('ttLog').scrollTop = g('ttLog').scrollHeight;
+        const me = ttMe();
+        const r = await tutorCall({ action: 'ask', hw_id: ttHw ? ttHw.id : undefined, question: q, subject: g('ttSubject').value, exam: g('ttExam').value, image: pic ? pic.split(',')[1] : undefined, history: ttHist.slice(-4).map(({ r: who, t }) => ({ r: who, t })) });
+        wait.remove(); lock(false);
+        if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
+        if (typeof r.left === 'number') ttLeft(r.left);
+        if (!r.ok) { mine.remove(); if (!preset && !g('ttInput').value) { g('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
+        const a = r.answer + (r.cut ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');
+        ttAdd('a', a); ttHist = [...ttHist, { r: 'u', t: q, ...(pic ? { p: 1 } : {}) }, { r: 'a', t: a }].slice(-TT_KEEP); ttSave(); g('ttClear').style.visibility = '';
       }
       // ===== แนวข้อสอบ/ชีทจากครู (ฟีดแบ็กข้อ 17 ส่วนที่ 1): โพสต์ลงคลังสรุป/ชีทของห้องที่เลือก =====
       const exCall = (body) => apptCall(body, 'study');
