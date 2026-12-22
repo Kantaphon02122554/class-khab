@@ -376,8 +376,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       #hrSheet .pf-panel { max-width: 46rem; min-height: 70vh; } #avSheet .pf-panel { max-width: 34rem; min-height: 60vh; } #hrSheet .pf-ph button, #avSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .hr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.6rem; }
       .hr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; } .hr-bar label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.9rem; font-weight: 600; } .hr-bar input { width: 1.2rem; height: 1.2rem; }
-      .hr-row { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 3rem; padding: 0.55rem 0.7rem; margin-top: 0.35rem; text-align: left; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; }
-      .hr-row > b { flex: none; width: 1.8rem; text-align: right; font-weight: 600; color: #64748b; } .hr-row .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hr-row .at-chips { margin: 0; justify-content: flex-end; }
+      .hr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; width: 100%; min-height: 3rem; padding: 0.55rem 0.7rem; margin-top: 0.35rem; text-align: left; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; }
+      .hr-row > b { flex: none; width: 1.8rem; text-align: right; font-weight: 600; color: #64748b; } .hr-row .grow { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; } .hr-row .at-chips { margin: 0; justify-content: flex-end; max-width: 100%; margin-left: auto; } .hr-tiles + .gf-sub { margin-top: 0.5rem; }
       .hr-row.w1 { border-left-color: #f59e0b; background: #fffbeb; } .hr-row.w2 { border-left-color: #dc2626; background: #fef2f2; }
       html.dark .hr-row { border-color: #243152; border-left-color: #475569; } html.dark .hr-row > b { color: #94a3b8; } html.dark .hr-row.w1 { border-left-color: #f59e0b; background: #241f0f; } html.dark .hr-row.w2 { border-left-color: #ef4444; background: #2a1416; }
       .hr-ta { width: 100%; min-height: 6rem; margin-top: 0.25rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 1rem; background: #fff; color: #0f172a; } html.dark .hr-ta { background: #0b1220; border-color: #334155; color: #f1f5f9; }
@@ -5729,14 +5729,22 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const tiles = mk('div', 'hr-tiles'); tiles.append(hrTile(sum('hw') ? 'late' : '', r.hw_assigned ? sum('hw') : '–', 'งานค้างส่ง'), hrTile(sum('tr') ? 'lv' : '', sum('tr'), 'ปพ.1 ที่รอ'), hrTile(sum('pe') ? 'lv' : '', sum('pe'), 'คำร้อง 0 ร มส.'));
         box.append(tiles);
         if (!r.hw_assigned) box.append(mk('p', 'gf-sub', 'ยังไม่มีงานที่ครูสั่งใน ClassKhab'));
-        box.append(mk('p', 'gf-sub', 'การมาเรียนวันนี้ทั้งห้อง: รอ Smart School เปิดข้อมูลส่วนนี้ · กดชื่อเพื่อดู 30 วันล่าสุดรายคนได้'));
+        if (r.attendance === 'ok') {
+          const n = (...k) => L.filter((x) => k.includes(x.att.status)).length, none = n('NO_DATA'), t = mk('div', 'at-tiles'), pend = L.filter((x) => x.att.pending).length;
+          t.append(hrTile('ok', n('PRESENT'), 'มาวันนี้'), hrTile('late', n('LATE'), 'สาย'), hrTile('no', n('ABSENT'), 'ขาด'), hrTile('lv', n('SICK_LEAVE', 'PERSONAL_LEAVE'), 'ลา')); tiles.before(t);
+          box.append(mk('p', 'gf-sub', 'การมาเรียนจาก Smart School อัปเดตทุก 5 นาที' + (none ? ' · ยังไม่มีข้อมูลวันนี้ ' + none + ' คน' : '')));
+          if (pend) box.append(mk('p', 'ss-note', 'มีใบลารออนุมัติ ' + pend + ' คน อนุมัติใน Smart School'));
+        } else box.append(mk('p', 'gf-sub', (r.attendance === 'not_live' || r.attendance === 'no_permission' ? 'การมาเรียนวันนี้ทั้งห้อง: รอ Smart School เปิดข้อมูลส่วนนี้' : 'ดึงการมาเรียนวันนี้จาก Smart School ไม่ได้ตอนนี้') + ' · กดชื่อเพื่อดู 30 วันล่าสุดรายคนได้'));
         const bar = mk('div', 'hr-bar'), lb = mk('label'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = hrOnly; lb.append(cb, document.createTextNode('เฉพาะคนที่มีเรื่อง')); bar.append(lb, hrBtn('ส่งข้อความถึงทั้งห้อง', () => hrCompose(null), true)); box.append(bar);
         const list = mk('div'); box.append(list);
+        const A = (x) => x.att || {}, bad = (x) => A(x).status === 'ABSENT' || A(x).absent30 >= 3, some = (x) => x.hw + x.tr + x.pe > 0 || bad(x) || A(x).status === 'LATE' || A(x).pending;
         const paint = () => {
-          list.textContent = ''; const show = L.filter((x) => !hrOnly || x.hw + x.tr + x.pe > 0);
+          list.textContent = ''; const show = L.filter((x) => !hrOnly || some(x));
           if (!show.length) list.append(mk('p', 'gf-empty', L.length ? 'ไม่มีใครมีเรื่องค้าง' : 'ยังไม่มีรายชื่อนักเรียนห้องนี้ในทะเบียน'));
           show.forEach((x) => {
-            const b = mk('button', 'hr-row' + (x.hw >= 3 ? ' w2' : x.hw + x.tr + x.pe ? ' w1' : '')), ch = mk('span', 'at-chips'); b.type = 'button';
+            const b = mk('button', 'hr-row' + (x.hw >= 3 || bad(x) ? ' w2' : some(x) ? ' w1' : '')), ch = mk('span', 'at-chips'); b.type = 'button'; const a = A(x);
+            if (a.status === 'ABSENT') ch.append(mk('span', 'gf-st no', 'ขาดวันนี้')); if (a.status === 'LATE') ch.append(mk('span', 'gf-st late', 'สาย' + (a.late ? ' ' + a.late + ' นาที' : ''))); if (/_LEAVE$/.test(a.status || '')) ch.append(mk('span', 'gf-st lv', a.status === 'SICK_LEAVE' ? 'ลาป่วย' : 'ลากิจ'));
+            if (a.absent30) ch.append(mk('span', 'gf-st ' + (a.absent30 >= 3 ? 'no' : 'late'), 'ขาด 30 วัน: ' + a.absent30)); if (a.pending) ch.append(mk('span', 'gf-st lv', 'รออนุมัติลา'));
             if (x.hw) ch.append(mk('span', 'gf-st ' + (x.hw >= 3 ? 'no' : 'late'), 'ค้าง ' + x.hw + ' งาน')); if (x.tr) ch.append(mk('span', 'gf-st lv', 'ปพ.1')); if (x.pe) ch.append(mk('span', 'gf-st lv', '0 ร มส. ' + x.pe));
             b.append(mk('b', '', x.no == null ? '–' : String(x.no)), mk('span', 'grow', x.name), ch); b.onclick = () => hrStudent(x.id); list.append(b);
           });
