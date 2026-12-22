@@ -296,8 +296,13 @@ Deno.serve(async (req) => {
     return await server(b);
   }
 
-  if (b?.action === 'admin_ticket') {
-    if (!(await passwordOk(b.password))) { await new Promise((r) => setTimeout(r, 800)); return json({ ok: false, error: 'auth' }, 401); }
+  if (b?.action === 'admin_ticket') {   // จำกัดการเดารหัส: ผิดได้ 10 ครั้ง/10 นาที/IP (เหมือน ndlp-link)
+    const ip = (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
+    const ak = 'cga:' + ip;
+    const { data: blocked, error: be } = await db.rpc('auth_blocked', { p_key: ak, p_max: 10, p_window_secs: 600 });
+    if (be) { console.error('auth_blocked', be.code); return json({ ok: false, error: 'server' }, 500); }
+    if (blocked) return json({ ok: false, error: 'rate' }, 429);
+    if (!(await passwordOk(b.password))) { await db.rpc('auth_fail', { p_key: ak, p_window_secs: 600 }); await new Promise((r) => setTimeout(r, 800)); return json({ ok: false, error: 'auth' }, 401); }
     return json({ ok: true, ticket: await ticket({ u: 'admin', k: 'a' }, 1800) });
   }
 

@@ -875,6 +875,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       @media (min-width: 1024px) { #soProf .pf-panel { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } #soClipsPane { left: 6rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); } }
       .so-rl-h { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0; background: inherit; } .so-rl-h b { font-size: 1.3rem; font-weight: 600; color: #0f172a; } html.dark .so-rl-h b { color: #f8fafc; } .so-rl-x { color: #0f172a; } html.dark .so-rl-x { color: #f8fafc; } .so-rl-x:focus-visible { outline-color: #0f172a; } html.dark .so-rl-x:focus-visible { outline-color: #e2e8f0; }
       #soClipComp, #soClipView { z-index: 95; }
+      #soPick, #soComp, #soLinks, #soFw, #soNf, #soSet, #pfSheet, #pfAvSheet { z-index: 95; }   /* แผ่นที่เปิดซ้อนบนโปรไฟล์ ต้องอยู่เหนือแถบล่าง (z 90) ไม่งั้นแถบบังรายชื่อ */
       @media (prefers-reduced-motion: reduce) { .so-reels { animation: none; } .so-rb { transition: none; } }
       .so-tabs { display: flex; gap: 0.3rem; padding: 0.25rem; border-radius: 999px; background: #f1f5f9; margin-bottom: 0.9rem; } html.dark .so-tabs { background: #111a2e; }
       .so-tabs button { flex: 1; min-height: 44px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: #64748b; background: transparent; transition: background-color var(--d-med) var(--e-out), color var(--d-med) var(--e-out); } .so-tabs button[aria-selected="true"] { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); } html.dark .so-tabs button[aria-selected="true"] { background: #243152; color: #f8fafc; } .so-tabs button:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; } html.dark .so-tabs button:focus-visible { outline-color: #e2e8f0; }
@@ -1178,7 +1179,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       /* กล่องแจ้งเตือนโซเชียล (กระดิ่งบนหัว): ผู้ติดตามใหม่ ใจ ความเห็น */
       #soNfBtn { position: relative; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0f172a; background: transparent; } #soNfBtn:hover { background: rgba(15, 23, 42, 0.07); } html.dark #soNfBtn { color: #f1f5f9; } html.dark #soNfBtn:hover { background: rgba(241, 245, 249, 0.08); } #soNfBtn svg { width: 1.55rem; height: 1.55rem; } #soNfBtn.hidden { display: none; }
       #soNfBtn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
-      .so-nfn { position: absolute; top: 0.2rem; right: 0.15rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px; background: #e11d48; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 1.15rem; text-align: center; border: 2px solid #fff; box-sizing: content-box; } html.dark .so-nfn { border-color: #0b1220; } .so-nfn.hidden { display: none; }
+      .so-nfn { position: absolute; top: 0.05rem; left: 1.5rem; min-width: 1rem; height: 1rem; padding: 0 0.2rem; border-radius: 999px; background: #e11d48; color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 1rem; text-align: center; border: 2px solid #fff; box-sizing: content-box; } html.dark .so-nfn { border-color: #0b1220; } .so-nfn.hidden { display: none; }
       .so-nfl li { align-items: flex-start; border-radius: 0.75rem; } .so-nfl li.new { background: rgba(99, 102, 241, 0.08); } html.dark .so-nfl li.new { background: rgba(129, 140, 248, 0.14); }
       .so-nfl .so-fwp { align-items: flex-start; padding: 0.35rem 0.4rem; } .so-nfl .so-fwt { flex: 1; } .so-nfl .so-fwt span { display: block; font-size: 0.9rem; line-height: 1.35; overflow-wrap: anywhere; } .so-nfl .so-fwt q { display: block; color: #475569; font-size: 0.85rem; quotes: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.dark .so-nfl .so-fwt q { color: #cbd5e1; }
       .so-nfl .so-fwt small { margin-top: 0.1rem; } .so-nfl .so-nfi { position: relative; flex: none; } .so-nfl .so-nfi i, .so-nfl .so-nfi svg.so-nft { position: absolute; right: -0.2rem; bottom: -0.2rem; width: 1.15rem; height: 1.15rem; padding: 0.18rem; border-radius: 50%; color: #fff; border: 2px solid #fff; box-sizing: border-box; } html.dark .so-nfl .so-nfi svg.so-nft { border-color: #111827; }
@@ -1270,7 +1271,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <button type="button" id="otpSendBtn" onclick="otpSend()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-md transition-colors">ส่งรหัสเข้าอีเมล</button>
           </div>
           <div id="otpStep2" class="hidden space-y-3">
-            <p class="text-xs text-slate-600">ส่งรหัสไปที่ <b id="otpSentTo"></b> แล้ว (ใช้ได้ 10 นาที) ดูในกล่องจดหมาย หรือถ้าไม่เจอลองดูในจดหมายขยะ ถ้ารอเกิน 1–2 นาทีแล้วยังไม่มา ห้องของคุณอาจยังไม่เข้าระบบนี้ ให้กด "เปลี่ยนเลข/อีเมล" แล้วเลือก "เข้าด้วยรหัสห้องแทน"</p>
+            <p class="text-xs text-slate-600">ส่งรหัสไปที่ <b id="otpSentTo"></b> แล้ว (ใช้ได้ 10 นาที) ดูในกล่องจดหมาย หรือถ้าไม่เจอลองดูในจดหมายขยะ ถ้ารอเกิน 1–2 นาทีแล้วยังไม่มา ให้กด "เปลี่ยนเลข/อีเมล" แล้วตรวจว่าพิมพ์ถูก ถ้ายังไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน</p>
             <input type="text" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="รหัส 6 หลัก" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-center text-xl tracking-[0.4em] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" onkeydown="if(event.key==='Enter'){event.preventDefault();otpVerify();}" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===6)otpVerify();" />
             <button type="button" id="otpVerifyBtn" onclick="otpVerify()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-md transition-colors">เข้าสู่ระบบ</button>
             <div class="flex items-center justify-between text-xs"><button type="button" id="otpResend" onclick="otpSend(true)" class="font-semibold text-blue-600 disabled:text-slate-400" disabled>ขอรหัสใหม่</button><button type="button" onclick="otpBack()" class="text-slate-500 hover:underline">เปลี่ยนเลข/อีเมล</button></div>
@@ -4537,7 +4538,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const OTP_DEFAULT = true, SCHOOL_DOMAIN = 'thaboschool.ac.th';
       const OTP_ON = OTP_DEFAULT ? new URLSearchParams(location.search).get('otp') !== '0' : (new URLSearchParams(location.search).get('otp') === '1' || (document.documentElement.classList.contains('ui2') && new URLSearchParams(location.search).get('otp') !== '0'));   // โครงใหม่ (?ui=2) ใช้อีเมลเป็นทางหลัก
       let otpEmail = '', otpTimer = null;
-      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') หรือรหัสห้อง แล้วกด "ผูกอีเมล ndlp" ในหน้าตั้งค่า';
+      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') แล้วกด "ผูกอีเมล ndlp" ในหน้าโปรไฟล์ ถ้าเปิดอีเมลโรงเรียนไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน';
       const otpErr = (m) => { const e = document.getElementById('otpError'); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
       function showRoomLogin(on) {   // true = โชว์ฟอร์มรหัสห้อง (ทางสำรอง) / false = โชว์ OTP
         const card = document.getElementById('authCard'); const setMode = () => { if (card && OTP_ON) card.dataset.mode = on ? 'room' : 'otp'; };
@@ -4588,10 +4589,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             document.getElementById('otpStep1').classList.add('hidden'); document.getElementById('otpStep2').classList.remove('hidden');
             document.getElementById('otpCode').value = ''; document.getElementById('otpCode').focus(); otpCooldown(60);
           } else if (r.error === 'ndlp_unlinked') otpErr(NDLP_UNLINKED_MSG);
-          else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว เข้าด้วยรหัสห้องไปก่อน แล้วพรุ่งนี้ค่อยล็อกอินอีเมล');
+          else if (r.error === 'quota') otpErr('วันนี้ส่งรหัสทางอีเมลครบจำนวนแล้ว ลองใหม่พรุ่งนี้ ถ้าต้องใช้วันนี้ แจ้งครูประจำชั้นหรือแอดมิน');
           else if (r.status === 429) otpErr('ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่');
-          else if (r.error === 'mail') otpErr('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง หรือเข้าด้วยรหัสห้องแทน');
-          else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วลองใหม่ หรือเข้าด้วยรหัสห้องแทน');
+          else if (r.error === 'mail') otpErr('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง ถ้ายังไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน');
+          else if (r.status >= 500) otpErr('เซิร์ฟเวอร์ขัดข้องชั่วคราว รอสักครู่แล้วลองใหม่ ถ้ายังไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน');
           else otpErr('ขอรหัสไม่สำเร็จ ตรวจเลขประจำตัวหรืออีเมลแล้วลองใหม่');
         } catch (e) { otpErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง'); }
         btn.disabled = false; btn.textContent = old;
@@ -4826,7 +4827,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (lbl && lbl.parentElement) { lbl.parentElement.classList.remove('hidden', 'lg:flex', 'lg:ml-16', 'lg:justify-center', 'lg:space-x-10'); lbl.parentElement.classList.add('flex', 'items-center', 'gap-3', 'ml-auto', 'mr-3'); }
         const tm = document.getElementById('navTimeText'); if (tm) tm.classList.add('hidden', 'sm:inline');
         history.replaceState({ v: 'home' }, '');
-        window.addEventListener('popstate', (e) => { const s = e.state; if (soProfPopped() || sheetPopped()) return; if (s && s.v) setView(s.v, s.r, true); else setView('home', null, true); });
+        window.addEventListener('popstate', (e) => { const s = e.state; if (backPopped()) return; if (s && s.v) setView(s.v, s.r, true); else setView('home', null, true); });
         if (window.lucide) lucide.createIcons();
       }
       // สลับหน้าจอ: home | room(ann|study|chat) | menu  (แชท/ชีทโหลดเมื่อเปิดแท็บนั้นเท่านั้น — ประหยัดโควตา)
@@ -7751,6 +7752,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (sh && !sh.classList.contains('hidden')) { soProfClose(true); return true; }
         return false;
       }
+      function backPopped() {   // ลำดับตอนถอยประวัติ: แผ่นที่เพิ่งปิดเอง → แผ่นบนสุดที่เปิดอยู่ → โปรไฟล์
+        if (sheetSkip) {   // แผ่นเพิ่งปิดแล้วเปิดโปรไฟล์ต่อ (เช่น แตะแจ้งเตือน): ห้ามปิดโปรไฟล์ ให้ขั้นนี้เป็นของโปรไฟล์แทน
+          sheetPopped();
+          if (!document.getElementById('soProf').classList.contains('hidden') && !(history.state && history.state.sheet === 'prof')) history.replaceState({ v: 'social', sheet: 'prof' }, '');
+          return true;
+        }
+        if (!soBackSkip && sheetStack.length) return sheetPopped();
+        return soProfPopped();
+      }
       function soProfFail(sh, again) {   // โหลดไม่ได้: บอกและให้ลองใหม่
         const g = document.getElementById('soProfPosts'); g.textContent = '';
         g.appendChild(mk('p', 'ig-empty', 'โหลดโปรไฟล์ไม่ได้'));
@@ -8030,7 +8040,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ===== กล่องแจ้งเตือนโซเชียล (กระดิ่งบนหัว · 21 ธ.ค. 2569): ผู้ติดตามใหม่ · ใจ (รวมต่อโพสต์) · ความเห็นบนโพสต์ของเรา =====
       // ข้อมูลมาจาก action 'notifs' (14 วันล่าสุด) · "อ่านแล้ว" จำในเครื่องนี้ (เวลาที่เปิดกล่องครั้งล่าสุด) · โหลดพร้อมฟีด ไม่ถี่กว่า 1 นาที
-      let soNfItems = [], soNfAt = 0, soNfBusy = false, soNfSeq = 0;
+      let soNfItems = [], soNfAt = 0, soNfP = null;
       const SO_NF_SEEN = 'classkhab_so_nf_seen';
       const soNfSeen = () => { try { return localStorage.getItem(SO_NF_SEEN + (teacherMode ? ':' + soTeacherRoom : '')) || ''; } catch (e) { return ''; } };
       function soNfShow(on) { document.getElementById('soNfBtn').classList.toggle('hidden', !on); if (!on) { soNfItems = []; soNfAt = 0; soNfBadge(); } }
@@ -8039,19 +8049,25 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         dot.textContent = n > 9 ? '9+' : String(n); dot.classList.toggle('hidden', !n);
         b.setAttribute('aria-label', n ? 'การแจ้งเตือน มีใหม่ ' + n + ' รายการ' : 'การแจ้งเตือน');
       }
-      async function soNfLoad(force) {
-        if (soNfBusy || (!force && Date.now() - soNfAt < 60000)) return;
-        soNfBusy = true; const seq = ++soNfSeq;
-        const r = await soCall({ action: 'notifs' }); soNfBusy = false;
-        if (seq !== soNfSeq) return;
-        if (r.ok && Array.isArray(r.items)) { soNfItems = r.items; soNfAt = Date.now(); soNfBadge(); }
-        if (!document.getElementById('soNf').classList.contains('hidden')) soNfPaint(!r.ok);
+      function soNfLoad(force) {
+        if (soNfP) return soNfP;
+        if (!force && Date.now() - soNfAt < 60000) return Promise.resolve();
+        return (soNfP = (async () => {
+          const r = await soCall({ action: 'notifs' }); soNfP = null;
+          const open = !document.getElementById('soNf').classList.contains('hidden'), ok = !!r.ok && Array.isArray(r.items);
+          if (ok) { soNfItems = r.items; soNfAt = Date.now(); if (open) soNfRead(); soNfBadge(); }
+          if (open) soNfPaint(!ok);
+        })());
+      }
+      function soNfRead() {   // อ่านแล้ว = เวลาของรายการล่าสุดที่โหลดมาแสดงได้จริง (โหลดไม่สำเร็จไม่นับว่าอ่าน)
+        const at = soNfItems.reduce((m, x) => (x.at > m ? x.at : m), soNfSeen());
+        try { localStorage.setItem(SO_NF_SEEN + (teacherMode ? ':' + soTeacherRoom : ''), at); } catch (e) { /* ไม่มี storage */ }
       }
       function soNfOpen() {
         const sh = document.getElementById('soNf'); sh.dataset.seen = soNfSeen(); sh.classList.remove('hidden');
         try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไอคอนไม่ขึ้นก็ใช้ได้ */ }
         soNfPaint(false); if (!soNfAt) document.getElementById('soNfEmpty').textContent = 'กำลังโหลด…';
-        soNfLoad(true).then(() => { try { localStorage.setItem(SO_NF_SEEN + (teacherMode ? ':' + soTeacherRoom : ''), new Date().toISOString()); } catch (e) { /* ไม่มี storage */ } soNfBadge(); });
+        soNfLoad(true);
       }
       function soNfClose() { document.getElementById('soNf').classList.add('hidden'); soNfBadge(); }
       const SO_NF_IC = { fw: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>', lk: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="currentColor"/>', cm: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor"/>' };
