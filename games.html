@@ -146,10 +146,10 @@
         <a href="chess.html" class="mb-4 block rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-900 dark:border-slate-600 dark:text-white">หมากรุกออนไลน์ เล่น 2 คนกับเพื่อน</a>
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div class="flex gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
-            <button class="tab whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold" data-tab="gallery" role="tab">เกมทั้งหมด</button>
-            <button class="tab whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold" data-tab="mine" role="tab">เกมของฉัน</button>
+            <button class="tab whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold" data-tab="gallery" role="tab">เกมทั้งหมด</button>
+            <button class="tab whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold" data-tab="mine" role="tab">เกมของฉัน</button>
           </div>
-          <span id="quotaLine" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          <span id="quotaLine" class="text-xs text-slate-600 dark:text-slate-400"></span>
         </div>
 
         <form id="joinForm" class="mt-4 flex gap-2">
@@ -180,13 +180,13 @@
           <span id="edStatus" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"></span>
           <span class="flex-1"></span>
           <button id="edPublish" class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white dark:bg-slate-600">เผยแพร่</button>
-          <button id="edDelete" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-600">ลบ</button>
+          <button id="edDelete" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-400">ลบ</button>
         </div>
         <p id="edNote" class="mt-1 hidden text-sm text-amber-700 dark:text-amber-400"></p>
         <div id="edScene" class="mt-2 hidden flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
           <span id="edSceneText"></span>
           <button type="button" id="edSceneUse" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600"></button>
-          <button type="button" id="edSceneOff" class="rounded-lg px-3 py-1.5 font-semibold text-rose-600">เอาฉากออก</button>
+          <button type="button" id="edSceneOff" class="rounded-lg px-3 py-1.5 font-semibold text-rose-700 dark:text-rose-400">เอาฉากออก</button>
           <a href="build.html" class="font-semibold underline">ไปจัดฉาก</a>
         </div>
 
@@ -238,7 +238,7 @@
       <section id="vPlay" class="hidden">
         <div class="flex items-center justify-between gap-2">
           <button data-back class="text-sm font-semibold text-slate-600 dark:text-slate-300">← เกมทั้งหมด</button>
-          <button id="plReport" class="text-sm font-semibold text-rose-600">รายงานเกมนี้</button>
+          <button id="plReport" class="text-sm font-semibold text-rose-700 dark:text-rose-400">รายงานเกมนี้</button>
         </div>
         <h1 id="plTitle" class="mt-2 text-xl font-bold text-slate-900 dark:text-white"></h1>
         <div id="plStage" class="stage mt-3"></div>
@@ -380,7 +380,7 @@
           const box = $('galleryList'); box.innerHTML = ''; box.appendChild(el('p', 'text-sm text-slate-500', 'กำลังโหลด…'));
           const r = await api({ action: 'gallery' });
           box.innerHTML = '';
-          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-600', errText(r))); return; }
+          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-700 dark:text-rose-400', errText(r))); return; }
           if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกมที่เผยแพร่ ลองเป็นคนแรกที่สร้างเกมดูไหม')); return; }
           for (const g of r.games) {
             const b = el('button', card);
@@ -396,7 +396,7 @@
           const box = $('mineList'); box.innerHTML = ''; box.appendChild(el('p', 'text-sm text-slate-500', 'กำลังโหลด…'));
           const r = await api({ action: 'mine' });
           box.innerHTML = '';
-          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-600', errText(r))); return; }
+          if (!r.ok) { box.appendChild(el('p', 'text-sm text-rose-700 dark:text-rose-400', errText(r))); return; }
           if (!r.games.length) { box.appendChild(el('p', 'text-sm text-slate-500 dark:text-slate-400', 'ยังไม่มีเกม ตั้งชื่อเกมด้านบนแล้วกดสร้างได้เลย')); return; }
           for (const g of r.games) {
             const b = el('button', card + ' flex items-center justify-between gap-3');
@@ -522,7 +522,7 @@
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
-        const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; $('pasteCount').classList.toggle('text-rose-600', n > 60000); };
+        const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; $('pasteCount').classList.toggle('text-rose-700 dark:text-rose-400', n > 60000); };
         $('pasteIn').addEventListener('input', countCode);
         $('pasteSend').addEventListener('click', () => {
           if (busy || !cur) return;

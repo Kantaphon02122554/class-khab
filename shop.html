@@ -42,7 +42,7 @@
   .bar h1 { grid-area: stat; font-size: 1.05rem; margin: 0; font-weight: 600; min-width: 0; line-height: 1.4; }
   .bar h1 small { display: block; font-weight: 400; color: var(--mu); font-size: 0.8rem; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--mu); margin-right: 8px; } .dot.on { background: var(--ok); } .dot.off { background: var(--er); }
-  .sw { position: relative; width: 56px; height: 32px; min-height: 32px; flex: none; padding: 0; border: 0; border-radius: 16px; background: var(--bd); } .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; } .sw[aria-checked="true"] { background: var(--ok); } .sw[aria-checked="true"]::after { transform: translateX(24px); }
+  .sw { position: relative; width: 56px; height: 32px; min-height: 32px; flex: none; padding: 0; border: 0; border-radius: 16px; background: var(--bd); } .sw::before { content: ''; position: absolute; inset: -6px; } .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; } .sw[aria-checked="true"] { background: var(--ok); } .sw[aria-checked="true"]::after { transform: translateX(24px); }
   .ib { width: 44px; padding: 0; background: transparent; border-color: var(--bd); color: var(--mu); display: grid; place-items: center; } .ib[aria-pressed="true"] { color: var(--tx); }
 
   /* แท็บ: แถบลอยด้านล่างแบบในแอป */
@@ -64,7 +64,7 @@
   .sumrow div:first-child b { color: var(--ac); }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
   .chip { min-height: 44px; padding: 4px 16px; background: var(--card); color: var(--tx); border: 1px solid var(--bd); border-radius: 999px; font-weight: 500; font-size: 0.9rem; } .chip[aria-pressed="true"] { background: var(--pri); border-color: var(--pri); color: var(--priT); }
-  #sold .chip { min-height: 36px; } #sold .chip[aria-pressed="true"] { background: var(--card); border-color: var(--bd); color: var(--tx); } .chip.sold { text-decoration: line-through; color: var(--mu); border-style: dashed; }
+  #sold .chip { min-height: 40px; } #sold .chip[aria-pressed="true"] { background: var(--card); border-color: var(--bd); color: var(--tx); } .chip.sold { text-decoration: line-through; color: var(--mu); border-style: dashed; }
   .find { margin: 8px 0; }
 
   /* ออเดอร์ */
@@ -85,11 +85,11 @@
   .mi label { font-size: 0.75rem; color: var(--mu); display: block; } .mi .nm { grid-column: 1 / -1; }
   .mi .opts { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; font-size: 0.9rem; flex-wrap: wrap; } .mi .opts label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--tx); min-height: 44px; } .mi .opts input { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--pri); }
   .mi .rm { margin-left: auto; padding: 4px 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips label { display: inline-flex; }
-  .chips input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .chips span { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border: 1px solid var(--bd); border-radius: 8px; font-weight: 600; background: var(--card); cursor: pointer; }
-  .chips input:checked + span { background: var(--pri); border-color: var(--pri); color: var(--priT); }
-  .chips input:focus-visible + span { outline: 2px solid var(--pri); outline-offset: 2px; }
+  #dayChips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 420px; } #dayChips label { display: flex; }   /* ครบ 7 วันในบรรทัดเดียว */
+  #dayChips input { position: absolute; opacity: 0; width: 0; height: 0; }
+  #dayChips span { flex: 1; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--bd); border-radius: 8px; font-weight: 600; background: var(--card); cursor: pointer; }
+  #dayChips input:checked + span { background: var(--pri); border-color: var(--pri); color: var(--priT); }
+  #dayChips input:focus-visible + span { outline: 2px solid var(--pri); outline-offset: 2px; }
   #photoBox img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 8px; border: 1px solid var(--bd); }
   .fld { display: grid; gap: 4px; margin: 12px 0; } .fld > span { font-weight: 600; font-size: 0.9rem; } .fld small { color: var(--mu); font-size: 0.8rem; line-height: 1.45; }
   #trial { accent-color: var(--pri); min-height: 0; }
@@ -326,6 +326,7 @@
       box.append(c);
     }
   }
+  let miSeq = 0;
   function menuRow(it) {
     const r = el('div', 'mi'); r.dataset.id = it.id;
     const nm = el('div', 'nm'), nl = el('label', null, 'ชื่อเมนู'), n = el('input'); n.maxLength = 30; n.value = it.name || ''; nm.append(nl, n);
@@ -334,6 +335,7 @@
     const o = el('div', 'opts'), l1 = el('label'), on = el('input'); on.type = 'checkbox'; on.checked = it.on !== false; l1.append(on, document.createTextNode('ขายอยู่'));
     const l2 = el('label'), cu = el('input'); cu.type = 'checkbox'; cu.checked = !!it.custom; l2.append(cu, document.createTextNode('ตามสั่ง'));
     const rm = el('button', 'ghost rm', 'ลบ'); rm.type = 'button'; rm.onclick = () => { r.remove(); dirty = true; };
+    for (const [l, i] of [[nl, n], [pl, p], [ml, mx]]) { i.id = 'mi' + (++miSeq); l.htmlFor = i.id; }   // โยงชื่อช่องกับช่องกรอก
     o.append(l1, l2, rm); r.append(nm, pw, mw, o); return r;
   }
   function renderMenu(d) { const m = $('menu'); m.replaceChildren(); for (const it of d.menu) m.append(menuRow(it)); }
