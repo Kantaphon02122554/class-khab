@@ -4,6 +4,7 @@ import { studentOf } from '../_shared/student.ts';
 import { checkNick, checkText } from '../_shared/chatfilter.ts';
 import { recordStrike } from '../_shared/strikes.ts';
 import { avatarsFor } from '../_shared/avatars.ts';
+import { signedUrls } from '../_shared/signed.ts';
 import { pushToPerson } from '../_shared/push.ts';
 import { isServiceRole } from '../_shared/auth.ts';
 const db = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
@@ -401,9 +402,7 @@ Deno.serve(async (req) => {
   if (!ids.length) return out;
   const { data: ph } = await db.from('social_photos').select('kudos_id, path, pos').in('kudos_id', ids).order('pos', { ascending: true });
   if (!ph?.length) return out;
-  const { data: sg } = await db.storage.from(PHOTO_BUCKET).createSignedUrls(ph.map((p) => p.path), 3600);
-  const url = new Map();
-  (sg ?? []).forEach((x) => { if (x.path && x.signedUrl) url.set(x.path, x.signedUrl); });
+  const url = await signedUrls(db, PHOTO_BUCKET, ph.map((p) => p.path));
   for (const p of ph) {
    const u = url.get(p.path);
    if (u) out.set(p.kudos_id, [...(out.get(p.kudos_id) ?? []), u]);
@@ -415,9 +414,7 @@ Deno.serve(async (req) => {
   if (!ids.length || !videosOn) return out;
   const { data: vs } = await db.from('social_videos').select('kudos_id, path').in('kudos_id', ids).eq('status', 'ok');
   if (!vs?.length) return out;
-  const { data: sg } = await db.storage.from(VIDEO_BUCKET).createSignedUrls(vs.map((v) => v.path), 3600);
-  const url = new Map();
-  (sg ?? []).forEach((x) => { if (x.path && x.signedUrl) url.set(x.path, x.signedUrl); });
+  const url = await signedUrls(db, VIDEO_BUCKET, vs.map((v) => v.path));
   for (const v of vs) {
    const u = url.get(v.path);
    if (u) out.set(v.kudos_id, u);
@@ -901,7 +898,7 @@ Deno.serve(async (req) => {
     const paths = [];
     for (const d of imgs) {
      const path = crypto.randomUUID() + '.jpg';
-     const { error: ue } = await db.storage.from(PHOTO_BUCKET).upload(path, b64bin(d), { contentType: 'image/jpeg' });
+     const { error: ue } = await db.storage.from(PHOTO_BUCKET).upload(path, b64bin(d), { contentType: 'image/jpeg', cacheControl: '604800' });
      if (ue) {
       console.error('photo upload', ue.message);
       if (paths.length) await db.storage.from(PHOTO_BUCKET).remove(paths);
@@ -947,7 +944,7 @@ Deno.serve(async (req) => {
     const paths = [];
     for (const d of imgs) {
      const path = crypto.randomUUID() + '.jpg';
-     const { error: ue } = await db.storage.from(PHOTO_BUCKET).upload(path, b64bin(d), { contentType: 'image/jpeg' });
+     const { error: ue } = await db.storage.from(PHOTO_BUCKET).upload(path, b64bin(d), { contentType: 'image/jpeg', cacheControl: '604800' });
      if (ue) {
       console.error('photo upload', ue.message);
       if (paths.length) await db.storage.from(PHOTO_BUCKET).remove(paths);

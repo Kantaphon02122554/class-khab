@@ -6,7 +6,7 @@ import { avatarsFor } from '../_shared/avatars.ts';
 // รูปโปรไฟล์: อวตารสำเร็จรูป 72 แบบ (เลข 0-35 หน้าตาคน · 36-71 รูปสัตว์) หรืออัปโหลดรูปถ่าย
 // {action:'mine'|'set_preset'|'set_photo'|'set_outfit'|'remove'|'set_prefs'|'set_albums', token, sid, ...}  ต้องล็อกอินด้วยอีเมลโรงเรียน (มี sid) เพราะผูกกับเลขประจำตัว
 // รูปถ่าย: เว็บย่อเป็นสี่เหลี่ยมจัตุรัส 192px JPEG ตัด EXIF; เซิร์ฟเวอร์ตรวจไบต์แรก ขนาด ≤ 90KB แล้วให้ Haiku ตรวจภาพก่อนบันทึก (ระบบปิดเมื่อ AI ใช้ไม่ได้ ไม่ปล่อยผ่าน)
-// เก็บใน bucket ส่วนตัว avatars (ชื่อไฟล์สุ่ม) เปิดดูผ่านลิงก์ชั่วคราว 1 ชม. ที่ฟังก์ชัน chat/social/openchat ออกให้เท่านั้น
+// เก็บใน bucket ส่วนตัว avatars (ชื่อไฟล์สุ่ม) เปิดดูผ่านลิงก์ชั่วคราว 7 วันที่ฟังก์ชัน chat/social/openchat ออกให้เท่านั้น
 // ชื่อเล่น/คำอธิบาย/สี (set_prefs) และอัลบั้มเพลงของฉัน (set_albums) เก็บในตาราง user_prefs ให้ตามบัญชีไปทุกเครื่อง เจ้าของเห็นคนเดียว (คืนใน mine)
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
     if (!v.ok) return json({ ok: false, error: 'ai_' + v.reason }, 422);
 
     const path = `${crypto.randomUUID()}.jpg`;
-    const up = await db.storage.from('avatars').upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
+    const up = await db.storage.from('avatars').upload(path, bytes, { contentType: 'image/jpeg', cacheControl: '604800', upsert: false });
     if (up.error) { console.error(up.error); return json({ ok: false }, 500); }
     const { error } = await db.from('profiles').upsert(
       { student_id: sid, kind: 'photo', preset: cur?.preset ?? null, img_path: path, hidden: false, updated_at: new Date().toISOString() },

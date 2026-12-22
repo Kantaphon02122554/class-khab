@@ -1,5 +1,7 @@
+import { signedUrls } from './signed.ts';
+
 // รูปโปรไฟล์ของนักเรียน (ตาราง profiles ผูกเลขประจำตัว) ใช้แนบกับรายการแชต/โซเชียลตอนตอบ list
-// คืน Map เลขประจำตัว -> { k:'p', n:เลขอวตารสำเร็จรูป 0-35 } หรือ { k:'u', u:ลิงก์ชั่วคราว 1 ชม. }
+// คืน Map เลขประจำตัว -> { k:'p', n:เลขอวตารสำเร็จรูป 0-35 } หรือ { k:'u', u:ลิงก์ชั่วคราว (ดู signed.ts) }
 // คนที่ไม่มีโปรไฟล์ หรือรูปถูกแอดมินซ่อน จะไม่มีรายการใน Map (หน้าเว็บวาดตัวอักษรแรกของชื่อเล่นแทน)
 // o = ชุดแต่งตัว "หมวก:แว่น:กรอบ:เอฟเฟกต์" (ไม่มี = ไม่ได้แต่ง) · k:'n' = ไม่มีอวตาร/รูป แต่มีชุดแต่ง (หน้าเว็บวาดตัวอักษรแรกของชื่อเล่นแล้วซ้อนชุด)
 export type Ava = { k: 'p'; n: number; o?: string } | { k: 'u'; u: string; key: string; o?: string } | { k: 'n'; o: string };
@@ -18,11 +20,10 @@ export async function avatarsFor(db: any, studentIds: (string | null | undefined
     else if (o) out.set(p.student_id, { k: 'n', o });
   }
   if (photos.length) {
-    const { data: signed } = await db.storage.from('avatars').createSignedUrls(photos.map((x) => x.path), 3600);
-    // deno-lint-ignore no-explicit-any
-    for (const s of (signed ?? []) as any[]) {
-      const hit = photos.find((x) => x.path === s.path);
-      if (hit && s.signedUrl) out.set(hit.id, { k: 'u', u: s.signedUrl, key: hit.path, ...(hit.o ? { o: hit.o } : {}) });
+    const url = await signedUrls(db, 'avatars', photos.map((x) => x.path));
+    for (const h of photos) {
+      const u = url.get(h.path);
+      if (u) out.set(h.id, { k: 'u', u, key: h.path, ...(h.o ? { o: h.o } : {}) });
     }
   }
   return out;
