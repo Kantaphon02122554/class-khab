@@ -21,24 +21,32 @@ export function activeHomerooms(rows: Homeroom[], term: string): Homeroom[] {
 // ผลจาก GET /classes/homerooms ของ Smart School → แถว homeroom_teachers
 // จับคู่ครูด้วย teacher_code ก่อน แล้วค่อย email_hash · keep = ห้องที่แอดมินตั้งเองของภาคนี้ (ห้ามทับ) · รูปแบบไม่ตรงเอกสาร = null (ไม่เขียนอะไรเลย)
 // deno-lint-ignore no-explicit-any
-export function parseHomerooms(body: any, codes: Set<string>, byHash: Map<string, string>, keep: (term: string) => Set<string>) {
+// missing = ครูที่จับคู่ไม่ได้ บอกแค่ห้องกับสาเหตุ: no_link = Smart School ไม่ส่งรหัสครูหรืออีเมลมา · no_code = รู้จักอีเมลแต่ยังไม่ผูกรหัสครู (unlinked) · unknown = ไม่มีครูคนนี้ใน ClassKhab
+// total = ห้องทั้งหมดที่ Smart School ส่งมา · empty = ห้องที่ยังไม่ได้ตั้งที่ปรึกษา · skipped = ชื่อห้องไม่ใช่แบบ ม.1/1
+export function parseHomerooms(body: any, codes: Set<string>, byHash: Map<string, string>, keep: (term: string) => Set<string>, unlinked: Set<string> = new Set()) {
   const b = body?.data && !Array.isArray(body.data) ? body.data : body, year = Number(b?.academic_year), t = Number(b?.term);
   if (!Number.isInteger(year) || ![1, 2, 3].includes(t) || !Array.isArray(b?.items)) return null;
   const y = year < 2400 ? year + 543 : year;
   if (y < 2560 || y > 2599) return null;
   const term = `${y}/${t}`, skip = keep(term), rows = new Map<string, Homeroom>(), rooms = new Set<string>();
-  let unmatched = 0, kept = 0;
+  const missing: { class_id: string; why: 'no_link' | 'no_code' | 'unknown' }[] = [];
+  let unmatched = 0, kept = 0, empty = 0, skipped = 0;
   for (const it of b.items) {
     const c = baseRoom(typeof it?.class === 'string' ? it.class.trim() : '');
-    if (!/^ม\.[1-6]\/\d{1,2}$/.test(c) || !Array.isArray(it.teachers)) continue;
+    if (!/^ม\.[1-6]\/\d{1,2}$/.test(c) || !Array.isArray(it.teachers)) { skipped++; continue; }
+    if (!it.teachers.length) { empty++; continue; }
     if (skip.has(c)) { kept++; continue; }
     for (const x of it.teachers.slice(0, 6)) {
       const code = codes.has(x?.teacher_code) ? x.teacher_code as string : byHash.get(String(x?.email_hash ?? ''));
-      if (!code) { unmatched++; continue; }
+      if (!code) {
+        unmatched++;
+        missing.push({ class_id: c, why: unlinked.has(String(x?.email_hash ?? '')) ? 'no_code' : x?.teacher_code || x?.email_hash ? 'unknown' : 'no_link' });
+        continue;
+      }
       rooms.add(c); rows.set(c + '|' + code, { class_id: c, code_id: code, term, source: 'ss' });
     }
   }
-  return { term, rooms: [...rooms], rows: [...rows.values()], unmatched, kept };
+  return { term, rooms: [...rooms], rows: [...rows.values()], unmatched, kept, missing, total: b.items.length, empty, skipped };
 }
 
 export type DayAtt = { status: string; late: number; absent30: number; pending: boolean; leave: string | null; early: string | null };   // leave = ใบลาทั้งวันที่อนุมัติแล้ว · early = เวลาขอกลับก่อนที่อนุมัติแล้ว

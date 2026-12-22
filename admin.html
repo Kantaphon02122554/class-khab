@@ -1223,12 +1223,15 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       r.teachers.forEach((t) => { const o = mk('option'); o.value = t.name + ' [' + t.code_id + ']'; dl.append(o); });
       if (r.classes.includes(window._advC)) cs.value = window._advC;
       add.onclick = () => { const m = /\[([A-Z0-9]{4})\]$/.exec(ti.value.trim()); if (!m || !name.has(m[1])) { alert('เลือกชื่อครูจากรายการ'); return; } window._advC = cs.value; run(add, { action: 'admin_set', class_id: cs.value, code_id: m[1], on: true }); };
+      const WHY = { no_link: 'Smart School ไม่มีรหัสครูและอีเมลของครูคนนี้', no_code: 'มีอีเมลใน ClassKhab แต่ยังไม่ผูกรหัสครู', unknown: 'ไม่พบครูคนนี้ใน ClassKhab' };
+      const advSyncText = (s) => (s.total == null ? '' : '\n\nSmart School ส่งมา ' + s.total + ' ห้อง ยังไม่ตั้งที่ปรึกษา ' + s.empty + ' ห้อง' + (s.skipped ? ' ชื่อห้องอ่านไม่ได้ ' + s.skipped + ' ห้อง' : ''))
+        + ((s.missing || []).length ? '\n\nจับคู่ไม่ได้:\n' + s.missing.map((m) => m.class_id + ': ' + WHY[m.why]).join('\n') : '');
       const pull = mk('button', null, 'ดึงจาก Smart School'); pull.type = 'button';
       pull.onclick = async () => {
         pull.disabled = true;
         try {
           const x = await advApi({ action: 'admin_sync' }), s = x.sync || {};
-          alert(s.status === 'ok' ? 'ดึงแล้ว ' + s.rooms + ' ห้อง' + (s.kept ? ' · ข้ามห้องที่ตั้งเอง ' + s.kept : '') + (s.unmatched ? ' · จับคู่ครูไม่ได้ ' + s.unmatched + ' คน' : '')
+          alert(s.status === 'ok' ? 'ดึงแล้ว ' + s.rooms + ' ห้อง' + (s.kept ? ' · ข้ามห้องที่ตั้งเอง ' + s.kept : '') + (s.unmatched ? ' · จับคู่ครูไม่ได้ ' + s.unmatched + ' คน' : '') + advSyncText(s)
             : ({ off: 'ยังไม่ได้ตั้งค่า Smart School', not_live: 'Smart School ยังไม่มีข้อมูลส่วนนี้ (ต้องอัปเดตก่อน)', no_permission: 'Smart School ยังไม่ได้ติ๊กสิทธิ์ให้แอป classkhab', bad_format: 'ข้อมูลจาก Smart School ไม่ตรงเอกสาร ยังไม่ได้บันทึกอะไร' })[s.status] || 'ดึงไม่สำเร็จ ลองใหม่');
           await loadAdv();
         } catch (e) { pull.disabled = false; if (e.message !== 'auth') alert('เชื่อมต่อไม่ได้'); }

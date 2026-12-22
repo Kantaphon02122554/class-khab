@@ -75,11 +75,12 @@ async function syncHomerooms() {
   if (r.status !== 200) return { status: noRoute(r) ? 'not_live' : r.status === 403 ? 'no_permission' : 'error' };
   const [ts, hs, adm] = await Promise.all([
     rows(db.from('teachers').select('code_id').limit(1000), 'teachers'),
-    rows(db.from('teacher_emails').select('email_hash, code_id').not('code_id', 'is', null).limit(1000), 'teacher_emails'),
+    rows(db.from('teacher_emails').select('email_hash, code_id').limit(1000), 'teacher_emails'),
     rows(db.from('homeroom_teachers').select('class_id, term').eq('source', 'admin').limit(1000), 'homerooms'),
   ]);
   const codes = new Set(ts.map((t) => t.code_id as string));
-  const p = parseHomerooms(r.body, codes, new Map(hs.filter((h) => codes.has(h.code_id)).map((h) => [h.email_hash, h.code_id])), (term) => new Set(adm.filter((a) => a.term === term).map((a) => a.class_id)));
+  const p = parseHomerooms(r.body, codes, new Map(hs.filter((h) => codes.has(h.code_id)).map((h) => [h.email_hash, h.code_id])), (term) => new Set(adm.filter((a) => a.term === term).map((a) => a.class_id)),
+    new Set(hs.filter((h) => !codes.has(h.code_id)).map((h) => h.email_hash)));
   if (!p) { console.error('advisor homerooms: รูปแบบไม่ตรงเอกสาร'); return { status: 'bad_format' }; }
   if (p.rows.length) {
     const at = new Date().toISOString();
@@ -89,7 +90,7 @@ async function syncHomerooms() {
     const { error: e } = await db.from('homeroom_teachers').delete().eq('source', 'ss').eq('term', p.term).in('class_id', p.rooms).lt('updated_at', at);
     if (e) throw new Error('sync del ' + e.code);
   }
-  return { status: 'ok', term: p.term, rooms: p.rooms.length, unmatched: p.unmatched, kept: p.kept };
+  return { status: 'ok', term: p.term, rooms: p.rooms.length, unmatched: p.unmatched, kept: p.kept, missing: p.missing.slice(0, 40), total: p.total, empty: p.empty, skipped: p.skipped };
 }
 
 const roomDay = async (room: string) => roomsDay([room, ...await roomsOf(room)], today());
