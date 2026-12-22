@@ -1,7 +1,7 @@
 // Service worker: รับ Web Push แล้วแสดงแจ้งเตือน (ทำงานได้แม้ปิดหน้าเว็บ)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('classkhab-') && k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('classkhab-') && k !== CACHE && k !== IMG_CACHE) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -10,6 +10,40 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 // เก็บเฉพาะไฟล์ของเว็บเอง + ไลบรารี/ฟอนต์ที่หน้าเว็บใช้; ไม่แตะ API ของ Supabase (ตารางสำรองเก็บใน localStorage ฝั่งหน้าเว็บ) และไม่เก็บหน้าแอดมิน
 const CACHE = 'classkhab-v1';
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+// ---- รูปจาก Storage (โพสต์/โปรไฟล์/ร้านค้า): จำตามชื่อไฟล์ ไม่ใช่ตามลิงก์ ----
+// ลิงก์ชั่วคราวเปลี่ยน token ได้ทุกครั้ง แต่ชื่อไฟล์ไม่ซ้ำและไม่ถูกเขียนทับ เคยโหลดแล้วจึงใช้ของในเครื่องได้เลย (22 ธ.ค. 2569)
+// เก็บไม่เกิน 7 วัน / 300 รูป หน้าเว็บล้างให้ตอนออกจากระบบ · ไม่เก็บเอกสารคำร้อง (grade-fix) และ QR ร้าน
+const IMG_CACHE = 'classkhab-img-v1', IMG_MAX = 300, IMG_AGE = 7 * 86400e3;
+const IMG_PATH = /^\/storage\/v1\/object\/sign\/(social-photos|avatars|market)\/[^/]+$/;
+const imgBusy = new Map();   // รูปเดียวกันขอพร้อมกันหลายจุด โหลดครั้งเดียว
+
+async function imgLoad(url, key) {
+  const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+  if (res.status !== 200) return res;
+  const body = await res.blob(), type = res.headers.get('content-type') || body.type;
+  const made = () => new Response(body, { headers: { 'content-type': type, 'x-ck-at': String(Date.now()) } });
+  if (/^image\//.test(type)) {
+    try {
+      const cache = await caches.open(IMG_CACHE);
+      await cache.put(key, made());
+      const keys = await cache.keys();
+      for (const k of keys.slice(0, Math.max(0, keys.length - IMG_MAX))) await cache.delete(k);
+    } catch (e) { /* พื้นที่เต็ม: แสดงรูปได้ตามปกติ แค่ไม่จำ */ }
+  }
+  return made();
+}
+
+async function imgFirst(req, u) {
+  const key = u.origin + u.pathname;
+  try {
+    const hit = await (await caches.open(IMG_CACHE)).match(key);
+    if (hit && Date.now() - Number(hit.headers.get('x-ck-at')) < IMG_AGE) return hit;
+  } catch (e) { /* เปิดแคชไม่ได้ โหลดตามปกติ */ }
+  let p = imgBusy.get(key);
+  if (!p) { p = imgLoad(req.url, key).finally(() => imgBusy.delete(key)); imgBusy.set(key, p); }
+  return (await p).clone();
+}
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
@@ -28,6 +62,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const u = new URL(req.url);
+  if (u.hostname.endsWith('.supabase.co') && IMG_PATH.test(u.pathname)) { event.respondWith(imgFirst(req, u)); return; }
   const same = u.origin === self.location.origin;
   if (!same && !CDN_HOSTS.includes(u.hostname)) return;
   if (same && /\/(admin\.html|sw\.js|music\.mp4)$/.test(u.pathname)) return;

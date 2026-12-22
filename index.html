@@ -4752,7 +4752,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
-        leaveTeacher();
+        stForget(); leaveTeacher();
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
       }
@@ -7558,11 +7558,25 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       };
       let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soNick = null, soCanPost = false, soPhotosOn = false, soVideosOn = false, soPics = [], soVid = null;
       var soTeacherRoom = '';
+      // ลิงก์รูป/วิดีโอจาก Storage: ไฟล์เดิมใช้ลิงก์แรกที่ได้จนใกล้หมดอายุ (token เปลี่ยนทุกครั้งที่ดึงรายการ เบราว์เซอร์จึงเคยโหลดรูปเดิมซ้ำทุก 30 วินาที)
+      const ST_URL = new Map();
+      function stUrl(u) {
+        const q = u.indexOf('?token='), key = u.slice(0, q), old = ST_URL.get(key); if (q < 0) return u;
+        if (old && old.exp - Date.now() > 300000) return old.u;
+        let exp = 0; try { exp = JSON.parse(atob(u.slice(q + 7).split('&')[0].split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 || 0; } catch (e) { /* อ่านวันหมดอายุไม่ได้ ใช้ลิงก์ใหม่ทุกครั้งเหมือนเดิม */ }
+        ST_URL.set(key, { u, exp }); return u;
+      }
+      function stKeep(v) {   // เดินทั้งคำตอบ แทนลิงก์ Storage ด้วยลิงก์ที่จำไว้
+        if (typeof v === 'string') return v.startsWith(SUPABASE_URL + '/storage/v1/object/sign/') ? stUrl(v) : v;
+        if (v && typeof v === 'object') for (const k in v) v[k] = stKeep(v[k]);
+        return v;
+      }
+      function stForget() { ST_URL.clear(); try { if (window.caches) caches.delete('classkhab-img-v1').catch(() => {}); } catch (e) { /* ไม่มีแคช */ } }   // ออกจากระบบ: ล้างรูปเพื่อนที่จำไว้ในเครื่อง
       const soCall = async (body) => {
         const tt = teacherMode ? teacherToken() : null, token = getToken(); if (!token && !tt) return { ok: false, error: 'auth' };   // ครูใช้โทเค็นครู + ห้องที่เลือก
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/social`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, token: tt ? undefined : token, ttoken: tt || undefined, tname: tt ? ((readProfile().name || '').trim().slice(0, 20) || undefined) : undefined, room: tt ? soTeacherRoom : undefined, sid: getSid() }) });
-          const j = await res.json().catch(() => ({})); if (res.status === 401) localStorage.removeItem('classkhab_token'); return { ...j, status: res.status };
+          const j = await res.json().catch(() => ({})); if (res.status === 401) localStorage.removeItem('classkhab_token'); return { ...stKeep(j), status: res.status };
         } catch (e) { return { ok: false, error: 'net' }; }
       };
       const soMyAv = () => Math.max(0, PF_COLORS.indexOf(readProfile().color));
@@ -8302,7 +8316,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const slot = await soCall({ action: 'video_slot', ext: soVid.type === 'video/mp4' ? 'mp4' : 'webm' }); if (!slot.ok) return slot;
         soMsg('กำลังอัปโหลดวิดีโอ…', 'ok');
         try {
-          const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', new Blob([soVid.blob], { type: soVid.type }));
+          const fd = new FormData(); fd.append('cacheControl', '604800'); fd.append('', new Blob([soVid.blob], { type: soVid.type }));
           const up = await fetch(slot.url, { method: 'PUT', headers: { apikey: SUPABASE_ANON_KEY }, body: fd }); if (!up.ok) return { ok: false, error: 'video' };
         } catch (e) { return { ok: false, error: 'net' }; }
         soMsg('กำลังตรวจวิดีโอ อาจใช้เวลาสักครู่…', 'ok');
@@ -9377,7 +9391,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function soSchedule() {
         clearTimeout(soTimer); soTimer = null;
         if (document.documentElement.dataset.view !== 'social' || !soOpenNow) return;
-        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 30000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
+        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 60000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
       }
       // ครู: เลือกห้องที่สอนจากตารางสอน (ชื่อห้องตัดคำต่อท้าย เช่น "ม.1/2 พิเศษ" → "ม.1/2")
       function soTeacherRooms() {
