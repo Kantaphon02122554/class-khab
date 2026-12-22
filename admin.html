@@ -489,7 +489,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
       <details class="fold" id="sec-tutor"><summary>แชตบอทเพื่อนติว (AI)<span class="bd" id="bd-tutor"></span></summary>
-        <p class="sub">นักเรียนถามได้ 4 ครั้ง/คน/วัน ทั้งระบบไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
+        <p class="sub">ถามทั่วไปได้ 4 ครั้ง/คน/วัน ถามเรื่องการบ้านได้อีก 10 ครั้ง/คน/วัน ทั้งระบบรวมไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
         <div id="tutorBox" class="muted">กำลังโหลด…</div>
       </details>
     </section>
@@ -1652,7 +1652,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       const r = await api({ action: 'tutor_stat' });
       if (!r.body.ok) { tb2.textContent = 'โหลดไม่สำเร็จ'; } else {
         const s = r.body; tb2.textContent = ''; setTile('tutor', s.today_questions); setBd('tutor', 'วันนี้ ' + s.today_questions + ' คำถาม · ' + (s.enabled ? 'เปิด' : 'ปิด'));
-        tb2.append(mk('span', null, 'วันนี้ ' + s.today_questions + ' คำถาม จาก ' + s.today_students + ' คน · ใช้งบ AI เดือนนี้รวม $' + (s.month_micro_usd / 1e6).toFixed(3) + ' (ทุกฟีเจอร์) · สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' '));
+        tb2.append(mk('span', null, 'วันนี้ ' + s.today_questions + ' คำถาม จากราว ' + s.today_students + ' คน (คนที่ถามทั้งสองแบบนับเป็น 2) · ใช้งบ AI เดือนนี้รวม $' + (s.month_micro_usd / 1e6).toFixed(3) + ' (ทุกฟีเจอร์) · สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' '));
         const tg = mk('button', null, s.enabled ? 'ปิดแชตบอท' : 'เปิดแชตบอท'); tg.onclick = async () => { if (confirm(s.enabled ? 'ปิดแชตบอทตอนนี้เลย?' : 'เปิดแชตบอท?')) { await api({ action: 'tutor_toggle', enabled: !s.enabled }); loadOpen(); } };
         tb2.append(tg);
       }
