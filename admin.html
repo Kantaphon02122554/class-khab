@@ -376,6 +376,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       <details class="fold" id="sec-tchat"><summary>ห้องแชตครู<span class="bd" id="bd-tchat"></span></summary>
         <div id="tchatBox" class="muted">กำลังโหลด…</div>
       </details>
+      <details class="fold" id="sec-adv"><summary>ครูที่ปรึกษา<span class="bd" id="bd-adv"></span></summary>
+        <p class="sub">ครูที่ตั้งไว้จะเห็นเมนู "ห้องที่ปรึกษา" (งานค้าง คำขอ การมาเรียน) และส่งข้อความถึงนักเรียนห้องนั้นได้</p>
+        <div id="advBox" class="muted">เปิดกล่องนี้เพื่อโหลด</div>
+      </details>
       <details class="fold" id="sec-ss"><summary>Smart School<span class="bd" id="bd-ss"></span></summary>
         <p class="sub">ClassKhab เป็นต้นฉบับตาราง ส่งครูและตารางไป Smart School ทางเดียว ครั้งแรกกด "ตรวจก่อนส่ง" ดูว่าจับคู่ครูถูก แล้วค่อยกด "ส่งจริง"</p>
         <div id="ssBox" class="muted">เปิดกล่องนี้เพื่อโหลด</div>
@@ -1194,6 +1198,39 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
 
+  // ---------- ครูที่ปรึกษา (ฟังก์ชัน advisor ด้วยรหัสแอดมินเดียวกัน) ----------
+  async function advApi(extra) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/advisor`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password: store.get(), ...extra }) });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && body.error === 'admin') { signOut(); throw new Error('auth'); }
+    return body;
+  }
+  async function loadAdv() {
+    const box = $('advBox'); if (!box) return;
+    try {
+      const r = await advApi({ action: 'admin_list' });
+      if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นฟังก์ชัน advisor?)'; return; }
+      const name = new Map(r.teachers.map((t) => [t.code_id, t.name])), by = new Map(r.classes.map((c) => [c, r.homerooms.filter((h) => h.class_id === c)])), have = [...by.values()].filter((x) => x.length).length;
+      box.textContent = ''; setBd('adv', 'ตั้งแล้ว ' + have + '/' + r.classes.length + ' ห้อง');
+      const run = async (b, extra) => { b.disabled = true; try { const x = await advApi(extra); if (!x.ok) alert(x.error === 'max' ? 'ห้องหนึ่งมีครูที่ปรึกษาได้ไม่เกิน 4 คน' : 'บันทึกไม่สำเร็จ ลองใหม่'); await loadAdv(); } catch (e) { b.disabled = false; if (e.message !== 'auth') alert('เชื่อมต่อไม่ได้'); } };
+      const form = mk('div'); form.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
+      const cs = mk('select'), ti = mk('input'), dl = mk('datalist'), add = mk('button', 'pri', 'เพิ่ม'); cs.setAttribute('aria-label', 'ห้อง'); ti.setAttribute('aria-label', 'ครู'); ti.placeholder = 'พิมพ์ชื่อครู'; ti.setAttribute('list', 'advT'); dl.id = 'advT'; add.type = 'button';
+      r.classes.forEach((c) => { const o = mk('option', null, c + (by.get(c).length ? '' : ' (ยังไม่มี)')); o.value = c; cs.append(o); });
+      r.teachers.forEach((t) => { const o = mk('option'); o.value = t.name + ' [' + t.code_id + ']'; dl.append(o); });
+      if (r.classes.includes(window._advC)) cs.value = window._advC;
+      add.onclick = () => { const m = /\[([A-Z0-9]{4})\]$/.exec(ti.value.trim()); if (!m || !name.has(m[1])) { alert('เลือกชื่อครูจากรายการ'); return; } window._advC = cs.value; run(add, { action: 'admin_set', class_id: cs.value, code_id: m[1], on: true }); };
+      form.append(cs, ti, dl, add); box.append(form, mk('p', 'muted', 'ภาคเรียน ' + r.term));
+      for (const [c, l] of by) for (const h of l) {
+        const row = mk('div', 'row'), b = mk('button', null, 'เอาออก'); b.type = 'button'; b.onclick = () => { if (confirm('เอา ' + (name.get(h.code_id) || h.code_id) + ' ออกจาก ' + c + ' ?')) run(b, { action: 'admin_set', class_id: c, code_id: h.code_id, on: false }); };
+        row.append(mk('span', null, c + ' · ' + (name.get(h.code_id) || h.code_id) + (h.source === 'ss' ? ' (จาก Smart School)' : '')), b); box.append(row);
+      }
+      if (r.messages.length) box.append(mk('h4', null, 'ข้อความล่าสุด'));
+      for (const m of r.messages) {
+        const row = mk('div', 'row'), t = mk('span', null, fmt(m.created_at) + ' · ' + m.class_id + (m.personal ? ' (รายคน)' : '') + ' · ' + (name.get(m.code_id) || m.code_id) + ' · ' + m.body), b = mk('button', null, m.hidden ? 'เลิกซ่อน' : 'ซ่อน'); t.style.cssText = 'overflow-wrap:anywhere;min-width:0' + (m.hidden ? ';opacity:.5' : ''); b.type = 'button'; b.onclick = () => run(b, { action: 'admin_hide', id: m.id, hidden: !m.hidden }); row.append(t, b); box.append(row);
+      }
+    } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
+  }
+
   // ---------- คำขอผูกอีเมล ndlp (ฟังก์ชัน ndlp-link ด้วยรหัสแอดมินเดียวกัน) ----------
   async function ndlpApi(extra) {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/ndlp-link`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password: store.get(), ...extra }) });
@@ -1719,6 +1756,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       }
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
+  if ($('sec-adv')) $('sec-adv').addEventListener('toggle', () => { if ($('sec-adv').open && store.get()) loadAdv(); });
   if ($('sec-ss')) $('sec-ss').addEventListener('toggle', () => { if ($('sec-ss').open && !ssBusy && store.get()) loadSS(); });
 
   if (store.get()) { const h = location.hash.slice(1); show(); refresh(); if (VIEWS[h] && h !== 'overview') tab(h); }

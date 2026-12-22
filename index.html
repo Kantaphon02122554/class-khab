@@ -371,6 +371,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .gf-st.late { background: #fef3c7; color: #92400e; } .gf-st.lv { background: #e0e7ff; color: #3730a3; } html.dark .gf-st.late { background: #3a3210; color: #fde68a; } html.dark .gf-st.lv { background: #1e1b4b; color: #c7d2fe; }
       #atForm .so-in { width: 100%; margin-top: 0.25rem; } #atReason { min-height: 4.5rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.95rem; }
       .at-ok { margin-top: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600; } html.dark .at-ok { background: #12291d; color: #bbf7d0; }
+      /* ครูที่ปรึกษา: หน้าครู (hrSheet) + ข้อความถึงนักเรียน (avSheet) */
+      .hr-item { display: none !important; } body.hr-on .hr-item { display: flex !important; }
+      #hrSheet .pf-panel { max-width: 46rem; min-height: 70vh; } #avSheet .pf-panel { max-width: 34rem; min-height: 60vh; } #hrSheet .pf-ph button, #avSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .hr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.6rem; }
+      .hr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; } .hr-bar label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.9rem; font-weight: 600; } .hr-bar input { width: 1.2rem; height: 1.2rem; }
+      .hr-row { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 3rem; padding: 0.55rem 0.7rem; margin-top: 0.35rem; text-align: left; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; }
+      .hr-row > b { flex: none; width: 1.8rem; text-align: right; font-weight: 600; color: #64748b; } .hr-row .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hr-row .at-chips { margin: 0; justify-content: flex-end; }
+      .hr-row.w1 { border-left-color: #f59e0b; background: #fffbeb; } .hr-row.w2 { border-left-color: #dc2626; background: #fef2f2; }
+      html.dark .hr-row { border-color: #243152; border-left-color: #475569; } html.dark .hr-row > b { color: #94a3b8; } html.dark .hr-row.w1 { border-left-color: #f59e0b; background: #241f0f; } html.dark .hr-row.w2 { border-left-color: #ef4444; background: #2a1416; }
+      .hr-ta { width: 100%; min-height: 6rem; margin-top: 0.25rem; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.6rem 0.85rem; font: inherit; font-size: 1rem; background: #fff; color: #0f172a; } html.dark .hr-ta { background: #0b1220; border-color: #334155; color: #f1f5f9; }
+      .hr-msg { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-top: 0.35rem; }
       /* ห้องว่างตอนนี้ */
       .fr-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
       .fr-chip { min-width: 2.5rem; padding: 0.4rem 0.65rem; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 500; color: #334155; background: #fff; }
@@ -1708,6 +1719,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
                 <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
+                <button class="v2-item hr-item" onclick="hrOpen()"><i data-lucide="users-round"></i><span class="grow">ห้องที่ปรึกษา</span><small>งานค้าง คำขอ ส่งข้อความ</small><i data-lucide="chevron-right"></i></button>
+                <button class="v2-item student-only" onclick="avOpen()"><i data-lucide="mail"></i><span class="grow">ข้อความจากครูที่ปรึกษา</span><small id="avCount">อ่านและกดรับทราบ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item" onclick="gfOpen()"><i data-lucide="clipboard-check"></i><span class="grow">แก้ 0 ร มส.</span><small>ดูว่าต้องแก้อย่างไร</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="ssOpen('t')"><i data-lucide="file-badge"></i><span class="grow">ขอ ปพ.1</span><small>รับเลขคิวจากฝ่ายวิชาการ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="atOpen('a')"><i data-lucide="calendar-check"></i><span class="grow">การมาเรียน & ใบลา</span><small>ดูวันมา สาย ขาด · ยื่นใบลา</small><i data-lucide="chevron-right"></i></button>
@@ -2294,6 +2307,22 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 </div>
                 <p id="atMsg" class="gf-sub" role="status" style="color:#dc2626;margin-top:0.6rem"></p>
                 <p class="gf-sub" style="text-align:center;margin-top:1rem;font-size:0.72rem">ข้อมูลการมาเรียนและใบลาดึงสดจากระบบ Smart School ของโรงเรียน แอปไม่ได้เก็บไว้ · ใบลาส่งเฉพาะเลขประจำตัวและข้อมูลในฟอร์ม</p>
+              </div>
+            </div>
+            <!-- ครูที่ปรึกษา (22 ธ.ค. 2569): ภาพรวมห้อง + ส่งข้อความ (ครู) -->
+            <div id="hrSheet" class="pf-sheet hidden" onclick="if(event.target===this)hrClose()">
+              <div class="pf-panel" role="dialog" aria-label="ห้องที่ปรึกษา">
+                <div class="pf-ph"><b id="hrTitle">ห้องที่ปรึกษา</b><button type="button" onclick="hrClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <label class="gf-lb hidden" id="hrPickWrap">ห้อง<select id="hrPick" class="so-in" style="width:100%;margin-top:0.25rem" onchange="hrRoom=this.value;hrTab('o')"></select></label>
+                <div class="ss-tabs" role="tablist" style="margin-top:0.6rem"><button type="button" id="hrTabO" role="tab" onclick="hrTab('o')">นักเรียน</button><button type="button" id="hrTabM" role="tab" onclick="hrTab('m')">ข้อความ</button></div>
+                <div id="hrBody" aria-live="polite"></div>
+              </div>
+            </div>
+            <!-- ข้อความจากครูที่ปรึกษา (นักเรียน) -->
+            <div id="avSheet" class="pf-sheet hidden" onclick="if(event.target===this)avClose()">
+              <div class="pf-panel" role="dialog" aria-label="ข้อความจากครูที่ปรึกษา">
+                <div class="pf-ph"><b>ข้อความจากครูที่ปรึกษา</b><button type="button" onclick="avClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="avBody" aria-live="polite"></div>
               </div>
             </div>
             <!-- ผูกอีเมล @ndlp.go.th (21 ธ.ค. 2569): เข้าด้วยอีเมลโรงเรียน = ผูกเองด้วยรหัสยืนยัน · เข้าด้วยรหัสห้อง = ส่งคำขอให้แอดมินตรวจ -->
@@ -4752,7 +4781,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
-        stForget(); leaveTeacher();
+        stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on'); try { localStorage.removeItem(AV_KEY); } catch (e) { /* ไม่มี storage */ }
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
       }
@@ -5658,6 +5687,124 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // เปิดจากลิงก์แจ้งเตือน (?ss=1)
       if (/[?&]ss=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (typeof setView === 'function' && getToken()) { setView('menu'); ssOpen(ssData ? ssView : 't'); } }, 1200));
+      // ===== ครูที่ปรึกษา (Edge Function advisor): ครูดูภาพรวมห้อง/ส่งข้อความ · นักเรียนอ่านและกดรับทราบ (ตอบกลับไม่ได้) =====
+      let hrRoom = '', hrClasses = [], hrView = 'o', hrOnly = false, hrSeq = 0;
+      const HR_ERR = { auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', not_advisor: 'คุณไม่ได้เป็นครูที่ปรึกษาห้องนี้ แจ้งแอดมินถ้าข้อมูลไม่ถูก', not_in_class: 'นักเรียนคนนี้ไม่อยู่ในห้องแล้ว', length: 'พิมพ์ข้อความก่อน (ไม่เกิน 500 ตัวอักษร)', words: 'ส่งไม่ได้ ข้อความมีลิงก์ ช่องทางติดต่อ หรือคำที่ไม่อนุญาต', rate: 'วันนี้ส่งครบ 30 ข้อความแล้ว', net: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', email: 'เข้าด้วยเลขประจำตัวหรืออีเมลโรงเรียนก่อน จึงจะอ่านข้อความจากครูที่ปรึกษาได้' };
+      async function hrCall(body) {
+        const tt = teacherMode ? teacherToken() : null, token = tt ? null : getToken(); if (!tt && !token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/advisor`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...(tt ? { ttoken: tt } : { token, sid: getSid() }) }) });
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      const hrErr = (r) => HR_ERR[r.error] || 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง';
+      const hrWhen = (iso) => new Date(iso).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' });
+      async function hrPeek() {   // ครู: มีห้องที่ปรึกษาหรือไม่ (ไม่มี = ไม่แสดงเมนู)
+        const r = await hrCall({ action: 'my-classes' }); hrClasses = r.ok ? r.classes || [] : [];
+        document.body.classList.toggle('hr-on', teacherMode && hrClasses.length > 0);
+      }
+      function hrOpen() {
+        if (!hrClasses.length) return; if (!hrClasses.includes(hrRoom)) hrRoom = hrClasses[0];
+        const p = document.getElementById('hrPick'); p.textContent = ''; hrClasses.forEach((c) => { const o = mk('option', '', c); o.value = c; p.append(o); }); p.value = hrRoom;
+        document.getElementById('hrPickWrap').classList.toggle('hidden', hrClasses.length < 2);
+        document.getElementById('hrSheet').classList.remove('hidden'); hrTab('o');
+      }
+      function hrClose() { document.getElementById('hrSheet').classList.add('hidden'); hrSeq++; }
+      function hrTab(v, note) {
+        hrView = v; document.getElementById('hrTitle').textContent = 'ห้องที่ปรึกษา ' + hrRoom;
+        [['hrTabO', 'o'], ['hrTabM', 'm']].forEach(([id, k]) => { const b = document.getElementById(id); b.classList.toggle('on', v === k); b.setAttribute('aria-selected', String(v === k)); });
+        if (v === 'm') hrMsgs(note); else hrOverview();
+      }
+      async function hrLoad(body) {   // โหลดเข้า #hrBody · คืน null ถ้าผู้ใช้เปลี่ยนหน้าไปแล้วหรือโหลดไม่ได้
+        const seq = ++hrSeq, box = document.getElementById('hrBody'); box.textContent = ''; box.append(mk('p', 'gf-empty', 'กำลังโหลด…'));
+        const r = await hrCall({ ...body, class_id: hrRoom }); if (seq !== hrSeq) return null;
+        box.textContent = ''; if (!r.ok) { box.append(mk('p', 'gf-empty', hrErr(r))); return null; }
+        return r;
+      }
+      const hrTile = (cls, n, t) => { const d = mk('div', 'at-tile ' + cls); d.append(mk('b', '', String(n)), mk('span', '', t)); return d; };
+      const hrBtn = (t, fn, pri) => { const b = mk('button', 'so-btn' + (pri ? ' so-btn-p' : ''), t); b.type = 'button'; b.style.minHeight = '2.75rem'; b.onclick = fn; return b; };
+      async function hrOverview() {
+        const r = await hrLoad({ action: 'overview' }); if (!r) return;
+        const box = document.getElementById('hrBody'), L = r.items || [], sum = (k) => L.reduce((a, x) => a + x[k], 0);
+        const tiles = mk('div', 'hr-tiles'); tiles.append(hrTile(sum('hw') ? 'late' : '', r.hw_assigned ? sum('hw') : '–', 'งานค้างส่ง'), hrTile(sum('tr') ? 'lv' : '', sum('tr'), 'ปพ.1 ที่รอ'), hrTile(sum('pe') ? 'lv' : '', sum('pe'), 'คำร้อง 0 ร มส.'));
+        box.append(tiles);
+        if (!r.hw_assigned) box.append(mk('p', 'gf-sub', 'ยังไม่มีงานที่ครูสั่งใน ClassKhab'));
+        box.append(mk('p', 'gf-sub', 'การมาเรียนวันนี้ทั้งห้อง: รอ Smart School เปิดข้อมูลส่วนนี้ · กดชื่อเพื่อดู 30 วันล่าสุดรายคนได้'));
+        const bar = mk('div', 'hr-bar'), lb = mk('label'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = hrOnly; lb.append(cb, document.createTextNode('เฉพาะคนที่มีเรื่อง')); bar.append(lb, hrBtn('ส่งข้อความถึงทั้งห้อง', () => hrCompose(null), true)); box.append(bar);
+        const list = mk('div'); box.append(list);
+        const paint = () => {
+          list.textContent = ''; const show = L.filter((x) => !hrOnly || x.hw + x.tr + x.pe > 0);
+          if (!show.length) list.append(mk('p', 'gf-empty', L.length ? 'ไม่มีใครมีเรื่องค้าง' : 'ยังไม่มีรายชื่อนักเรียนห้องนี้ในทะเบียน'));
+          show.forEach((x) => {
+            const b = mk('button', 'hr-row' + (x.hw >= 3 ? ' w2' : x.hw + x.tr + x.pe ? ' w1' : '')), ch = mk('span', 'at-chips'); b.type = 'button';
+            if (x.hw) ch.append(mk('span', 'gf-st ' + (x.hw >= 3 ? 'no' : 'late'), 'ค้าง ' + x.hw + ' งาน')); if (x.tr) ch.append(mk('span', 'gf-st lv', 'ปพ.1')); if (x.pe) ch.append(mk('span', 'gf-st lv', '0 ร มส. ' + x.pe));
+            b.append(mk('b', '', x.no == null ? '–' : String(x.no)), mk('span', 'grow', x.name), ch); b.onclick = () => hrStudent(x.id); list.append(b);
+          });
+        };
+        cb.onchange = () => { hrOnly = cb.checked; paint(); }; paint();
+      }
+      async function hrStudent(id) {
+        const r = await hrLoad({ action: 'student', student_id: id }); if (!r) return;
+        const box = document.getElementById('hrBody'), s = r.student, sec = (t) => box.append(mk('h4', 'gf-h', t)), card = (rows) => { const c = mk('div', 'gf-card'); rows.forEach((x) => c.append(x)); box.append(c); };
+        const line = (t, sub, tag, cls) => { const w = mk('div', 'gf-w at-row'), g = mk('span', 'grow', t); if (sub) g.append(mk('div', 'gf-sub', sub)); w.append(g); if (tag) w.append(mk('span', 'gf-st ' + (cls || ''), tag)); return w; };
+        const top = mk('div', 'hr-bar'); top.append(hrBtn('‹ รายชื่อ', () => hrTab('o')), hrBtn('ส่งข้อความถึงคนนี้', () => hrCompose(s), true)); box.append(top, mk('h3', 'gf-h', (s.no == null ? '' : s.no + '. ') + s.name));
+        sec('การมาเรียน 30 วันล่าสุด'); const a = r.attendance || {};
+        if (a.status === 'ok') {
+          const t = mk('div', 'at-tiles'); t.append(hrTile('ok', a.summary.present, 'วันที่มา'), hrTile('late', a.summary.late, 'วันที่สาย'), hrTile('no', a.summary.absent, 'วันที่ขาด'), hrTile('lv', a.summary.leave, 'วันที่ลา')); box.append(t);
+          if (a.leaves_pending) box.append(mk('p', 'ss-note', 'มีใบลารออนุมัติ ' + a.leaves_pending + ' ใบ อนุมัติใน Smart School'));
+          if (a.days.length) card(a.days.map((d) => line(ssDate(d.date), '', d.is_late && d.status !== 'ABSENT' ? 'สาย' : d.status_label || d.status, d.is_late ? 'late' : AT_CLS[d.status])));
+        } else box.append(mk('p', 'gf-sub', a.status === 'not_found' ? 'ไม่พบเลขประจำตัวนี้ใน Smart School' : 'ดึงข้อมูลจาก Smart School ไม่ได้ตอนนี้'));
+        sec('งานที่ค้างส่ง');
+        if (r.hw.length) card(r.hw.map((h) => line(h.title, (h.subject ? h.subject + ' · ' : '') + 'กำหนดส่ง ' + hrWhen(h.due_at)))); else box.append(mk('p', 'gf-sub', r.hw_assigned ? 'ไม่มีงานค้าง' : 'ยังไม่มีงานที่ครูสั่งใน ClassKhab'));
+        if (r.transcripts.length || r.petitions.length) { sec('คำขอที่ยังไม่เสร็จ'); card([...r.transcripts.map((x) => line('ขอ ปพ.1' + (x.queue_no ? ' · คิว ' + x.queue_no : ''), 'ยื่น ' + ssDate(x.created_at), x.status_label || SS_T[x.status] || x.status)), ...r.petitions.map((x) => line('แก้ ' + x.grade + ' · ' + (x.subject_name || x.subject_code), 'ยื่น ' + ssDate(x.created_at), x.status_label || SS_P[x.status] || x.status))]); }
+        sec('ข้อความที่ส่งถึงคนนี้');
+        if (r.messages.length) card(r.messages.map((m) => line(m.body, hrWhen(m.created_at), m.acked_at ? 'รับทราบแล้ว' : 'ยังไม่รับทราบ', m.acked_at ? 'ok' : 'late'))); else box.append(mk('p', 'gf-sub', 'ยังไม่เคยส่ง'));
+      }
+      async function hrMsgs(note) {
+        const r = await hrLoad({ action: 'messages' }); if (!r) return; const box = document.getElementById('hrBody');
+        if (note) box.append(mk('p', 'at-ok', note));
+        const bar = mk('div', 'hr-bar'); bar.append(hrBtn('ส่งข้อความถึงทั้งห้อง', () => hrCompose(null), true)); box.append(bar);
+        if (!r.items.length) { box.append(mk('p', 'gf-empty', 'ยังไม่เคยส่งข้อความ')); return; }
+        r.items.forEach((m) => { const c = mk('div', 'gf-card'), h = mk('div', 'at-row'); h.append(mk('b', 'grow', m.to ? 'ถึง ' + m.to : 'ถึงทั้งห้อง'), mk('span', 'gf-st ' + (m.acked >= m.total ? 'ok' : 'late'), m.to ? (m.acked ? 'รับทราบแล้ว' : 'ยังไม่รับทราบ') : 'รับทราบ ' + m.acked + '/' + m.total)); c.append(h, mk('div', 'gf-sub', hrWhen(m.created_at)), mk('div', 'hr-msg', m.body)); box.append(c); });
+      }
+      function hrCompose(s) {
+        hrSeq++; const box = document.getElementById('hrBody'); box.textContent = '';
+        const lb = mk('label', 'gf-lb', s ? 'ข้อความถึง ' + s.name : 'ข้อความถึงทั้งห้อง ' + hrRoom), ta = mk('textarea', 'hr-ta'), n = mk('p', 'gf-sub', '0/500'), err = mk('p', 'gf-sub'), acts = mk('div', 'gf-acts');
+        ta.maxLength = 500; ta.placeholder = s ? 'เช่น มาพบครูที่ห้องพักครูตอนพักเที่ยงวันนี้' : 'เช่น พรุ่งนี้ประชุมผู้ปกครอง อย่าลืมนำเอกสารมาส่ง'; ta.oninput = () => { n.textContent = ta.value.length + '/500'; }; lb.append(ta); err.style.color = '#dc2626'; err.setAttribute('role', 'alert');
+        const send = hrBtn('ส่ง', async () => {
+          if (!ta.value.trim()) { err.textContent = HR_ERR.length; return; } if (!s && !confirm('ส่งถึงนักเรียนทุกคนใน ' + hrRoom + ' ?')) return;
+          send.disabled = true; err.textContent = ''; const room = hrRoom, seq = hrSeq, r = await hrCall({ action: 'send', class_id: room, student_id: s ? s.id : undefined, body: ta.value }); send.disabled = false; if (seq !== hrSeq) return;
+          if (!r.ok) { err.textContent = HR_ERR[r.error] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; return; }
+          hrTab('m', 'ส่งแล้ว');
+        }, true); send.style.flex = '1';
+        acts.append(hrBtn('ยกเลิก', () => (s ? hrStudent(s.id) : hrTab(hrView))), send);
+        box.append(lb, n, mk('p', 'gf-sub', 'นักเรียนตอบกลับไม่ได้ มีแค่ปุ่มรับทราบ · ส่งแล้วลบเองไม่ได้'), err, acts); ta.focus();
+      }
+      // นักเรียน: เช็กข้อความใหม่ไม่ถี่กว่า 10 นาที (จำแค่จำนวนที่ยังไม่รับทราบ ไม่เก็บเนื้อความในเครื่อง)
+      const AV_KEY = 'classkhab_adv'; let avItems = null, avN = 0;
+      const avAcct = () => String(getSid() || '').slice(-16);
+      function avSet(n) { avN = n; try { localStorage.setItem(AV_KEY, JSON.stringify({ a: avAcct(), t: Date.now(), n })); } catch (e) { /* ไม่มี storage */ } const el = document.getElementById('avCount'); if (el) el.textContent = n ? 'ยังไม่รับทราบ ' + n : 'อ่านและกดรับทราบ'; renderHomeCards(); }
+      async function avPeek() {
+        if (teacherMode || !getSid()) return; let c = null; try { c = JSON.parse(localStorage.getItem(AV_KEY) || 'null'); } catch (e) { /* โหลดใหม่ */ }
+        if (c && c.a === avAcct() && Date.now() - c.t < 600000) { avN = c.n; renderHomeCards(); return; }
+        const r = await hrCall({ action: 'inbox' }); if (r.ok) { avItems = r.items; avSet(r.unread); }
+      }
+      async function avOpen() {
+        document.getElementById('avSheet').classList.remove('hidden'); const box = document.getElementById('avBody'); box.textContent = ''; box.append(mk('p', 'gf-empty', 'กำลังโหลด…'));
+        const r = getSid() ? await hrCall({ action: 'inbox' }) : { ok: false, error: 'email' }; if (!r.ok) { box.textContent = ''; box.append(mk('p', 'gf-empty', hrErr(r))); return; }
+        avItems = r.items; avSet(r.unread); avPaint();
+      }
+      function avClose() { document.getElementById('avSheet').classList.add('hidden'); }
+      function avPaint() {
+        const box = document.getElementById('avBody'); box.textContent = ''; if (!avItems.length) { box.append(mk('p', 'gf-empty', 'ยังไม่มีข้อความ')); return; }
+        avItems.forEach((m) => {
+          const c = mk('div', 'gf-card'), h = mk('div', 'at-row'); h.append(mk('b', 'grow', m.from), mk('span', 'gf-st ' + (m.personal ? 'lv' : ''), m.personal ? 'ถึงคุณคนเดียว' : 'ถึงทั้งห้อง')); c.append(h, mk('div', 'gf-sub', hrWhen(m.created_at)), mk('div', 'hr-msg', m.body));
+          if (m.acked) c.append(mk('div', 'gf-sub', '✓ รับทราบแล้ว'));
+          else { const e = mk('p', 'gf-sub'); e.style.color = '#dc2626'; const b = hrBtn('รับทราบ', async () => { b.disabled = true; e.textContent = ''; const r = await hrCall({ action: 'ack', message_id: m.id }); if (!r.ok) { b.disabled = false; e.textContent = r.error === 'gone' ? 'ข้อความนี้ถูกเอาออกแล้ว' : HR_ERR[r.error] || 'บันทึกไม่สำเร็จ ลองใหม่'; return; } m.acked = true; avSet(avItems.filter((x) => !x.acked).length); avPaint(); }, true); b.style.cssText = 'width:100%;min-height:2.75rem;margin-top:0.6rem'; c.append(b, e); }
+          box.append(c);
+        });
+      }
+      if (/[?&]adv=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) avOpen(); }, 700));
       // ===== การมาเรียน + ใบลา (Edge Function smartschool-student → Smart School, ดึงสดทุกครั้ง ไม่เก็บในแอป) =====
       // ต้องล็อกอินด้วยอีเมลโรงเรียน (มี sid) · ใบลาไปที่ครูที่ปรึกษาใน Smart School · ยกเลิกได้เฉพาะใบที่ยื่นผ่านแอปและยังรออนุมัติ
       let atView = 'a', atAtt = null, atLeaves = null, atT = '';
@@ -10215,13 +10362,18 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
           ann: window._annItems || [], done: getDone(), exams: examSrc.ev || [], notice, events: window._events || [], nudge: window._pushNudge || null, dismissed: readCardState(), appts: window._appts || [], apptWhen, subs: window._subs || [],
         });
         box.textContent = '';
-        const fc = foodCard(), lc = liveCard();
-        if (!all.length && !fc && !lc) { box.classList.add('hidden'); return; }
+        const fc = foodCard(), lc = liveCard(), ac = !teacherMode && getSid() && avN > 0;
+        if (!all.length && !fc && !lc && !ac) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
         if (lc) {   // การ์ดถ่ายทอดสด: ขึ้นเฉพาะตอนแอดมินเปิดไลฟ์ ไม่นับรวมในจำนวนการ์ดสูงสุด
           const el = mk('button', 'hc hc-ok hc-food'), body = mk('div', 'hc-body'), ic = mk('span', 'hc-ic'), li = document.createElement('i');
           el.type = 'button'; body.append(mk('div', 'hc-t', lc.title), mk('div', 'hc-s', lc.text));
           li.setAttribute('data-lucide', 'radio'); ic.append(li); el.append(ic, body); el.onclick = () => liveOpen(); box.append(el);
+        }
+        if (ac) {   // ข้อความจากครูที่ปรึกษาที่ยังไม่กดรับทราบ: ไม่แสดงเนื้อความบนหน้าแรก
+          const el = mk('button', 'hc hc-warn hc-food'), body = mk('div', 'hc-body'), ic = mk('span', 'hc-ic'), li = document.createElement('i');
+          el.type = 'button'; body.append(mk('div', 'hc-t', 'ข้อความจากครูที่ปรึกษา'), mk('div', 'hc-s', 'ยังไม่รับทราบ ' + avN + ' ข้อความ · แตะเพื่ออ่าน'));
+          li.setAttribute('data-lucide', 'mail'); ic.append(li); el.append(ic, body); el.onclick = () => avOpen(); box.append(el);
         }
         if (fc) {   // การ์ดสั่งอาหาร: ขึ้นเฉพาะตอนสั่งได้หรือมีออเดอร์ค้างวันนี้ ไม่นับรวมในจำนวนการ์ดสูงสุด
           const el = mk('button', 'hc hc-ok hc-food'), body = mk('div', 'hc-body'), ic = mk('span', 'hc-ic'), li = document.createElement('i');
@@ -10286,8 +10438,8 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         updateMenuV2();
         pfSyncAll();
         livePeek();
-        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); }
-        else { loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
+        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); hrPeek(); }
+        else { avPeek(); loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
         langGroupCheck();
         setTimeout(pushAskMaybe, 2500);
       }
