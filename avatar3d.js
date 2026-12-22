@@ -203,7 +203,7 @@
     }
     return { root: root, update: update, dispose: dispose, height: 1.76, gender: F ? 'f' : 'm' };
   }
-  // ---------- ตัวละครอนิเมะ 3D (models/people/male.glb จาก Seed-san ของ VirtualCast, female.glb จาก VRM1 sample ของ pixiv · ท่า Idle + Walk จาก Mixamo) ----------
+  // ---------- ตัวละครคนสมจริง (models/people/male.glb, female.glb จาก Mixamo แต่งชุดใน Blender) และอนิเมะ 3D ({opt.anime}: male_anime.glb จาก Seed-san ของ VirtualCast, female_anime.glb จาก VRM1 sample ของ pixiv) · ท่า Idle + Walk จาก Mixamo ----------
   // แต่งชุดนักเรียนไทยใน Blender แล้ว: ระบายสีผ้าใหม่ + ปก กระเป๋า กระดุม เข็มขัด (ชาย) / ปกบัว โบว์ กระโปรงจีบ (หญิง)
   // CKAvatar3D.loadReal(THREE, 'm' | 'f', { base: 'models/people/' }) → Promise ของ { root, update, dispose, height, gender, real: true }
   // ต้องมี THREE.GLTFLoader · ไฟล์ใช้ภาพ webp + KHR_mesh_quantization (three r128 อ่านได้)
@@ -235,7 +235,7 @@
   }
   function loadReal(T, gen, opt) {
     opt = opt || {};
-    var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + '.glb';
+    var url = (opt.base || 'models/people/') + (gen === 'f' ? 'female' : 'male') + (opt.anime ? '_anime' : '') + '.glb';   // คนสมจริง male.glb / อนิเมะ male_anime.glb
     if (!T.GLTFLoader) return Promise.reject(new Error('no GLTFLoader'));
     // โหลดใหม่ทุกครั้ง (โครงกระดูกโคลนตรงๆ ไม่ได้ใน r128) — ครั้งที่สองเบราว์เซอร์ใช้ไฟล์ที่เก็บไว้ ไม่เปลืองเน็ต
     return new Promise(function (ok, bad) { new T.GLTFLoader().load(url, ok, undefined, bad); }).then(function (gl) {

@@ -40,13 +40,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   <button class="pick" id="pf" type="button" aria-pressed="false">หญิง</button>
 </div>
 <div class="row" role="group" aria-label="แบบตัวละคร">
-  <button class="pick" id="sr" type="button" aria-pressed="true">อนิเมะ 3D</button>
+  <button class="pick" id="sr" type="button" aria-pressed="true">คนสมจริง</button>
+  <button class="pick" id="sa" type="button" aria-pressed="false">อนิเมะ 3D</button>
   <button class="pick" id="st" type="button" aria-pressed="false">การ์ตูน</button>
 </div>
 <div class="row" id="sws" role="group" aria-label="สีประจำตัว"><span class="lab">สีประจำตัว (ผ้าพันคอ/โบว์และขอบชุด ของแบบการ์ตูน)</span></div>
 <div class="row"><button class="pick" id="walkBtn" type="button" aria-pressed="false">ลองเดิน</button></div>
 <a class="go" href="map.html?walk=1">ไปเดินในแผนที่โรงเรียน</a>
-<p class="small">ตัวละครจะใช้ในโหมด "เดินสำรวจ" ของแผนที่ เก็บไว้ในเครื่องนี้เท่านั้น · ตัวละครอนิเมะ 3D ดัดแปลงจาก Seed-san (ชาย, Seed-san model by VirtualCast, Inc. · VRM Public License 1.0) และ VRM1 sample ของ pixiv Inc. (หญิง) แต่งเป็นชุดนักเรียน</p>
+<p class="small">ตัวละครจะใช้ในโหมด "เดินสำรวจ" ของแผนที่ เก็บไว้ในเครื่องนี้เท่านั้น · คนสมจริงจาก Mixamo (Adobe) แต่งชุดนักเรียนใน Blender · ตัวละครอนิเมะ 3D ดัดแปลงจาก Seed-san (ชาย, Seed-san model by VirtualCast, Inc. · VRM Public License 1.0) และ VRM1 sample ของ pixiv Inc. (หญิง) แต่งเป็นชุดนักเรียน</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -56,7 +57,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   var KEY = 'classkhab_map_char', COLORS = ['#2563eb', '#db2777', '#8b5cf6', '#059669', '#ea580c', '#0891b2', '#dc2626', '#ca8a04'];
   var $ = function (i) { return document.getElementById(i); };
   var st = { g: 'm', s: 'real', c: '' };
-  try { var s0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s0 && (s0.g === 'm' || s0.g === 'f')) st.g = s0.g; if (s0 && /^#[0-9a-f]{6}$/i.test(s0.c || '')) st.c = s0.c; if (s0 && s0.s === 'toon') st.s = 'toon'; } catch (e) {}
+  try { var s0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s0 && (s0.g === 'm' || s0.g === 'f')) st.g = s0.g; if (s0 && /^#[0-9a-f]{6}$/i.test(s0.c || '')) st.c = s0.c; if (s0 && (s0.s === 'toon' || s0.s === 'anime')) st.s = s0.s; } catch (e) {}
   if (!st.c) { try { var a = JSON.parse(sessionStorage.getItem('classkhab_map_ava') || 'null'); if (a && /^#[0-9a-f]{6}$/i.test(a.c || '')) st.c = a.c; } catch (e) {} }
   if (!st.c) st.c = COLORS[0];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -79,14 +80,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   }
   function build() {   // ตัวการ์ตูนขึ้นก่อนทันที แบบสมจริงโหลดเสร็จแล้วสลับเข้าแทน
     var my = ++gen, tip = $('stage').querySelector('.tip'), left = 2;
-    tip.textContent = st.s === 'real' ? 'กำลังโหลดตัวละครอนิเมะ…' : TIP;
+    tip.textContent = st.s === 'toon' ? TIP : st.s === 'anime' ? 'กำลังโหลดตัวละครอนิเมะ…' : 'กำลังโหลดตัวละครสมจริง…';
     ['m', 'f'].forEach(function (k) {
       place(k, CKAvatar3D.make(THREE, { g: k, c: st.c }));
-      if (st.s !== 'real') return;
-      CKAvatar3D.loadReal(THREE, k).then(function (a) { if (my !== gen) { a.dispose(); return; } place(k, a); if (!--left) tip.textContent = TIP; })
-        .catch(function () { if (my === gen) tip.textContent = 'โหลดแบบอนิเมะไม่ได้ ใช้แบบการ์ตูนแทน'; });
+      if (st.s === 'toon') return;
+      CKAvatar3D.loadReal(THREE, k, { anime: st.s === 'anime' }).then(function (a) { if (my !== gen) { a.dispose(); return; } place(k, a); if (!--left) tip.textContent = TIP; })
+        .catch(function () { if (my === gen) tip.textContent = 'โหลดตัวละครไม่ได้ ใช้แบบการ์ตูนแทน'; });
     });
-    $('sr').setAttribute('aria-pressed', st.s === 'real'); $('st').setAttribute('aria-pressed', st.s === 'toon');
+    $('sr').setAttribute('aria-pressed', st.s === 'real'); $('sa').setAttribute('aria-pressed', st.s === 'anime'); $('st').setAttribute('aria-pressed', st.s === 'toon');
     $('sws').style.display = st.s === 'toon' ? '' : 'none';
     pick(st.g);
   }
@@ -99,7 +100,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     b.setAttribute('aria-pressed', c === st.c); b.onclick = function () { st.c = c; save(); ring.material.color.set(c); Array.prototype.forEach.call(document.querySelectorAll('.sw'), function (x) { x.setAttribute('aria-pressed', x === b); }); build(); };
     $('sws').appendChild(b);
   });
-  $('sr').onclick = function () { if (st.s !== 'real') { st.s = 'real'; save(); build(); } }; $('st').onclick = function () { if (st.s !== 'toon') { st.s = 'toon'; save(); build(); } };
+  $('sr').onclick = function () { if (st.s !== 'real') { st.s = 'real'; save(); build(); } }; $('sa').onclick = function () { if (st.s !== 'anime') { st.s = 'anime'; save(); build(); } }; $('st').onclick = function () { if (st.s !== 'toon') { st.s = 'toon'; save(); build(); } };
   $('pm').onclick = function () { pick('m'); }; $('pf').onclick = function () { pick('f'); };
   $('walkBtn').onclick = function () { walking = !walking; this.setAttribute('aria-pressed', walking); this.textContent = walking ? 'หยุดเดิน' : 'ลองเดิน'; };
   build();
