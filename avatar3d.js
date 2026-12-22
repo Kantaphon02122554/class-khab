@@ -251,7 +251,7 @@
             if (m.userData.ckFix) return; m.userData.ckFix = 1;   // วัสดุใช้ร่วมหลายชิ้น ปรับครั้งเดียว
             if (anime) {   // ตัวละครอนิเมะ (VRoid) → ลงเงาการ์ตูนให้เข้ากับฉาก
               if (!m.map && m.color && !opt.srgb) m.color.convertLinearToSRGB().multiplyScalar(1.6);   // ชิ้นที่เติมทีหลัง (ปก โบว์ กระโปรง รองเท้า) เก็บสีแบบเส้นตรง · เงาการ์ตูนมืดกว่า เลยยกสีขึ้น
-              var tm = new T.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: animeGrad(T), skinning: !!o.isSkinnedMesh, transparent: m.transparent, alphaTest: m.alphaTest, side: m.side });
+              var tm = new T.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: animeGrad(T), skinning: !!o.isSkinnedMesh, vertexColors: !!o.geometry.attributes.color, transparent: m.transparent, alphaTest: m.alphaTest, side: m.side });
               animeLook(tm);
               if (Array.isArray(o.material)) o.material[o.material.indexOf(m)] = tm; else o.material = tm;
               tm.userData.ckFix = 1; m = tm;
