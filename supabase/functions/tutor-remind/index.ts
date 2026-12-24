@@ -9,7 +9,7 @@ import { dayText, dueText, scrub, strip } from '../tutor/prompt.ts';
 import { SUMMARY_DEFAULT, SUMMARY_FROM, SUMMARY_TO } from '../tutor/remind.ts';
 
 // งานตั้งเวลาของน้องคาบ: cron เรียกทุก 5 นาที ทุกวัน ด้วย service role (เปิด verify_jwt ตอน deploy)
-// 1) เตือนที่นักเรียนตั้งไว้ → ส่งทุกเครื่องที่ผูกกับบัญชีนั้น
+// 1) เตือนที่นักเรียนและครูตั้งไว้ → ส่งทุกเครื่องที่ผูกกับบัญชีนั้น (คนละตาราง)
 // 2) สรุปเช้าของห้อง (เฉพาะวันเรียน) → AI เขียนครั้งเดียวต่อห้องต่อวัน AI ใช้ไม่ได้ก็ใช้ข้อความสำเร็จรูป
 // จองแถวก่อนส่ง (กันส่งซ้ำเมื่องานซ้อนกัน) ส่งไม่ออกเลยจึงคืนให้รอบหน้าลองใหม่ · ?dry=1 ไม่จอง ไม่ส่ง · ?at= จำลองเวลา
 // ปิดสรุปเช้าทั้งระบบด้วย secret TUTOR_SUMMARY=0 · ทดลองเฉพาะบางห้องด้วย TUTOR_SUMMARY_CLASSES (คั่นด้วย , · ว่าง = ทุกห้อง)
@@ -27,35 +27,38 @@ async function pool<T>(items: T[], run: (x: T) => Promise<void>) {
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, async () => { while (next < items.length) await run(items[next++]); }));
 }
 
-async function send(subs: Sub[], payload: Record<string, string>, ttl: number): Promise<boolean> {
+async function send(subs: Sub[], payload: Record<string, string>, ttl: number, table = 'push_subscriptions'): Promise<boolean> {
   try {
-    const r = await sendPush(db, subs, payload, 'push_subscriptions', ttl);
+    const r = await sendPush(db, subs, payload, table, ttl);
     return !(r.sent === 0 && r.failed > 0);
   } catch (e) { console.error('push', String(e).slice(0, 80)); return false; }
 }
 
-async function reminders(now: Date, dry: boolean) {
-  const iso = now.toISOString(), cols = 'id, student_id, title, at';
+const PUPILS = { table: 'tutor_reminders', col: 'student_id', push: 'push_subscriptions', pushCol: 'student_id', tag: 'tutor-r' };
+const STAFF = { table: 'teacher_reminders', col: 'teacher_id', push: 'teacher_push', pushCol: 'code_id', tag: 'tutor-t' };
+
+async function reminders(now: Date, dry: boolean, k = PUPILS) {
+  const iso = now.toISOString(), cols = `id, ${k.col}, title, at`;
   // จำกัดรอบละ 300 รายการ ที่เหลือรอบถัดไป (จองเฉพาะแถวที่จะส่งจริง ไม่ให้แถวหายเพราะคำตอบถูกตัด)
-  const { data: found, error: ferr } = await db.from('tutor_reminders').select(cols).is('sent_at', null).lte('at', iso).order('at').limit(300);
+  const { data: found, error: ferr } = await db.from(k.table).select(cols).is('sent_at', null).lte('at', iso).order('at').limit(300);
   if (ferr) throw new Error('reminders ' + ferr.code);
   const ids = ((found ?? []) as { id: number }[]).map((r) => r.id);
   const { data: due, error } = dry || !ids.length
     ? { data: found, error: null }
-    : await db.from('tutor_reminders').update({ sent_at: iso }).in('id', ids).is('sent_at', null).select(cols);
+    : await db.from(k.table).update({ sent_at: iso }).in('id', ids).is('sent_at', null).select(cols);
   if (error) throw new Error('reminders ' + error.code);
   let sent = 0, failed = 0;
   // deno-lint-ignore no-explicit-any
   await pool((due ?? []) as any[], async (r) => {
     if (dry || now.getTime() - Date.parse(r.at) > LATE_MAX) return;
-    const release = () => db.from('tutor_reminders').update({ sent_at: null }).eq('id', r.id);
-    const { data: subs, error: serr } = await db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('student_id', r.student_id).limit(5);
+    const release = () => db.from(k.table).update({ sent_at: null }).eq('id', r.id);
+    const { data: subs, error: serr } = await db.from(k.push).select('endpoint, p256dh, auth').eq(k.pushCol, r[k.col]).limit(5);
     if (serr) { failed++; await release(); return; }
     if (!subs?.length) return;
-    if (await send(subs, { title: 'น้องคาบเตือน', body: r.title, url: './', tag: 'tutor-r' + r.id }, 6 * 3600)) sent++;
+    if (await send(subs, { title: 'น้องคาบเตือน', body: r.title, url: './', tag: k.tag + r.id }, 6 * 3600, k.push)) sent++;
     else { failed++; await release(); }
   });
-  if (!dry) await db.from('tutor_reminders').delete().lt('sent_at', new Date(now.getTime() - 7 * 86_400_000).toISOString());
+  if (!dry) await db.from(k.table).delete().lt('sent_at', new Date(now.getTime() - 7 * 86_400_000).toISOString());
   return { due: due?.length ?? 0, sent, failed };
 }
 
@@ -189,6 +192,6 @@ Deno.serve(async (req) => {
   if (Number.isNaN(now.getTime())) return new Response('bad at', { status: 400 });
   const guard = (name: string) => (e: unknown) => { console.error(name, (e as Error).message.slice(0, 60)); return { error: name }; };
   // แยกกันรัน: อันหนึ่งพังไม่ขวางอีกอัน
-  const [r, s] = await Promise.all([reminders(now, dry).catch(guard('reminders')), summaries(now, dry).catch(guard('summaries'))]);
-  return Response.json({ reminders: r, summary: s });
+  const [r, t, s] = await Promise.all([reminders(now, dry).catch(guard('reminders')), reminders(now, dry, STAFF).catch(guard('teacher reminders')), summaries(now, dry).catch(guard('summaries'))]);
+  return Response.json({ reminders: r, teacher: t, summary: s });
 });

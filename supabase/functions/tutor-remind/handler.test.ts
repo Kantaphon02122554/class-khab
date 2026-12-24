@@ -178,3 +178,14 @@ test('AI ใช้ไม่ได้ใช้ข้อความสำเร�
   assert.equal((await run(MON)).summary.skipped, 'holiday');
   assert.equal(pushed.length + asked.length, 0);
 });
+
+test('เตือนของครูส่งไปเครื่องครูคนนั้นเท่านั้น ไม่ปนกับเครื่องนักเรียน และไม่ส่งซ้ำ', async () => {
+  reset();
+  tables.tutor_reminders = [];
+  tables.teacher_reminders = [{ id: 1, teacher_id: 'AB12', title: 'เก็บใบงาน', at: new Date(SAT).toISOString(), sent_at: null }];
+  tables.teacher_push = [{ ...sub('t1', ''), code_id: 'AB12' }, { ...sub('t2', ''), code_id: 'CD34' }];
+  tables.push_subscriptions = [sub('e1', '90001')];
+  const [a, b] = await Promise.all([run(SAT), run(SAT)]);
+  assert.equal(a.teacher.sent + b.teacher.sent, 1);
+  assert.deepEqual(pushed.map((p) => [p.to, p.body]), [['t1', 'เก็บใบงาน']]);
+});

@@ -1,4 +1,4 @@
-// ตั้งเตือนของนักเรียนและเวลาสรุปเช้า · สั่งผ่านแชท (เครื่องมือ) หรือกดจากหน้าแอป · ผูกกับเลขประจำตัวจากโทเค็นเท่านั้น
+// ตั้งเตือนของนักเรียนและครู และเวลาสรุปเช้าของนักเรียน · สั่งผ่านแชท (เครื่องมือ) หรือกดจากหน้าแอป · ผูกกับเจ้าของจากโทเค็นเท่านั้น
 import { checkText } from '../_shared/chatfilter.ts';
 import { redact, strip } from './prompt.ts';
 
@@ -11,6 +11,11 @@ export type Card =
   | ({ type: 'reminder' } & Reminder)
   | { type: 'reminder_cancelled'; id: number; title: string }
   | ({ type: 'summary' } & Summary);
+
+// เจ้าของเตือน: นักเรียน (ส่งเป็นเลขประจำตัว) หรือครู (staff) · คนละตาราง อ่านหรือลบข้ามกันไม่ได้
+export type Owner = { table: string; col: string; id: string; push: string; pushCol: string; teacher: boolean };
+export const staff = (tid: string): Owner => ({ table: 'teacher_reminders', col: 'teacher_id', id: tid, push: 'teacher_push', pushCol: 'code_id', teacher: true });
+const owner = (who: string | Owner): Owner => (typeof who === 'string' ? { table: 'tutor_reminders', col: 'student_id', id: who, push: 'push_subscriptions', pushCol: 'student_id', teacher: false } : who);
 
 export const REMINDER_TOOLS = [
   {
@@ -33,6 +38,9 @@ export const REMINDER_TOOLS = [
     input_schema: { type: 'object', properties: { on: { type: 'boolean' }, time: { type: 'string', description: 'HH:MM (ไม่ใส่ = ใช้เวลาเดิม)' } }, required: ['on'] },
   },
 ];
+
+// ครูได้เฉพาะตั้งกับยกเลิก (สรุปเช้าเป็นของนักเรียน)
+export const TEACHER_REMINDER_TOOLS = REMINDER_TOOLS.slice(0, 2).map((t) => (t.name === 'set_reminder' ? { ...t, description: 'ตั้งแจ้งเตือนให้ครูคนนี้เอง ใช้เมื่อครูขอให้เตือน ตั้งได้เลยไม่ต้องถามยืนยัน ถ้าครูไม่ได้บอกเวลาให้ถามก่อน' } : t));
 
 const two = (n: number) => String(n).padStart(2, '0');
 // เวลาไทยแบบ YYYY-MM-DD HH:MM
@@ -58,10 +66,11 @@ export function summaryTime(v: unknown): string | null {
 }
 
 // deno-lint-ignore no-explicit-any
-export async function reminderState(db: any, sid: string): Promise<{ reminders: Reminder[]; summary: Summary }> {
+export async function reminderState(db: any, who: string | Owner): Promise<{ reminders: Reminder[]; summary: Summary }> {
+  const o = owner(who);
   const [r, p] = await Promise.all([
-    db.from('tutor_reminders').select('id, title, at').eq('student_id', sid).is('sent_at', null).order('at').limit(PENDING_MAX),
-    db.from('tutor_summary_pref').select('enabled, send_at').eq('student_id', sid).maybeSingle(),
+    db.from(o.table).select('id, title, at').eq(o.col, o.id).is('sent_at', null).order('at').limit(PENDING_MAX),
+    o.teacher ? { data: { enabled: false }, error: null } : db.from('tutor_summary_pref').select('enabled, send_at').eq('student_id', o.id).maybeSingle(),
   ]);
   if (r.error || p.error) throw new Error('reminders ' + (r.error?.code ?? p.error?.code));   // อ่านไม่ได้ ≠ ไม่มีเตือน
   return { reminders: r.data ?? [], summary: { on: p.data?.enabled ?? true, time: p.data?.send_at ?? SUMMARY_DEFAULT } };
@@ -74,14 +83,16 @@ export function reminderBlock(s: { reminders: Reminder[]; summary: Summary }): s
 
 // เครื่องที่ผูกกับบัญชีนี้และเปิดรับแจ้งเตือนไว้ (อ่านไม่ได้ = ถือว่ามี จะได้ไม่บอกผิด)
 // deno-lint-ignore no-explicit-any
-export async function hasDevice(db: any, sid: string): Promise<boolean> {
-  const { data, error } = await db.from('push_subscriptions').select('endpoint').eq('student_id', sid).limit(1);
+export async function hasDevice(db: any, who: string | Owner): Promise<boolean> {
+  const o = owner(who);
+  const { data, error } = await db.from(o.push).select('endpoint').eq(o.pushCol, o.id).limit(1);
   return error ? true : !!data?.length;
 }
 
 // deno-lint-ignore no-explicit-any
-export async function cancelReminder(db: any, sid: string, id: number): Promise<{ id: number; title: string } | null> {
-  const { data, error } = await db.from('tutor_reminders').delete().eq('student_id', sid).eq('id', id).select('id, title').maybeSingle();
+export async function cancelReminder(db: any, who: string | Owner, id: number): Promise<{ id: number; title: string } | null> {
+  const o = owner(who);
+  const { data, error } = await db.from(o.table).delete().eq(o.col, o.id).eq('id', id).select('id, title').maybeSingle();
   if (error) throw new Error('cancel ' + error.code);
   return data ?? null;
 }
@@ -98,26 +109,29 @@ const no = (content: string): Done => ({ content, is_error: true });
 
 // บันทึกทันทีแล้วบอกผลจริง น้องคาบจะได้ไม่บอกว่า "ตั้งแล้ว" ทั้งที่ไม่สำเร็จ
 // deno-lint-ignore no-explicit-any
-export async function runReminderTool(db: any, sid: string, name: string, input: unknown, known?: Set<string>, now = new Date()): Promise<Done> {
+export async function runReminderTool(db: any, who: string | Owner, name: string, input: unknown, known?: Set<string>, now = new Date()): Promise<Done> {
   const i = (input ?? {}) as { title?: unknown; date?: unknown; time?: unknown; id?: unknown; on?: unknown };
+  const o = owner(who), sid = o.teacher ? '' : o.id, you = o.teacher ? 'ครู' : 'นักเรียน';
+  if (o.teacher && name !== 'set_reminder' && name !== 'cancel_reminder') return no('ครูใช้คำสั่งนี้ไม่ได้');
   try {
     if (name === 'set_reminder') {
       const raw = typeof i.title === 'string' ? i.title.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX) : '';
-      const title = strip(redact(raw, { ids: true, sid, known })).slice(0, TITLE_MAX).trim();
+      // ของครู: เก็บไว้ดูเองจึงคงชื่อห้องไว้ (คำถามถูกตัดเลขและแปลงชื่อห้องก่อนถึง AI อยู่แล้ว) · ของนักเรียนตัดข้อมูลส่วนตัวก่อนเก็บ
+      const title = strip(o.teacher ? raw : redact(raw, { ids: true, sid, known })).slice(0, TITLE_MAX).trim();
       if (!title || checkText(title)) return no('ข้อความเตือนนี้ใช้ไม่ได้ ให้ขอข้อความใหม่');
       const at = parseWhen(i.date, i.time, now);
       if (!at) return no(`ตั้งไม่ได้: ต้องเป็นวันเวลาข้างหน้า ไม่เกิน ${AHEAD_DAYS} วัน`);
-      const { count, error: cerr } = await db.from('tutor_reminders').select('id', { count: 'exact', head: true }).eq('student_id', sid).is('sent_at', null);
+      const { count, error: cerr } = await db.from(o.table).select('id', { count: 'exact', head: true }).eq(o.col, o.id).is('sent_at', null);
       if (cerr) throw new Error('count ' + cerr.code);
       if ((count ?? 0) >= PENDING_MAX) return no(`มีเตือนค้างครบ ${PENDING_MAX} รายการแล้ว ให้ยกเลิกบางอันก่อน`);
-      const { data, error } = await db.from('tutor_reminders').upsert({ student_id: sid, title, at, sent_at: null }, { onConflict: 'student_id,at,title' }).select('id').maybeSingle();
+      const { data, error } = await db.from(o.table).upsert({ [o.col]: o.id, title, at, sent_at: null }, { onConflict: o.col + ',at,title' }).select('id').maybeSingle();
       if (error || !data) throw new Error('save ' + error?.code);
-      const warn = (await hasDevice(db, sid)) ? '' : ' · แต่ยังไม่มีเครื่องที่เปิดรับแจ้งเตือนของบัญชีนี้ บอกนักเรียนให้เปิดแจ้งเตือนก่อน ไม่งั้นจะไม่ได้รับ';
-      return { content: `ตั้งแล้ว #${data.id} เวลา ${localTime(at)}: ${title}${warn}`, card: { type: 'reminder', id: data.id, title, at } };
+      const warn = (await hasDevice(db, o)) ? '' : ` · แต่ยังไม่มีเครื่องที่เปิดรับแจ้งเตือนของบัญชีนี้ บอก${you}ให้เปิดแจ้งเตือนก่อน ไม่งั้นจะไม่ได้รับ`;
+      return { content: `ตั้งแล้ว ${o.teacher ? 'เตือนเลข ' : '#'}${data.id} เวลา ${localTime(at)}: ${title}${warn}`, card: { type: 'reminder', id: data.id, title, at } };
     }
     if (name === 'cancel_reminder') {
       if (!Number.isInteger(i.id) || (i.id as number) <= 0) return no('ไม่พบเตือนเลขนี้');
-      const gone = await cancelReminder(db, sid, i.id as number);
+      const gone = await cancelReminder(db, o, i.id as number);
       return gone ? { content: `ยกเลิกแล้ว: ${gone.title}`, card: { type: 'reminder_cancelled', ...gone } } : no('ไม่พบเตือนเลขนี้');
     }
     if (typeof i.on !== 'boolean') return no('ต้องบอกว่าเปิดหรือปิด');
@@ -130,7 +144,7 @@ export async function runReminderTool(db: any, sid: string, name: string, input:
     return { content, card: { type: 'summary', ...s } };
   } catch (e) {
     console.error('reminder', name, (e as Error).message.slice(0, 40));
-    return no('บันทึกไม่สำเร็จ ให้บอกนักเรียนว่ายังไม่ได้ตั้ง และลองใหม่ภายหลัง');
+    return no(`บันทึกไม่สำเร็จ ให้บอก${you}ว่ายังไม่ได้ตั้ง และลองใหม่ภายหลัง`);
   }
 }
 
