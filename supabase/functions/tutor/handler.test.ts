@@ -615,3 +615,14 @@ test('แชทครู: ตั้งเตือนแล้ว AI ล่ม�
   assert.deepEqual([r.status, r.ok, r.cards[0].type], [200, true, 'reminder']);
   assert.ok(!log.includes('tutor_refund'));
 });
+
+test('แชทครู: สั่งน้องคาบยกเลิกเตือน ลบได้เฉพาะของครูคนนี้', async () => {
+  const ttoken = await teacherSetup();
+  rows.teacher_reminders = Object.assign([], { id: 3, title: 'ตรวจสมุด' });   // ฐานข้อมูลปลอมคืนค่าเดียวกันทั้งตอนอ่านรายการ (ต้องเป็นอาร์เรย์) และตอนลบ (ต้องมี id)
+  replies = [call('cancel_reminder', { id: 3 }), say('ยกเลิกให้แล้ว')];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'ยกเลิกเตือนตรวจสมุด' });
+  assert.deepEqual([r.status, r.ok, r.cards[0].type, r.cards[0].id, r.need_push], [200, true, 'reminder_cancelled', 3, undefined]);
+  const gone = writes('teacher_reminders', 'delete')[0].calls;
+  assert.ok(gone.some((c) => c[0] === 'eq' && c[1] === 'teacher_id' && c[2] === 'AB12'));
+  assert.equal(writes('tutor_reminders', 'delete').length, 0);
+});
