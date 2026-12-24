@@ -3717,7 +3717,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               apikey: SUPABASE_ANON_KEY,
               Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             },
-            body: JSON.stringify({ ...body, token: tokenOverride || localStorage.getItem('classkhab_token') || undefined, sid: body.action === 'subscribe' ? getSid() : undefined }),
+            body: JSON.stringify({ ...body, token: tokenOverride || localStorage.getItem('classkhab_token') || undefined, sid: body.action === 'subscribe' ? getSid() : undefined, nobody: body.action === 'subscribe' && !getSid() ? true : undefined }),
           });
           return res.ok ? await res.json() : { ok: false, status: res.status };
         } catch (e) {
@@ -4925,9 +4925,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
+        pushUnbind();
         stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on', 'ck-on'); try { localStorage.removeItem(CK_KEY); localStorage.removeItem(AV_KEY); localStorage.removeItem(TT_KEY); tutorClose(); } catch (e) { /* ไม่มี storage */ }
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
+      }
+
+      // ออกจากระบบแล้ว: การแจ้งเตือนของห้องยังอยู่ แต่เครื่องนี้ไม่รับแจ้งเตือนรายคนของบัญชีเดิมต่อ
+      function pushUnbind() {
+        try { navigator.serviceWorker.getRegistration().then((r) => r && r.pushManager.getSubscription()).then((s) => s && callPushApi({ action: 'unbind', subscription: s.toJSON() })).catch(() => {}); } catch (e) { /* เครื่องไม่รองรับ */ }
       }
 
       function showAuthScreen() {

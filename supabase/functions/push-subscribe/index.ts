@@ -3,7 +3,7 @@ import { verifyToken, verifyTeacherToken, refreshCuts } from '../_shared/token.t
 import { studentOf } from '../_shared/student.ts';
 import { reserve, safe } from '../_shared/limit.ts';
 
-// subscribe web push: {action:'subscribe'|'subscribe_teacher'|'unsubscribe', class_id, subscription:{endpoint, keys:{p256dh, auth}}}
+// subscribe web push: {action:'subscribe'|'subscribe_teacher'|'unsubscribe'|'unbind', class_id, subscription:{endpoint, keys:{p256dh, auth}}}
 const db = createClient(
   Deno.env.get('SUPABASE_URL')!,
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -70,6 +70,13 @@ Deno.serve(safe(async (req) => {
     return json({ ok: true });
   }
 
+  // ออกจากระบบ: เครื่องยังรับแจ้งเตือนของห้องต่อ แต่ไม่ใช่ของบัญชีรายคนเดิมแล้ว (ใช้ endpoint เป็นสิทธิ์แบบเดียวกับ unsubscribe)
+  if (b.action === 'unbind') {
+    const { error } = await db.from('push_subscriptions').update({ student_id: null }).eq('endpoint', endpoint);
+    if (error) { console.error('unbind', error.code); return json({ ok: false }, 500); }
+    return json({ ok: true });
+  }
+
   const p256dh = b.subscription?.keys?.p256dh;
   const auth = b.subscription?.keys?.auth;
   // teacher: subscribe to own teaching schedule (teacher token from verify-class)
@@ -110,7 +117,8 @@ Deno.serve(safe(async (req) => {
   const { data: cls } = await db.from('classes').select('id').eq('id', b.class_id).maybeSingle();
   if (!cls) { console.error('ps reject student: unknown class_id'); return json({ ok: false }, 400); }
 
-  // email login (valid sid in same room): bind device to student id for per-person notifications; no sid = leave as is
+  // email login (valid sid in same room): bind device to student id for per-person notifications
+  // nobody = หน้าเว็บบอกว่าไม่มีบัญชีรายคนในเครื่อง → เลิกผูก · ไม่มีทั้ง sid และ nobody = คงเดิม (หน้าเว็บรุ่นเก่า)
   let studentId = await studentOf(db, b.sid, b.class_id);
 
   // per-room device cap (a renewing device does not count twice)
@@ -137,7 +145,7 @@ Deno.serve(safe(async (req) => {
     }
   }
   const { error } = await db.from('push_subscriptions')
-    .upsert({ endpoint, p256dh, auth, class_id: b.class_id, ...(studentId ? { student_id: studentId } : {}) }, { onConflict: 'endpoint' });
+    .upsert({ endpoint, p256dh, auth, class_id: b.class_id, ...(studentId ? { student_id: studentId } : b.nobody === true && !b.sid ? { student_id: null } : {}) }, { onConflict: 'endpoint' });
   if (error) { console.error(error); return json({ ok: false }, 500); }
   if (studentId) {
     const { data: mine } = await db.from('push_subscriptions').select('endpoint').eq('student_id', studentId).order('created_at', { ascending: false }).limit(200);

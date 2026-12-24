@@ -26,3 +26,21 @@ test('ตัดบัญชีแล้วลงทะเบียนเคร�
   assert.equal(tables.push_subscriptions.filter((r) => r.student_id === '11111').length, 1);
   assert.equal((await call({ action: 'subscribe_teacher', token: await signToken('T:AB12'), subscription: sub('staff') })).ok, true);
 });
+
+test('การผูกเครื่องกับบัญชีเปลี่ยนตามสถานะการเข้าสู่ระบบ', async () => {
+  tables.classes = [{ id: room }];
+  tables.students = [{ student_id: '22222', class_id: room }];
+  tables.push_subscriptions = []; tables.teacher_push = []; tables.token_cuts = [];
+  const token = await signToken(room), sid = await signToken('S:22222'), device = sub('shared');
+  const bound = () => tables.push_subscriptions.find((r) => r.endpoint === device.endpoint)?.student_id ?? null;
+  await call({ action: 'subscribe', class_id: room, token, sid, subscription: device });
+  assert.equal(bound(), '22222');
+  await call({ action: 'subscribe', class_id: room, token, subscription: device });   // หน้าเว็บรุ่นเก่า: คงเดิม
+  assert.equal(bound(), '22222');
+  assert.equal((await call({ action: 'unbind', subscription: device })).ok, true);
+  assert.equal(bound(), null);
+  await call({ action: 'subscribe', class_id: room, token, sid, subscription: device });
+  await call({ action: 'subscribe', class_id: room, token, nobody: true, subscription: device });
+  assert.equal(bound(), null);
+  assert.equal(tables.push_subscriptions.length, 1, 'ยังรับแจ้งเตือนของห้องได้');
+});
