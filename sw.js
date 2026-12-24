@@ -62,15 +62,25 @@ self.addEventListener('message', (event) => {
   })());
 });
 
-async function networkFirst(req) {
+// เน็ตต่อติดแต่ไม่วิ่ง: ถ้าเคยเก็บไฟล์นี้ไว้ รอไม่เกิน 4 วิแล้วใช้ของเดิม (ของใหม่ยังโหลดต่อและเก็บไว้รอบหน้า)
+const NET_WAIT = 4000;
+async function networkFirst(req, event) {
   const cache = await caches.open(CACHE);
-  try {
-    const res = await fetch(req);
-    if (res && (res.status === 200 || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+  let put;
+  const net = fetch(req).then((res) => {
+    if (res && (res.status === 200 || res.type === 'opaque')) put = cache.put(req, res.clone()).catch(() => {});
     return res;
+  });
+  event.waitUntil(net.then(() => put, () => {}));
+  // หน้าเว็บที่มีพารามิเตอร์ (map.html?tour=1) ใช้ไฟล์หน้าเดียวกันก่อน ไม่มีจริง ๆ ค่อยถอยไปหน้าแรก
+  const own = async () => (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(req, { ignoreSearch: true }) : undefined);
+  const saved = await own();
+  if (saved) return Promise.race([net.catch(() => saved), new Promise((done) => setTimeout(() => done(saved), NET_WAIT))]);
+  try {
+    return await net;
   } catch (err) {
-    const hit = (await cache.match(req)) || (req.mode === 'navigate' ? (await cache.match('./')) || (await cache.match('index.html')) : undefined);
-    if (hit) return hit;
+    const home = req.mode === 'navigate' ? (await cache.match('./')) || (await cache.match('index.html')) : undefined;
+    if (home) return home;
     throw err;
   }
 }
@@ -83,7 +93,7 @@ self.addEventListener('fetch', (event) => {
   const same = u.origin === self.location.origin;
   if (!same && !CDN_HOSTS.includes(u.hostname)) return;
   if (same && SKIP_PATH.test(u.pathname)) return;
-  event.respondWith(networkFirst(req));
+  event.respondWith(networkFirst(req, event));
 });
 
 self.addEventListener('push', (event) => {

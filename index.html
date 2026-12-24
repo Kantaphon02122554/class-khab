@@ -1545,7 +1545,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <div id="holidayBanner" class="pb pb-hol hidden"></div>
             <div id="examBanner" class="pb pb-warn hidden"></div>
             <div id="periodBanner" class="pb pb-info hidden" role="status"></div>
-            <div id="offlineBar" class="pb pb-warn hidden"><span><i data-lucide="wifi-off" class="ic"></i> ออฟไลน์ — กำลังแสดงข้อมูลที่เคยโหลดไว้ อาจไม่ใช่ข้อมูลล่าสุด</span></div>
+            <div id="offlineBar" class="pb pb-warn hidden"><span><i data-lucide="wifi-off" class="ic"></i> <span id="offText">ออฟไลน์ — กำลังแสดงข้อมูลที่เคยโหลดไว้ อาจไม่ใช่ข้อมูลล่าสุด</span></span></div>
             <div id="pushBanner" class="pb pb-info hidden"></div>
 
             <div id="homeCards" class="hidden space-y-2" aria-label="งานและแจ้งเตือนวันนี้"></div>
@@ -3514,6 +3514,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date());
         const inRange = (r) => r && r.start_date <= date && date <= r.end_date;
         let row = null;
+        try { const c = JSON.parse(localStorage.getItem('classkhab_periods') || 'null'); if (inRange(c)) applyPeriodRow(c); } catch (e) { /* ใช้เวลาปกติ */ }
         try {
           if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('no supabase');
           const res = await fetch(`${SUPABASE_URL}/rest/v1/period_schedules?select=name,start_date,end_date,times&start_date=lte.${date}&end_date=gte.${date}&order=id.desc&limit=1`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
@@ -3758,7 +3759,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               text = `วันนี้เป็นวันหยุด${todayHoliday ? ': ' + todayHoliday : ''} ไม่มีการแจ้งเตือน`;
             }
           }
-        } catch (e) { /* ไม่แสดงแถบ */ }
+        } catch (e) {   // ออฟไลน์: ดูจากปฏิทินที่เก็บไว้
+          const saved = offGet('events', ''), date = bkkToday(), hit = saved && saved.v.ho.find((x) => x.date === date);
+          if (hit) { todayHoliday = hit.note || ''; text = `วันนี้เป็นวันหยุด${todayHoliday ? ': ' + todayHoliday : ''} ไม่มีการแจ้งเตือน`; }
+        }
         const dow = new Date().getDay();
         if (todayHoliday === null && (dow === 0 || dow === 6)) {
           text = `วันนี้เป็นวัน${dow === 0 ? 'อาทิตย์' : 'เสาร์'} ไม่มีเรียน`;
@@ -3850,10 +3854,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
         const today = bkkToday(), h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
         try {
-          const [ev, ho] = await Promise.all([
-            fetch(`${SUPABASE_URL}/rest/v1/events?select=date,end_date,title,kind,note&or=(date.gte.${today},end_date.gte.${today})&order=date.asc&limit=12`, { headers: h }).then((r) => (r.ok ? r.json() : [])),
-            fetch(`${SUPABASE_URL}/rest/v1/holidays?select=date,note&date=gte.${today}&order=date.asc&limit=40`, { headers: h }).then((r) => (r.ok ? r.json() : [])),
-          ]);
+          const get = (q) => fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: h }).then((r) => (r.ok ? r.json() : Promise.reject(new Error('rest ' + r.status))));
+          const got = await offFirst('events', '', Promise.all([
+            get(`events?select=date,end_date,title,kind,note&or=(date.gte.${today},end_date.gte.${today})&order=date.asc&limit=12`),
+            get(`holidays?select=date,note&date=gte.${today}&order=date.asc&limit=40`),
+          ]).then(([ev, ho]) => { const r = { ok: true, ev, ho }; offPut('events', '', r); return r; }, () => ({ ok: false, error: 'net' })));
+          if (!got.ok) return;
+          const ev = got.ev.filter((e) => (e.end_date || e.date) >= today), ho = got.ho.filter((x) => x.date >= today);
           // วันหยุดที่ติดกันและชื่อเดียวกัน รวมเป็นช่วงเดียว (เช่น ปิดเทอม)
           const hol = [];
           for (const x of ho) {
@@ -3897,17 +3904,23 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           return d;
         } catch (e) { return undefined; }
       }
+      // list / work_list / hw_get (เฉพาะงานที่เคยเปิด) ดูย้อนหลังได้ · คำสั่งส่ง/โพสต์/ลบ ต้องต่อเน็ตเท่านั้น
       async function annCall(body) {
         const token = getToken();
         if (!token) return { ok: false, error: 'auth' };
+        if (!['list', 'work_list', 'hw_get'].includes(body.action)) return annSend(body, token);
+        const key = 'ann:' + body.action + (body.id ? ':' + body.id : ''), who = offHash(token);
+        return offFirst(key, who, annSend(body, token).then((r) => { if (r.ok && getToken() === token) offPut(key, who, r); return r; }));
+      }
+      async function annSend(body, token) {
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/announcements`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
             body: JSON.stringify({ ...body, token, device: getDevice(), sid: getSid() }),
           });
-          const j = await res.json().catch(() => ({}));
-          if (res.status === 401) localStorage.removeItem('classkhab_token');
+          const j = await res.json().catch(() => ({ ok: false, error: 'net' }));
+          if (res.status === 401) { localStorage.removeItem('classkhab_token'); offClear(); }
           return { ...j, status: res.status };
         } catch (e) { return { ok: false, error: 'net' }; }
       }
@@ -4817,6 +4830,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
 
       function showAuthScreen() {
+        offClear();
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('mainDashboard').classList.add('hidden');
       }
@@ -4865,9 +4879,51 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         updateTeacherPushBanner();
       }
 
-      // แถบ "ออฟไลน์" ให้รู้ว่ากำลังดูข้อมูลที่เคยโหลดไว้
-      function updateOfflineBar() { const b = document.getElementById('offlineBar'); if (b) b.classList.toggle('hidden', navigator.onLine !== false); }
-      window.addEventListener('online', updateOfflineBar);
+      // ---- ดูย้อนหลังตอนเน็ตใช้ไม่ได้: เก็บคำตอบล่าสุดของประกาศ/การบ้าน/งานจากครู/ปฏิทินไว้ในเครื่อง ----
+      // ของส่วนตัวผูกกับโทเค็นที่ใช้ดึง (who) เปลี่ยนบัญชีแล้วอ่านไม่ได้ และล้างตอนออกจากระบบ · ไม่เก็บแชต/โซเชียล/คำร้อง/เช็กชื่อ
+      const OFF_KEY = 'classkhab_off', OFF_WAIT = 5000, OFF_AGE = 30 * 86400e3, offStale = new Map();
+      const offAll = () => { try { return JSON.parse(localStorage.getItem(OFF_KEY) || '{}') || {}; } catch (e) { return {}; } };
+      const offHash = (t) => { let n = 5381; for (let i = 0; i < t.length; i++) n = ((n << 5) + n + t.charCodeAt(i)) >>> 0; return n.toString(36); };
+      function offGet(key, who) { const e = offAll()[key]; return e && e.who === who && Date.now() - e.at < OFF_AGE ? e : null; }
+      function offPut(key, who, v) {
+        try {
+          const a = offAll(); a[key] = { at: Date.now(), who, v };
+          const keys = Object.keys(a).sort((x, y) => a[x].at - a[y].at);
+          keys.slice(0, Math.max(0, keys.length - 40)).forEach((k) => delete a[k]);
+          localStorage.setItem(OFF_KEY, JSON.stringify(a));
+        } catch (e) { /* พื้นที่เต็ม: ใช้งานออนไลน์ได้ตามปกติ */ }
+        if (offStale.delete(key)) updateOfflineBar();
+      }
+      function offClear() { offStale.clear(); try { localStorage.removeItem(OFF_KEY); } catch (e) { /* ไม่มี storage */ } updateOfflineBar(); }
+      // ลองเน็ตก่อน · เน็ตล่ม/เซิร์ฟเวอร์ล่ม หรือค้างเกิน 5 วิ ใช้ของที่เก็บไว้ (คำตอบที่มาช้ายังถูกเก็บไว้รอบหน้า)
+      function offFirst(key, who, net) {
+        const saved = offGet(key, who);
+        if (!saved) return net;
+        const old = () => { offStale.set(key, saved.at); updateOfflineBar(); return { ...saved.v, cached: saved.at }; };
+        return new Promise((done) => {
+          const t = setTimeout(() => done(old()), OFF_WAIT);
+          net.then((r) => { clearTimeout(t); done(r.error === 'net' || r.status >= 500 ? old() : r); });
+        });
+      }
+      const offWhen = (at) => new Date(at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      // แถบ "ออฟไลน์" ให้รู้ว่ากำลังดูข้อมูลที่เคยโหลดไว้ (ขึ้นด้วยเมื่อเน็ตต่อติดแต่ดึงข้อมูลไม่ได้)
+      function updateOfflineBar() {
+        const b = document.getElementById('offlineBar'); if (!b) return;
+        const off = navigator.onLine === false;
+        b.classList.toggle('hidden', !off && !offStale.size);
+        const at = offStale.size ? Math.min(...offStale.values()) : 0;
+        document.getElementById('offText').textContent = (off ? 'ออฟไลน์' : 'เน็ตมีปัญหา') + ' — กำลังแสดงข้อมูลที่เคยโหลดไว้' + (at ? ' เมื่อ ' + offWhen(at) : ' อาจไม่ใช่ข้อมูลล่าสุด');
+      }
+      // เน็ตกลับมา / กลับเข้าแอปตอนยังแสดงของเก่า: ดึงใหม่ (ดึงไม่ได้อีกก็ขึ้นแถบใหม่เอง)
+      function offRefresh() {
+        offStale.clear(); updateOfflineBar();
+        if (!currentGrade) return;
+        loadHoliday(); loadEvents(); loadPeriodSchedule().then(() => { renderSchedule(); updateTimeTracker(); });
+        if (!teacherMode) { loadAnnouncements(); loadSchedule(currentGrade).then(renderSchedule); if (document.documentElement.dataset.room === 'work') workLoad(); }
+      }
+      window.addEventListener('online', offRefresh);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && offStale.size) offRefresh(); });
       window.addEventListener('offline', updateOfflineBar);
 
       // ===== ดีไซน์ใหม่ (v2): หน้าจอ ตาราง / ห้องเรา / เมนู + แถบด่วน + ตารางวันนี้ (ใช้เมื่อเปิดด้วย ?ui=2) =====
@@ -6857,6 +6913,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!r.ok) { hwNote('hwErr', HW_ERR[r.error] || 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
         const it = r.item;
         document.getElementById('hwHead').textContent = it.kind === 'exam' ? 'รายละเอียดการสอบ' : it.kind === 'announce' ? 'รายละเอียดประกาศ' : 'รายละเอียดการบ้าน';
+        if (r.cached) body.append(mk('div', 'hw-me no', 'ข้อมูลที่เก็บไว้เมื่อ ' + offWhen(r.cached) + ' · ต้องต่อเน็ตก่อนจึงจะส่งงานหรือเปิดไฟล์ได้'));
         body.append(mk('h3', 'text-lg font-bold mb-2 break-words', it.title));
         const dl = mk('dl', 'hw-dl'), row = (k, v) => { if (v) dl.append(mk('dt', null, k), mk('dd', null, v)); };
         row('ประเภท', it.kind === 'announce' || it.kind === 'exam' ? HW_KIND_T[it.kind] : null);
@@ -6912,6 +6969,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           send.disabled = true; note.textContent = '';
           const r2 = await annCall({ action: 'hw_submit', id: it.id, body: ta.value });
           send.disabled = false;
+          if (r2.error === 'net') { note.textContent = 'ยังไม่ได้ส่ง ต้องต่อเน็ตก่อน (ข้อความที่พิมพ์ยังอยู่)'; return; }
           if (!r2.ok) { note.textContent = HW_ERR[r2.error] || (String(r2.error || '').startsWith('filter_') ? HW_ERR.filter_word : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
           await hwOpen(it.id); hwNote('hwErr', ''); workLoadSoon();
         };
