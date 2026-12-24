@@ -20,7 +20,7 @@ export async function pushToPerson(db, who, payload, key, secs = 0) {
     console.error('pushToPerson', String(e).slice(0, 120));
   }
 }
-export async function sendPush(db, subs, payload, table = 'push_subscriptions') {
+export async function sendPush(db, subs, payload, table = 'push_subscriptions', ttl = 240) {
   init();
   const body = JSON.stringify(payload);
   const dead = [];
@@ -30,7 +30,7 @@ export async function sendPush(db, subs, payload, table = 'push_subscriptions') 
     while (next < subs.length) {
       const s = subs[next++];
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 240, urgency: 'high' });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: ttl, urgency: 'high' });
         sent++;
       }
       catch (e) {

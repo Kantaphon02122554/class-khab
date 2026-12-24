@@ -622,19 +622,85 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ap-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; font-weight: 500; } .ap-row span { flex: 1; min-width: 0; } .ap-row button { font-size: 0.75rem; color: #be123c; }
       .ap-strip { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 0.9rem; padding: 0.6rem; margin: 1.25rem 0 1.25rem; background: rgba(255,255,255,0.6); } .ap-strip .ap-h { display: flex; align-items: center; gap: 0.5rem; width: 100%; font-weight: 700; font-size: 0.85rem; text-align: left; } .ap-strip .ap-h i { width: 1rem; height: 1rem; } .ap-strip .ap-h small { margin-left: auto; font-weight: 600; color: #2563eb; } .ap-strip .ap-row { cursor: pointer; } html.dark .ap-strip { background: rgba(17, 26, 46, 0.8); border-color: #243152; color: #e2e8f0; } html.dark .ap-strip .ap-h small { color: #7dd3fc; } .ap-links { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.5rem; margin-top: 0.3rem; border-top: 1px solid rgba(100, 116, 139, 0.2); } .ap-links a { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: inherit; text-decoration: none; }
       .ap-hrow { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ap-hrow .ap-h { flex: 1 1 40%; min-width: 0; min-height: 3rem; padding: 0.5rem 0.75rem; border-radius: 0.8rem; background: rgba(37, 99, 235, 0.08); font-size: 0.9rem; -webkit-tap-highlight-color: transparent; } .ap-hrow .ap-h span { white-space: nowrap; } .ap-hrow .ap-h:active { transform: scale(0.98); } html.dark .ap-hrow .ap-h { background: rgba(125, 211, 252, 0.1); } .ap-strip .ap-row { min-height: 2.5rem; padding: 0.5rem 0.25rem; } .ap-links a { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
-      /* แชต AI: หน้าแชตเต็มจอ ช่องพิมพ์ติดล่าง */
-      .tt-top.hidden { display: none; } .tt-av { width: 2rem; height: 2rem; flex: none; margin-right: 0.5rem; } #ttSheet .pf-ph #ttModeBtn { width: auto; padding: 0 0.6rem; font-size: 0.8rem; font-weight: 600; color: #475569; } html.dark #ttSheet .pf-ph #ttModeBtn { color: #cbd5e1; } #ttSheet .pf-ph #ttModeBtn.on { color: #1d4ed8; } html.dark #ttSheet .pf-ph #ttModeBtn.on { color: #93c5fd; }
       .tt-help { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 0.75rem; padding: 0 0.75rem; margin: 0.5rem 0; } .tt-help[open] { padding-bottom: 0.6rem; } .tt-help summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: #1d4ed8; } html.dark .tt-help summary { color: #93c5fd; } .tt-help textarea, .tt-help select { width: 100%; padding: 0.55rem; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.7rem; background: transparent; color: inherit; margin-bottom: 0.4rem; } .tt-help .pf-note { margin: 0.5rem 0 0; } .tt-miss summary { cursor: pointer; min-height: 2.5rem; padding: 0.4rem 0; font-size: 0.9rem; } .tt-miss p { font-size: 0.85rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .tt-rep { display: block; margin-top: 0.35rem; min-height: 1.75rem; font-size: 0.75rem; color: #64748b; text-decoration: underline; } html.dark .tt-rep { color: #94a3b8; } .tt-rep:disabled { text-decoration: none; }
-      #ttSheet .pf-panel { display: flex; flex-direction: column; height: 94vh; height: 94dvh; max-width: 34rem; overflow: hidden; padding: 0.75rem 0 0; } #ttSheet .pf-ph { margin: 0; padding: 0 1rem 0.5rem; gap: 0.25rem; } #ttSheet .pf-ph b { flex: 1; min-width: 0; } #ttSheet .pf-ph button { width: 2.75rem; height: 2.75rem; flex: none; } #ttClear { font-size: 0.8rem; font-weight: 600; color: #475569; width: auto !important; padding: 0 0.6rem; } html.dark #ttClear { color: #cbd5e1; }
-      .tt-top { display: flex; gap: 0.5rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid rgba(100, 116, 139, 0.2); } .tt-top select { flex: 1; min-width: 0; min-height: 2.5rem; padding: 0 0.6rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-size: 0.85rem; font-weight: 600; } html.dark .tt-top select { background: #0b1220; border-color: #334155; color: #f1f5f9; }
-      .tt-hw { flex: 1; min-width: 0; font-size: 0.85rem; } .tt-hw b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tt-hw span { color: #475569; } html.dark .tt-hw span { color: #cbd5e1; }
-      .tt-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; } .tt-b { padding: 0.6rem 0.85rem; border-radius: 1.1rem; font-size: 0.925rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 86%; flex: none; } .tt-u { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 0.35rem; } .tt-a { background: #f1f3f6; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 0.35rem; } html.dark .tt-a { background: #1a2540; color: #e2e8f0; } .tt-b img { display: block; max-width: 100%; max-height: 12rem; border-radius: 0.7rem; margin-bottom: 0.35rem; }
-      .tt-wait { display: inline-flex; gap: 0.3rem; align-items: center; min-height: 2.6rem; } .tt-wait i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #64748b; animation: ttDot 1.2s infinite ease-in-out; } .tt-wait i:nth-child(2) { animation-delay: 0.15s; } .tt-wait i:nth-child(3) { animation-delay: 0.3s; } @keyframes ttDot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .tt-wait i { animation: none; } }
-      .tt-foot { border-top: 1px solid rgba(100, 116, 139, 0.2); padding: 0.5rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); } .tt-foot .pf-err { margin: 0 0 0.4rem; } .tt-foot .pf-note { margin: 0.4rem 0 0; color: var(--mut); } html.dark .tt-foot .pf-note { color: #94a3b8; }
-      .tt-chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .tt-chips::-webkit-scrollbar { display: none; } .tt-chips button { flex: none; min-height: 2.5rem; padding: 0 0.85rem; border-radius: 99px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #1d4ed8; background: #fff; } .tt-chips button:disabled { opacity: 0.5; } html.dark .tt-chips button { background: #0b1220; border-color: #334155; color: #93c5fd; }
-      .tt-pic { display: flex; align-items: center; gap: 0.6rem; padding-bottom: 0.5rem; font-size: 0.8rem; } .tt-pic.hidden { display: none; } .tt-pic img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.6rem; } .tt-pic span { flex: 1; min-width: 0; } .tt-pic button { min-height: 2.5rem; padding: 0 0.6rem; font-weight: 700; color: #dc2626; } html.dark .tt-pic button { color: #f87171; }
-      .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; border: 1px solid #cbd5e1; border-radius: 1.2rem; padding: 0.6rem 0.9rem; font-size: 1rem; line-height: 1.4; background: transparent; color: inherit; resize: none; } html.dark .tt-row textarea { border-color: #334155; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; color: #fff; } #ttPick { border: 1px solid #cbd5e1; } html.dark #ttPick { border-color: #334155; } .tt-row button:disabled { opacity: 0.5; }
+      /* น้องคาบ: มือถือเป็นแผ่นเต็มจอ คอมเป็นหน้าข้างแถบเมนู · ตัวหนังสือ 4 ขนาด (.75 .875 1 1.125rem) ความหนา 400/600 ระยะเป็นขั้นละ 4px */
+      #ttSheet, #ttMem { --tt-line: #e2e8f0; --tt-soft: #f1f3f6; --tt-bg: #fff; --tt-fg: #0f172a; --tt-link: #1d4ed8; --tt-warn: #c2410c; --tt-ring-warn: #ea580c; --tt-bad: #dc2626; }
+      html.dark #ttSheet, html.dark #ttMem { --tt-line: #243152; --tt-soft: #1a2540; --tt-bg: #111a2e; --tt-fg: #f1f5f9; --tt-link: #93c5fd; --tt-warn: #fb923c; --tt-ring-warn: #fb923c; --tt-bad: #f87171; }
+      #ttSheet button:focus-visible, #ttMem button:focus-visible, #ttSheet summary:focus-visible, #ttSheet select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+      #ttSheet .hidden, #ttMem .hidden { display: none; }
+      #ttSheet .tt-panel { display: flex; position: relative; height: 94vh; height: 94dvh; max-width: 34rem; max-height: none; overflow: hidden; padding: 0; background: var(--tt-bg); color: var(--tt-fg); line-height: 1.55; }
+      .tt-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+      .tt-hd { display: flex; align-items: center; gap: 0.25rem; padding: 0.75rem 0.75rem 0.25rem 1rem; }
+      .tt-av { width: 2.25rem; height: 2.25rem; flex: none; margin-right: 0.25rem; }
+      .tt-name { flex: 1; min-width: 0; } .tt-name b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.25; } .tt-name small { display: block; font-size: 0.75rem; color: var(--mut); }
+      .tt-ib { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; display: grid; place-items: center; } .tt-ib:hover { background: var(--tt-soft); } .tt-ib svg { width: 1.25rem; height: 1.25rem; }
+      .tt-quota { position: relative; } .tt-quota .tt-ring { width: 2.75rem; height: 2.75rem; transform: rotate(-90deg); } .tt-ring circle { fill: none; stroke-width: 3; stroke: var(--tt-line); } .tt-ring .fg { stroke: #2563eb; stroke-linecap: round; transition: stroke-dashoffset 0.3s; } .tt-quota.warn .fg { stroke: var(--tt-ring-warn); } .tt-quota.bad .fg { stroke: var(--tt-bad); }
+      #ttPct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .tt-tabs { display: flex; gap: 0.25rem; padding: 0 1rem; border-bottom: 1px solid var(--tt-line); } .tt-tabs button { min-height: 2.75rem; padding: 0 0.75rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 0.875rem; font-weight: 600; color: var(--mut); } .tt-tabs button[aria-selected="true"] { color: var(--tt-fg); border-bottom-color: #2563eb; }
+      #ttCount { display: inline-block; min-width: 1.25rem; margin-left: 0.25rem; padding: 0 0.25rem; border-radius: 99px; background: var(--tt-soft); color: var(--tt-fg); font-size: 0.75rem; text-align: center; }
+      .tt-hw { padding: 0.25rem 1rem 0.5rem; border-bottom: 1px solid var(--tt-line); font-size: 0.875rem; } .tt-hw b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .tt-hw span { font-size: 0.75rem; color: var(--mut); }
+      .tt-log, .tt-todo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; scrollbar-width: thin; scrollbar-color: var(--tt-line) transparent; }
+      .tt-log > *, .tt-todo > * { flex: none; }
+      .tt-todo { gap: 1.5rem; }
+      .tt-day { align-self: center; padding: 0.25rem 0; font-size: 0.75rem; color: var(--mut); }
+      .tt-b { padding: 0.5rem 0.75rem; border-radius: 1.25rem; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 86%; } .tt-u { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 0.25rem; } .tt-a { background: var(--tt-soft); align-self: flex-start; border-bottom-left-radius: 0.25rem; } .tt-b img { display: block; max-width: 100%; max-height: 12rem; border-radius: 0.75rem; margin-bottom: 0.25rem; }
+      #ttLog .tt-rep { align-self: flex-start; min-height: 2.5rem; margin: -0.5rem 0 0; padding: 0 0.25rem; color: var(--mut); }
+      .tt-card { align-self: flex-start; width: 100%; max-width: 34rem; border: 1px solid var(--tt-line); border-radius: 1rem; padding: 0.75rem 1rem; }
+      .tt-card h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; } .tt-card h3 svg { width: 1.25rem; height: 1.25rem; flex: none; } .tt-card h3 small { margin-left: auto; font-size: 0.75rem; font-weight: 400; color: var(--mut); }
+      .tt-kv { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--tt-line); font-size: 0.875rem; } .tt-card h3 + .tt-kv { margin-top: 0.5rem; } .tt-kv time { flex: none; width: 3.25rem; font-size: 0.75rem; color: var(--mut); font-variant-numeric: tabular-nums; } .tt-kv > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .tt-due { color: var(--tt-warn); font-weight: 600; }
+      .tt-more { min-height: 2.5rem; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--tt-link); }
+      .tt-act { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.875rem; font-weight: 600; color: var(--tt-link); } .tt-act svg { width: 1.25rem; height: 1.25rem; } .tt-act.tt-fill { background: #2563eb; border-color: #2563eb; color: #fff; }
+      .tt-memo { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.25rem; margin-top: -0.5rem; font-size: 0.75rem; color: var(--mut); } .tt-memo svg { width: 1rem; height: 1rem; flex: none; }
+      .tt-link { min-width: 2.5rem; min-height: 2.5rem; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 600; text-decoration: underline; }
+      .tt-done { display: flex; align-items: center; gap: 0.75rem; }
+      .tt-dot { width: 2.25rem; height: 2.25rem; flex: none; display: grid; place-items: center; border-radius: 0.75rem; background: var(--tt-soft); color: var(--tt-link); } .tt-dot svg { width: 1.25rem; height: 1.25rem; }
+      .tt-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tt-txt b { display: block; font-size: 0.875rem; font-weight: 600; } .tt-txt small { display: block; font-size: 0.75rem; color: var(--mut); }
+      .tt-cancel { flex: none; min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.75rem; font-weight: 600; } .tt-cancel:disabled { opacity: 0.5; }
+      .tt-gone { flex: none; font-size: 0.75rem; color: var(--mut); }
+      .tt-block h3 { margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--mut); }
+      .tt-line { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--tt-line); } .tt-line:last-child { border-bottom: 0; }
+      .tt-lead { font-size: 0.875rem; color: var(--mut); }
+      .tt-notice { padding: 0.75rem 1rem; border: 1px solid var(--tt-line); border-radius: 1rem; background: var(--tt-soft); font-size: 0.875rem; } .tt-notice b { display: block; margin-bottom: 0.25rem; font-weight: 600; } .tt-notice div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; } .tt-notice .tt-act:not(.tt-fill) { background: var(--tt-bg); }
+      .tt-fold { font-size: 0.75rem; color: var(--mut); } .tt-fold summary { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; cursor: pointer; list-style: none; } .tt-fold summary::-webkit-details-marker { display: none; } .tt-fold summary::before, .tt-fold summary::after { content: ''; flex: 1; border-top: 1px dashed var(--tt-line); } .tt-fold p { margin-top: 0.25rem; padding: 0.5rem 0.75rem; border: 1px dashed var(--tt-line); border-radius: 0.75rem; overflow-wrap: anywhere; }
+      .tt-wait { display: inline-flex; gap: 0.25rem; align-items: center; min-height: 2.5rem; } .tt-wait i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #64748b; animation: ttDot 1.2s infinite ease-in-out; } .tt-wait i:nth-child(2) { animation-delay: 0.15s; } .tt-wait i:nth-child(3) { animation-delay: 0.3s; } @keyframes ttDot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .tt-wait i { animation: none; } .tt-ring .fg { transition: none; } }
+      .tt-foot { border-top: 1px solid var(--tt-line); padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); } .tt-foot .pf-err { margin: 0 0 0.5rem; }
+      .tt-dock { position: relative; }
+      .tt-chips { display: flex; gap: 0.25rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .tt-chips::-webkit-scrollbar { display: none; } .tt-chips button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.875rem; font-weight: 600; color: var(--tt-link); white-space: nowrap; } .tt-chips button svg { width: 1rem; height: 1rem; } .tt-chips button.on { border-color: #2563eb; background: var(--tt-soft); } .tt-chips button:disabled { opacity: 0.5; }
+      .tt-opts { position: absolute; left: 0; bottom: calc(100% + 0.75rem); z-index: 4; width: 15rem; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-opts label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--mut); } .tt-opts select { min-height: 2.75rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 0.75rem; background: var(--tt-bg); color: var(--tt-fg); font-size: 1rem; font-weight: 400; }
+      .tt-pic { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; font-size: 0.75rem; } .tt-pic img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.75rem; } .tt-pic span { flex: 1; min-width: 0; } .tt-pic button { min-height: 2.5rem; padding: 0 0.5rem; font-weight: 600; color: var(--tt-bad); }
+      .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; padding: 0.5rem 1rem; border: 1px solid var(--tt-line); border-radius: 1.25rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1.55; resize: none; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--tt-line); border-radius: 50%; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; border-color: #2563eb; color: #fff; } .tt-row button:disabled { opacity: 0.5; }
+      .tt-fine { margin-top: 0.5rem; font-size: 0.75rem; color: var(--mut); }
+      .tt-pop { position: absolute; top: 4rem; right: 0.75rem; z-index: 4; width: 16rem; padding: 1rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-pop strong { display: block; font-size: 1.125rem; font-weight: 600; } .tt-pop p { font-size: 0.875rem; color: var(--mut); }
+      .tt-bar { height: 0.5rem; margin: 0.5rem 0; overflow: hidden; border-radius: 99px; background: var(--tt-line); } .tt-bar i { display: block; height: 100%; background: #2563eb; } .tt-bar i.warn { background: var(--tt-ring-warn); } .tt-bar i.bad { background: var(--tt-bad); }
+      .tt-side { display: none; }
+      .tt-quotaline { font-size: 0.875rem; color: var(--mut); } .tt-quotaline b { color: var(--tt-fg); font-weight: 600; font-variant-numeric: tabular-nums; } .tt-quotaline b.warn { color: var(--tt-warn); } .tt-quotaline b.bad { color: var(--tt-bad); }
+      /* หน้าความจำ */
+      #ttMem .pf-panel { max-width: 30rem; max-height: 92vh; background: var(--tt-bg); color: var(--tt-fg); line-height: 1.55; }
+      .tt-sh { display: flex; align-items: center; gap: 0.5rem; } .tt-sh h2 { flex: 1; font-size: 1.125rem; font-weight: 600; }
+      .tt-toggle { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; padding: 0.75rem 0; border-top: 1px solid var(--tt-line); border-bottom: 1px solid var(--tt-line); } .tt-toggle div { flex: 1; font-size: 0.875rem; font-weight: 600; } .tt-toggle small { display: block; font-size: 0.75rem; font-weight: 400; color: var(--mut); }
+      .tt-sw { position: relative; flex: none; width: 3rem; height: 2.5rem; } .tt-sw::before { content: ''; position: absolute; left: 0; top: 0.375rem; width: 3rem; height: 1.75rem; border-radius: 99px; background: var(--tt-line); } .tt-sw::after { content: ''; position: absolute; left: 0.25rem; top: 0.625rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s; } .tt-sw[aria-checked="true"]::before { background: #2563eb; } .tt-sw[aria-checked="true"]::after { transform: translateX(1.25rem); }
+      .tt-group { margin-top: 1rem; font-size: 0.75rem; font-weight: 600; color: var(--mut); }
+      .tt-item { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; border-bottom: 1px solid var(--tt-line); font-size: 0.875rem; } .tt-item span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tt-item .tt-ib { width: 2.5rem; height: 2.5rem; color: var(--mut); }
+      .tt-danger { min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--tt-bad); }
+      @media (min-width: 1024px) {
+        html.ui2 #ttSheet { left: 6rem; top: var(--tt-top, 0px); align-items: stretch; background: #fff; animation: none; }
+        html.ui2.dark #ttSheet { background: #0b1220; }
+        html.ui2 #ttSheet .tt-panel { max-width: none; width: 100%; height: 100%; border-radius: 0; background: transparent; animation: none; }
+        html.ui2 .tt-side { display: flex; flex-direction: column; gap: 1.5rem; flex: none; width: 21rem; overflow-y: auto; padding: 1.25rem 1rem; border-left: 1px solid var(--tt-line); scrollbar-width: thin; scrollbar-color: var(--tt-line) transparent; }
+        html.ui2 .tt-side > * { flex: none; }
+        /* ช่องแชทกว้างเต็ม เนื้อหาอยู่กลาง แถบเลื่อนจึงชิดขอบแถบข้าง */
+        html.ui2 .tt-hd, html.ui2 .tt-hw, html.ui2 .tt-log, html.ui2 .tt-foot { padding-inline: max(1.5rem, calc((100% - 46rem) / 2)); }
+        html.ui2 .tt-hd { padding-top: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--tt-line); }
+        html.ui2 #ttSheet .tt-tabs, html.ui2 #ttSheet .tt-quota, html.ui2 #ttSheet #ttX, html.ui2 #ttSheet .tt-todo { display: none; }
+        html.ui2 #ttSheet .tt-log { display: flex; }
+        html.ui2 .tt-b { max-width: 34rem; }
+        html.ui2 .tt-chips { flex-wrap: wrap; gap: 0.5rem; }
+        html.ui2 .tt-chips button { flex: none; padding: 0 0.75rem; }
+        #ttMem { align-items: center; padding: 1.5rem; }
+        #ttMem .pf-panel { max-height: 85vh; border-radius: 1.25rem; }
+      }
       .qz-card { display: flex; gap: 0.75rem; align-items: center; width: 100%; text-align: left; padding: 0.75rem; margin: 0.5rem 0; border-radius: 0.875rem; border: 1px solid rgba(100, 116, 139, 0.18); background: #fff; transition: background-color 0.15s; } html.dark .qz-card { background: rgba(255, 255, 255, 0.03); } .qz-card:hover { background: #f8fafc; } html.dark .qz-card:hover { background: rgba(255, 255, 255, 0.06); } .qz-card:active { transform: scale(0.99); }
       .qz-ic { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; display: grid; place-items: center; color: #475569; background: rgba(100, 116, 139, 0.1); } html.dark .qz-ic { color: #cbd5e1; background: rgba(255, 255, 255, 0.06); } .qz-ic svg { width: 1.125rem; height: 1.125rem; stroke-width: 1.75; }
       .qz-ct { flex: 1; min-width: 0; } .qz-ct b { display: block; font-size: 0.95rem; font-weight: 600; } .qz-ct small { display: block; font-size: 0.75rem; color: var(--mut); margin-top: 0.125rem; } html.dark .qz-ct small { color: #94a3b8; }
@@ -2179,18 +2245,48 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             </div>
             <!-- แชต AI: ถามเรื่องเรียนทั่วไป หรือถามจากหน้าการบ้าน · จำกัดต่อคนต่อวัน · ประวัติอยู่ในเครื่องนี้เท่านั้น -->
             <div id="ttSheet" class="pf-sheet hidden" onclick="if(event.target===this)tutorClose()">
-              <div class="pf-panel" role="dialog" aria-labelledby="ttTitle">
-                <div class="pf-ph"><svg class="tt-av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10V5" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4.5" r="2.5" fill="#f59e0b"/><rect x="4" y="9" width="32" height="28" rx="11" fill="#2563eb"/><rect x="9" y="14.5" width="22" height="17" rx="8" fill="#fff"/><circle cx="15.5" cy="21.5" r="2.2" fill="#0f172a"/><circle cx="24.5" cy="21.5" r="2.2" fill="#0f172a"/><path d="M15.5 25.8q4.5 3.4 9 0" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b id="ttTitle"><span data-bot></span> (AI)</b><button id="ttModeBtn" type="button" onclick="ttMode()" aria-expanded="false">โหมดติว</button><button id="ttClear" type="button" onclick="ttForget()">ล้างแชต</button><button type="button" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                <div id="ttTop" class="tt-top hidden"><select id="ttSubject" aria-label="วิชา"></select><select id="ttExam" aria-label="เตรียมสอบ"></select><div id="ttHw" class="tt-hw hidden"></div></div>
-                <div id="ttLog" class="tt-log" role="log" aria-live="polite"></div>
-                <div class="tt-foot">
-                  <p id="ttErr" class="pf-err hidden" role="alert"></p>
-                  <div id="ttQuick" class="tt-chips hidden"></div>
-                  <div id="ttChips" class="tt-chips hidden"></div>
-                  <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
-                  <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ" placeholder="พิมพ์ถามเรื่องเรียน"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="send"></i></button></div>
-                  <p class="pf-note"><span id="ttLeft"></span><span data-bot></span> เป็น AI อาจตอบผิดได้ ห้ามใส่ชื่อจริง เบอร์ หรือข้อมูลส่วนตัว เรื่องสำคัญให้ถามครู</p>
+              <div class="pf-panel tt-panel" role="dialog" aria-labelledby="ttTitle">
+                <div class="tt-main">
+                  <div class="tt-hd">
+                    <svg class="tt-av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10V5" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4.5" r="2.5" fill="#f59e0b"/><rect x="4" y="9" width="32" height="28" rx="11" fill="#2563eb"/><rect x="9" y="14.5" width="22" height="17" rx="8" fill="#fff"/><circle cx="15.5" cy="21.5" r="2.2" fill="#0f172a"/><circle cx="24.5" cy="21.5" r="2.2" fill="#0f172a"/><path d="M15.5 25.8q4.5 3.4 9 0" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                    <div class="tt-name"><b id="ttTitle"><span data-bot></span> (AI)</b><small>ผู้ช่วยเรื่องเรียน</small></div>
+                    <button id="ttQuota" type="button" class="tt-ib tt-quota hidden" aria-controls="ttPop"><svg class="tt-ring" viewBox="0 0 36 36" aria-hidden="true" style="width:2.75rem;height:2.75rem"><circle cx="18" cy="18" r="16"/><circle class="fg" id="ttRing" cx="18" cy="18" r="16" stroke-dasharray="100.5"/></svg><span id="ttPct"></span></button>
+                    <button id="ttMemBtn" type="button" class="tt-ib" aria-label="ความจำและแชท"><i data-lucide="bookmark"></i></button>
+                    <button id="ttX" type="button" class="tt-ib" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button>
+                  </div>
+                  <div id="ttTabs" class="tt-tabs hidden" role="tablist"><button id="ttTabChat" type="button" role="tab" aria-selected="true">แชท</button><button id="ttTabTodo" type="button" role="tab" aria-selected="false">เตือนไว้<span id="ttCount"></span></button></div>
+                  <div id="ttHw" class="tt-hw hidden"></div>
+                  <div id="ttLog" class="tt-log" role="log" aria-live="polite"></div>
+                  <div id="ttTodo" class="tt-todo hidden"></div>
+                  <div class="tt-foot">
+                    <p id="ttErr" class="pf-err hidden" role="alert"></p>
+                    <div class="tt-dock">
+                      <div id="ttOpts" class="tt-opts hidden" role="dialog" aria-label="ตัวเลือก"><label>วิชา<select id="ttSubject"></select></label><label>เตรียมสอบ<select id="ttExam"></select></label></div>
+                      <div id="ttQuick" class="tt-chips hidden"></div>
+                      <div id="ttChips" class="tt-chips hidden"></div>
+                      <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
+                      <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
+                    </div>
+                    <p class="tt-fine"><span id="ttLeft"></span><span data-bot></span> เป็น AI อาจตอบผิดได้ ห้ามใส่ชื่อจริง เบอร์ หรือข้อมูลส่วนตัว เรื่องสำคัญให้ถามครู</p>
+                  </div>
+                  <div id="ttPop" class="tt-pop hidden" role="dialog" aria-label="โควตาวันนี้"><strong id="ttPopPct"></strong><p>ที่ถามได้ของวันนี้ยังเหลือ</p><div class="tt-bar"><i id="ttBar"></i></div><p id="ttReset"></p></div>
                 </div>
+                <aside id="ttSide" class="tt-side"></aside>
+              </div>
+            </div>
+            <!-- ความจำของน้องคาบ + ล้างแชต -->
+            <div id="ttMem" class="pf-sheet hidden" style="z-index:82" onclick="if(event.target===this)ttMemClose()">
+              <div class="pf-panel" role="dialog" aria-modal="true" aria-labelledby="ttMemT">
+                <div class="tt-sh"><h2 id="ttMemT"><span data-bot></span>จำอะไรไว้</h2><button id="ttMemX" type="button" class="tt-ib" aria-label="ปิด" onclick="ttMemClose()"><i data-lucide="x"></i></button></div>
+                <p id="ttMemErr" class="pf-err hidden" role="alert"></p>
+                <p id="ttMemOff" class="tt-lead">ตอนนี้ยังเปิดดูความจำไม่ได้</p>
+                <div id="ttMemBody" class="hidden">
+                  <p class="tt-lead">จำเฉพาะเรื่องการเรียน เพื่อปรับคำตอบให้เหมาะกับเรา ครูและแอดมินไม่มีหน้าเปิดดู</p>
+                  <div class="tt-toggle"><div>ให้<span data-bot></span>จำ<small>ปิดแล้วจะไม่จดเพิ่มและไม่เอาของเดิมมาใช้</small></div><button id="ttMemSw" type="button" class="tt-sw" role="switch" aria-checked="false" aria-label="ให้จำ"></button></div>
+                  <div id="ttMemItems"></div>
+                  <button id="ttClearAll" type="button" class="tt-danger">ลบความจำทั้งหมด</button>
+                </div>
+                <div id="ttWipeGroup"><p class="tt-group">แชทนี้ (เก็บในเครื่องนี้เท่านั้น)</p><button id="ttWipe" type="button" class="tt-danger">ล้างแชท</button></div>
               </div>
             </div>
             <!-- แนวข้อสอบ/ชีทจากครู: โพสต์ลงคลังของห้อง (ข้อความ + ลิงก์) -->
@@ -4968,6 +5064,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (view === 'portfolio' && !PORTFOLIO_OPEN) view = 'home';   // ปิดแท็บพอร์ตไว้ก่อน (โค้ดยังอยู่ครบ) เปิดคืน: PORTFOLIO_OPEN = true แล้วลบ style="display:none" ที่ #navPortfolio
         if ((view === 'room' || view === 'portfolio') && document.body.classList.contains('teacher-mode')) view = 'home';   // ครูไม่มีแท็บห้องเรา (กดย้อนกลับจากประวัติของนักเรียนคนก่อน)
         const prevView = de.dataset.view;
+        if (prevView !== view && !document.getElementById('ttSheet').classList.contains('hidden')) {   // แชตน้องคาบเปิดค้าง (คอม: กดแถบเมนู)
+          if (!noPush) return ttLeave(() => setView(view, room));
+          tutorClose();
+        }
         // อัปเดตแถบล่างและวัดตำแหน่งตัวชี้ก่อนสลับเนื้อหาทั้งหน้า (วัดตอนเลย์เอาต์ยังไม่เปลี่ยน = ไม่บังคับคำนวณหน้าใหม่ซ้ำ)
         const navView = view === 'msg' ? 'social' : view; ['Home:home', 'Social:social', 'Room:room', 'Portfolio:portfolio', 'Menu:menu'].forEach((x) => { const [n, v] = x.split(':'); const b = document.getElementById('nav' + n); b.classList.toggle('on', v === navView); if (v === navView) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
         [['rtAnn', 'ann'], ['rtWork', 'work'], ['rtStudy', 'study']].forEach(([id, r]) => { const b = document.getElementById(id), on = view === 'room' && room === r; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -7805,15 +7905,31 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!(await foAsk('ยกเลิกออเดอร์ #' + (id % 1000) + '?', 'ยกเลิกได้ถ้ายังไม่จ่าย ที่ของคุณจะว่างให้คนอื่นสั่ง', 'ยกเลิกออเดอร์', 'ไม่ยกเลิก'))) return;
         const r = await foodCall({ action: 'cancel', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ยกเลิกไม่สำเร็จ'); else foNote(''); await foodLoad();
       }
-      // ===== น้องคาบ: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) · ส่งให้เซิร์ฟเวอร์เฉพาะ 4 รายการล่าสุด =====
+      // ===== น้องคาบ: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) =====
       // ประวัติอยู่ในเครื่องนี้เท่านั้น (TT_KEY) แยกแชตทั่วไปกับแชตของแต่ละงาน · ไม่เก็บรูป · ลบเองเมื่อครบ TT_DAYS วัน ออกจากระบบ หรือเปลี่ยนคน
+      // แชตทั่วไปยาว: ย่อของเก่าเป็นสรุป (recap) เก็บในเครื่อง ส่งให้เซิร์ฟเวอร์แค่สรุปกับข้อความที่ยังไม่ย่อ · แชตการบ้านส่ง 4 รายการล่าสุด ไม่ย่อ
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
       const TT_ERR = { bad_output: 'AI ตอบมาไม่ครบ ลองใหม่อีกครั้ง (นับสิทธิ์แล้ว)', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิด' + BOT_NAME + 'ชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
       const TT_KEY = 'classkhab_tutor', TT_DAYS = 30, TT_KEEP = 40, TT_CHATS = 12;
+      const TT_COMPACT_AT = 12, TT_COMPACT_KEEP = 4;   // ข้อความที่ยังไม่ย่อครบ 12 = ย่อของเก่า เหลือ 4 ข้อความล่าสุดไว้เต็ม
       const TT_MODE = { hint: 'ครูให้ใบ้ได้อย่างเดียว ไม่บอกคำตอบ', explain: 'ครูให้อธิบายวิธีทำได้' };
       const TT_CHIPS = [['ขอใบ้', 'ขอใบ้หน่อย ควรเริ่มจากตรงไหน'], ['ขั้นต่อไป', 'ขั้นต่อไปควรทำอะไร'], ['ตรวจวิธีของฉัน', null], ['อธิบายใหม่ง่ายกว่านี้', 'อธิบายใหม่ให้ง่ายกว่านี้หน่อย']];
+      // หน้าที่น้องคาบขอให้กดเปิดได้ · คีย์ตรงกับ PAGES ในฟังก์ชัน tutor · ตัวที่สาม true = ไปอีกไฟล์หนึ่ง
+      const TT_PAGES = {
+        home: ['หน้าแรก', () => setView('home')], homework: ['หน้าการบ้าน', () => setView('room', 'ann')], announce: ['หน้าประกาศ', () => setView('room', 'ann')],
+        quiz: ['ควิซจากครู', () => quizOpen()], scan: ['สแกนเช็กชื่อ', () => scOpen()], advisor: ['ข้อความจากครูที่ปรึกษา', () => avOpen()],
+        fix_grade: ['หน้าแก้ 0 ร มส.', () => gfOpen()], transcript: ['หน้าขอ ปพ.1', () => ssOpen('t')], attendance: ['การมาเรียนและใบลา', () => atOpen('a')],
+        market: ['ร้านนักเรียน', () => { location.href = 'market.html'; }, true], games: ['หน้าเกม', () => { location.href = 'games.html'; }, true], music: ['ฟังเพลง', () => muOpen()],
+        free_rooms: ['ห้องว่างตอนนี้', () => frOpen()], lost_found: ['ของหายได้คืน', () => lfOpen()], map: ['แผนที่โรงเรียน', () => { mapAva(); location.href = 'map.html'; }, true],
+        messages: ['ข้อความ', () => setView('msg')], social: ['โซเชียล', () => setView('social')], contact: ['ติดต่อแอดมิน', () => openContact()], help: ['วิธีใช้', () => { location.href = 'help.html'; }, true],
+      };
       let ttHist = [], ttBusy = false, ttHw = null, ttPic = null, ttSeq = 0;
+      let ttRecap = '', ttRem = null, ttMemory = null, ttPct = null, ttResetAt = '00:00', ttCompacting = null, ttNoCompact = false, ttMemWait = false;
+      const ttNodes = new Map();   // ข้อความในประวัติ → กล่องบนจอ (ใช้วางเส้น "ย่อแชทก่อนหน้าแล้ว")
+      const ttEl = (id) => document.getElementById(id);
+      const ttIco = (name) => { const i = mk('i'); i.dataset.lucide = name; return i; };
+      const ttBtn = (cls, text, onclick) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
       async function tutorCall(body) {
         const token = getToken(); if (!token) return { ok: false, error: 'auth' };
         try {
@@ -7823,7 +7939,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       const ttChat = () => (ttHw ? 'hw:' + ttHw.id : 'all');
       const ttMe = () => { try { return String((JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).id || ''); } catch (e) { return ''; } };
-      function ttLoad() {   // {me, chats: {key: {at, m: [{r, t, p?}]}}} · ของคนอื่นที่เคยใช้เครื่องนี้ไม่แสดง
+      function ttLoad() {   // {me, chats: {key: {at, recap?, m: [{r, t, d?, p?, g?, s?}]}}} · ของคนอื่นที่เคยใช้เครื่องนี้ไม่แสดง
         let d = null; try { d = JSON.parse(localStorage.getItem(TT_KEY) || 'null'); } catch (e) { d = null; }
         if (!d || d.me !== ttMe() || typeof d.chats !== 'object' || !d.chats) return { me: ttMe(), chats: {} };
         for (const k of Object.keys(d.chats)) if (!Array.isArray(d.chats[k].m) || !(d.chats[k].at > Date.now() - TT_DAYS * 864e5)) delete d.chats[k];
@@ -7831,57 +7947,316 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function ttSave() {
         const d = ttLoad();
-        if (ttHist.length) d.chats[ttChat()] = { at: Date.now(), m: ttHist }; else delete d.chats[ttChat()];
+        if (ttHist.length) d.chats[ttChat()] = { at: Date.now(), m: ttHist, ...(ttRecap && !ttHw ? { recap: ttRecap } : {}) }; else delete d.chats[ttChat()];
         for (const k of Object.keys(d.chats).sort((a, b) => d.chats[b].at - d.chats[a].at).slice(TT_CHATS)) delete d.chats[k];
         try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: คุยต่อได้ แค่ไม่จำ */ }
       }
-      function ttForget() {
-        if (ttBusy || !ttHist.length || !confirm('ล้างแชตนี้ออกจากเครื่อง? กู้คืนไม่ได้')) return;
-        ttHist = []; ttSave(); ttDraw();
-      }
-      function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); }
-      function ttNote(msg) { const e = document.getElementById('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
-      function ttLeft(n) { document.getElementById('ttLeft').textContent = n === null ? '' : 'วันนี้เหลือ ' + n + ' ข้อความ · '; }
+      function ttForget() { if (ttBusy) return; ttHist = []; ttRecap = ''; ttSave(); ttDraw(); }
+      function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); document.getElementById('ttMem').classList.add('hidden'); }
+      function ttNote(msg) { const e = ttEl('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
+      // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
+      function ttScroll(from) { const log = ttEl('ttLog'); log.scrollTop = from ? Math.min(log.scrollHeight, from.offsetTop - log.offsetTop - 12) : log.scrollHeight; }
       function ttAdd(role, text, pic, asked) {
-        const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = document.getElementById('ttLog');
+        const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = ttEl('ttLog');
         if (typeof pic === 'string') { const i = mk('img'); i.src = pic; i.alt = 'รูปที่ส่ง'; b.append(i); } else if (pic) b.append(mk('div', null, '[แนบรูป]'));
-        b.append(text); if (asked !== undefined) b.append(ttReportBtn(asked, text)); log.append(b);
-        // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
-        log.scrollTop = role === 'a' ? Math.min(log.scrollHeight, b.offsetTop - log.offsetTop - 12) : log.scrollHeight; return b;
+        b.append(text); log.append(b); if (asked !== undefined) log.append(ttReportBtn(asked, text));
+        ttScroll(role === 'a' ? b : null); return b;
+      }
+
+      // ---------- การ์ดในแชต ----------
+      function ttDone(icon, title, sub, btn) {
+        const c = mk('div', 'tt-card tt-done'), dot = mk('span', 'tt-dot'), txt = mk('div', 'tt-txt');
+        dot.append(ttIco(icon)); txt.append(mk('b', null, title), mk('small', null, sub)); c.append(dot, txt); if (btn) c.append(btn);
+        return c;
+      }
+      function ttWhen(iso) {   // วันนี้ 18:00 · พรุ่งนี้ 07:00 · ส. 26 ธ.ค. 18:00
+        const at = new Date(iso), date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(at);
+        const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(at);
+        const n = dayNum(date) - dayNum(bkkToday());
+        return (n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(at)) + ' ' + time;
+      }
+      const ttGone = (id) => ttEl('ttLog').querySelectorAll(`[data-rid="${Number(id)}"]`).forEach((b) => b.replaceWith(mk('span', 'tt-gone', 'ยกเลิกแล้ว')));
+      async function ttRemCancel(id, btn) {
+        btn.disabled = true;
+        const r = await tutorCall({ action: 'reminder_cancel', id });
+        if (!r.ok || !Array.isArray(r.reminders)) { btn.disabled = false; return ttNote(TT_ERR[r.error] || 'ยกเลิกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+        ttRem = r; ttGone(id); ttRemDraw();
+      }
+      function ttCardOf(c) {
+        if (c.type === 'reminder') { const b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(c.id, b)); b.dataset.rid = c.id; return ttDone('bell', c.title, ttWhen(c.at) + ' · แจ้งเตือนทุกเครื่องที่เปิดรับไว้', b); }
+        if (c.type === 'reminder_cancelled') { ttGone(c.id); return ttDone('bell-off', c.title, 'ยกเลิกเตือนแล้ว'); }
+        return ttDone('sun', c.on ? 'สรุปทุกเช้า ' + c.time : 'ปิดสรุปเช้าแล้ว', c.on ? 'เฉพาะวันเรียน · พิมพ์บอกเพื่อเปลี่ยนเวลาหรือปิด' : 'พิมพ์บอกเพื่อเปิดอีกครั้ง');
+      }
+      // เปิดแจ้งเตือน: เครื่องที่เปิดไว้อยู่แล้วให้ผูกกับบัญชี (เรียก togglePush จะกลายเป็นปิด)
+      async function ttPushOn(box) {
+        if (await currentPushSub()) await syncPush(); else await togglePush();
+        await ttRemLoad(); if (ttRem && ttRem.device) box.remove();
+      }
+      function ttPushNotice() {
+        const n = mk('div', 'tt-notice'), row = mk('div');
+        row.append(ttBtn('tt-act tt-fill', 'เปิดแจ้งเตือน', () => ttPushOn(n)));
+        n.append(mk('b', null, 'ยังไม่ได้เปิดแจ้งเตือน'), mk('span', null, 'เปิดก่อน ถึงจะได้รับตามเวลาที่ตั้ง'), row);
+        return n;
+      }
+      // ออกจากแชตไปหน้าอื่นในแอป: ปิดแชตแล้วรอให้ประวัติถอยเสร็จก่อน ไม่อย่างนั้นปุ่มย้อนกลับของหน้าปลายทางจะหายหรือพาออกจากแอป
+      function ttLeave(go) {
+        let t = 0;
+        const run = () => { removeEventListener('popstate', run); clearTimeout(t); setTimeout(go); };
+        addEventListener('popstate', run); t = setTimeout(run, 400);
+        tutorClose();
+      }
+      function ttPageBtn(key) {
+        // ไปอีกไฟล์ห้ามปิดแชตก่อน: การปิดจะสั่งถอยประวัติแล้วยกเลิกการเปลี่ยนหน้า
+        const b = ttBtn('tt-act', null, () => { if (TT_PAGES[key][2]) TT_PAGES[key][1](); else ttLeave(TT_PAGES[key][1]); });
+        b.append(ttIco('arrow-right'), 'เปิด' + TT_PAGES[key][0]);
+        return b;
+      }
+      // สรุปวันนี้: ประกอบจากข้อมูลในเครื่อง ไม่เรียก AI ไม่กินโควตา · วันหยุดหรือไม่มีคาบไม่แสดง
+      function ttToday() {
+        const d = ttLessons(0); if (d.holiday !== null || !d.rows.length) return null;
+        const c = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco('sun'), 'สรุปวันนี้'); c.append(h);
+        const row = (label, ...parts) => { const r = mk('div', 'tt-kv'), s = mk('span'); s.append(...parts); r.append(mk('time', null, label), s); c.append(r); };
+        for (const i of d.rows.slice(0, 3)) row(periods[i.period - 1].time.split('-')[0], subjectTitle(i) + (i.room && i.room !== '-' ? ' · ห้อง ' + i.room : ''), ...(i.subbed ? [' ', mk('span', 'tt-due', '(มีครูสอนแทน)')] : []));
+        if (d.rows.length > 3) row('', 'และอีก ' + (d.rows.length - 3) + ' คาบ');
+        const done = getDone(), today = bkkToday(), tomorrow = new Date(Date.parse(today) + 86400000).toISOString().slice(0, 10);
+        for (const x of (window._annItems || []).filter((x) => (x.kind === 'homework' || x.kind === 'exam') && (x.due_date === today || x.due_date === tomorrow) && !done.has(x.id)).slice(0, 3)) row(x.due_date === today ? 'วันนี้' : 'พรุ่งนี้', mk('span', 'tt-due', (x.kind === 'exam' ? '[สอบ] ' : '') + x.title));
+        const news = (window._annItems || []).filter((x) => x.kind === 'announce' && Date.parse(x.created_at) > Date.now() - 3 * 86400000).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+        if (news) row('ประกาศ', news.title);
+        c.append(ttBtn('tt-more', 'ดูตารางทั้งวัน', () => ttLeave(() => setView('home'))));
+        return c;
+      }
+      const ttDayLabel = (d) => {
+        const n = dayNum(bkkToday()) - dayNum(d);
+        return n === 0 ? 'วันนี้ ' + thDate(d) : n === 1 ? 'เมื่อวาน' : thDate(d);
+      };
+      function ttFold() {
+        const log = ttEl('ttLog'), old = log.querySelector('.tt-fold'); if (old) old.remove();
+        if (ttHw || !ttRecap) return;
+        const first = ttHist.find((h) => !h.s), node = first && ttNodes.get(first), d = mk('details', 'tt-fold');
+        d.append(mk('summary', null, 'ย่อแชทก่อนหน้าแล้ว · ดูสรุป'), mk('p', null, ttRecap));
+        if (node) node.before(d); else log.append(d);
       }
       function ttDraw() {
-        document.getElementById('ttLog').replaceChildren(); document.getElementById('ttClear').style.visibility = ttHist.length ? '' : 'hidden';
-        ttAdd('a', !ttHw ? `สวัสดี เรา${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย ถ่ายรูปโจทย์มาก็ได้`
-          : (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
-        ttHist.forEach((h, i) => ttAdd(h.r, h.t, h.p, h.r === 'a' ? (ttHist[i - 1] || {}).t || '' : undefined));
-        const log = document.getElementById('ttLog'); if (ttHist.length) log.scrollTop = log.scrollHeight;
+        const log = ttEl('ttLog'); log.replaceChildren(); ttNodes.clear();
+        if (ttHw) ttAdd('a', (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
+        else if (!ttHist.length) ttAdd('a', `สวัสดี เรา${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย สั่งตั้งเตือนได้ด้วย ถ่ายรูปโจทย์มาก็ได้`);
+        const today = bkkToday(), card = ttHw ? null : ttToday(); let day = '', carded = false;
+        const putDay = (d) => { log.append(mk('div', 'tt-day', ttDayLabel(d))); if (d === today && card && !carded) { log.append(card); carded = true; } };
+        ttHist.forEach((h, i) => {
+          if (h.d && h.d !== day) putDay((day = h.d));
+          ttNodes.set(h, ttAdd(h.r, h.t, h.p, h.r === 'a' ? (ttHist[i - 1] || {}).t || '' : undefined));
+          if (h.r === 'a' && Object.hasOwn(TT_PAGES, h.g)) log.append(ttPageBtn(h.g));
+        });
+        if (card && !carded) putDay(today);
+        ttFold();
+        if (ttHist.length) ttScroll(); else log.scrollTop = 0;
+        refreshIcons();
+      }
+
+      // ---------- โควตา ----------
+      function ttQuotaDraw() {
+        const btn = ttEl('ttQuota');
+        btn.classList.toggle('hidden', ttPct === null);
+        if (ttPct === null) { ttEl('ttPop').classList.add('hidden'); return; }
+        const level = ttPct <= 10 ? 'bad' : ttPct <= 30 ? 'warn' : '';
+        btn.className = 'tt-ib tt-quota ' + level; btn.setAttribute('aria-label', 'โควตาวันนี้ เหลือ ' + ttPct + '%');
+        ttEl('ttRing').style.strokeDashoffset = 100.5 * (1 - ttPct / 100);
+        ttEl('ttPct').textContent = ttPct + '%'; ttEl('ttPopPct').textContent = ttPct + '%';
+        ttEl('ttBar').style.width = ttPct + '%'; ttEl('ttBar').className = level; ttEl('ttReset').textContent = 'เติมใหม่เวลา ' + ttResetAt + ' น.';
+      }
+      function ttQuotaSet(r) {
+        if (typeof r.pct !== 'number') { if (typeof r.left === 'number') ttEl('ttLeft').textContent = 'วันนี้เหลือ ' + r.left + ' ข้อความ · '; return; }   // เซิร์ฟเวอร์รุ่นเก่ายังนับเป็นข้อความ
+        ttPct = Math.min(100, Math.max(0, r.pct));
+        if (r.reset_at) ttResetAt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(r.reset_at));
+        ttQuotaDraw(); ttSideDraw();
+      }
+
+      // ---------- เตือนที่ตั้งไว้ + สรุปเช้า ----------
+      function ttRemBlocks() {
+        const list = mk('div', 'tt-block'), sum = mk('div', 'tt-block'), line = mk('div', 'tt-line'), txt = mk('div', 'tt-txt');
+        list.append(mk('h3', null, 'เตือนที่ตั้งไว้'));
+        if (!ttRem.reminders.length) list.append(mk('p', 'tt-lead', 'ยังไม่มี พิมพ์บอก' + BOT_NAME + 'ในแชทได้เลย'));
+        for (const x of ttRem.reminders) {
+          const row = mk('div', 'tt-line'), t = mk('div', 'tt-txt'), b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(x.id, b));
+          t.append(mk('b', null, x.title), mk('small', null, ttWhen(x.at))); row.append(t, b); list.append(row);
+        }
+        txt.append(mk('b', null, ttRem.summary.on ? 'ทุกวันเรียน ' + ttRem.summary.time : 'ปิดอยู่'), mk('small', null, 'พิมพ์บอกในแชทเพื่อเปลี่ยนหรือปิด'));
+        line.append(txt); sum.append(mk('h3', null, 'สรุปทุกเช้า'), line);
+        return ttRem.device === false ? [ttPushNotice(), list, sum] : [list, sum];
+      }
+      function ttSideDraw() {
+        const side = ttEl('ttSide'); side.replaceChildren();
+        if (!ttHw) {
+          const now = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+          const next = ttLessons(0).rows.find((i) => periods[i.period - 1].time.split('-')[0] > now), box = mk('div', 'tt-block');
+          box.append(mk('h3', null, 'คาบต่อไป'));
+          if (next) {
+            const c = mk('div', 'tt-card'), h = mk('h3'), r = mk('div', 'tt-kv'), s = mk('span');
+            h.append(subjectTitle(next), mk('small', null, periods[next.period - 1].time.split('-')[0]));
+            s.append(next.room && next.room !== '-' ? 'ห้อง ' + next.room : 'คาบ ' + next.period, ...(next.subbed ? [' ', mk('span', 'tt-due', 'มีครูสอนแทน')] : []));
+            r.append(s); c.append(h, r); box.append(c);
+          } else box.append(mk('p', 'tt-lead', 'วันนี้ไม่มีคาบต่อไปแล้ว'));
+          side.append(box);
+          if (ttRem) side.append(...ttRemBlocks());
+        }
+        if (ttPct !== null) {
+          const p = mk('p', 'tt-quotaline'), b = mk('b', ttPct <= 10 ? 'bad' : ttPct <= 30 ? 'warn' : '', 'เหลือ ' + ttPct + '%');
+          p.append('โควตาวันนี้ ', b, ' · เติมใหม่ ' + ttResetAt + ' น.'); side.append(p);
+        }
+        side.append(ttBtn('tt-act', 'สิ่งที่' + BOT_NAME + 'จำไว้', ttMemOpen));
+      }
+      function ttTab(todo) {
+        ttEl('ttLog').classList.toggle('hidden', todo); ttEl('ttTodo').classList.toggle('hidden', !todo);
+        ttEl('ttTabChat').setAttribute('aria-selected', String(!todo)); ttEl('ttTabTodo').setAttribute('aria-selected', String(todo));
+      }
+      function ttRemDraw() {
+        const show = !!ttRem && !ttHw, todo = ttEl('ttTodo'), log = ttEl('ttLog'), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 8;
+        ttEl('ttTabs').classList.toggle('hidden', !show); if (!show) ttTab(false);
+        if (atEnd) log.scrollTop = log.scrollHeight;   // แท็บโผล่ทีหลังแล้วช่องแชตเตี้ยลง ต้องยังเห็นท้ายสุด
+        ttEl('ttCount').textContent = show ? ttRem.reminders.length : '';
+        todo.replaceChildren(); if (show) todo.append(...ttRemBlocks());
+        ttSideDraw(); refreshIcons();
+      }
+      async function ttRemLoad() {
+        const seq = ttSeq, r = await tutorCall({ action: 'reminders' });
+        if (seq !== ttSeq) return;
+        ttRem = r.ok && Array.isArray(r.reminders) && r.summary ? r : null; ttRemDraw();
+      }
+
+      // ---------- ความจำ ----------
+      function ttMemDraw() {
+        const on = !!ttMemory;
+        ttEl('ttMemBody').classList.toggle('hidden', !on); ttEl('ttMemOff').classList.toggle('hidden', on);
+        ttEl('ttMemOff').textContent = ttMemWait ? 'กำลังโหลด…' : 'ตอนนี้ยังเปิดดูความจำไม่ได้';
+        ttEl('ttWipeGroup').classList.toggle('hidden', !ttHist.length);
+        if (!on) return;
+        ttEl('ttMemSw').setAttribute('aria-checked', String(ttMemory.enabled));
+        const box = ttEl('ttMemItems'); box.replaceChildren();
+        for (const [kinds, label] of [[['style'], 'สไตล์คำตอบ'], [['weak', 'strong'], 'วิชา'], [['goal'], 'เป้าหมาย']]) {
+          const items = ttMemory.items.filter((x) => kinds.includes(x.kind)); if (!items.length) continue;
+          box.append(mk('p', 'tt-group', label));
+          for (const x of items) {
+            const row = mk('div', 'tt-item'), del = ttBtn('tt-ib', null, () => ttMemSend({ action: 'memory_delete', id: x.id }));
+            del.setAttribute('aria-label', 'ลบ ' + x.text); del.append(ttIco('trash-2')); row.append(mk('span', null, x.text), del); box.append(row);
+          }
+        }
+        if (!ttMemory.items.length) box.append(mk('p', 'tt-group', 'ยังไม่ได้จำอะไรไว้'));
+        ttEl('ttClearAll').classList.toggle('hidden', !ttMemory.items.length);
+        refreshIcons();
+      }
+      async function ttMemSend(body) {
+        const seq = ttSeq, r = await tutorCall(body), err = ttEl('ttMemErr');
+        if (seq !== ttSeq) return false;
+        const ok = !!r.ok && Array.isArray(r.items), msg = ok ? '' : 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
+        err.textContent = msg; err.classList.toggle('hidden', ok); ttNote(msg);
+        if (ok) { ttMemory = r; ttMemDraw(); }
+        return ok;
+      }
+      // แจ้งครั้งแรกว่าน้องคาบจำได้: รับทราบก่อนจึงเริ่มจด (เซิร์ฟเวอร์ให้เครื่องมือจดเมื่อ noticed เท่านั้น)
+      function ttNotice() {
+        const log = ttEl('ttLog'); if (log.querySelector('[data-mem-notice]')) return;
+        const n = mk('div', 'tt-notice'), row = mk('div');
+        const answer = async (body) => { if (await ttMemSend({ action: 'memory_set', ...body })) n.remove(); };
+        n.dataset.memNotice = '1';
+        row.append(ttBtn('tt-act tt-fill', 'รับทราบ', () => answer({ noticed: true })), ttBtn('tt-act', 'ไม่ให้จำ', () => answer({ noticed: true, enabled: false })));
+        n.append(mk('b', null, BOT_NAME + 'จำเรื่องการเรียนของเราได้'), mk('span', null, 'เช่น วิชาที่ยังไม่ถนัด หรือชอบคำตอบแบบไหน เพื่อตอบให้ตรงขึ้น ดูและลบได้ที่ปุ่มที่คั่นหนังสือด้านบน'), row);
+        log.append(n); ttScroll();
+      }
+      async function ttMemLoad() {
+        const seq = ttSeq; ttMemWait = true; ttMemDraw();
+        const r = await tutorCall({ action: 'memory' });
+        if (seq !== ttSeq) return;
+        ttMemWait = false;
+        ttMemory = r.ok && Array.isArray(r.items) ? r : null; ttMemDraw();
+        if (ttMemory && ttMemory.enabled && !ttMemory.noticed && !ttHw) ttNotice();
+      }
+      function ttMemChip(n) {
+        const c = mk('div', 'tt-memo'), del = ttBtn('tt-link', 'ลบ', async () => {
+          del.disabled = true;
+          if (await ttMemSend({ action: 'memory_delete', id: n.id })) c.replaceChildren(mk('span', null, 'ลบออกจากความจำแล้ว')); else del.disabled = false;
+        });
+        c.append(ttIco('bookmark'), mk('span', null, 'จำแล้ว: ' + n.text), del);
+        return c;
+      }
+      // ปุ่มลบทั้งหมดต้องกดสองครั้ง กันพลาด
+      function ttTwice(btn, ask, run) {
+        if (btn.dataset.label === undefined) { btn.dataset.label = btn.textContent; btn.textContent = ask; return; }
+        btn.textContent = btn.dataset.label; delete btn.dataset.label; run();
+      }
+      function ttMemOpen() {
+        for (const id of ['ttClearAll', 'ttWipe']) { const b = ttEl(id); if (b.dataset.label !== undefined) { b.textContent = b.dataset.label; delete b.dataset.label; } }
+        ttEl('ttPop').classList.add('hidden'); ttShowOpts(false); ttEl('ttMemErr').classList.add('hidden');
+        ttEl('ttMem').classList.remove('hidden'); ttMemDraw(); if (!ttMemory) ttMemLoad(); refreshIcons();
+      }
+      function ttMemClose() { ttEl('ttMem').classList.add('hidden'); }
+
+      // ---------- เปิดแชต ----------
+      function ttShowOpts(on) { ttEl('ttOpts').classList.toggle('hidden', !on); const b = ttEl('ttOptBtn'); if (b) b.setAttribute('aria-expanded', String(on)); }
+      // เลือกวิชาหรือการสอบไว้ ต้องเห็นได้โดยไม่ต้องเปิดดู: ปุ่มมีกรอบสี และช่องพิมพ์บอกว่าถามเรื่องอะไร
+      function ttPicked() {
+        const s = ttEl('ttSubject').value, what = ttHw ? '' : [s === 'ทั่วไป' ? '' : s, ttEl('ttExam').value].filter(Boolean).join(' · ');
+        ttEl('ttOptBtn').classList.toggle('on', !!what);
+        ttEl('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : what ? 'ถามเรื่อง' + what : 'ถามหรือสั่ง' + BOT_NAME;
+      }
+      function ttInit() {
+        for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; ttEl('ttSubject').append(o); }
+        for (const [v, l] of TT_EXAMS) { const o = mk('option', null, v ? 'สอบ ' + l : 'ไม่ได้เตรียมสอบ'); o.value = v; ttEl('ttExam').append(o); }
+        ttEl('ttSubject').onchange = ttEl('ttExam').onchange = ttPicked;
+        ttEl('ttInput').addEventListener('input', ttGrow);
+        ttEl('ttInput').addEventListener('keydown', (e) => {   // คอม: Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่
+          if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !matchMedia('(pointer: fine)').matches) return;
+          e.preventDefault(); tutorSend();
+        });
+        const opt = ttBtn(null, null, () => ttShowOpts(ttEl('ttOpts').classList.contains('hidden')));
+        opt.id = 'ttOptBtn'; opt.setAttribute('aria-controls', 'ttOpts'); opt.append(ttIco('sliders-horizontal'), 'ตัวเลือก'); ttEl('ttQuick').append(opt);
+        for (const [label, fn] of TT_QUICK) ttEl('ttQuick').append(ttBtn(null, label, fn ? async () => { ttTab(false); ttAdd('u', label); ttAdd('a', await fn()); } : () => tutorSend('ขอโจทย์ฝึกหน่อย')));
+        for (const [label, text] of TT_CHIPS) ttEl('ttChips').append(ttBtn(null, label, () => ttChip(text)));
+        ttEl('ttQuota').onclick = () => ttEl('ttPop').classList.toggle('hidden');
+        ttEl('ttMemBtn').onclick = ttMemOpen;
+        ttEl('ttTabChat').onclick = () => ttTab(false); ttEl('ttTabTodo').onclick = () => ttTab(true);
+        ttEl('ttMemSw').onclick = () => { if (ttMemory) ttMemSend({ action: 'memory_set', enabled: !ttMemory.enabled, noticed: true }); };
+        ttEl('ttClearAll').onclick = (e) => ttTwice(e.currentTarget, 'กดอีกครั้งเพื่อลบความจำ', () => ttMemSend({ action: 'memory_clear' }));
+        ttEl('ttWipe').onclick = (e) => ttTwice(e.currentTarget, 'กดอีกครั้งเพื่อล้างแชท', () => { ttForget(); ttMemClose(); });
+        ttEl('ttSheet').addEventListener('pointerdown', (e) => {
+          if (!e.target.closest('#ttOpts, #ttOptBtn')) ttShowOpts(false);
+          if (!e.target.closest('#ttPop, #ttQuota')) ttEl('ttPop').classList.add('hidden');
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ttShowOpts(false); ttEl('ttPop').classList.add('hidden'); ttMemClose(); } });
+        const nav = ttEl('navV2'); if (nav) nav.addEventListener('click', tutorClose);   // คอม: กดแถบเมนูแล้วต้องออกจากแชต
       }
       async function tutorOpen(hw) {   // hw = {id, title, mode} จากหน้าการบ้าน · ไม่ใส่ = ถามทั่วไป
-        const g = (id) => document.getElementById(id);
-        if (ttBusy) { g('ttSheet').classList.remove('hidden'); return; }   // กำลังรอคำตอบเดิมอยู่ กลับไปแชตนั้นก่อน
+        if (ttBusy) { ttEl('ttSheet').classList.remove('hidden'); return; }   // กำลังรอคำตอบเดิมอยู่ กลับไปแชตนั้นก่อน
         ttHw = hw || null; const seq = ++ttSeq;
-        if (!g('ttSubject').childElementCount) {
-          for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; g('ttSubject').append(o); }
-          for (const [v, l] of TT_EXAMS) { const o = mk('option', null, v ? 'สอบ ' + l : 'ไม่ได้เตรียมสอบ'); o.value = v; g('ttExam').append(o); }
-          g('ttInput').addEventListener('input', ttGrow);
-          for (const [label, fn] of TT_QUICK) { const c = mk('button', null, label); c.type = 'button'; c.onclick = async () => { ttAdd('u', label); ttAdd('a', await fn()); }; g('ttQuick').append(c); }
-          for (const [label, text] of TT_CHIPS) { const c = mk('button', null, label); c.type = 'button'; c.onclick = () => ttChip(text); g('ttChips').append(c); }
-        }
-        g('ttModeBtn').classList.toggle('hidden', !!ttHw); ttMode(false); g('ttQuick').classList.toggle('hidden', !!ttHw);
-        g('ttSubject').classList.toggle('hidden', !!ttHw); g('ttExam').classList.toggle('hidden', !!ttHw); g('ttHw').classList.toggle('hidden', !ttHw); g('ttChips').classList.toggle('hidden', !ttHw);
-        g('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
-        g('ttInput').value = ''; g('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : 'พิมพ์ถามเรื่องเรียน'; ttGrow(); ttPicSet(null); ttNote(''); ttLeft(null);
-        g('ttSheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons();
-        ttHist = (ttLoad().chats[ttChat()] || { m: [] }).m; ttDraw();
+        if (!ttEl('ttSubject').childElementCount) ttInit();
+        // เครื่องนี้อาจใช้หลายคน: ล้างของรอบก่อนทุกครั้งก่อนโหลดใหม่
+        ttRem = null; ttMemory = null; ttPct = null; ttNoCompact = false; ttEl('ttLeft').textContent = '';
+        ttQuotaDraw(); ttShowOpts(false); ttEl('ttMem').classList.add('hidden');
+        ttEl('ttQuick').classList.toggle('hidden', !!ttHw); ttEl('ttChips').classList.toggle('hidden', !ttHw); ttEl('ttHw').classList.toggle('hidden', !ttHw);
+        ttEl('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
+        ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
+        const saved = ttLoad().chats[ttChat()] || { m: [] }; ttHist = saved.m; ttRecap = ttHw ? '' : saved.recap || '';
+        const top = document.querySelector('header'); ttEl('ttSheet').style.setProperty('--tt-top', (top && top.offsetParent !== null ? Math.max(0, Math.round(top.getBoundingClientRect().bottom)) : 0) + 'px');
+        ttEl('ttSheet').classList.remove('hidden'); ttDraw(); ttRemDraw(); if (window.lucide) lucide.createIcons();
         const q = await tutorCall({ action: 'quota', hw_id: ttHw ? ttHw.id : undefined });
         if (seq !== ttSeq) return;
-        if (!q.ok) ttNote(TT_ERR[q.error] || 'โหลดไม่สำเร็จ'); else if (!q.enabled) ttNote(TT_ERR.off); else ttLeft(q.left);
+        if (!q.ok) return ttNote(TT_ERR[q.error] || 'โหลดไม่สำเร็จ');
+        if (!q.enabled) ttNote(TT_ERR.off); else ttQuotaSet(q);
+        if (!ttHw) { ttMemLoad(); ttRemLoad(); }
       }
-      // โหมดติว (เลือกวิชา/สอบ) เป็นเมนูพับ · หน้าการบ้านแสดงชื่องานแทนเสมอ
-      function ttMode(open) {
-        const g = (id) => document.getElementById(id), show = open === undefined ? g('ttTop').classList.contains('hidden') : open;
-        g('ttTop').classList.toggle('hidden', !show && !ttHw); g('ttModeBtn').setAttribute('aria-expanded', String(show));
-        g('ttModeBtn').classList.toggle('on', show || g('ttSubject').selectedIndex > 0 || g('ttExam').selectedIndex > 0);
+      // แชตทั่วไปยาว: ย่อข้อความเก่าเป็นสรุปเบื้องหลัง · ไม่สำเร็จก็คุยต่อได้ตามเดิม
+      function ttCompact() {
+        if (ttHw || ttCompacting || ttNoCompact) return;
+        const open = ttHist.filter((h) => !h.s);
+        if (open.length < TT_COMPACT_AT) return;
+        let n = Math.min(TT_COMPACT_AT, open.length - TT_COMPACT_KEEP); n -= n % 2;
+        const old = open.slice(0, n), me = ttMe(), chat = ttChat();
+        ttCompacting = tutorCall({ action: 'compact', recap: ttRecap || undefined, history: old.map(({ r, t }) => ({ r, t })) }).then((res) => {
+          ttCompacting = null;
+          if (res.status === 400) ttNoCompact = true;   // เซิร์ฟเวอร์รุ่นเก่ายังไม่รู้จักคำสั่งนี้
+          if (!res.ok || !res.recap || me !== ttMe() || chat !== ttChat() || !ttHist.includes(old[n - 1])) return;
+          for (const h of old) h.s = 1;
+          ttRecap = res.recap; ttSave(); ttFold(); ttQuotaSet(res);
+        });
       }
       // ให้น้องคาบช่วยครู: กล่องพับใช้ร่วมกับฟอร์มสั่งงานและควิซ · ผลเติมลงฟอร์มเท่านั้น ครูตรวจแล้วกดส่งเอง
       const teachCall = (body) => apptCall(body, 'tutor');
@@ -7985,7 +8360,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const list = (window._annItems || []).filter((x) => (x.kind === 'homework' || x.kind === 'exam') && x.due_date >= today && x.due_date <= end && !done.has(x.id)).sort((a, b) => a.due_date.localeCompare(b.due_date));
         return list.length ? 'งานและสอบใน 7 วัน\n' + list.slice(0, 8).map((x) => thDate(x.due_date) + ' ' + (x.kind === 'exam' ? '[สอบ] ' : '') + x.title).join('\n') : 'ไม่เห็นงานหรือสอบที่ใกล้ถึงกำหนด (ตามที่โพสต์ในเว็บ)';
       }
-      const TT_QUICK = [['คาบต่อไป', ttNextClass], ['ตารางวันนี้', () => ttDayText(0, 'วันนี้')], ['พรุ่งนี้เรียนอะไร', ttTomorrow], ['การบ้านใกล้ส่ง', ttDueSoon]];
+      const TT_QUICK = [['คาบต่อไป', ttNextClass], ['พรุ่งนี้มีอะไร', async () => (await ttTomorrow()) + '\n\n' + ttDueSoon()], ['ฝึกโจทย์', null]];   // null = ส่งให้น้องคาบ
       // รายงานคำตอบ: ยืนยันก่อน แล้วส่งเฉพาะคำถามกับคำตอบนี้
       function ttReportBtn(q, a, call = tutorCall) {
         const b = mk('button', 'tt-rep', 'รายงานคำตอบนี้'); b.type = 'button';
@@ -8018,19 +8393,33 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       async function tutorSend(preset) {
         if (ttBusy) return;
-        const g = (id) => document.getElementById(id), pic = ttPic, q = preset || g('ttInput').value.trim() || (pic ? 'ช่วยดูรูปนี้ให้หน่อย' : '');
+        const pic = ttPic, q = preset || ttEl('ttInput').value.trim() || (pic ? 'ช่วยดูรูปนี้ให้หน่อย' : '');
         if (q.length < 2) return ttNote(TT_ERR.empty);
-        const lock = (on) => { ttBusy = on; for (const e of [g('ttSend'), g('ttPick'), ...g('ttChips').children]) e.disabled = on; };
-        lock(true); ttNote(''); const mine = ttAdd('u', q, pic); if (!preset) { g('ttInput').value = ''; ttGrow(); } ttPicSet(null);
-        const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); g('ttLog').append(wait); g('ttLog').scrollTop = g('ttLog').scrollHeight;
-        const me = ttMe();
-        const r = await tutorCall({ action: 'ask', hw_id: ttHw ? ttHw.id : undefined, question: q, subject: g('ttSubject').value, exam: g('ttExam').value, image: pic ? pic.split(',')[1] : undefined, history: ttHist.slice(-4).map(({ r: who, t }) => ({ r: who, t })) });
+        const lock = (on) => { ttBusy = on; for (const e of [ttEl('ttSend'), ttEl('ttPick'), ...ttEl('ttChips').children]) e.disabled = on; };
+        lock(true); ttNote(''); ttTab(false);
+        const log = ttEl('ttLog'), me = ttMe(), mine = ttAdd('u', q, pic); if (!preset) { ttEl('ttInput').value = ''; ttGrow(); } ttPicSet(null);
+        const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
+        if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
+        const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
+        const r = await tutorCall({ action: 'ask', v: 2, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
-        if (typeof r.left === 'number') ttLeft(r.left);
-        if (!r.ok) { mine.remove(); if (!preset && !g('ttInput').value) { g('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
+        ttQuotaSet(r);
+        if (!r.ok) { mine.remove(); if (!preset && !ttEl('ttInput').value) { ttEl('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
         const a = r.answer + (r.cut ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');
-        ttAdd('a', a, null, q); ttHist = [...ttHist, { r: 'u', t: q, ...(pic ? { p: 1 } : {}) }, { r: 'a', t: a }].slice(-TT_KEEP); ttSave(); g('ttClear').style.visibility = '';
+        const d = bkkToday(), g = r.page && Object.hasOwn(TT_PAGES, r.page.key) ? r.page.key : undefined;
+        const asked = { r: 'u', t: q, d, ...(pic ? { p: 1 } : {}) }, got = { r: 'a', t: a, d, ...(g ? { g } : {}) };
+        if (!ttHist.some((h) => h.d === d) && !log.querySelector('.tt-day + .tt-card')) mine.before(mk('div', 'tt-day', ttDayLabel(d)));
+        const bubble = ttAdd('a', a, null, q);
+        if (g) log.append(ttPageBtn(g));
+        for (const n of r.remembered || []) log.append(ttMemChip(n));
+        for (const c of r.cards || []) log.append(ttCardOf(c));
+        if (r.need_push) log.append(ttPushNotice());
+        ttHist = [...ttHist, asked, got].slice(-TT_KEEP); ttNodes.set(asked, mine); ttNodes.set(got, bubble); ttSave();
+        ttScroll(bubble); refreshIcons();
+        if (r.remembered) ttMemory = null;   // เปิดหน้าความจำครั้งหน้าจะโหลดใหม่
+        if (r.cards) ttRemLoad();
+        ttCompact();
       }
       // เหรียญจากประวัติส่งงานบนเซิร์ฟเวอร์: นับเฉพาะงานที่เลยกำหนดแล้วและมีการติดตามการส่ง อย่างน้อย 3 งาน · ไม่ครบก็ไม่แสดงอะไร
       function workBadge(items, now) {
