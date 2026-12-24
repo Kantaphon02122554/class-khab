@@ -476,14 +476,14 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
 
     <section id="viewSystem" data-view="system" class="stack hidden">
       <div class="card" id="sec-ai"><h2>ถาม<span data-bot></span>เรื่องระบบ</h2>
-        <p class="sub"><span data-bot></span> เป็น AI อาจตอบผิดได้ · อ่านได้เฉพาะตัวเลขรวมของระบบ แก้อะไรไม่ได้ · ถามได้ 10 ครั้งต่อวัน</p>
+        <p class="sub"><span data-bot></span> เป็น AI อาจตอบผิดได้ · อ่านได้เฉพาะตัวเลขรวมของระบบ แก้อะไรไม่ได้ · ถามต่อจากคำตอบเดิมได้ · ถามได้ 10 ครั้งต่อวัน</p>
+        <div id="aiThread"></div>
         <form onsubmit="askAi(event)" style="display:flex;gap:8px;margin:12px 0">
           <input type="text" id="aiQ" maxlength="500" placeholder="เช่น วันนี้แจ้งเตือนส่งปกติไหม" aria-label="คำถามเรื่องระบบ" style="flex:1;min-width:0" />
           <button id="aiGo">ถาม</button>
         </form>
         <p class="sub" id="aiNote" role="status"></p>
-        <p id="aiOut" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin:8px 0"></p>
-        <button type="button" id="aiRep" class="hidden" onclick="reportAi()">รายงานคำตอบนี้</button>
+        <button type="button" id="aiNew" class="hidden" onclick="aiReset()">เริ่มคุยใหม่</button>
       </div>
       <details class="fold" id="sec-aireports"><summary>คำตอบ AI ที่ถูกรายงาน</summary><div id="aiReps" style="padding:0 20px 16px"></div></details>
       <div class="cols">
@@ -513,7 +513,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
       <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI) (AI)<span class="bd" id="bd-tutor"></span></summary>
-        <p class="sub">ถามทั่วไปได้ 4 ครั้ง/คน/วัน ถามเรื่องการบ้านได้อีก 10 ครั้ง/คน/วัน ทั้งระบบรวมไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
+        <p class="sub">นักเรียนมีโควตาต่อคนต่อวันคิดเป็นโทเค็น ทั้งระบบรวมไม่เกิน 300 คำถาม/วัน งบ AI แยกตามบทบาท ไม่เก็บบทสนทนา</p>
         <div id="tutorBox" class="muted">กำลังโหลด…</div>
       </details>
     </section>
@@ -855,26 +855,47 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   const BOT_NAME = 'น้องคาบ';
   document.querySelectorAll('[data-bot]').forEach((e) => (e.textContent = BOT_NAME));
   const AI_ERR = { auth: 'รหัสแอดมินไม่ถูกต้อง ลองเข้าสู่ระบบใหม่', rate: 'ลองรหัสบ่อยเกินไป รอสักครู่', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', busy: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', budget: 'งบ AI ของแอดมินเดือนนี้หมดแล้ว', off: 'ปิด AI อยู่', refused: 'คำถามนี้ตอบให้ไม่ได้', unavailable: 'ตอนนี้ถามไม่ได้ ลองใหม่ภายหลัง' };
-  let aiLast = null;
+  // ประวัติอยู่ในหน่วยความจำของหน้านี้เท่านั้น (ออกจากระบบ = โหลดหน้าใหม่ หายหมด)
+  const aiTurns = [];
+  const AI_SECTIONS = {
+    rooms: ['rooms'], bans: ['bans'],
+    holidays: ['sec-cmd'], live: ['sec-live'], content: ['sec-content'], visits: ['sec-visits'],
+    appointments: ['sec-appt'], substitutes: ['sec-sub'], quizzes: ['sec-quiz'],
+    logins: ['sec-logins'], login_gaps: ['sec-gaps'], ndlp: ['sec-ndlp'], push: ['sec-push'], cut_accounts: ['sec-cut'],
+    status: ['sec-status'], storage: ['sec-storage'], ai_reports: ['sec-aireports'], ai_switch: ['sec-tutor'],
+    food: ['sec-food'], market: ['sec-market'], games: ['sec-games'], open_chat: ['sec-open'], chat_reports: ['sec-chatsrv'], videos: ['sec-video'], library: ['sec-lib'],
+  };
+  const aiGoTo = (key) => { const at = AI_SECTIONS[key] && AI_SECTIONS[key][0]; if (!at) return; if (VIEWS[at]) tab(at); else jumpTo(at); };
   async function tutorAdmin(body) {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/tutor`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ ...body, password: store.get() }) });
     return res.json().catch(() => ({}));
   }
   async function askAi(e) {
     e.preventDefault();
-    const q = $('aiQ').value.trim(); if (q.length < 2) return;
-    $('aiGo').disabled = true; $('aiNote').textContent = 'กำลังดูข้อมูล…'; $('aiOut').textContent = ''; $('aiRep').classList.add('hidden');
-    let r; try { r = await tutorAdmin({ action: 'ask', question: q }); } catch (err) { r = { error: 'unavailable' }; }
+    const q = $('aiQ').value.trim(); if (q.length < 2 || $('aiGo').disabled) return;
+    $('aiGo').disabled = true; $('aiNote').textContent = 'กำลังดูข้อมูล…';
+    const history = aiTurns.slice(-6).flatMap((x) => [{ r: 'u', t: x.question }, { r: 'a', t: x.answer }]);
+    let r; try { r = await tutorAdmin({ action: 'ask', question: q, history }); } catch (err) { r = { error: 'unavailable' }; }
     $('aiGo').disabled = false;
     if (!r.ok) { $('aiNote').textContent = AI_ERR[r.error] || AI_ERR.unavailable; return; }
-    aiLast = { question: q, answer: r.answer };
-    $('aiOut').textContent = r.answer; $('aiNote').textContent = 'วันนี้ถามได้อีก ' + r.left + ' ครั้ง';
-    const rep = $('aiRep'); rep.disabled = false; rep.textContent = 'รายงานคำตอบนี้'; rep.classList.remove('hidden');
+    aiTurns.push({ question: q, answer: r.answer });
+    $('aiQ').value = ''; $('aiNote').textContent = 'วันนี้ถามได้อีก ' + r.left + ' ครั้ง';
+    aiShow(q, r.answer, r.pages || []);
   }
-  async function reportAi() {
-    if (!aiLast || !confirm('ส่งคำถามและคำตอบนี้ให้ทีมงานตรวจ?')) return;
-    const rep = $('aiRep'); rep.disabled = true;
-    let r; try { r = await tutorAdmin({ action: 'report', ...aiLast }); } catch (err) { r = {}; }
+  function aiShow(question, answer, pages) {
+    const d = mk('div', 'post'), a = mk('p', null, answer), bar = mk('div');
+    a.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:6px 0';
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    for (const p of pages) if (AI_SECTIONS[p.key]) { const b = mk('button', null, 'ไปที่ ' + p.label); b.type = 'button'; b.onclick = () => aiGoTo(p.key); bar.append(b); }
+    const rep = mk('button', 'muted', 'รายงานคำตอบนี้'); rep.type = 'button'; rep.onclick = () => reportAi(rep, question, answer); bar.append(rep);
+    const who = mk('b', null, question); who.style.cssText = 'display:block;overflow-wrap:anywhere;font-weight:500';
+    d.append(who, a, bar); $('aiThread').append(d); $('aiNew').classList.remove('hidden');
+  }
+  function aiReset() { aiTurns.length = 0; $('aiThread').textContent = ''; $('aiNew').classList.add('hidden'); $('aiNote').textContent = ''; }
+  async function reportAi(rep, question, answer) {
+    if (!confirm('ส่งคำถามและคำตอบนี้ให้ทีมงานตรวจ?')) return;
+    rep.disabled = true;
+    let r; try { r = await tutorAdmin({ action: 'report', question, answer }); } catch (err) { r = {}; }
     rep.textContent = r.ok ? 'ส่งรายงานแล้ว' : 'ส่งไม่สำเร็จ กดอีกครั้ง'; rep.disabled = !!r.ok;
   }
 

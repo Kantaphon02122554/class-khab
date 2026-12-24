@@ -6,6 +6,7 @@ import { bkkMonth, capMicro, charge, overBudget, type Role, type Usage } from '.
 import { studentContext } from './context.ts';
 import { parseDraft, parseQuiz } from './parse.ts';
 import { budgetFacts, gapFacts, healthFacts, roomFacts, statsFacts } from './adminfacts.ts';
+import { adminPage, nongkhabStats, OPEN_SECTION_TOOL } from './adminChat.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
 import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, teacherChatSystem, adminSystem, redact, arabic } from './prompt.ts';
@@ -486,6 +487,7 @@ const ADMIN_TOOLS = ([
   ['admin_login_gaps', 'นักเรียนที่ยังเข้าระบบไม่ได้ (ตัวเลขรวม)'],
   ['admin_rooms', 'ภาพรวมห้องเรียน: กี่ห้องยังไม่มีเครื่องรับแจ้งเตือน ตาราง หรือรหัสห้อง'],
   ['ai_budget', 'งบ AI เดือนนี้ที่ใช้ไปแยกตามบทบาท และเพดาน'],
+  ['nongkhab_stats', 'น้องคาบ: จำนวนผู้ใช้และคำถามแยกบทบาท (วันนี้และ 7 วัน) การเตือนที่นักเรียนตั้ง สรุปเช้าของวันนี้ และจำนวนคำตอบที่ถูกรายงานที่ยังไม่จัดการ'],
 ] as const).map(([name, description]) => ({ name, description, input_schema: { type: 'object', properties: {} } }));
 
 // เรียกเครื่องมือหนึ่งตัว · คืนเฉพาะตัวเลขรวมจาก adminfacts ห้ามส่งข้อความ error ดิบให้ AI
@@ -500,6 +502,7 @@ async function adminTool(name: string): Promise<unknown> {
     return budgetFacts(month, a.data?.micro_usd, r.data, (role) => capMicro(role as Role));
   }
   if (!ADMIN_TOOLS.some((t) => t.name === name)) throw new Error('unknown');
+  if (name === 'nongkhab_stats') return nongkhabStats(db, new Date());
   const { data, error } = await db.rpc(name, name === 'admin_stats' ? { p_days: 30 } : {});
   if (error) { console.error('admin tool', name, error.code); throw new Error('rpc'); }
   if (name === 'admin_health') return healthFacts(data);
@@ -532,7 +535,9 @@ async function admin(b: any, req: Request): Promise<Response> {
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
   if (!apiKey) return json({ ok: false, error: 'unavailable' }, 503);
   const raw = clean(b.question, 500);
-  const question = redact(raw, { ids: true, known: await knownIds(raw) });   // อีเมล รหัสห้อง เบอร์ เลขประจำตัว ตัดทิ้งก่อนส่ง
+  const past = Array.isArray(b.history) ? b.history.slice(-HISTORY_MAX) : [];
+  const known = await knownIds(raw, ...past.map((h: { t?: unknown }) => clean(h?.t, 1500)));
+  const question = strip(redact(raw, { ids: true, known }));   // อีเมล รหัสห้อง เบอร์ เลขประจำตัว ตัดทิ้งก่อนส่ง (ประวัติตัดแบบเดียวกัน)
   if (question.length < 2) return json({ ok: false, error: 'empty' }, 400);
 
   const day = bkkDay();
@@ -542,20 +547,29 @@ async function admin(b: any, req: Request): Promise<Response> {
   if (rsv !== 'ok') return json({ ok: false, error: rsv }, rsv === 'limit' || rsv === 'busy' ? 429 : 503);
   let charged = false;
   try {
-    const messages: { role: 'user' | 'assistant'; content: unknown }[] = [{ role: 'user', content: question }];
+    const messages: { role: 'user' | 'assistant'; content: unknown }[] = [...history(past, '', known), { role: 'user', content: `<q>${question}</q>` }];
+    const now = bangkok(new Date()), clock = `วัน${DAY_TH[now.dow]} ${String(Math.floor(now.minutes / 60)).padStart(2, '0')}:${String(now.minutes % 60).padStart(2, '0')}`;
+    const pages = new Map<string, { key: string; label: string }>();
     for (let round = 0; ; round++) {
       const last = round >= ADMIN_ROUNDS;
-      const j = await claude(apiKey, 'admin', { max_tokens: 800, system: adminSystem(day), tools: ADMIN_TOOLS, messages, ...(last ? { tool_choice: { type: 'none' } } : {}) }, 25_000);
+      const j = await claude(apiKey, 'admin', { max_tokens: 800, system: adminSystem(day, clock), tools: [...ADMIN_TOOLS, OPEN_SECTION_TOOL], messages, ...(last ? { tool_choice: { type: 'none' } } : {}) }, 25_000);
       charged = true;
       if (j.stop_reason === 'refusal') { await flag('refused'); return json({ ok: false, error: 'refused' }, 422); }
       const uses = (j.content ?? []).filter((c) => c.type === 'tool_use');
-      if (last || j.stop_reason !== 'tool_use' || !uses.length) {
-        const answer = textOf(j).slice(0, 4000);
+      for (const u of uses) {
+        const page = u.name === 'open_section' ? adminPage(u.input) : null;
+        if (page && pages.size < 3) pages.set(page.key, page);
+      }
+      // มีข้อความพร้อมปุ่มแล้ว ไม่ต้องเรียก AI อีกรอบ
+      const done = uses.length > 0 && uses.every((u) => u.name === 'open_section' && adminPage(u.input)) && !!textOf(j);
+      if (last || done || j.stop_reason !== 'tool_use' || !uses.length) {
+        const answer = textOf(j).slice(0, 4000) || (pages.size ? 'กดปุ่มด้านล่างเพื่อเปิดดูได้เลย' : '');
         if (!answer) return json({ ok: false, error: 'unavailable' }, 503);
-        return json({ ok: true, answer, left: await left(key, ADMIN_DAILY) });
+        return json({ ok: true, answer, left: await left(key, ADMIN_DAILY), ...(pages.size ? { pages: [...pages.values()] } : {}) });
       }
       messages.push({ role: 'assistant', content: j.content });
       messages.push({ role: 'user', content: await Promise.all(uses.map(async (u) => {
+        if (u.name === 'open_section') return { type: 'tool_result', tool_use_id: u.id, ...(adminPage(u.input) ? { content: 'แสดงปุ่มให้แล้ว' } : { content: 'ไม่มีส่วนนั้น', is_error: true }) };
         try { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(await adminTool(String(u.name))) }; }
         catch { return { type: 'tool_result', tool_use_id: u.id, content: 'อ่านข้อมูลนี้ไม่ได้', is_error: true }; }
       })) });

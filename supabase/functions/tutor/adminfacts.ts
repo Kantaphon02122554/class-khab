@@ -68,3 +68,32 @@ export function budgetFacts(month: string, total: unknown, rows: J, cap: (role: 
     }),
   };
 }
+
+// ตัวเลขของน้องคาบเอง · แถวการใช้งานมีเลขประจำตัว ใช้แยกบทบาทแล้วทิ้ง ส่งออกแต่จำนวน
+export function usageFacts(u: J) {
+  const role = (r: J) => (String(r?.student_id).startsWith('T:') ? 'teacher' : String(r?.student_id).startsWith('A:') ? 'admin' : 'student');
+  const tally = (rows: unknown) => {
+    const used = list(rows).filter((r) => (num(r?.n) ?? 0) > 0), of = (x: string) => used.filter((r) => role(r) === x);
+    return {
+      student_users: of('student').length, student_questions: sum(of('student'), 'n'),
+      // โควตาโทเค็น (อ่านแคชคิด 1/10) · วันก่อนเริ่มนับเป็น 0 ทั้งที่มีคำถาม ให้บอกว่าไม่มีข้อมูล
+      student_quota_tokens: sum(list(rows).filter((r) => role(r) === 'student'), 'tokens') || (sum(of('student'), 'n') ? null : 0),
+      teacher_users: of('teacher').length, teacher_requests: sum(of('teacher'), 'n'), admin_requests: sum(of('admin'), 'n'),
+    };
+  };
+  const days = list(u?.days).map((d) => ({ day: day(d?.day), ...tally(d?.rows) }));
+  const s = u?.summary ?? {}, m = u?.reminders ?? {}, r = u?.reports ?? {};
+  return {
+    ai_switch_on: u?.enabled === true,
+    today: days.at(-1) ?? null,
+    last_7_days: days,
+    reminders: { pending_upcoming: num(m.pending), sent_last_7_days: num(m.sent7), overdue_unsent_over_10_min: num(m.overdue) },
+    morning_summary_today: {
+      system_on: s.system_on === true, school_day: s.school_day === true,
+      minutes_after_midnight_now: num(s.minutes_now), send_window: typeof s.window === 'string' ? s.window : null,
+      rooms_expected: num(s.expected), rooms_done_including_nothing_to_say: num(s.done),
+      messages_with_text: num(s.written) === null || num(s.blank) === null ? null : num(s.written)! - num(s.blank)!, messages_empty_nothing_to_say: num(s.blank), students_who_turned_it_off: num(s.turned_off),
+    },
+    open_ai_reports: { student: num(r.student), teacher: num(r.teacher), admin: num(r.admin) },
+  };
+}

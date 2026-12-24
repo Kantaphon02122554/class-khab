@@ -500,3 +500,78 @@ test('แชทครู: ร่างที่แสดงไปแล้วส
   assert.ok(wire().includes('หัวข้อ: ใบงานบทที่ 3 · ห้อง: ห้อง#1, ห้อง#2'), wire());
   assert.ok(!wire().includes('3/1') && !wire().includes('3/2'));
 });
+
+const adminAsk = (question: string, extra: Record<string, unknown> = {}) => post({ action: 'ask', password: 'รหัสทดสอบ', question, ...extra });
+
+test('แอดมิน: ถามต่อเนื่องได้ · ห้องและเลขประจำตัวในประวัติไม่ถึง AI · บอกเวลาไทย', async () => {
+  reset();
+  rows.students_in = [{ student_id: '90002' }];
+  replies = [say('เมื่อวาน 5 คน')];
+  const r = await adminAsk('แล้วเมื่อวานล่ะ', { history: [{ r: 'u', t: 'ห้อง ม.3/1 เลข 90002 ใช้กี่ครั้ง' }, { r: 'a', t: 'วันนี้ 3 คน' }] });
+  assert.equal(r.answer, 'เมื่อวาน 5 คน');
+  assert.deepEqual(sent[0].messages.map((m) => m.role), ['user', 'assistant', 'user']);
+  const all = JSON.stringify(sent[0].messages);
+  assert.ok(all.includes('แล้วเมื่อวานล่ะ') && all.includes('วันนี้ 3 คน'), all);
+  assert.ok(!all.includes('3/1') && !all.includes('90002'), all);
+  assert.match(sent[0].system[1].text, /วัน(จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์) \d\d:\d\d/);
+  rows.students_in = undefined;
+});
+
+test('แอดมิน: ตัวเลขน้องคาบมีแต่จำนวน และกรองตารางถูก', async () => {
+  reset();
+  rows.tutor_usage = [{ student_id: '90001', n: 3, tokens: 1000 }, { student_id: '90002', n: 0, tokens: 0 }, { student_id: 'T:AB12', n: 2, tokens: 0 }, { student_id: 'A:admin', n: 1, tokens: 0 }];
+  rows.tutor_summary_sent = [{ class_id: 'ม.3/1' }, { class_id: 'ม.3/1' }];
+  rows.tutor_summary_pref = [{ student_id: '90002' }];
+  rows.push_subscriptions = [{ class_id: 'ม.3/1', student_id: '90001' }, { class_id: 'ม.3/2', student_id: '90002' }, { class_id: 'ม.4/1', student_id: null }, { class_id: null, student_id: null }];
+  Object.assign(counts, { tutor_reminders: 4, tutor_summary: 1, ai_reports: 2 });
+  replies = [call('nongkhab_stats'), say('สรุปให้แล้ว')];
+  assert.equal((await adminAsk('น้องคาบวันนี้เป็นยังไง')).answer, 'สรุปให้แล้ว');
+  const result = (sent[1].messages.at(-1)!.content as { content: string; is_error?: boolean }[])[0];
+  assert.ok(!result.is_error, result.content);
+  assert.ok(!/9000|AB12|ม\.\d/.test(result.content), result.content);
+  const facts = JSON.parse(result.content);
+  assert.deepEqual([facts.today.student_users, facts.today.student_questions, facts.today.student_quota_tokens, facts.today.teacher_requests, facts.today.admin_requests], [1, 3, 1000, 2, 1]);
+  assert.equal(facts.last_7_days.length, 7);
+  assert.equal(facts.morning_summary_today.rooms_done_including_nothing_to_say, 1);
+  assert.equal(facts.morning_summary_today.rooms_expected, 2);
+  assert.equal(facts.open_ai_reports.student, 2);
+  const used = (table: string) => ops.filter((o) => o.table === table).map((o) => JSON.stringify(o.calls));
+  assert.equal(used('tutor_usage').filter((c) => c.includes('["eq","day"') && c.includes('["range"')).length, 7);
+  const rem = used('tutor_reminders');
+  assert.ok(rem.some((c) => c.includes('["is","sent_at",null]') && c.includes('["gte","at"')) && rem.some((c) => c.includes('["is","sent_at",null]') && c.includes('["lt","at"')) && rem.some((c) => c.includes('["gte","sent_at"')), rem.join());
+  assert.equal(used('ai_reports').filter((c) => c.includes('["eq","status","open"]')).length, 3);
+  assert.ok(used('tutor_summary').some((c) => c.includes('["eq","body",""]')));
+  for (const k of ['tutor_usage', 'tutor_summary_sent', 'tutor_summary_pref', 'push_subscriptions']) delete rows[k];
+  for (const k of ['tutor_reminders', 'tutor_summary', 'ai_reports']) delete counts[k];
+});
+
+test('แอดมิน: อ่านตารางไม่ได้ต้องบอกว่าอ่านไม่ได้ ไม่ตอบเป็น 0', async () => {
+  reset();
+  fails.add('tutor_reminders:select');
+  replies = [call('nongkhab_stats'), say('อ่านไม่ได้')];
+  await adminAsk('การเตือนค้างไหม');
+  assert.ok(JSON.stringify(sent[1].messages.at(-1)).includes('"is_error":true'));
+  fails.clear();
+});
+
+test('แอดมิน: ปุ่มพาไปส่วนต่างๆ มีได้เฉพาะรายการที่กำหนด', async () => {
+  reset();
+  replies = [{ stop_reason: 'tool_use', content: [{ type: 'text', text: 'ดูได้ที่นี่' }, { type: 'tool_use', id: 'p', name: 'open_section', input: { section: 'login_gaps' } }], usage: {} }];
+  const r = await adminAsk('ใครยังเข้าไม่ได้');
+  assert.deepEqual(r.pages, [{ key: 'login_gaps', label: 'นักเรียนที่ยังเข้าระบบไม่ได้' }]);
+  assert.equal(sent.length, 1, 'มีคำตอบแล้วไม่ต้องเรียกอีกรอบ');
+  reset();
+  replies = [call('open_section', { section: '__proto__' }), say('ไม่มีส่วนนั้น')];
+  const bad = await adminAsk('เปิดอะไรก็ได้');
+  assert.equal(bad.pages, undefined);
+  assert.ok(JSON.stringify(sent[1].messages).includes('"is_error":true'));
+});
+
+test('แอดมิน: คีย์ปุ่มตรงกับหน้า admin.html และทุกส่วนมีอยู่จริง', async () => {
+  const { ADMIN_SECTIONS } = await import('./adminChat.ts');
+  const html = (await import('node:fs')).readFileSync(new URL('../../../admin.html', import.meta.url), 'utf8');
+  const map = html.slice(html.indexOf('const AI_SECTIONS = {'), html.indexOf('const aiGoTo'));
+  const pairs = [...map.matchAll(/(\w+): \['([\w-]+)'\]/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(pairs.map((p) => p[0]).sort(), Object.keys(ADMIN_SECTIONS).sort());
+  for (const [key, at] of pairs) assert.ok(at.startsWith('sec-') ? html.includes(`id="${at}"`) : html.includes(`data-view="${at}"`), key + ' → ' + at);
+});
