@@ -900,9 +900,20 @@ function roads() {
     if (len < 0.01) return;
     var g = new THREE.Group(); g.position.set((ax + bx) / 2, 0, (az + bz) / 2); g.rotation.y = -Math.atan2(bz - az, bx - ax); scene.add(g);   // แกน x ของกลุ่มตามแนวถนน
     var t = canvasTex(64, 64, function (x) { x.fillStyle = '#cdc9c0'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, 0, 1, 64); x.fillRect(0, 31, 64, 1); });
+    var asphalt = k === 'lane';   // 24 ธ.ค. ตามรูป: ถนนข้างซุ้มสิบเซียนเป็นยางมะตอย มีเส้นขอบขาว เส้นกลางเหลือง
+    if (asphalt) t = canvasTex(64, 96, function (x) {
+      x.fillStyle = '#4c4d51'; x.fillRect(0, 0, 64, 96);
+      var rnd = function (n) { var v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
+      for (var n = 0; n < 1100; n++) { x.fillStyle = n % 2 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.08)'; x.fillRect(Math.floor(rnd(n) * 64), Math.floor(rnd(n + 7000) * 96), 2, 2); }
+      x.fillStyle = '#d8d8d2'; x.fillRect(0, 6, 64, 2); x.fillRect(0, 88, 64, 2); x.fillStyle = '#c9972e'; x.fillRect(0, 47, 64, 2);
+    });
     t.repeat.set(Math.max(1, Math.round(len / 0.5)), 1);
     var p = new THREE.Mesh(new THREE.PlaneGeometry(len, w), lam({ map: t })); p.rotation.x = -Math.PI / 2; p.position.y = 0.007; p.receiveShadow = true; g.add(p); decor.push(p);
-    [-1, 1].forEach(function (s2) { bar(g, len, 0.02, 0.03, 0, 0.012, s2 * w / 2, 0xe3e1db).receiveShadow = true; });
+    [-1, 1].forEach(function (s2) { bar(g, len, asphalt ? 0.012 : 0.02, 0.03, 0, asphalt ? 0.006 : 0.012, s2 * w / 2, asphalt ? 0x8d8880 : 0xe3e1db).receiveShadow = true; });
+    if (asphalt) {   // ขอบคันแดงขาวฝั่งลานโล่ง (z 33–69 ม.) · แกน +z ของกลุ่มชี้ตะวันตก ฝั่งตะวันออกจึงเป็น -w/2
+      var mid = (az + bz) / 2;
+      for (var zz = 33, n2 = 0; zz < 69; zz += 0.8, n2++) bar(g, 0.08, 0.015, 0.022, zz * S + 0.04 - mid, 0.008, -w / 2 - 0.01, n2 % 2 ? 0xdedbd3 : 0xa8433c);
+    }
     for (var d = 0; d <= len; d += 0.5) AVOID.push([ax + (bx - ax) * d / len, az + (bz - az) * d / len, w / 2 + 0.35]);
   });
   var bk = GATES.back, rd = bk && ROADS[bk.road]; if (!rd) return;
@@ -1252,13 +1263,43 @@ function loadModels() {
     });
     scene.updateMatrixWorld(true); req();
   });
+  // 24 ธ.ค. ตามรูป (park_site.py): ที่จอดรถคณะครู · ลานโล่ง · กระถางมุมโดม · โหลดไม่ได้ก็ใช้ของที่วาดในโค้ดต่อ
+  function addSite(file, ao, x, z, data, done) {
+    ld.load('models/' + file + '.glb?v=1', function (gl) {
+      var mats = {}, site = gl.scene;
+      site.traverse(function (o) {
+        if (!o.isMesh) return;
+        var mp = o.material.map || null, soft = /road|verge|tree|gold/.test(o.material.name), key = mp ? o.material.name : soft ? 'green' : 'solid', mt = mats[key];   // ถนนกับต้นไม้ไม่เรืองสีเวลาเลือกสถานที่
+        if (!mt) {
+          if (mp) mp.encoding = THREE.LinearEncoding;
+          mt = mats[key] = lam({ color: 0xffffff, map: mp, vertexColors: !mp });
+          if (HQ && ao && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/' + ao + '.jpg');
+        }
+        o.material = mt; o.castShadow = !mp; o.receiveShadow = true;
+        if (data && !soft) { o.userData = { type: 's', id: data.id, key: data.k, day: mt, night: mt }; meshes.push(o); } else decor.push(o);
+      });
+      if (done) done();
+      site.scale.setScalar(S); site.position.set(x * S, 0, z * S); scene.add(site); scene.updateMatrixWorld(true); req();
+    });
+  }
+  function dropDrawn(k, only) {   // เอาของที่วาดในโค้ดออกเมื่อโมเดลมาแล้ว (only = เอาเฉพาะแผ่นพื้น เก็บประตูฟุตบอลไว้)
+    var g = groups[k]; if (!g) return;
+    g.children.slice().forEach(function (ch) {
+      if (only && !(ch.userData && ch.userData.role === 'flat')) return;
+      g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1);
+    });
+  }
+  var pk = CAMPUS_BY.spark, yd = CAMPUS_BY.sopen;
+  if (pk) addSite('park', 'park', pk.x, pk.z, pk, function () { dropDrawn('spark'); });
+  if (yd) addSite('yard', 'yard', yd.x, yd.z, yd, function () { dropDrawn('sopen', true); });
+  addSite('planter', null, -29.3, 75.6, null);
   // ลานรอบสิบเซียน (ten_site.glb): พื้นทางเดิน หญ้า กระเบื้อง ต้นไม้ พุ่ม ของตกแต่ง ตามรูป · เป็นฉากประกอบ กดเลือกไม่ได้
   function tenSite(c) {
     ld.load('models/ten_site.glb', function (gl) {
       var mats = {}, site = gl.scene;
       site.traverse(function (o) {
         if (!o.isMesh) return;
-        var mp = o.material.map || null, key = mp ? o.material.name : 'solid', mt = mats[key];
+        var mp = o.material.map || null, soft = /road|verge|tree|gold/.test(o.material.name), key = mp ? o.material.name : soft ? 'green' : 'solid', mt = mats[key];   // ถนนกับต้นไม้ไม่เรืองสีเวลาเลือกสถานที่
         if (!mt) {
           if (mp) mp.encoding = THREE.LinearEncoding;
           mt = mats[key] = lam({ color: 0xffffff, map: mp, vertexColors: !mp });
