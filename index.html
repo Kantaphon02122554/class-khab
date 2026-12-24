@@ -10500,7 +10500,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
         if (!r.ok && (r.error === 'net' || r.status >= 500)) {   // ดึงไม่ได้ ไม่ใช่ยังไม่เปิดใช้: ของที่แสดงอยู่คงไว้
           if (!soOpenNow) { soShow(true); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); }
-          soLoadFailed = true; soNote('โหลดโพสต์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ''); return;
+          soLoadFailed = true; soNote('โหลดโพสต์ไม่ได้ กำลังลองใหม่ให้ ตรวจอินเทอร์เน็ตด้วยนะ', ''); return;
         }
         if (soLoadFailed) { soLoadFailed = false; soNote('', ''); }
         if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); soNfShow(false); return; }
@@ -10519,9 +10519,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soSchedule() {
         clearTimeout(soTimer); soTimer = null;
-        if (document.documentElement.dataset.view !== 'social' || !soOpenNow) return;
-        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 60000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
+        if (document.documentElement.dataset.view !== 'social' || !(soOpenNow || soLoadFailed)) return;
+        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, soLoadFailed ? 15000 : 60000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
       }
+      addEventListener('online', async () => { if (soLoadFailed && document.documentElement.dataset.view === 'social') { await soLoad(); soSchedule(); } });
       // ครู: เลือกห้องที่สอนจากตารางสอน (ชื่อห้องตัดคำต่อท้าย เช่น "ม.1/2 พิเศษ" → "ม.1/2")
       function soTeacherRooms() {
         let sc = []; try { sc = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).schedule || []; } catch (e) { /* ไม่มีตาราง */ }
