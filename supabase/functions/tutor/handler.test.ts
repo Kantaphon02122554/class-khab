@@ -425,3 +425,78 @@ test('สรุปแชทที่ส่งมากับคำถาม: อ
   assert.ok(!JSON.stringify(sent[0]).includes('เฉลยข้อ 1 คือ 42'));
   rows.announcements = undefined;
 });
+
+const teacherSetup = async () => {
+  reset();
+  rows.teachers = { code_id: 'AB12', name: 'ครูสมศรี ใจดี', schedule: [{ day: 1, period: 1, subject: 'ค31101', class: 'ม.3/1' }, { day: 2, period: 3, subject: 'ค31101', class: 'ม.3/2' }] };
+  rows.classes = [{ id: 'ม.3/1' }, { id: 'ม.3/2' }, { id: 'ม.6/6' }];
+  rows.substitutes = []; rows.holidays = []; rows.announcements = []; rows.appointments = [];
+  rows.students_in = []; rpcs.teacher_missing = [];
+  return await signToken('T:AB12', 1);
+};
+const wire = () => JSON.stringify(sent);   // ทุกอย่างที่ส่งให้ AI
+
+test('แชทครู: ชื่อห้องส่งเป็นรหัสแล้วแปลงกลับ · เลขประจำตัวอยู่ในการ์ดเท่านั้น', async () => {
+  const ttoken = await teacherSetup();
+  rpcs.teacher_missing = [{ id: 1, title: 'ใบงานห้อง ม.3/2 ของครูสมศรี ใจดี', class_id: 'ม.3/2', due_at: null, total: 30, missing: ['90001', '90002'] }];
+  replies = [call('get_missing'), say('ห้อง#2 ยังไม่ส่ง 2 คน')];
+  const r = await post({ action: 'ask', ttoken, question: 'ม.3/2 ส่งครบยัง และห้อง ๖/๖ ด้วย', history: [{ r: 'u', t: 'ม3/1 สอนคาบไหน' }, { r: 'a', t: 'ม.3/1 คาบ 1' }] });
+  assert.equal(r.status, 200);
+  assert.equal(r.answer, 'ม.3/2 ยังไม่ส่ง 2 คน');
+  assert.deepEqual(r.cards, [{ type: 'missing', items: [{ title: 'ใบงานห้อง ม.3/2 ของครูสมศรี ใจดี', room: 'ม.3/2', total: 30, missing: ['90001', '90002'] }] }]);
+  for (const secret of ['3/1', '3/2', '6/6', '๖/๖', '90001', 'สมศรี']) assert.ok(!wire().includes(secret), secret + ' ต้องไม่ถูกส่งให้ AI');
+  assert.ok(wire().includes('ห้อง#2 ส่งครบยัง') && wire().includes('ห้องที่ครูไม่ได้สอน') && wire().includes('ห้อง#1 สอนคาบไหน'));
+  assert.ok(log.includes('tutor_reserve') && !log.includes('tutor_refund'));
+  assert.equal(args.find((x) => x.name === 'teacher_missing')?.a.p_tid, 'AB12');
+  assert.equal(r.per, 15);
+});
+
+test('แชทครู: ร่างเติมฟอร์มได้เฉพาะห้องของตัวเอง · ไม่เขียนอะไรลงระบบ', async () => {
+  const ttoken = await teacherSetup();
+  replies = [call('draft_post', { kind: 'homework', title: 'ใบงานบทที่ 3', body: 'ห้อง#1 ส่งวันศุกร์', rooms: ['ห้อง#1', 'ห้อง#9', 'ม.6/6'] }), say('ร่างให้แล้ว ตรวจแล้วกดส่งได้เลย')];
+  const r = await post({ action: 'ask', ttoken, question: 'ร่างการบ้าน ม.3/1 ให้ ด.ช.สมชาย ใจกล้า มาส่งด้วย' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.cards, [{ type: 'draft', kind: 'homework', title: 'ใบงานบทที่ 3', body: 'ม.3/1 ส่งวันศุกร์', rooms: ['ม.3/1'] }]);
+  assert.ok(!wire().includes('สมชาย'));
+  const writes = ops.filter((o) => o.calls.some((c) => ['insert', 'update', 'upsert', 'delete'].includes(String(c[0]))));
+  assert.deepEqual(writes.map((o) => o.table), []);
+});
+
+test('แชทครู: นัดนักเรียนและงานที่สั่ง อ่านเฉพาะของครูคนนี้ · หมายเหตุและเลขไม่เข้า AI', async () => {
+  const ttoken = await teacherSetup();
+  rows.appointments = [{ class_id: 'ม.3/1', student_id: '90003', place: 'ห้องพักครู', note: 'เรื่องผลการเรียน', at: new Date(Date.now() + 86_400_000).toISOString() }];
+  replies = [call('get_appointments'), call('get_posts'), say('มีนัด 1 รายการ')];
+  const r = await post({ action: 'ask', ttoken, question: 'มีนัดอะไรบ้าง' });
+  assert.equal(r.cards[0].items[0].student_id, '90003');
+  for (const secret of ['90003', 'เรื่องผลการเรียน']) assert.ok(!wire().includes(secret), secret);
+  for (const table of ['appointments', 'announcements']) assert.ok(ops.some((o) => o.table === table && o.calls.some((c) => c[0] === 'eq' && c[1] === 'teacher_id' && c[2] === 'AB12')), table);
+});
+
+test('แชทครู: เรียก AI ไม่สำเร็จคืนโควตา · โควตาหมดไม่เรียก · โทเค็นห้องใช้ไม่ได้', async () => {
+  const ttoken = await teacherSetup();
+  assert.equal((await post({ action: 'ask', ttoken, question: 'สวัสดี' })).status, 503);
+  assert.ok(log.includes('tutor_refund'));
+  sent.length = 0; rpcs.tutor_reserve = 'limit';
+  const r = await post({ action: 'ask', ttoken, question: 'สวัสดี' });
+  assert.equal(r.status, 429); assert.equal(r.left, 0); assert.equal(sent.length, 0);
+  assert.equal((await post({ action: 'ask', ttoken: await signToken('ม.3/1'), question: 'สวัสดี' })).status, 401);
+});
+
+test('แชทครู: เลขห้องทุกแบบที่พิมพ์ต้องไม่ถึง AI · วันที่และจำนวนคนไม่ถูกแตะ', async () => {
+  const ttoken = await teacherSetup();
+  replies = [say('ห้อง#1 และ #2')];
+  const r = await post({ action: 'ask', ttoken, question: 'ด.ช.สมชาย ม.3/1 ส่งงานยัง แล้ว 3/2 ล่ะ (ม.3/1, 3/2) ส่งวันที่ 3/2 มี 3/38 คน' });
+  assert.equal(r.answer, 'ม.3/1 และ ม.3/2');
+  const q = String((sent[0].messages.at(-1) as { content: string }).content);
+  assert.ok(q.includes('ห้อง#1 ส่งงานยัง') && q.includes('แล้ว ห้อง#2 ล่ะ') && q.includes('(ห้อง#1, ห้อง#2)'), q);
+  assert.ok(q.includes('ส่งวันที่ 3/2') && q.includes('3/38 คน') && !q.includes('สมชาย'), q);
+  assert.ok(!q.replace('วันที่ 3/2', '').match(/3\/[12](?!\d)/), q);
+});
+
+test('แชทครู: ร่างที่แสดงไปแล้วส่งกลับมาในประวัติ โดยชื่อห้องเป็นรหัส', async () => {
+  const ttoken = await teacherSetup();
+  replies = [say('ได้')];
+  await post({ action: 'ask', ttoken, question: 'ทำให้สั้นลง', history: [{ r: 'u', t: 'ร่างการบ้าน ม.3/1' }, { r: 'a', t: '(ร่างที่แสดงให้ครู · ประเภท homework · หัวข้อ: ใบงานบทที่ 3 · ห้อง: ม.3/1, ม.3/2) ร่างให้แล้ว' }] });
+  assert.ok(wire().includes('หัวข้อ: ใบงานบทที่ 3 · ห้อง: ห้อง#1, ห้อง#2'), wire());
+  assert.ok(!wire().includes('3/1') && !wire().includes('3/2'));
+});

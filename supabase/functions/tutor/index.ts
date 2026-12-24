@@ -8,7 +8,8 @@ import { parseDraft, parseQuiz } from './parse.ts';
 import { budgetFacts, gapFacts, healthFacts, roomFacts, statsFacts } from './adminfacts.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
-import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, adminSystem, redact, arabic } from './prompt.ts';
+import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, teacherChatSystem, adminSystem, redact, arabic } from './prompt.ts';
+import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, teacherAliases, teacherPage } from './teacherChat.ts';
 import { OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
 import { type Memory, memoryAction, memoryBlock, memoryState, type Note, parseNote, rememberTool, saveNote } from './memory.ts';
 import { type Card, hasDevice, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool } from './remind.ts';
@@ -21,7 +22,8 @@ import { bangkok, DAY_TH } from '../_shared/schedule.ts';
 //  แชทยาว (ถามทั่วไป): {action:'compact', token, sid, recap?, history} → {recap} แล้วเครื่องผู้ใช้ส่ง recap มากับคำถามถัดไปแทนข้อความเก่า
 //  ความจำ (memory.ts): {action:'memory'|'memory_delete'|'memory_clear'|'memory_set', token, sid, id?, enabled?, noticed?} · จดเมื่อรับทราบคำแจ้งแล้วและยังเปิดอยู่เท่านั้น
 //  hw_id = ถามจากหน้าการบ้าน: งานต้องเป็นของห้องนักเรียนและครูไม่ได้ปิด AI (announcements.ai_mode) · image = JPEG base64 ข้อความละ 1 รูป
-// ครู: {action:'quota'|'draft'|'quiz'|'missing'|'report', ttoken, ...} · ผลเป็นร่างเติมลงฟอร์ม ครูกดส่ง/บันทึกเอง
+// ครู: {action:'quota'|'ask'|'draft'|'quiz'|'missing'|'report', ttoken, ...} · ผลเป็นร่างเติมลงฟอร์ม ครูกดส่ง/บันทึกเอง
+//  ask (teacherChat.ts): {question, history?} แชทที่อ่านข้อมูลของครูเอง · ชื่อห้องส่งให้ AI เป็นรหัส
 //  draft: {kind, subject?, points} · quiz: {subject?, n, material} · missing: สรุปคนยังไม่ส่งงานด้วย SQL ล้วน ไม่ส่งอะไรให้ AI
 // แอดมิน: {action:'quota'|'ask'|'report'|'reports'|'done', password, question|id} · ถามสถานะระบบ AI เรียกได้แค่เครื่องมืออ่านอย่างเดียว ผลเป็นตัวเลขรวม
 // ความปลอดภัยด้านเงิน: คีย์ Anthropic อยู่ใน secret ANTHROPIC_API_KEY ฝั่งเซิร์ฟเวอร์เท่านั้น · นักเรียนจำกัดเป็นโทเค็นต่อคนต่อวัน (STUDENT_TOKENS รวมถามทั่วไปกับการบ้าน จองใน SQL ด้วย tutor_hold แล้วคิดจริงด้วย tutor_settle) · ทั้งระบบต่อวันนับเป็นคำถาม (DAILY_CAP)
@@ -343,17 +345,99 @@ async function missing(tid: string): Promise<Response> {
   return json({ ok: true, items: data ?? [] });
 }
 
+// แชทของครู: หนึ่งคำถาม = 1 ครั้งในโควตาเดียวกับร่างประกาศ/ออกข้อสอบ · คืนโควตาเมื่อยังเรียก AI ไม่สำเร็จเลย
+// deno-lint-ignore no-explicit-any
+async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  if (!apiKey) return json({ ok: false, error: 'unavailable' }, 503);
+  const raw = clean(b.question, 600);
+  if (raw.length < 2) return json({ ok: false, error: 'empty' }, 400);
+  const bad = checkText(raw);
+  if (bad) { await flag('filtered'); return json({ ok: false, error: 'filter_' + bad }, 422); }
+  const al = await teacherAliases(db, tid, t);
+  // แปลงชื่อห้องเป็นรหัสก่อน แล้วค่อยตัดเลขประจำตัว เบอร์ อีเมล (ประวัติเก็บชื่อห้องจริงไว้ในเครื่องครู)
+  const past = Array.isArray(b.history) ? b.history.slice(-HISTORY_MAX).map((h: { r?: unknown; t?: unknown }) => ({ r: h?.r, t: al.hide(clean(h?.t, 1500)) })) : [];
+  const hidden = al.hide(raw);
+  const known = await knownIds(hidden, ...past.map((h: { t: string }) => h.t));
+  const question = strip(redact(hidden, { ids: true, known }));
+
+  const key = 'T:' + tid, day = bkkDay();
+  if (await overBudget(db, 'teacher', bkkMonth())) return json({ ok: false, error: 'budget' }, 503);
+  const { data: rsv, error: rerr } = await db.rpc('tutor_reserve', { p_student: key, p_day: day, p_per: PER_TEACHER, p_daily: TEACHER_DAILY, p_budget: NO_TOTAL_CAP });
+  if (rerr) { console.error('reserve', rerr.message); return json({ ok: false, error: 'unavailable' }, 503); }
+  if (rsv !== 'ok') return json({ ok: false, error: rsv, ...(rsv === 'limit' ? { left: 0, pct: 0 } : {}) }, rsv === 'limit' ? 429 : 503);
+  let charged = false;
+  try {
+    const bkk = bangkok(new Date());
+    const now = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
+    const system = teacherChatSystem({ now, rooms: al.list.length });
+    const messages: Msg[] = [...history(past, '', known), { role: 'user', content: `<q>${question}</q>` }];
+    const cards: TeacherCard[] = [];
+    let page: { key: string; label: string } | null = null;
+    const deadline = Date.now() + ASK_DEADLINE;
+    for (let round = 0; ; round++) {
+      const last = round >= TOOL_ROUNDS;
+      const j = await claude(apiKey, 'teacher', { max_tokens: 1200, system, messages, tools: TEACHER_TOOLS, ...(last ? { tool_choice: { type: 'none' } } : {}) }, Math.max(1_000, Math.min(25_000, deadline - Date.now())));
+      charged = true;
+      if (j.stop_reason === 'refusal') { await flag('refused'); return json({ ok: false, error: 'refused', ...(await teacherQuota(key)) }, 422); }
+      const text = textOf(j);
+      const uses = !last && j.stop_reason === 'tool_use' ? (j.content ?? []).filter((c) => c.type === 'tool_use') : [];
+      const results: unknown[] = [];
+      for (const u of uses) {
+        const name = String(u.name);
+        if (name === 'open_page') {
+          const p = teacherPage(u.input);
+          if (p) page = p;
+          results.push({ type: 'tool_result', tool_use_id: u.id, ...(p ? { content: 'แสดงปุ่มเปิดหน้าให้แล้ว' } : { content: 'ไม่มีหน้านี้', is_error: true }) });
+          continue;
+        }
+        try {
+          const { card, ...done } = await runTeacherTool(db, tid, t, al, name, u.input);
+          if (card && cards.length < 4) { const at = cards.findIndex((c) => c.type === card.type); if (at >= 0) cards[at] = card; else cards.push(card); }
+          results.push({ type: 'tool_result', tool_use_id: u.id, ...done });
+        } catch (e) {
+          console.error('teacher tool', name.slice(0, 20), (e as Error).message.slice(0, 40));
+          results.push({ type: 'tool_result', tool_use_id: u.id, content: 'อ่านข้อมูลนี้ไม่ได้ในตอนนี้ (ไม่ได้แปลว่าไม่มี)', is_error: true });
+        }
+      }
+      // เขียนคำตอบมาแล้วและขอแค่ปุ่มหรือร่าง = ไม่ต้องเรียกอีกรอบ
+      const done = !uses.length || (text && uses.every((u) => u.name === 'open_page' || u.name === 'draft_post') && !results.some((r) => (r as { is_error?: boolean }).is_error));
+      if (done) {
+        const answer = al.show(text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
+        if (!answer) return json({ ok: false, error: 'unavailable' }, 503);
+        return json({ ok: true, answer, cut: j.stop_reason === 'max_tokens', ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(await teacherQuota(key)) });
+      }
+      messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: results });
+    }
+  } catch (e) {
+    console.error('tutor teacher ask', (e as Error).message.slice(0, 60));
+    if (!charged) await db.rpc('tutor_refund', { p_student: key, p_day: day });
+    return json({ ok: false, error: 'unavailable' }, 503);
+  }
+}
+
+// โควตาครูนับเป็นครั้ง · pct/reset_at ให้หน้าแชทวาดวงโควตาแบบเดียวกับนักเรียน
+async function teacherQuota(key: string) {
+  const n = await left(key, PER_TEACHER);
+  const reset_at = new Date(Date.parse(bkkDay() + 'T00:00:00+07:00') + 86_400_000).toISOString();
+  return { left: n, per: PER_TEACHER, pct: Math.round(n * 100 / PER_TEACHER), reset_at };
+}
+
 // deno-lint-ignore no-explicit-any
 async function teacher(b: any): Promise<Response> {
   const tid = await verifyTeacherToken(b.ttoken);
   if (!tid) return json({ ok: false, error: 'auth' }, 401);
-  const { data: t, error: terr } = await db.from('teachers').select('code_id').eq('code_id', tid).maybeSingle();
+  const { data: t, error: terr } = await db.from('teachers').select('code_id, name, schedule').eq('code_id', tid).maybeSingle();
   if (terr) return json({ ok: false, error: 'unavailable' }, 503);
   if (!t) return json({ ok: false, error: 'auth' }, 401);
   if (b.action === 'report') return report('teacher', b, 'T:' + tid);
   if (b.action === 'missing') return missing(tid);
   const key = 'T:' + tid;
-  if (b.action === 'quota') return json({ ok: true, left: await left(key, PER_TEACHER), per: PER_TEACHER });
+  if (b.action === 'quota') {
+    const { data: sw } = await db.from('tutor_switch').select('enabled').eq('id', 1).maybeSingle();
+    return json({ ok: true, enabled: sw?.enabled ?? true, ...(await teacherQuota(key)) });
+  }
+  if (b.action === 'ask') return teacherAsk(b, tid, { name: String(t.name ?? ''), schedule: t.schedule });
   if (b.action !== 'draft' && b.action !== 'quiz') return json({ ok: false }, 400);
 
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
