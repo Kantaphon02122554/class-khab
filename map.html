@@ -177,6 +177,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js"><\/script><script src="build.js"><\/script><script src="mood.js"><\/script><script src="mapgame.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
 <script src="mapnet.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
@@ -808,50 +809,29 @@ function initGround() {
   var sh = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; body.add(sh);
   body.visible = false; scene.add(body); walk.body = body;
   // ตัวละคร 3D (ทดลอง เปิดด้วย ?ava=1 เท่านั้น): เปลี่ยนเฉพาะตัวเราเอง โหลดไม่ได้ก็ใช้ตัวเดิม
-  if (/[?&]ava=1\b/.test(location.search) && THREE.GLTFLoader) loadStudent(body, [torso, head, nose]);
+  if (window.CKStudent && THREE.GLTFLoader) loadStudent(body, [torso, head, nose]);
   var bc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
   bc.visible = false; scene.add(bc); walk.beacon = bc;
   // จุดเริ่ม: กลางโดม หันไปทางอาคาร 1
   var st = CAMPUS_BY.sdome, b1 = CAMPUS_BY.b1;
   walk.x = st ? st.x * S : cx; walk.z = st ? st.z * S : cz;
   walk.h = b1 ? Math.atan2(b1.x * S - walk.x, b1.z * S - walk.z) : 0;
+  walk.y = walk.yv = domeH(walk.x, walk.z);   // จุดเริ่มอยู่บนพื้นโดมที่ยกสูง ไม่งั้นตัวละครจมพื้นจนกว่าจะก้าวแรก
   tour.look = V3(cx, 0, cz);
 }
-// โมเดลปั้นด้วย Higgsfield ใส่กระดูก 19 ท่อนด้วย Blender ขยับด้วยการหมุนกระดูกตามระยะที่เดินจริง
+// ตัวละคร 3D ของเรา: โมเดล ชุด และท่าเดิน อยู่ใน student.js (ใช้ร่วมกับหน้าแต่งตัว dress.html) ขยับตามระยะที่เดินจริง
 function loadStudent(body, old) {
-  new THREE.GLTFLoader().load('models/student.glb', function (gl) {
-    var root = gl.scene, B = {}, restW = {}, D = {};
-    root.updateMatrixWorld(true);
-    root.traverse(function (o) {
-      if (o.isBone) { B[o.name] = o; restW[o.name] = o.getWorldQuaternion(new THREE.Quaternion()); }
-      if (o.isMesh) {
-        var map = o.material.map || o.material.emissiveMap; if (map) map.encoding = renderer.outputEncoding;   // โมเดลนี้เก็บลายไว้ช่อง emissive · สีให้ตรงกับของอื่นในแผนที่
-        o.material = new THREE.MeshLambertMaterial({ map: map, skinning: true }); o.castShadow = true; o.frustumCulled = false;
-      }
-    });
-    var box = new THREE.Box3().setFromObject(root), k = 0.18 / (box.max.y - box.min.y);
-    var holder = new THREE.Group(); holder.scale.setScalar(k); root.position.y = -box.min.y; holder.add(root); body.add(holder);
+  CKStudent.load(renderer.outputEncoding).then(function (base) {
+    var fig = base.make(CKStudent.read(), 0.18); body.add(fig.object);
     old.forEach(function (o) { o.visible = false; });
-    var AX = { x: V3(1, 0, 0), y: V3(0, 1, 0), z: V3(0, 0, 1) }, phase = 0, amp = 0, t = 0, px = walk.x, pz = walk.z;
-    function rot(n, ax, a) { var q = new THREE.Quaternion().setFromAxisAngle(AX[ax], a); D[n] = D[n] ? q.multiply(D[n]) : q; }
+    var phase = 0, amp = 0, t = 0, px = walk.x, pz = walk.z;
     walk.anim = function (dt) {
       var d = Math.hypot(walk.x - px, walk.z - pz); px = walk.x; pz = walk.z; if (d > 0.2) d = 0;   // วาร์ปไม่นับเป็นก้าว
       amp += (Math.min(1, (dt ? d / dt : 0) / 0.4) - amp) * (1 - Math.exp(-10 * dt));
-      phase += d / 0.24 * Math.PI * 2; t += dt; D = {};
-      var s = Math.sin(phase) * amp, c = Math.cos(phase);
-      rot('LeftUpperArm', 'z', -0.6); rot('RightUpperArm', 'z', 0.6);   // โมเดลยืนกางแขน เอาแขนลงข้างตัว
-      rot('LeftUpperArm', 'x', -s * 0.55); rot('RightUpperArm', 'x', s * 0.55);
-      rot('LeftLowerArm', 'x', -0.1 - 0.6 * amp); rot('RightLowerArm', 'x', -0.1 - 0.6 * amp);
-      rot('LeftUpperLeg', 'x', s * 0.7); rot('RightUpperLeg', 'x', -s * 0.7);
-      rot('LeftLowerLeg', 'x', Math.max(0, -c) * 1.1 * amp); rot('RightLowerLeg', 'x', Math.max(0, c) * 1.1 * amp);   // เข่าพับตอนเหวี่ยงขาไปข้างหน้า
-      rot('Spine', 'y', s * 0.1); rot('Chest', 'x', 0.1 * amp + (1 - amp) * Math.sin(t * 1.6) * 0.02); rot('Head', 'y', (1 - amp) * Math.sin(t * 0.8) * 0.1);
-      for (var n in B) {
-        var b = B[n], Wp = b.parent && b.parent.isBone ? restW[b.parent.name] : new THREE.Quaternion();
-        b.quaternion.copy(Wp.clone().invert().multiply(D[n] || new THREE.Quaternion()).multiply(restW[n]));
-      }
+      phase += d / 0.24 * Math.PI * 2; t += dt; fig.pose(phase, amp, t);
     };
     walk.anim(0); req();
-  }, undefined, function () { /* โหลดไม่ได้: ใช้ตัวละครเดิม */ });
+  }).catch(function () { /* โหลดไม่ได้: ใช้ตัวละครเดิม */ });
 }
 var AVOID = [];   // จุดที่ต้นไม้ห้ามขึ้น นอกจากผัง (เช่นศาลา): [x, z, รัศมี]
 function salas() {   // ศาลาหลังคากระเบื้องแดงทรงปั้นหยา เสาส้มอิฐ 4 หลังเรียง ติดสนามวอลเลย์ (ภาพสนามวอลเลย์) · วางฝั่งที่ไม่ทับอะไร ถ้าทับทั้งสองฝั่งก็ไม่วาง

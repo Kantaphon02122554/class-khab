@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ห้องแต่งตัว · ClassKhab</title>
+<script>
+  try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f7f6;--stage:#f7f7f6;--surface:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#5b6b82;--acc:#2563eb;--onacc:#fff}
+html.dark{--bg:#0b1220;--stage:#0b1220;--surface:#111a2e;--line:#243152;--text:#e5ecf6;--muted:#93a1ba;--acc:#60a5fa;--onacc:#0b1220}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Anuphan',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 0}
+header h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+header p{font-size:13px;color:var(--muted)}
+a.back{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);text-align:center;padding:16px}
+#nav{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:none}
+#nav button{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:20px;line-height:1;cursor:pointer;font-family:inherit}
+#lookName{min-width:130px;text-align:center;font-size:15px;font-weight:600}
+aside{background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:44%;overflow-y:auto}
+aside h2{font-size:14px;font-weight:600}
+.rows{display:flex;flex-direction:column}
+.row{border-bottom:1px solid var(--line)}
+.row>button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.dot{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none}
+.row b{font-size:14px;font-weight:500;width:64px}
+.row span.v{flex:1;font-size:14px;color:var(--muted)}
+.row i{font-style:normal;color:var(--muted);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
+.chips button{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.chips button .dot{width:14px;height:14px;border-radius:50%}
+.chips button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#use{font:inherit;font-size:15px;font-weight:600;background:var(--text);color:var(--bg);border:0;border-radius:10px;padding:12px;cursor:pointer}
+#toMap{display:none;text-align:center;font-size:14px;color:var(--acc);text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (min-width:860px){
+  main{flex-direction:row}
+  aside{width:340px;max-height:none;border-top:0;border-left:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ลองชุด</h1><p>ปัดซ้ายขวาเพื่อเลือกลุค แตะรายการเพื่อเปลี่ยนสี</p></div>
+  <a class="back" href="map.html">กลับแผนที่</a>
+</header>
+<main>
+  <div id="stage">
+    <div id="msg">กำลังโหลดตัวละคร…</div>
+    <div id="nav"><button id="prev" type="button" aria-label="ลุคก่อนหน้า">‹</button><div id="lookName" aria-live="polite"></div><button id="next" type="button" aria-label="ลุคถัดไป">›</button></div>
+  </div>
+  <aside>
+    <h2>ในชุดนี้</h2>
+    <div class="rows" id="rows"></div>
+    <button id="use" type="button">ใช้ชุดนี้</button>
+    <a id="toMap" href="map.html?ava=1">เปิดแผนที่ด้วยชุดนี้</a>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="student.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.CKStudent, stage = $('stage');
+  if (!window.THREE || !THREE.GLTFLoader) { $('msg').textContent = 'โหลดไม่สำเร็จ ต้องต่อเน็ตแล้วลองใหม่'; return; }
+
+  // ลุคให้เลือก: อันแรกคือชุดของเราที่บันทึกไว้
+  var LOOKS = [
+    { name: 'ชุดของฉัน', look: C.read() },
+    { name: 'ชุดนักเรียน', look: {} },
+    { name: 'ขาวคาดน้ำเงิน', look: { pat: 'band', acc: '#2563eb', shorts: '#1b1b1f' } },
+    { name: 'ดำล้วน', look: { shirt: '#23262d', shorts: '#1b1b1f', socks: '#23262d', shoes: '#e9ebef' } },
+    { name: 'แขนแดง', look: { pat: 'sleeves', acc: '#dc2626', shorts: '#7b818c', hair: '#6b4226' } },
+    { name: 'เขียวแถบข้าง', look: { shirt: '#16a34a', shorts: '#1b1b1f', pat: 'side', acc: '#ffffff', shoes: '#e9ebef' } },
+    { name: 'เหลืองลายขวาง', look: { shirt: '#facc15', pat: 'stripes', acc: '#23262d', shorts: '#b69263', shoes: '#7c4a24' } }
+  ].map(function (l) { l.look = C.clean(l.look); return l; });
+  var N = LOOKS.length, at = 0, pos = 0, open = null, figs = [];
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bec8, 0.75));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.45); sun.position.set(1.5, 3, 4); scene.add(sun);
+  function fogColor() { return new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--stage').trim()); }
+  scene.fog = new THREE.Fog(fogColor(), 5, 9);   // ตัวข้าง ๆ จางไปกับพื้นหลัง
+
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // ให้เห็นเต็มตัว (สูง 1.75) และมีที่ว่างล่างไว้ให้ปุ่ม
+    var half = Math.tan(camera.fov * Math.PI / 360), dist = Math.max(2.2 / (2 * half), 1.15 / (2 * half * camera.aspect));
+    camera.position.set(0, 0.86, dist); camera.lookAt(0, 0.82, 0);
+    scene.fog.near = dist + 0.25; scene.fog.far = dist + 3.4; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+
+  function wrap(i) { return ((i % N) + N) % N; }
+  function place() {   // เรียงตัวละครรอบตัวกลาง ตัวไกลเล็กลงและจาง
+    figs.forEach(function (f, i) {
+      var d = i - pos; d -= Math.round(d / N) * N;
+      var a = Math.abs(d);
+      f.object.position.set(d * 0.62 + Math.sign(d) * Math.min(a, 1) * 0.12, 0, -Math.min(a, 3) * 0.85);
+      f.object.visible = a < 3.2;
+    });
+  }
+
+  function name(list, v) { var c = list.filter(function (x) { return x[0] === v; })[0]; return c ? c[1] : ''; }
+  var BASE = { hair: '#241712', shirt: '#f4f4f6', shorts: '#1f2440', shoes: '#17171a', socks: '#f4f4f6' };   // สีตัวอย่างของ "สีเดิม"
+  function row(key, label, color, value, chips) {
+    var r = document.createElement('div'); r.className = 'row';
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-expanded', open === key);
+    b.innerHTML = '<span class="dot" style="background:' + color + '"></span><b>' + label + '</b><span class="v">' + value + '</span><i>' + (open === key ? '−' : '+') + '</i>';
+    b.onclick = function () { open = open === key ? null : key; panel(); };
+    r.appendChild(b);
+    if (open === key) {
+      var box = document.createElement('div'); box.className = 'chips';
+      chips.forEach(function (c) {
+        var e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-pressed', c.on);
+        e.innerHTML = (c.color ? '<span class="dot" style="background:' + c.color + '"></span>' : '') + c.text;
+        e.onclick = c.pick; box.appendChild(e);
+      });
+      r.appendChild(box);
+    }
+    return r;
+  }
+  function panel() {
+    var look = LOOKS[at].look, rows = $('rows');
+    rows.textContent = '';
+    C.PARTS.forEach(function (p) {
+      rows.appendChild(row(p, C.LABEL[p], look[p] || BASE[p], name(C.COLORS[p], look[p]), C.COLORS[p].map(function (c) {
+        return { text: c[1], color: c[0] || BASE[p], on: look[p] === c[0], pick: function () { change(p, c[0]); } };
+      })));
+    });
+    rows.appendChild(row('pat', 'ลาย', look.pat === 'none' ? 'transparent' : look.acc, name(C.PATS, look.pat) + (look.pat === 'none' ? '' : ' · ' + name(C.ACCENTS, look.acc)),
+      C.PATS.map(function (c) { return { text: c[1], on: look.pat === c[0], pick: function () { change('pat', c[0]); } }; })
+        .concat(look.pat === 'none' ? [] : C.ACCENTS.map(function (c) { return { text: 'ลายสี' + c[1], color: c[0], on: look.acc === c[0], pick: function () { change('acc', c[0]); } }; }))));
+    $('lookName').textContent = LOOKS[at].name;
+  }
+  function change(key, value) {
+    var next = C.clean(LOOKS[at].look); next[key] = value;
+    if (at !== 0) { LOOKS[0].look = next; figs[0].setLook(next); at = 0; pos = 0; }   // แก้ลุคสำเร็จรูป = ย้ายมาเป็นชุดของฉัน
+    else { LOOKS[0].look = next; figs[0].setLook(next); }
+    $('toMap').style.display = 'none'; $('use').textContent = 'ใช้ชุดนี้';
+    panel();
+  }
+  function go(i) { at = wrap(i); open = null; $('toMap').style.display = 'none'; $('use').textContent = 'ใช้ชุดนี้'; panel(); }
+  $('prev').onclick = function () { go(at - 1); };
+  $('next').onclick = function () { go(at + 1); };
+  window.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(at - 1); else if (e.key === 'ArrowRight') go(at + 1); });
+  var down = null, turn = 0;
+  stage.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; down = e.clientX; });
+  window.addEventListener('pointerup', function (e) {
+    if (down === null) return; var d = e.clientX - down; down = null;
+    if (Math.abs(d) > 40) go(at + (d < 0 ? 1 : -1));
+    else turn += Math.PI / 2;   // แตะ = หมุนตัวดูด้านข้าง/หลัง
+  });
+  window.addEventListener('pointercancel', function () { down = null; });
+  $('use').onclick = function () {
+    var look = C.clean(LOOKS[at].look);
+    if (!C.save(look)) { $('use').textContent = 'บันทึกไม่ได้ในเครื่องนี้'; return; }
+    LOOKS[0].look = look; figs[0].setLook(look); go(0);
+    $('use').textContent = 'บันทึกชุดแล้ว'; $('toMap').style.display = 'block';
+  };
+
+  C.load(renderer.outputEncoding).then(function (base) {
+    LOOKS.forEach(function (l) { var f = base.make(l.look, 1.75); figs.push(f); scene.add(f.object); });
+    $('msg').style.display = 'none';
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, clock = new THREE.Clock(), turned = 0, last = 0;
+    resize(); panel();
+    renderer.setAnimationLoop(function () {
+      if (document.hidden) return;
+      var dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, k = still ? 1 : 1 - Math.exp(-9 * dt);
+      var d = at - pos; d -= Math.round(d / N) * N; pos += d * k;
+      if (last !== at) { last = at; turn = 0; turned = 0; }
+      turned += (turn - turned) * k;
+      place();
+      figs.forEach(function (f, i) { if (!f.object.visible) return; f.object.rotation.y = i === at ? turned : 0; f.pose(0, 0, still ? 0 : t + i * 1.7); });
+      renderer.render(scene, camera);
+    });
+    window.__dress = { figs: figs, go: go, turn: function (a) { turn = a; } };
+  }).catch(function (e) { console.error(e); $('msg').style.display = 'flex'; $('msg').textContent = 'โหลดตัวละครไม่สำเร็จ ลองรีเฟรชอีกครั้ง'; });
+  panel();
+})();
+</script>
+</body>
+</html>
