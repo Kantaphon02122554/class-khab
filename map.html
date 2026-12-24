@@ -747,6 +747,8 @@ function resize() { if (!gl) return; renderer.setSize(stage.clientWidth, stage.c
 // ไม่มีคนอื่นในฉาก ไม่ส่งตำแหน่งไปไหน ทุกอย่างคำนวณในเครื่อง
 var view = 'map', pcam = null, plane = null, loopOn = false, tv = null, rc2 = null, solidMeshes = [], CAMPUS_BY = {};
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var WCT = /[?&]hq=0/.test(location.search) ? [-16.5, 109.3] : [-14.5, 103];   // โหมดเบา: อาคาร 4 รุ่นเก่าหนากว่า ต้องถอยออกมา
+var WALLS = [[WCT[0] - 2.6, WCT[0] + 2.6, WCT[1] - 2.1, WCT[1] + 2.1], [-56.2, -49.8, 95.8, 100.2], [-57.6, -50.5, 101.1, 101.35]], wallMeshes = [];   // ห้องน้ำ 2 หลังหลังอาคาร 4 (24 ธ.ค.)
 var SOLID = [], BOUNDS = null;     // ตึกที่เดินทะลุไม่ได้ (สนาม ลาน และใต้โดมเดินได้)
 var walk = { y: 0, yv: 0, eyeLast: false, x: 0, z: 0, h: 0, fwd: 0, turn: 0, side: 0, bh: 0, key: { f: 0, t: 0, s: 0 }, dist: 0.95, eye: false, body: null, beacon: null, tgt: null, bob: 0, snap: true, txt: '' };
 var tour = { i: 0, t: 0, play: true, ang: -0.55, fromP: null, fromL: null, look: null };
@@ -1264,7 +1266,7 @@ function loadModels() {
     scene.updateMatrixWorld(true); req();
   });
   // 24 ธ.ค. ตามรูป (park_site.py): ที่จอดรถคณะครู · ลานโล่ง · กระถางมุมโดม · โหลดไม่ได้ก็ใช้ของที่วาดในโค้ดต่อ
-  function addSite(file, ao, x, z, data, done) {
+  function addSite(file, ao, x, z, data, done, y) {
     ld.load('models/' + file + '.glb?v=1', function (gl) {
       var mats = {}, site = gl.scene;
       site.traverse(function (o) {
@@ -1276,10 +1278,11 @@ function loadModels() {
           if (HQ && ao && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/' + ao + '.jpg');
         }
         o.material = mt; o.castShadow = !mp; o.receiveShadow = true;
+        if (/^wc/.test(file) && o.material.vertexColors && !/tree/.test(o.material.name || '') && !/tree/.test(o.name || '')) wallMeshes.push(o);
         if (data && !soft) { o.userData = { type: 's', id: data.id, key: data.k, day: mt, night: mt }; meshes.push(o); } else decor.push(o);
       });
       if (done) done();
-      site.scale.setScalar(S); site.position.set(x * S, 0, z * S); scene.add(site); scene.updateMatrixWorld(true);
+      site.scale.setScalar(S); site.position.set(x * S, (y || 0) * S, z * S); scene.add(site); scene.updateMatrixWorld(true);
       solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; }); req();
     });
   }
@@ -1294,6 +1297,9 @@ function loadModels() {
   if (pk) addSite('park', 'park', pk.x, pk.z, pk, function () { dropDrawn('spark'); });
   if (yd) addSite('yard', 'yard', yd.x, yd.z, yd, function () { dropDrawn('sopen', true); });
   addSite('planter', null, -29.3, 75.6, null);
+  addSite('wct', 'wct', WCT[0], WCT[1], null);      // ห้องน้ำครู (wc_site.py)
+  addSite('wcs', 'wcs', -53, 98, null);         // ห้องน้ำข้างอาคาร 4
+  addSite('garden', 'garden', -46.5, 35.7, null, null, 0.17);   // สวนโต๊ะแดงข้าง To Be
   // ลานรอบสิบเซียน (ten_site.glb): พื้นทางเดิน หญ้า กระเบื้อง ต้นไม้ พุ่ม ของตกแต่ง ตามรูป · เป็นฉากประกอบ กดเลือกไม่ได้
   function tenSite(c) {
     ld.load('models/ten_site.glb', function (gl) {
@@ -1324,6 +1330,8 @@ function plantTrees() {   // ต้นไม้ตามช่องว่าง
     for (var a = 0; a < AVOID.length && ok; a++) if (Math.hypot(px - AVOID[a][0], pz - AVOID[a][1]) < AVOID[a][2]) ok = false;
     if (ok && pts.length < 420) pts.push([px, pz, 0.7 + rnd() * 0.9, rnd() < 0.22 ? 1 : 0, rnd()]);   // [x, z, ขนาด, ชนิด (1 = สนทรงกรวย), สุ่มสี]
   }
+  var CLEAR = [[-21.5, -8, WCT[1] - 6, WCT[1] + 6], [-64, -40, 91, 107], [-58, -35, 28, 43]];   // ห้องน้ำ 2 หลัง + สวนโต๊ะแดง (ม.)
+  pts = pts.filter(function (p2) { return !CLEAR.some(function (q) { return p2[0] / S > q[0] && p2[0] / S < q[1] && p2[1] / S > q[2] && p2[1] / S < q[3]; }); });
   if (!pts.length) return;
   var round = pts.filter(function (p2) { return !p2[3]; }), pine = pts.filter(function (p2) { return p2[3]; });
   // ต้นไม้ใหญ่ทรงพุ่มกลม (จามจุรี/ประดู่) กับต้นสนทรงกรวยสูง (ภาพหน้าอาคาร 1) · สีพุ่มต่างกันเล็กน้อยต่อต้น
@@ -1469,6 +1477,7 @@ function blocked(x, z) {
   for (var bi = 0; bi < 4; bi++) { var kk = bi < 3 ? B_KEYS[bi] : 'b4'; if (!BW[kk]) continue; var r1 = bi < 3 ? bProbe(kk, x, z) : b4Probe(x, z); if (r1 !== undefined) { B1P = r1; return r1 === null; } }
   var ph = platH(x, z); if (ph === null) return true;
   var ch = courtH(x, z); if (ch === null) return true;
+  for (var w3 = 0; w3 < WALLS.length; w3++) { var q3 = WALLS[w3]; if (x / S > q3[0] - 0.4 && x / S < q3[1] + 0.4 && z / S > q3[2] - 0.4 && z / S < q3[3] + 0.4) return true; }
   B1P = domeH(x, z) || ph || ch; B4I = false;
   for (var i = 0; i < SOLID.length; i++) {
     var c = SOLID[i]; tv.set(x, 0, z); groups[c.k].worldToLocal(tv);
@@ -1501,7 +1510,7 @@ function stepWalk(dt) {
     b.visible = true;
     var head = V3(walk.x, gy + 0.16, walk.z), want = V3(walk.x - fx * walk.dist, gy + 0.14 + walk.dist * 0.4, walk.z - fz * walk.dist);
     var dir = want.clone().sub(head), len = dir.length(); dir.normalize(); rc2.set(head, dir); rc2.far = len;
-    var hit = rc2.intersectObjects(solidMeshes, false)[0]; if (hit) want = head.clone().addScaledVector(dir, Math.max(0.08, hit.distance - 0.05));   // ตึกบังกล้อง ดึงกล้องเข้ามา
+    var hit = rc2.intersectObjects(solidMeshes.concat(wallMeshes), false)[0]; if (hit) want = head.clone().addScaledVector(dir, Math.max(0.08, hit.distance - 0.05));   // ตึกบังกล้อง ดึงกล้องเข้ามา
     if (walk.snap) { pcam.position.copy(want); walk.snap = false; } else pcam.position.lerp(want, 1 - Math.exp(-10 * dt));
     var la = isGame() ? 0.3 : 0; pcam.lookAt(walk.x + fx * la, gy + 0.13, walk.z + fz * la);   // เต็มจอ: มองเลยหัวไปข้างหน้า ตัวละครอยู่ต่ำลง เห็นทางมากขึ้น
   }
