@@ -8,6 +8,18 @@ export const BLOCKED_WORDS = [
 
 const CONTACT_WORDS = ['ไอดีไลน์', 'ไลน์ไอดี', 'lineid', 'line:', 'idline', 'แอดไลน์', 'ทักไลน์', 'ทักไอจี'];
 
+// โควตาส่งเนื้อหาให้ AI ตรวจ ต่อคนต่อวัน (วันไทย) · จองก่อนเรียก คืนได้เมื่อผ่าน · จำในหน่วยความจำ
+const aiUsed = new Map();
+let aiDay = '';
+export function aiTake(uid, kind, max, now = Date.now()) {
+  const day = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
+  if (day !== aiDay) { aiDay = day; aiUsed.clear(); }
+  const k = kind + ':' + uid, n = aiUsed.get(k) || 0;
+  if (n >= max) return null;
+  aiUsed.set(k, n + 1);
+  return () => { const c = aiUsed.get(k); if (c) aiUsed.set(k, c - 1); };
+}
+
 export function normalize(s) {
   return s
     .normalize('NFKC')

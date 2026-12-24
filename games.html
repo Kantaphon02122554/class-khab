@@ -352,6 +352,7 @@
           const box = stageMsg(host, '').firstChild;
           const btn = playButton('เล่น');
           box.appendChild(btn);
+          const warn = document.createElement('p'); warn.textContent = 'อย่าพิมพ์ชื่อจริง เบอร์โทร หรือรหัสผ่านลงในเกม'; warn.style.cssText = 'margin:10px 0 0;font-size:12px;opacity:.75'; box.appendChild(warn);
           btn.addEventListener('click', () => {
             const f = stageBase(host);
             let best = null;

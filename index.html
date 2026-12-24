@@ -51,7 +51,7 @@
     <!-- ล็อกเวอร์ชันไอคอน (เดิม @latest: ถ้าต้นทางออกเวอร์ชันใหม่แล้วชื่อไอคอนเปลี่ยน เว็บพังโดยไม่ได้แก้อะไร) + defer ไม่ขวางการวาดหน้า
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
-    <script src="chatws.js?v=11" defer></script>
+    <script src="chatws.js?v=12" defer></script>
 
     <script>
       tailwind.config = {
@@ -388,6 +388,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .hr-msg { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-top: 0.35rem; }
       /* เช็กชื่อรายคาบ (ckSheet) */
       .ck-item { display: none !important; } body.ck-on .ck-item { display: flex !important; }
+      .sc-item { display: none !important; } body.sc-on .sc-item { display: flex !important; }
       #ckSheet .pf-panel { max-width: 46rem; min-height: 70vh; } #ckSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .ck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; padding: 0.45rem 0; border-bottom: 1px solid #e2e8f0; } .ck-row > b { flex: none; width: 1.7rem; text-align: right; font-weight: 600; color: var(--mut); } .ck-row .grow { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; } .ck-row small { display: block; font-size: 0.75rem; color: var(--mut); }
       .ck-seg { display: flex; gap: 0.25rem; margin-left: auto; } .ck-seg button { width: 2.75rem; height: 2.75rem; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #475569; background: #fff; }
@@ -402,6 +403,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .fr-h { margin-top: 1rem; font-size: 0.8rem; font-weight: 600; color: var(--mut); } html.dark .fr-h { color: #94a3b8; }
       .fr-note { margin-top: 0.9rem; font-size: 0.75rem; color: var(--mut); line-height: 1.5; } html.dark .fr-note { color: #94a3b8; }
       /* ของหายได้คืน */
+      #libSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #libSheet .ap-row a { font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
       .lf-item img, .lf-ph { flex: none; width: 5.5rem; height: 5.5rem; border-radius: 12px; object-fit: cover; background: #f1f5f9; cursor: zoom-in; } html.dark .lf-ph { background: #1a2338; }
@@ -620,7 +622,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .ap-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; border-top: 1px solid rgba(100, 116, 139, 0.2); font-size: 0.8rem; font-weight: 500; } .ap-row span { flex: 1; min-width: 0; } .ap-row button { font-size: 0.75rem; color: #be123c; }
       .ap-strip { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 0.9rem; padding: 0.6rem; margin: 1.25rem 0 1.25rem; background: rgba(255,255,255,0.6); } .ap-strip .ap-h { display: flex; align-items: center; gap: 0.5rem; width: 100%; font-weight: 700; font-size: 0.85rem; text-align: left; } .ap-strip .ap-h i { width: 1rem; height: 1rem; } .ap-strip .ap-h small { margin-left: auto; font-weight: 600; color: #2563eb; } .ap-strip .ap-row { cursor: pointer; } html.dark .ap-strip { background: rgba(17, 26, 46, 0.8); border-color: #243152; color: #e2e8f0; } html.dark .ap-strip .ap-h small { color: #7dd3fc; } .ap-links { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.5rem; margin-top: 0.3rem; border-top: 1px solid rgba(100, 116, 139, 0.2); } .ap-links a { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: inherit; text-decoration: none; }
       .ap-hrow { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ap-hrow .ap-h { flex: 1 1 40%; min-width: 0; min-height: 3rem; padding: 0.5rem 0.75rem; border-radius: 0.8rem; background: rgba(37, 99, 235, 0.08); font-size: 0.9rem; -webkit-tap-highlight-color: transparent; } .ap-hrow .ap-h span { white-space: nowrap; } .ap-hrow .ap-h:active { transform: scale(0.98); } html.dark .ap-hrow .ap-h { background: rgba(125, 211, 252, 0.1); } .ap-strip .ap-row { min-height: 2.5rem; padding: 0.5rem 0.25rem; } .ap-links a { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
-      /* เพื่อนติว: หน้าแชตเต็มจอ ช่องพิมพ์ติดล่าง */
+      /* แชต AI: หน้าแชตเต็มจอ ช่องพิมพ์ติดล่าง */
+      .tt-top.hidden { display: none; } .tt-av { width: 2rem; height: 2rem; flex: none; margin-right: 0.5rem; } #ttSheet .pf-ph #ttModeBtn { width: auto; padding: 0 0.6rem; font-size: 0.8rem; font-weight: 600; color: #475569; } html.dark #ttSheet .pf-ph #ttModeBtn { color: #cbd5e1; } #ttSheet .pf-ph #ttModeBtn.on { color: #1d4ed8; } html.dark #ttSheet .pf-ph #ttModeBtn.on { color: #93c5fd; }
+      .tt-help { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 0.75rem; padding: 0 0.75rem; margin: 0.5rem 0; } .tt-help[open] { padding-bottom: 0.6rem; } .tt-help summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: #1d4ed8; } html.dark .tt-help summary { color: #93c5fd; } .tt-help textarea, .tt-help select { width: 100%; padding: 0.55rem; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 0.7rem; background: transparent; color: inherit; margin-bottom: 0.4rem; } .tt-help .pf-note { margin: 0.5rem 0 0; } .tt-miss summary { cursor: pointer; min-height: 2.5rem; padding: 0.4rem 0; font-size: 0.9rem; } .tt-miss p { font-size: 0.85rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .tt-rep { display: block; margin-top: 0.35rem; min-height: 1.75rem; font-size: 0.75rem; color: #64748b; text-decoration: underline; } html.dark .tt-rep { color: #94a3b8; } .tt-rep:disabled { text-decoration: none; }
       #ttSheet .pf-panel { display: flex; flex-direction: column; height: 94vh; height: 94dvh; max-width: 34rem; overflow: hidden; padding: 0.75rem 0 0; } #ttSheet .pf-ph { margin: 0; padding: 0 1rem 0.5rem; gap: 0.25rem; } #ttSheet .pf-ph b { flex: 1; min-width: 0; } #ttSheet .pf-ph button { width: 2.75rem; height: 2.75rem; flex: none; } #ttClear { font-size: 0.8rem; font-weight: 600; color: #475569; width: auto !important; padding: 0 0.6rem; } html.dark #ttClear { color: #cbd5e1; }
       .tt-top { display: flex; gap: 0.5rem; padding: 0 1rem 0.6rem; border-bottom: 1px solid rgba(100, 116, 139, 0.2); } .tt-top select { flex: 1; min-width: 0; min-height: 2.5rem; padding: 0 0.6rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-size: 0.85rem; font-weight: 600; } html.dark .tt-top select { background: #0b1220; border-color: #334155; color: #f1f5f9; }
       .tt-hw { flex: 1; min-width: 0; font-size: 0.85rem; } .tt-hw b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tt-hw span { color: #475569; } html.dark .tt-hw span { color: #cbd5e1; }
@@ -1736,7 +1741,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="v2-group">เรียน</div>
               <div class="v2-grid">
                 <button class="v2-item student-only" onclick="quizOpen()"><i data-lucide="trophy"></i><span class="grow">ควิซจากครู</span><small>เล่นและเก็บคะแนน</small></button>
-                <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow">เพื่อนติว (AI)</span><small>ถามเรื่องเรียน</small></button>
+                <button class="v2-item student-only" onclick="tutorOpen()"><i data-lucide="book-open"></i><span class="grow"><span data-bot></span> (AI)</span><small>ถามเรื่องเรียน</small></button>
+                <button class="v2-item student-only sc-item" onclick="scOpen()"><i data-lucide="qr-code"></i><span class="grow">สแกนเช็กชื่อ</span><small>สแกน QR จากจอครู</small></button>
                 <button class="v2-item ck-item" onclick="ckOpen()"><i data-lucide="user-check"></i><span class="grow">เช็กชื่อรายคาบ</span><small>ส่งผลเข้า Smart School</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item hr-item" onclick="hrOpen()"><i data-lucide="users-round"></i><span class="grow">ห้องที่ปรึกษา</span><small>งานค้าง คำขอ ส่งข้อความ</small><i data-lucide="chevron-right"></i></button>
                 <button class="v2-item student-only" onclick="avOpen()"><i data-lucide="mail"></i><span class="grow">ข้อความจากครูที่ปรึกษา</span><small id="avCount">อ่านและกดรับทราบ</small><i data-lucide="chevron-right"></i></button>
@@ -2171,18 +2177,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="foDetBody"></div>
               </div>
             </div>
-            <!-- เพื่อนติว (AI): ถามเรื่องเรียนทั่วไป หรือถามจากหน้าการบ้าน · จำกัดต่อคนต่อวัน · ประวัติอยู่ในเครื่องนี้เท่านั้น -->
+            <!-- แชต AI: ถามเรื่องเรียนทั่วไป หรือถามจากหน้าการบ้าน · จำกัดต่อคนต่อวัน · ประวัติอยู่ในเครื่องนี้เท่านั้น -->
             <div id="ttSheet" class="pf-sheet hidden" onclick="if(event.target===this)tutorClose()">
-              <div class="pf-panel" role="dialog" aria-label="เพื่อนติว">
-                <div class="pf-ph"><b>เพื่อนติว (AI)</b><button id="ttClear" type="button" onclick="ttForget()">ล้างแชต</button><button type="button" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
-                <div class="tt-top"><select id="ttSubject" aria-label="วิชา"></select><select id="ttExam" aria-label="เตรียมสอบ"></select><div id="ttHw" class="tt-hw hidden"></div></div>
+              <div class="pf-panel" role="dialog" aria-labelledby="ttTitle">
+                <div class="pf-ph"><svg class="tt-av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10V5" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4.5" r="2.5" fill="#f59e0b"/><rect x="4" y="9" width="32" height="28" rx="11" fill="#2563eb"/><rect x="9" y="14.5" width="22" height="17" rx="8" fill="#fff"/><circle cx="15.5" cy="21.5" r="2.2" fill="#0f172a"/><circle cx="24.5" cy="21.5" r="2.2" fill="#0f172a"/><path d="M15.5 25.8q4.5 3.4 9 0" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b id="ttTitle"><span data-bot></span> (AI)</b><button id="ttModeBtn" type="button" onclick="ttMode()" aria-expanded="false">โหมดติว</button><button id="ttClear" type="button" onclick="ttForget()">ล้างแชต</button><button type="button" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="ttTop" class="tt-top hidden"><select id="ttSubject" aria-label="วิชา"></select><select id="ttExam" aria-label="เตรียมสอบ"></select><div id="ttHw" class="tt-hw hidden"></div></div>
                 <div id="ttLog" class="tt-log" role="log" aria-live="polite"></div>
                 <div class="tt-foot">
                   <p id="ttErr" class="pf-err hidden" role="alert"></p>
+                  <div id="ttQuick" class="tt-chips hidden"></div>
                   <div id="ttChips" class="tt-chips hidden"></div>
                   <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
-                  <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="ข้อความถึงเพื่อนติว" placeholder="พิมพ์ถามเรื่องเรียน"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="send"></i></button></div>
-                  <p class="pf-note"><span id="ttLeft"></span>AI อาจตอบผิด ตรวจกับครูหรือหนังสือเสมอ · อย่าใส่ชื่อจริงหรือข้อมูลส่วนตัว</p>
+                  <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ" placeholder="พิมพ์ถามเรื่องเรียน"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="send"></i></button></div>
+                  <p class="pf-note"><span id="ttLeft"></span><span data-bot></span> เป็น AI อาจตอบผิดได้ ห้ามใส่ชื่อจริง เบอร์ หรือข้อมูลส่วนตัว เรื่องสำคัญให้ถามครู</p>
                 </div>
               </div>
             </div>
@@ -2199,6 +2206,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <p class="pf-note">โพสต์เข้าคลังของห้องที่เลือก นักเรียนห้องนั้นเห็นพร้อมป้าย "ครู" ใช้ลิงก์แทนการอัปโหลดไฟล์ ใช้เฉพาะเอกสารที่โรงเรียนอนุญาตให้แชร์ ผู้ดูแลเห็นว่าใครโพสต์</p>
                 <p id="exErr" class="pf-err hidden"></p>
                 <button id="exSend" class="pf-save" onclick="exSubmit()">โพสต์เข้าคลังห้อง</button>
+                <button type="button" class="pf-note" onclick="exClose(); libOpen()">ส่งหรือดูคลังชีทกลางตามวิชา (ทุกห้องเห็น) ›</button>
                 <div class="pf-l" style="margin-top:1rem">โพสต์ล่าสุดของห้องนี้<div id="exList"></div></div>
               </div>
             </div>
@@ -2347,6 +2355,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="ckBody" aria-live="polite"></div>
               </div>
             </div>
+            <!-- สแกนเช็กชื่อ (นักเรียน) -->
+            <div id="scSheet" class="pf-sheet hidden" onclick="if(event.target===this)scClose()">
+              <div class="pf-panel" role="dialog" aria-label="สแกนเช็กชื่อ">
+                <div class="pf-ph"><b>สแกนเช็กชื่อ</b><button type="button" onclick="scClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+                <div id="scBody" aria-live="polite"></div>
+              </div>
+            </div>
             <!-- ข้อความจากครูที่ปรึกษา (นักเรียน) -->
             <div id="avSheet" class="pf-sheet hidden" onclick="if(event.target===this)avClose()">
               <div class="pf-panel" role="dialog" aria-label="ข้อความจากครูที่ปรึกษา">
@@ -2368,15 +2383,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                     <input id="nlCode" class="so-in" style="width:100%;margin-top:0.25rem;letter-spacing:0.3em;text-align:center" inputmode="numeric" autocomplete="one-time-code" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')">
                     <button id="nlConfirm" type="button" class="so-btn so-btn-p" style="width:100%;margin-top:0.7rem" onclick="nlConfirm()">ยืนยันและผูกอีเมล</button>
                   </div>
-                </div>
-                <div id="nlAsk" class="hidden">
-                  <label for="nlSid" class="so-lb">เลขประจำตัวนักเรียน</label>
-                  <input id="nlSid" class="so-in" style="width:100%;margin-top:0.25rem" inputmode="numeric" maxlength="8" autocomplete="off">
-                  <label for="nlName" class="so-lb" style="margin-top:0.6rem;display:block">ชื่อ-นามสกุล (ตามทะเบียนโรงเรียน)</label>
-                  <input id="nlName" class="so-in" style="width:100%;margin-top:0.25rem" maxlength="80" autocomplete="off">
-                  <label for="nlAEmail" class="so-lb" style="margin-top:0.6rem;display:block">อีเมล @ndlp.go.th</label>
-                  <input id="nlAEmail" class="so-in" style="width:100%;margin-top:0.25rem" type="email" inputmode="email" autocomplete="off" placeholder="ชื่อ@ndlp.go.th" maxlength="80">
-                  <button id="nlAskBtn" type="button" class="so-btn so-btn-p" style="width:100%;margin-top:0.7rem" onclick="nlAsk()">ส่งคำขอให้แอดมินตรวจ</button>
                 </div>
                 <p id="nlMsg" class="gf-sub" role="status" aria-live="polite" style="margin-top:0.6rem"></p>
               </div>
@@ -2652,6 +2658,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <div id="studyList" class="space-y-2"></div>
               </div>
             </div>
+            <button type="button" onclick="libOpen()" class="v-room w-full text-left text-sm font-semibold text-slate-800 border border-slate-200 rounded-2xl px-4 py-3 hover:opacity-80"><i data-lucide="library" class="ic"></i> คลังชีทกลางตามวิชา <span class="float-right text-slate-400">›</span></button>
             <!-- แชทห้อง (นำร่อง) -->
             <button id="chatFab" onclick="toggleChat()" aria-label="เปิดแชทห้อง" title="แชทห้อง" class="hidden fixed right-4 bottom-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white ring-1 ring-white/10 shadow-lg transition-colors hover:bg-slate-800 active:scale-95">
               <i data-lucide="message-circle" class="w-6 h-6"></i><span id="fabDot" class="hidden absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-zinc-900 bg-rose-500"></span>
@@ -2823,7 +2830,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       </div>
     </div>
 
-    <script>      const periods = [
+    <script>      // ชื่อ AI ของเว็บ (ฝั่งเซิร์ฟเวอร์อยู่ที่ tutor/prompt.ts) เปลี่ยนชื่อแก้สองบรรทัดนี้กับบรรทัดนั้นเท่านั้น
+      const BOT_NAME = 'น้องคาบ';
+      document.querySelectorAll('[data-bot]').forEach((e) => { e.textContent = BOT_NAME; });
+      const periods = [
         { p: 1, time: '08:20-09:10' },
         { p: 2, time: '09:15-10:05' },
         { p: 3, time: '10:20-11:10' },
@@ -3482,6 +3492,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         } catch (e) { /* ใช้รหัสวิชาตามเดิม */ }
       }
       const subjectTitle = (it) => subjectNameFn(it.subject) || it.subject;
+      // ค่าจากฐานข้อมูลที่จะต่อเข้าสตริง HTML ต้องผ่านตัวนี้ก่อน
+      const htmlText = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const codeSuffix = (it) => (subjectNameFn(it.subject) ? ' • ' + it.subject : '');
 
       // ---- เวลาคาบชั่วคราว: โรงเรียนประกาศเปลี่ยนเวลาเป็นช่วงวัน (ตาราง period_schedules ใน Supabase) ----
@@ -4566,6 +4578,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         lucide.createIcons();
         setupLineLink();
         initOtpUi();
+        if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {   // ครั้งแรก: ให้เก็บไฟล์ที่โหลดไปแล้วด้วย
+          navigator.serviceWorker.ready.then((reg) => setTimeout(() => reg.active && reg.active.postMessage({ type: 'precache', urls: [location.origin + location.pathname, ...performance.getEntriesByType('resource').map((e) => e.name)] }), 4000)).catch(() => {});
+        }
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // แคชไฟล์เว็บให้เปิดออฟไลน์ได้ + รับแจ้งเตือน
         let teacherFresh = null;
         try { const st = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null'); if (st && st.name) { enterTeacher(st); teacherFresh = refreshTeacher(st); } } catch (e) { /* ล็อกอินครูใหม่ */ }
@@ -4596,7 +4611,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const OTP_DEFAULT = true, SCHOOL_DOMAIN = 'thaboschool.ac.th';
       const OTP_ON = OTP_DEFAULT ? new URLSearchParams(location.search).get('otp') !== '0' : (new URLSearchParams(location.search).get('otp') === '1' || (document.documentElement.classList.contains('ui2') && new URLSearchParams(location.search).get('otp') !== '0'));   // โครงใหม่ (?ui=2) ใช้อีเมลเป็นทางหลัก
       let otpEmail = '', otpTimer = null;
-      const NDLP_UNLINKED_MSG = 'อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') หรือรหัสห้องแทน ถ้าเข้าไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน';
+      const NDLP_UNLINKED_MSG = 'ยังไม่ได้ส่งรหัส: อีเมล ndlp นี้ยังไม่ได้ผูกกับเลขประจำตัว ลองเข้าด้วยอีเมลโรงเรียน (เลขประจำตัว@' + SCHOOL_DOMAIN + ') หรือรหัสห้องแทน ถ้าเข้าไม่ได้ แจ้งครูประจำชั้นหรือแอดมิน';
       const otpErr = (m) => { const e = document.getElementById('otpError'); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
       function showRoomLogin(on) {   // true = โชว์ฟอร์มรหัสห้อง (ทางสำรอง) / false = โชว์ OTP
         const card = document.getElementById('authCard'); const setMode = () => { if (card && OTP_ON) card.dataset.mode = on ? 'room' : 'otp'; };
@@ -4698,11 +4713,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function nlOpen() {
         const self = !!nlSidTok();
         document.getElementById('nlSelf').classList.toggle('hidden', !self);
-        document.getElementById('nlAsk').classList.toggle('hidden', self);
         document.getElementById('nlStep2').classList.add('hidden');
         document.getElementById('nlIntro').textContent = self
           ? 'ผูกอีเมล @ndlp.go.th กับเลขประจำตัวของคุณ แล้วครั้งหน้าเข้าแอปด้วยอีเมลนี้ได้ ระบบจะส่งรหัสยืนยันไปที่อีเมล ndlp ก่อน'
-          : 'ตอนนี้เข้าด้วยรหัสห้อง ระบบจึงยืนยันตัวตนรายคนไม่ได้ กรอกข้อมูลแล้วแอดมินจะตรวจกับทะเบียนก่อนผูก (ถ้าเข้าด้วยอีเมลโรงเรียนได้ ผูกเองได้ทันที)';
+          : 'ตอนนี้เข้าด้วยรหัสห้อง จึงผูกอีเมลเองไม่ได้ ถ้าเคยเข้าด้วยเลขประจำตัวและรหัสทางอีเมล ให้ออกจากระบบแล้วเข้าแบบนั้นก่อน ถ้ายังไม่เคย ให้ติดต่อแอดมินด้วยตัวเอง';
         nlMsg(''); document.getElementById('nlSheet').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       }
@@ -4726,19 +4740,6 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const r = await otpCall('ndlp-link', { action: 'confirm', sid: nlSidTok(), email, code });
           if (r.ok) { nlMsg('ผูกอีเมลแล้ว ครั้งหน้าพิมพ์ ' + email + ' ในหน้าเข้าสู่ระบบได้เลย'); document.getElementById('nlStep2').classList.add('hidden'); }
           else { nlMsg(nlErrText(r), true); if (r.error === 'wrong') document.getElementById('nlCode').value = ''; }
-        } catch (e) { nlMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', true); }
-        b.disabled = false;
-      }
-      async function nlAsk() {
-        const student_id = document.getElementById('nlSid').value.trim(), name = document.getElementById('nlName').value.trim(), email = document.getElementById('nlAEmail').value.trim().toLowerCase();
-        if (!/^\d{4,8}$/.test(student_id)) { nlMsg('ใส่เลขประจำตัว 4–8 หลัก', true); return; }
-        if (name.length < 3) { nlMsg('ใส่ชื่อ-นามสกุล', true); return; }
-        if (!/^[a-z0-9._%+-]+@ndlp\.go\.th$/.test(email)) { nlMsg(NL_ERR.format, true); return; }
-        const b = document.getElementById('nlAskBtn'); b.disabled = true;
-        try {
-          const r = await otpCall('ndlp-link', { action: 'ask', token: localStorage.getItem('classkhab_token') || '', student_id, name, email });
-          if (r.ok) nlMsg('ส่งคำขอแล้ว เมื่อแอดมินอนุมัติ ระบบจะส่งอีเมลแจ้งไปที่ ' + email);
-          else nlMsg(nlErrText(r, true), true);
         } catch (e) { nlMsg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', true); }
         b.disabled = false;
       }
@@ -5756,11 +5757,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const old = ckSaved().by[k], st = {}; r.items.forEach((s) => { st[s.id] = s.lock ? 'LEAVE' : (old && old[s.id]) || 'PRESENT'; });
         if (x.sent_at) box.append(mk('p', 'ss-note', 'คาบนี้ส่งแล้วเมื่อ ' + ckHm(x.sent_at) + (old ? ' ส่งใหม่ได้ถ้าต้องแก้' : ' จากเครื่องอื่น รายการด้านล่างเริ่มใหม่ทั้งห้อง ถ้าส่งอีกครั้งจะทับผลเดิม')));
         if (r.leave !== 'ok') box.append(mk('p', 'gf-sub', 'ดึงใบลาจาก Smart School ไม่ได้ตอนนี้ คนที่มีใบลาอนุมัติแล้ว Smart School จะคงเป็นลาให้เอง'));
-        box.append(mk('p', 'gf-sub', 'ทุกคนเริ่มที่ "มา" แตะเฉพาะคนที่ไม่ใช่'));
+        const qr = ckQrInfo[k];
+        box.append(mk('p', 'gf-sub', qr ? 'ตั้งจากการสแกน QR แล้ว ตรวจก่อนกดส่ง คนที่ไม่ได้สแกนตั้งเป็น "ขาด"' : 'ทุกคนเริ่มที่ "มา" แตะเฉพาะคนที่ไม่ใช่'), hrBtn(qr ? 'เปิด QR อีกครั้ง' : 'ให้นักเรียนสแกน QR', () => ckQr(x, r.items)));
         const sum = mk('span'), n = (v) => Object.values(st).filter((s) => s === v).length, count = () => CK_ST.map(([v, t]) => t + ' ' + n(v)).join(' · ');
         r.items.forEach((s) => {
           const row = mk('div', 'ck-row'), g = mk('span', 'grow', s.name), seg = mk('span', 'ck-seg'), note = s.lock ? 'ใบลาอนุมัติแล้ว' : s.pending ? 'มีใบลารออนุมัติ' : s.day === 'ABSENT' ? 'วันนี้ถูกบันทึกว่าขาดเรียน' : s.day === 'NO_DATA' ? 'ยังไม่พบสแกนประตูวันนี้' : '';
-          if (note) g.append(mk('small', '', note)); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', s.name);
+          if (note) g.append(mk('small', '', note));
+          const sc = qr && qr.get(String(s.id)); if (qr && !s.lock && (!sc || sc.shared)) g.append(mk('small', '', sc ? 'สแกนจากเครื่องเดียวกับคนอื่น' : 'ไม่ได้สแกน')); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', s.name);
           const bs = CK_ST.map(([v, t]) => { const b = mk('button', v, t); b.type = 'button'; b.disabled = s.lock; b.onclick = () => { st[s.id] = v; ckKeep(k, st); paint(); }; seg.append(b); return b; });
           const paint = () => { bs.forEach((b, i) => { const on = CK_ST[i][0] === st[s.id]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sum.textContent = count(); };
           row.append(mk('b', '', s.no == null ? '–' : String(s.no)), g, seg); box.append(row); paint();
@@ -5769,7 +5772,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const send = hrBtn('ส่งผล', async () => {
           if (!confirm('ส่งผล ' + x.class_id + ' คาบ ' + x.period + '\n' + count() + (n('ABSENT') ? '\n\nผู้ปกครองของคนที่ขาดจะได้รับแจ้งจาก Smart School' : ''))) return;
           send.disabled = true; send.textContent = 'กำลังส่ง…'; err.textContent = ''; ckKeep(k, st);
-          const q = await ckCall({ action: 'submit', class_id: x.class_id, period: x.period, items: r.items.map((s) => ({ id: s.id, status: st[s.id] })) }); if (seq !== ckSeq) return;
+          const q = await ckCall({ action: 'submit', qr: !!qr, class_id: x.class_id, period: x.period, items: r.items.map((s) => ({ id: s.id, status: st[s.id] })) }); if (seq !== ckSeq) return;
           send.disabled = false; send.textContent = 'ส่งผล'; if (!q.ok) { err.textContent = ckErr(q, 'ส่งไม่สำเร็จ ผลที่กดไว้ยังอยู่ ลองส่งใหม่'); return; }
           box.textContent = ''; box.append(mk('p', 'at-ok', 'ส่งแล้ว · ' + count()));
           [['pending_approval', 'รอผู้บริหารอนุมัติการแก้ย้อนหลัง'], ['skipped_leave', 'คงเป็นลาเพราะมีใบลาอนุมัติแล้ว'], ['leave_unapproved', 'ลาแต่ยังไม่มีใบลาอนุมัติ'], ['unmatched', 'Smart School ไม่พบในห้องนี้ ยังไม่ได้บันทึก']].forEach(([f, t]) => { const v = q[f]; if (Array.isArray(v) ? v.length : v) box.append(mk('p', f === 'unmatched' ? 'ss-note' : 'gf-sub', t + ': ' + (Array.isArray(v) ? v.join(', ') : v + ' คน'))); });
@@ -5777,6 +5780,107 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }, true);
         foot.append(sum, send); box.append(err, foot);
       }
+      // ===== เช็กชื่อด้วย QR (เครื่อง play.classkhab.com · เครื่องนั้นใช้ไม่ได้ ครูกดเช็กเองได้ตามเดิม) =====
+      const ATT_URL = 'https://play.classkhab.com/att/', ckQrInfo = {};
+      async function attPost(path, body) {
+        try {
+          const res = await fetch(ATT_URL + path, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });   // ไม่ตั้ง Content-Type จะได้ไม่มี preflight
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      const attLibs = {};
+      function attLib(src, integrity) {   // โหลดตอนใช้ ตรวจลายนิ้วมือไฟล์
+        return attLibs[src] || (attLibs[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.integrity = integrity; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { delete attLibs[src]; no(new Error('lib')); }; document.head.append(s); }));
+      }
+      async function ckQr(x, items) {
+        const seq = ++ckSeq, box = document.getElementById('ckBody'), k = x.class_id + '|' + x.period;
+        const back = () => hrBtn('‹ กลับไปเช็กเอง', () => ckRoster(x));
+        box.textContent = ''; box.append(mk('p', 'gf-empty', 'กำลังเปิด QR…'));
+        const t = await ckCall({ action: 'qr_ticket', class_id: x.class_id, period: x.period });
+        const lib = await attLib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=').then(() => true, () => false);
+        if (seq !== ckSeq) return; box.textContent = '';
+        if (!t.ok || !lib) { box.append(mk('p', 'gf-empty', t.error === 'off' ? 'ยังไม่เปิดใช้การสแกน QR' : 'เปิด QR ไม่ได้ตอนนี้ กดเช็กเองได้'), back()); return; }
+        const pic = mk('div'), count = mk('p', 'at-ok', ''), note = mk('p', 'gf-sub', 'QR เปลี่ยนทุก 15 วินาที ให้นักเรียนเปิดแอป เมนู "สแกนเช็กชื่อ" หรือใช้กล้องมือถือ'), acts = mk('div', 'gf-acts');
+        pic.style.cssText = 'max-width:22rem;margin:0.5rem auto;aspect-ratio:1;';
+        let scans = [], shown = '';
+        acts.append(back(), hrBtn('จบการสแกน', () => {
+          if (!scans.length) { ckRoster(x); return; }
+          const got = new Map(scans.map((s) => [s.sid, s])), st = {};
+          items.forEach((s) => { const sc = got.get(String(s.id)); st[s.id] = s.lock ? 'LEAVE' : !sc ? 'ABSENT' : sc.at > t.start + 15 * 60000 ? 'LATE' : 'PRESENT'; });
+          ckQrInfo[k] = got; ckKeep(k, st); ckRoster(x);
+        }, true));
+        box.append(pic, count, note, acts);
+        const tick = async () => {
+          if (seq !== ckSeq) return;
+          const r = await attPost('teacher', { ticket: t.ticket }); if (seq !== ckSeq) return;
+          if (r.ok) {
+            scans = r.scans; count.textContent = 'สแกนแล้ว ' + scans.length + ' จาก ' + items.filter((s) => !s.lock).length + ' คน';
+            if (r.code !== shown) { shown = r.code; const q = qrcode(0, 'M'); q.addData(location.origin + '/?att=' + r.code); q.make(); pic.innerHTML = q.createSvgTag({ cellSize: 6, margin: 24 }); const g = pic.firstChild; g.removeAttribute('width'); g.removeAttribute('height'); g.style.cssText = 'width:100%;height:auto;border-radius:12px;'; }
+          } else { shown = ''; pic.textContent = ''; pic.append(mk('p', 'gf-empty', 'ติดต่อเครื่องเช็กชื่อไม่ได้ กำลังลองใหม่ หรือกลับไปเช็กเอง')); }
+          setTimeout(tick, r.ok ? Math.min(4000, r.refresh_in + 300) : 5000);
+        };
+        tick();
+      }
+      // ----- ฝั่งนักเรียน: สแกน QR จากจอครู -----
+      const SC_MSG = { auth: 'ยืนยันตัวนักเรียนด้วยเลขประจำตัวก่อน แล้วสแกนใหม่', off: 'ห้องนี้ยังไม่เปิดเช็กชื่อด้วย QR', expired: 'QR หมดเวลาแล้ว สแกนใหม่จากจอครู', room: 'QR นี้เป็นของห้องอื่น', code: 'QR นี้ใช้ไม่ได้ สแกนใหม่จากจอครู', net: 'เชื่อมต่อไม่ได้ แจ้งครูให้เช็กชื่อให้' };
+      let scSeq = 0, scStream = null;
+      async function scCall(body) {
+        const st = (() => { try { return JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}; } catch (e) { return {}; } })();
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/attend`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, token: getToken(), sid: st.sid }) });
+          return await res.json().catch(() => ({ ok: false, error: 'server' }));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      async function scPeek() {   // ถามวันละครั้งพอ
+        const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), key = day + '|' + getToken();
+        let c = null; try { c = JSON.parse(localStorage.getItem('classkhab_scan') || 'null'); } catch (e) { c = null; }
+        if (!c || c.key !== key) { const r = await scCall({ action: 'scan_peek' }); if (!r.ok) return; c = { key, on: r.enabled === true }; try { localStorage.setItem('classkhab_scan', JSON.stringify(c)); } catch (e) { /* ไม่มี storage */ } }
+        document.body.classList.toggle('sc-on', !teacherMode && c.on);
+      }
+      function scStop() { if (scStream) scStream.getTracks().forEach((t) => t.stop()); scStream = null; }
+      function scClose() { scSeq++; scStop(); document.getElementById('scSheet').classList.add('hidden'); }
+      function scShow(text, again) {
+        const box = document.getElementById('scBody'); box.textContent = ''; box.append(mk('p', 'gf-empty', text));
+        if (again) { const a = mk('div', 'gf-acts'); a.append(hrBtn('สแกนอีกครั้ง', scOpen, true)); box.append(a); }
+        document.getElementById('scSheet').classList.remove('hidden');
+      }
+      async function scSend(code) {
+        const seq = ++scSeq; scStop(); scShow('กำลังเช็กชื่อ…');
+        const t = await scCall({ action: 'scan_ticket' });
+        let device = ''; try { device = localStorage.getItem('classkhab_device') || crypto.randomUUID(); localStorage.setItem('classkhab_device', device); } catch (e) { /* ไม่มี storage */ }
+        const r = t.ok ? await attPost('scan', { ticket: t.ticket, code, device }) : t;
+        if (seq !== scSeq) return;
+        scShow(r.ok ? (r.already ? 'เช็กชื่อคาบนี้ไปแล้ว' : 'เช็กชื่อแล้ว') + ' · ' + r.class_id + ' คาบ ' + r.period : SC_MSG[r.error] || 'เช็กชื่อไม่สำเร็จ ลองใหม่ หรือแจ้งครู', !r.ok);
+      }
+      async function scOpen() {   // ขอกล้องตอนกดเท่านั้น
+        const seq = ++scSeq; scStop(); scShow('กำลังเปิดกล้อง…');
+        let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e) { if (seq === scSeq) scShow('เปิดกล้องไม่ได้ อนุญาตกล้องให้เว็บนี้ หรือใช้แอปกล้องของมือถือสแกน QR ได้เหมือนกัน', true); return; }
+        if (seq !== scSeq) { stream.getTracks().forEach((t) => t.stop()); return; }
+        scStream = stream;
+        const box = document.getElementById('scBody'), v = mk('video'), cv = document.createElement('canvas');
+        v.muted = true; v.setAttribute('playsinline', ''); v.srcObject = stream; v.style.cssText = 'width:100%;max-height:60vh;border-radius:12px;background:#000;'; box.textContent = ''; box.append(v, mk('p', 'gf-sub', 'เล็งกล้องไปที่ QR บนจอครู'));
+        v.play().catch(() => {});
+        let det = null; try { if ('BarcodeDetector' in window) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
+        const jsqr = () => attLib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=');
+        const look = async () => {
+          if (seq !== scSeq) return;
+          let text = '';
+          if (v.videoWidth) {
+            try {
+              if (det) text = ((await det.detect(v))[0] || {}).rawValue || '';
+              else { await jsqr(); const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, w, h); const f = jsQR(g.getImageData(0, 0, w, h).data, w, h); text = f ? f.data : ''; }
+            } catch (e) { if (det) det = null; else { scStop(); if (seq === scSeq) scShow('โหลดตัวอ่าน QR ไม่ได้ ใช้แอปกล้องของมือถือสแกนแทน', true); return; } }
+          }
+          if (seq !== scSeq) return;
+          const m = /[?&]att=([A-Za-z0-9_.-]+)/.exec(text);
+          if (m) { scSend(m[1]); return; }
+          setTimeout(look, 250);
+        };
+        look();
+      }
+      // สแกนด้วยกล้องมือถือจะเปิดลิงก์ ?att=... · เอาออกจาก URL ทันที กันส่งซ้ำตอนรีเฟรช
+      { const u = new URL(location.href), code = u.searchParams.get('att'); if (code) { u.searchParams.delete('att'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+          addEventListener('load', () => setTimeout(() => { if (teacherMode) return; if (getToken()) scSend(code); else alert('เข้าสู่ระบบก่อน แล้วกดเมนู "สแกนเช็กชื่อ" เพื่อสแกนอีกครั้ง'); }, 900)); } }
       // ===== ครูที่ปรึกษา (Edge Function advisor): ครูดูภาพรวมห้อง/ส่งข้อความ · นักเรียนอ่านและกดรับทราบ (ตอบกลับไม่ได้) =====
       let hrRoom = '', hrClasses = [], hrView = 'o', hrOnly = false, hrSeq = 0;
       const HR_ERR = { auth: 'ออกจากระบบแล้วเข้าใหม่อีกครั้ง', not_advisor: 'คุณไม่ได้เป็นครูที่ปรึกษาห้องนี้ แจ้งแอดมินถ้าข้อมูลไม่ถูก', not_in_class: 'นักเรียนคนนี้ไม่อยู่ในห้องแล้ว', length: 'พิมพ์ข้อความก่อน (ไม่เกิน 500 ตัวอักษร)', words: 'ส่งไม่ได้ ข้อความมีลิงก์ ช่องทางติดต่อ หรือคำที่ไม่อนุญาต', rate: 'วันนี้ส่งครบ 30 ข้อความแล้ว', net: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', email: 'เข้าด้วยเลขประจำตัวหรืออีเมลโรงเรียนก่อน จึงจะอ่านข้อความจากครูที่ปรึกษาได้' };
@@ -6710,6 +6814,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         md.style.cssText = per.style.cssText + ';width:100%;margin:0.25rem 0';
         body.append(mk('div', 'pf-l', 'รูปแบบการเล่น'), md, mk('p', 'pf-note', 'เดินในแผนที่: นักเรียนเดินตัวละครในแผนที่ 3 มิติ (ใต้โดม) ไปยืนในโซน ก ข ค ง ก่อนหมดเวลา ข้อละ 100 คะแนน + โบนัสตอบเร็วไม่นับเวลาเดิน (5 วินาทีแรกได้เต็ม) · เครื่องช้ากดปุ่มตอบแทนได้ · คำถามและคะแนนชุดเดียวกัน เปลี่ยนโหมดได้จนกว่าจะมีคนเริ่มเล่น'));
         body.append(mk('div', 'pf-l', 'ลิงก์แนบ (ไม่บังคับ) เช่น ชีทสรุป วิดีโอ'), inp('qtLink', 'https:// (Google Drive/Docs/Forms, YouTube, Canva, Notion, Quizlet, Wordwall)', 300));
+        body.append(aiQuizBox());
         body.append(mk('div', 'pf-l', 'คำถาม (ติ๊กวงกลมหน้าตัวเลือกที่ถูก)')); const qs = mk('div'); qs.id = 'qtQs'; body.append(qs); qtAddQuestion();
         const addq = mk('button', null, '+ เพิ่มข้อ'); addq.type = 'button'; addq.style.cssText = 'color:#2563eb;font-weight:700;margin:0.4rem 0'; addq.onclick = qtAddQuestion; body.append(addq);
         const go = mk('button', 'fo-act', 'สร้างควิซ'); go.id = 'qtGo'; go.onclick = qtSubmit; body.append(go, mk('p', 'pf-note', 'ควิซส่งถึงนักเรียนที่ล็อกอินอีเมลโรงเรียนในห้องที่เลือกเท่านั้น · ลิงก์ใส่ได้เฉพาะช่อง "ลิงก์แนบ" ในคำถามห้ามมีลิงก์/เบอร์โทร · เฉลยจะเห็นหลังตอบแต่ละข้อ'));
@@ -6735,7 +6840,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
       const HW_AI = { hint: 'ใบ้เท่านั้น', explain: 'อธิบายได้', off: 'ปิด AI' };
-      const HW_AI_NOTE = { hint: 'เพื่อนติวใบ้ทีละขั้นและตรวจวิธีทำ แต่ไม่บอกคำตอบ', explain: 'เพื่อนติวอธิบายวิธีทำได้ และเฉลยได้ถ้านักเรียนลองทำแล้ว', off: 'งานนี้จะไม่มีปุ่มถาม AI' };
+      const HW_AI_NOTE = { hint: BOT_NAME + 'ใบ้ทีละขั้นและตรวจวิธีทำ แต่ไม่บอกคำตอบ', explain: BOT_NAME + 'อธิบายวิธีทำได้ และเฉลยได้ถ้านักเรียนลองทำแล้ว', off: 'งานนี้จะไม่มีปุ่มถาม AI' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
       const hwWhen = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
       const hwWhenFull = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
@@ -6763,9 +6868,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(dl);
         if (it.body) body.append(mk('div', 'hw-desc', it.body));
         if (it.files && it.files.length) body.append(mk('div', 'pf-l', 'ใบงาน'), hwFilesBox(it.files, { teacher: false }));
-        // เพื่อนติวเรื่องงานนี้: ซ่อนเมื่อครูปิด AI หรือเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai_mode มา)
+        // ถาม AI เรื่องงานนี้: ซ่อนเมื่อครูปิด AI หรือเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai_mode มา)
         if (it.kind === 'homework' && (it.ai_mode === 'hint' || it.ai_mode === 'explain')) {
-          const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถามเพื่อนติวเรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
+          const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถาม' + BOT_NAME + 'เรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
           ai.disabled = !r.login; ai.onclick = () => tutorOpen({ id: it.id, title: it.title, mode: it.ai_mode }); body.append(ai); if (window.lucide) lucide.createIcons();
         }
         if (it.grading && it.grading !== 'none') {
@@ -6858,6 +6963,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             return pa - pb || (pa === 0 ? String(a.due_at || '9').localeCompare(String(b.due_at || '9')) : b.id - a.id);
           });
           list.replaceChildren();
+          const badge = workBadge(r.items, now);
+          if (r.login && badge) { const b = mk('p', 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2'); b.append(ic('award'), document.createTextNode(' ' + badge)); list.append(b); }
           for (const it of items) {
             const card = mk('button', 'w-full text-left bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3'); card.type = 'button'; card.onclick = () => hwOpen(it.id);
             const head = mk('div', 'flex items-center gap-2 flex-wrap');
@@ -6909,6 +7016,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       async function hwtList() {
         const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', '');
         const nb = mk('button', 'fo-act', '+ สั่งการบ้าน / ประกาศ / แจ้งสอบ'); nb.onclick = hwtForm; body.append(nb);
+        const ms = mk('button', 'rp-back', 'ใครยังไม่ส่งงาน ›'); ms.onclick = hwtMissing; body.append(ms);
         const r = await apptCall({ action: 'hw_mine' }, 'announcements');
         if (!r.ok) { hwNote('hwtErr', HW_ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
         if (!r.items.length) body.append(mk('p', 'pf-note', 'ยังไม่มีการบ้านหรือประกาศที่คุณลงไว้'));
@@ -6936,7 +7044,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!rr.ok) return hwNote('hwtErr', HW_ERR[rr.error] || 'โหลดห้องไม่สำเร็จ ลองใหม่อีกครั้ง');
         if (!rr.rooms.length) return hwNote('hwtErr', HW_ERR.no_room);
         body.append(mk('div', 'pf-l', 'ประเภท'));
-        const kseg = mk('div', 'hw-seg'); kseg.id = 'hwtKind'; kseg.dataset.v = 'homework'; body.append(kseg);
+        const kseg = mk('div', 'hw-seg'); kseg.id = 'hwtKind'; kseg.dataset.v = 'homework'; body.append(kseg, aiDraftBox());
         const inp = (id, ph, max, type) => { const i = mk('input', 'hw-in'); i.id = id; if (ph) i.placeholder = ph; if (max) i.maxLength = max; if (type) i.type = type; return i; };
         // วิชาที่ครูสอน (จากตารางสอนในเครื่อง) เป็นตัวเลือกช่วยพิมพ์
         let sc = []; try { sc = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).schedule || []; } catch (e) { sc = []; }
@@ -7108,7 +7216,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       { const sqq = (new URLSearchParams(location.search).get('sq') || '').toUpperCase(); if (/^[A-Z2-9]{6}$/.test(sqq)) addEventListener('load', () => setTimeout(() => { if (getToken() || teacherMode) { muOpen(); muSqShow(sqq); } }, 1200)); }   // ลิงก์ชวนเข้าคิวเพลงรวม
       { const hwq = new URLSearchParams(location.search).get('hw'); if (/^\d+$/.test(hwq || '')) addEventListener('load', () => setTimeout(() => { if (getToken() && !teacherMode) hwOpen(Number(hwq)); }, 1200)); }
       // ===== จองไข่ข้น (ร้าน ก.ไก่ ข.ไข่) · จองคิวรับเท่านั้น ไม่แตะเงิน =====
-      const FO_ERR = { slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
+      const FO_ERR = { note_limit: 'วันนี้ส่งหมายเหตุครบจำนวนแล้ว สั่งได้โดยไม่ใส่หมายเหตุ', slip_img: 'อ่านรูปไม่ได้ ลองแคปหน้าจอสลิปแล้วแนบใหม่', slip_reused: 'สลิปนี้ถูกใช้กับออเดอร์อื่นแล้ว', slip_unavailable: 'ตอนนี้ตรวจสลิปไม่ได้', slip_budget: 'ตอนนี้ตรวจสลิปไม่ได้ (โควตา AI เดือนนี้หมด)', rate: 'ตรวจสลิปถี่เกินไป รอสักครู่แล้วลองใหม่', login:'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', closed: 'วันเสาร์-อาทิตย์ร้านไม่เปิด', cutoff: 'วันนี้หมดเวลาสั่งแล้ว', off: 'ร้านหยุดรับออเดอร์ชั่วคราว', limit: 'สั่งได้ไม่เกิน 2 ออเดอร์ต่อวัน', full: 'ตอนนี้ร้านรับไม่ทันแล้ว ลองใหม่อีกสักพัก หรือเลือกเวลามารับอื่น', window: 'ตอนนี้ไม่ใช่ช่วงสั่ง (สั่งได้ช่วงพักกลางวันของชั้นคุณ)', bad: 'ข้อมูลไม่ถูกต้อง ลองเลือกใหม่', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', gone: 'ออเดอร์นี้ใช้ไม่ได้แล้ว', custom: 'ตามสั่ง: เขียนเมนูที่ต้องการก่อน', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทรหรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', ai_note: 'ข้อความหมายเหตุนี้ไม่เหมาะสม ลองเขียนใหม่ให้เป็นเรื่องอาหาร', note_unchecked: 'ตอนนี้ตรวจหมายเหตุไม่ได้ ลบหมายเหตุแล้วสั่งใหม่ได้เลย (เมนูสั่งทำพิเศษต้องเขียนหมายเหตุ ให้ลองใหม่ภายหลัง)', dl_off: 'ตอนนี้ปิดระบบให้นักเรียนส่งอยู่', dl_point: 'เลือกจุดรับในโรงเรียนก่อน', dl_time: 'ให้นักเรียนส่งได้เฉพาะช่วงพักกลางวันและหลังเลิกเรียน', dl_noqr: 'คนส่งยังไม่มี QR ขอโอนกับคนส่งโดยตรง' };
       const FO_ST = { new: 'รอร้านทำ (จ่ายแล้ว)', done: 'เสร็จแล้ว มารับได้', rejected: 'ร้านรับไม่ได้', cancelled: 'ยกเลิกแล้ว' };
       let foSel = { item: null, slot: null, qty: 1 }, foData = null, foBusy = false, foTick = 0, foPoll = 0, foLimitNote = false;
       // หลายร้าน: v:2 = รู้จักหลายร้าน (QR ตามร้านของแต่ละออเดอร์) · จำร้านที่เลือกไว้ในเครื่อง
@@ -7634,11 +7742,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!(await foAsk('ยกเลิกออเดอร์ #' + (id % 1000) + '?', 'ยกเลิกได้ถ้ายังไม่จ่าย ที่ของคุณจะว่างให้คนอื่นสั่ง', 'ยกเลิกออเดอร์', 'ไม่ยกเลิก'))) return;
         const r = await foodCall({ action: 'cancel', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ยกเลิกไม่สำเร็จ'); else foNote(''); await foodLoad();
       }
-      // ===== เพื่อนติว: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) · ส่งให้เซิร์ฟเวอร์เฉพาะ 4 รายการล่าสุด =====
+      // ===== น้องคาบ: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) · ส่งให้เซิร์ฟเวอร์เฉพาะ 4 รายการล่าสุด =====
       // ประวัติอยู่ในเครื่องนี้เท่านั้น (TT_KEY) แยกแชตทั่วไปกับแชตของแต่ละงาน · ไม่เก็บรูป · ลบเองเมื่อครบ TT_DAYS วัน ออกจากระบบ หรือเปลี่ยนคน
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
-      const TT_ERR = { login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิดเพื่อนติวชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
+      const TT_ERR = { bad_output: 'AI ตอบมาไม่ครบ ลองใหม่อีกครั้ง (นับสิทธิ์แล้ว)', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิด' + BOT_NAME + 'ชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
       const TT_KEY = 'classkhab_tutor', TT_DAYS = 30, TT_KEEP = 40, TT_CHATS = 12;
       const TT_MODE = { hint: 'ครูให้ใบ้ได้อย่างเดียว ไม่บอกคำตอบ', explain: 'ครูให้อธิบายวิธีทำได้' };
       const TT_CHIPS = [['ขอใบ้', 'ขอใบ้หน่อย ควรเริ่มจากตรงไหน'], ['ขั้นต่อไป', 'ขั้นต่อไปควรทำอะไร'], ['ตรวจวิธีของฉัน', null], ['อธิบายใหม่ง่ายกว่านี้', 'อธิบายใหม่ให้ง่ายกว่านี้หน่อย']];
@@ -7671,18 +7779,18 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); }
       function ttNote(msg) { const e = document.getElementById('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
       function ttLeft(n) { document.getElementById('ttLeft').textContent = n === null ? '' : 'วันนี้เหลือ ' + n + ' ข้อความ · '; }
-      function ttAdd(role, text, pic) {
+      function ttAdd(role, text, pic, asked) {
         const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = document.getElementById('ttLog');
         if (typeof pic === 'string') { const i = mk('img'); i.src = pic; i.alt = 'รูปที่ส่ง'; b.append(i); } else if (pic) b.append(mk('div', null, '[แนบรูป]'));
-        b.append(text); log.append(b);
+        b.append(text); if (asked !== undefined) b.append(ttReportBtn(asked, text)); log.append(b);
         // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
         log.scrollTop = role === 'a' ? Math.min(log.scrollHeight, b.offsetTop - log.offsetTop - 12) : log.scrollHeight; return b;
       }
       function ttDraw() {
         document.getElementById('ttLog').replaceChildren(); document.getElementById('ttClear').style.visibility = ttHist.length ? '' : 'hidden';
-        ttAdd('a', !ttHw ? 'สวัสดี เป็นเพื่อนติวนะ ถามเรื่องเรียนหรือขอโจทย์ฝึกได้เลย ถ่ายรูปโจทย์มาก็ได้'
+        ttAdd('a', !ttHw ? `สวัสดี เรา${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย ถ่ายรูปโจทย์มาก็ได้`
           : (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
-        for (const h of ttHist) ttAdd(h.r, h.t, h.p);
+        ttHist.forEach((h, i) => ttAdd(h.r, h.t, h.p, h.r === 'a' ? (ttHist[i - 1] || {}).t || '' : undefined));
         const log = document.getElementById('ttLog'); if (ttHist.length) log.scrollTop = log.scrollHeight;
       }
       async function tutorOpen(hw) {   // hw = {id, title, mode} จากหน้าการบ้าน · ไม่ใส่ = ถามทั่วไป
@@ -7693,8 +7801,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; g('ttSubject').append(o); }
           for (const [v, l] of TT_EXAMS) { const o = mk('option', null, v ? 'สอบ ' + l : 'ไม่ได้เตรียมสอบ'); o.value = v; g('ttExam').append(o); }
           g('ttInput').addEventListener('input', ttGrow);
+          for (const [label, fn] of TT_QUICK) { const c = mk('button', null, label); c.type = 'button'; c.onclick = async () => { ttAdd('u', label); ttAdd('a', await fn()); }; g('ttQuick').append(c); }
           for (const [label, text] of TT_CHIPS) { const c = mk('button', null, label); c.type = 'button'; c.onclick = () => ttChip(text); g('ttChips').append(c); }
         }
+        g('ttModeBtn').classList.toggle('hidden', !!ttHw); ttMode(false); g('ttQuick').classList.toggle('hidden', !!ttHw);
         g('ttSubject').classList.toggle('hidden', !!ttHw); g('ttExam').classList.toggle('hidden', !!ttHw); g('ttHw').classList.toggle('hidden', !ttHw); g('ttChips').classList.toggle('hidden', !ttHw);
         g('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
         g('ttInput').value = ''; g('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : 'พิมพ์ถามเรื่องเรียน'; ttGrow(); ttPicSet(null); ttNote(''); ttLeft(null);
@@ -7703,6 +7813,126 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const q = await tutorCall({ action: 'quota', hw_id: ttHw ? ttHw.id : undefined });
         if (seq !== ttSeq) return;
         if (!q.ok) ttNote(TT_ERR[q.error] || 'โหลดไม่สำเร็จ'); else if (!q.enabled) ttNote(TT_ERR.off); else ttLeft(q.left);
+      }
+      // โหมดติว (เลือกวิชา/สอบ) เป็นเมนูพับ · หน้าการบ้านแสดงชื่องานแทนเสมอ
+      function ttMode(open) {
+        const g = (id) => document.getElementById(id), show = open === undefined ? g('ttTop').classList.contains('hidden') : open;
+        g('ttTop').classList.toggle('hidden', !show && !ttHw); g('ttModeBtn').setAttribute('aria-expanded', String(show));
+        g('ttModeBtn').classList.toggle('on', show || g('ttSubject').selectedIndex > 0 || g('ttExam').selectedIndex > 0);
+      }
+      // ให้น้องคาบช่วยครู: กล่องพับใช้ร่วมกับฟอร์มสั่งงานและควิซ · ผลเติมลงฟอร์มเท่านั้น ครูตรวจแล้วกดส่งเอง
+      const teachCall = (body) => apptCall(body, 'tutor');
+      function aiHelpBox(title, placeholder, max, min, extra, run) {
+        const d = mk('details', 'tt-help'), ta = mk('textarea'), go = mk('button', 'fo-act', 'ให้' + BOT_NAME + 'ร่าง'), rep = mk('div');
+        const note = mk('p', 'pf-note', 'อย่าใส่ชื่อนักเรียน เบอร์ หรือข้อมูลส่วนตัว · ' + BOT_NAME + ' เป็น AI อาจผิดได้ ตรวจก่อนส่ง · ใช้ได้ 15 ครั้งต่อวัน');
+        ta.rows = 4; ta.maxLength = max; ta.placeholder = placeholder; ta.setAttribute('aria-label', title); go.type = 'button'; note.setAttribute('role', 'status');
+        go.onclick = async () => {
+          if (ta.value.trim().length < min) { note.textContent = 'พิมพ์ให้ละเอียดกว่านี้อีกหน่อย'; return; }
+          go.disabled = true; note.textContent = 'กำลังร่าง… อาจใช้เวลาสักครู่'; rep.replaceChildren();
+          const r = await run(ta.value);
+          go.disabled = false;
+          if (r.error === 'cancel') { note.textContent = ''; return; }
+          if (r.error === 'kept') { note.textContent = 'ไม่ได้แทนที่ ข้อความที่พิมพ์ยังอยู่ (นับสิทธิ์ไปแล้ว 1 ครั้ง)'; return; }
+          if (!r.ok) { note.textContent = r.error === 'limit' ? 'วันนี้ใช้ครบแล้ว พรุ่งนี้ใช้ได้ใหม่' : TT_ERR[r.error] || 'ร่างไม่สำเร็จ ลองใหม่อีกครั้ง'; return; }
+          note.textContent = (r.msg || 'เติมลงฟอร์มแล้ว') + ' ตรวจทุกอย่างก่อนกดส่ง · วันนี้เหลือ ' + r.left + ' ครั้ง';
+          rep.append(ttReportBtn(ta.value.slice(0, 600), r.summary, teachCall));
+        };
+        d.append(mk('summary', null, title), ta, ...(extra ? [extra] : []), go, note, rep);
+        return d;
+      }
+      function aiQuizBox() {
+        const num = mk('select'); num.setAttribute('aria-label', 'จำนวนข้อ');
+        for (const n of [5, 10, 15, 20]) { const o = mk('option', null, n + ' ข้อ'); o.value = n; num.append(o); }
+        return aiHelpBox('ให้' + BOT_NAME + 'ช่วยออกข้อสอบ', 'วางเนื้อหาที่จะออกข้อสอบ (ไม่เกิน 3,000 ตัวอักษร)', 3000, 40, num, async (material) => {
+          const r = await teachCall({ action: 'quiz', material, n: Number(num.value), subject: document.getElementById('qtSubject').value });
+          if (!r.ok) return r;
+          const box = document.getElementById('qtQs'); if (!box) return { ok: false, error: 'cancel' };
+          const want = Number(num.value); let added = 0;
+          for (const d of [...box.children]) if (![...d.querySelectorAll('.qt-q, .qt-o')].some((e) => e.value.trim())) d.remove();
+          for (const q of r.questions) {
+            if (box.childElementCount >= 20) break;
+            qtAddQuestion(); added++;
+            const d = box.lastElementChild, os = d.querySelectorAll('.qt-o');
+            d.querySelector('.qt-q').value = q.q; q.o.forEach((t, k) => { os[k].value = t; });
+            d.querySelectorAll('input[type=radio]')[q.a].checked = true; d.querySelector('.qt-w').value = q.why || '';
+          }
+          return { ...r, msg: added < want ? 'เติมได้ ' + added + ' จาก ' + want + ' ข้อ' : '', summary: r.questions.map((q, i) => (i + 1) + '. ' + q.q + ' เฉลย: ' + q.o[q.a]).join(' | ') };
+        });
+      }
+      function aiDraftBox() {
+        return aiHelpBox('ให้' + BOT_NAME + 'ช่วยร่าง', 'พิมพ์ประเด็นสั้นๆ เช่น ส่งใบงานบทที่ 3 วันศุกร์ เขียนลงสมุด', 600, 5, null, async (points) => {
+          const g = (id) => document.getElementById(id);
+          if ((g('hwtTitle').value.trim() || g('hwtBodyIn').value.trim()) && !confirm('แทนที่หัวข้อและรายละเอียดที่พิมพ์ไว้ด้วยร่างใหม่?')) return { ok: false, error: 'cancel' };
+          const typed = () => (g('hwtTitle') ? g('hwtTitle').value + '\n' + g('hwtBodyIn').value : null), before = typed();
+          const r = await teachCall({ action: 'draft', kind: g('hwtKind').dataset.v, subject: g('hwtSubject').value, points });
+          if (!r.ok) return r;
+          if (typed() === null || (typed() !== before && !confirm('มีข้อความที่แก้ระหว่างรอ แทนที่ด้วยร่างใหม่?'))) return { ok: false, error: 'kept' };
+          g('hwtTitle').value = r.draft.title; g('hwtBodyIn').value = r.draft.body;
+          return { ...r, summary: r.draft.title + ' | ' + r.draft.body };
+        });
+      }
+      // สรุปคนยังไม่ส่งงาน: จากฐานข้อมูลล้วน ไม่ใช้ AI
+      async function hwtMissing() {
+        const body = document.getElementById('hwtBody'); body.replaceChildren(); hwNote('hwtErr', '');
+        const back = mk('button', 'rp-back', '‹ กลับ'); back.onclick = hwtList; body.append(back, mk('p', 'pf-note', 'กำลังโหลด…'));
+        const r = await teachCall({ action: 'missing' });
+        body.lastElementChild.remove();
+        if (!r.ok) return hwNote('hwtErr', 'โหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+        const items = r.items.filter((x) => x.missing.length);
+        if (!items.length) return body.append(mk('p', 'pf-note', 'ไม่มีงานค้างส่งใน 60 วันล่าสุด (เฉพาะงานที่เก็บสถานะหรือคะแนน)'));
+        body.append(mk('p', 'pf-note', 'งานใน 60 วันล่าสุด (สูงสุด 30 ชุด) · แตะเพื่อดูเลขประจำตัว · ข้อมูลนี้ไม่ได้ส่งให้ AI'));
+        for (const x of items) {
+          const d = mk('details', 'tt-miss');
+          d.append(mk('summary', null, x.class_id + ' · ' + x.title + ' · ยังไม่ส่ง ' + x.missing.length + '/' + x.total + ' คน'), mk('p', null, x.missing.join(', ')));
+          body.append(d);
+        }
+      }
+      // ปุ่มลัด: ตอบจากข้อมูลในเครื่อง ไม่เรียก AI ไม่กินโควตา
+      function ttLessons(offset) {
+        const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date(Date.now() + offset * 86400000));
+        const name = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(date + 'T00:00:00Z').getUTCDay()];
+        const holiday = offset === 0 ? todayHoliday : null;
+        const rows = holiday !== null ? [] : withSubs((scheduleData[currentGrade] || []).filter((i) => i.day === name), date).filter((i) => i.subject !== 'พักกลางวัน' && periods[i.period - 1]).sort((a, b) => a.period - b.period);
+        return { name, holiday, rows };
+      }
+      const ttLine = (i, time) => (time ? time(i.period) : periods[i.period - 1].time.split('-')[0]) + ' คาบ ' + i.period + ' ' + subjectTitle(i) + (i.room && i.room !== '-' ? ' · ห้อง ' + i.room : '');
+      function ttDayText(offset, word, time) {
+        const d = ttLessons(offset);
+        if (d.holiday !== null) return word + 'เป็นวันหยุด' + (d.holiday ? ' (' + d.holiday + ')' : '');
+        return d.rows.length ? word + ' วัน' + d.name + '\n' + d.rows.map((i) => ttLine(i, time)).join('\n') : word + 'ไม่มีคาบเรียนในตาราง';
+      }
+      // พรุ่งนี้อาจเป็นวันหยุด หรือใช้เวลาคาบชั่วคราวคนละชุดกับวันนี้
+      async function ttTomorrow() {
+        const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date(Date.now() + 86400000));
+        const get = async (q) => { const r = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (!r.ok) throw new Error('rest'); return r.json(); };
+        try {
+          const [hol, per] = await Promise.all([get(`holidays?select=note&date=eq.${date}`), get(`period_schedules?select=times&start_date=lte.${date}&end_date=gte.${date}&order=id.desc&limit=1`)]);
+          if (hol.length) return 'พรุ่งนี้เป็นวันหยุด' + (hol[0].note ? ' (' + hol[0].note + ')' : '');
+          const times = (per[0] && per[0].times) || {};
+          return ttDayText(1, 'พรุ่งนี้', (p) => (Array.isArray(times[p]) ? times[p][0] : PERIODS_DEFAULT[p - 1].time.split('-')[0]));
+        } catch (e) { return ttDayText(1, 'พรุ่งนี้') + '\n(ตรวจวันหยุดพรุ่งนี้ไม่ได้ ลองใหม่ตอนมีเน็ต)'; }
+      }
+      function ttNextClass() {
+        const t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+        const next = ttLessons(0).rows.find((i) => periods[i.period - 1].time.split('-')[0] > t);
+        return next ? 'คาบต่อไป\n' + ttLine(next) : 'วันนี้ไม่มีคาบต่อไปแล้ว';
+      }
+      function ttDueSoon() {
+        const done = getDone(), today = bkkToday(), end = new Date(Date.parse(today) + 7 * 86400000).toISOString().slice(0, 10);
+        const list = (window._annItems || []).filter((x) => (x.kind === 'homework' || x.kind === 'exam') && x.due_date >= today && x.due_date <= end && !done.has(x.id)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+        return list.length ? 'งานและสอบใน 7 วัน\n' + list.slice(0, 8).map((x) => thDate(x.due_date) + ' ' + (x.kind === 'exam' ? '[สอบ] ' : '') + x.title).join('\n') : 'ไม่เห็นงานหรือสอบที่ใกล้ถึงกำหนด (ตามที่โพสต์ในเว็บ)';
+      }
+      const TT_QUICK = [['คาบต่อไป', ttNextClass], ['ตารางวันนี้', () => ttDayText(0, 'วันนี้')], ['พรุ่งนี้เรียนอะไร', ttTomorrow], ['การบ้านใกล้ส่ง', ttDueSoon]];
+      // รายงานคำตอบ: ยืนยันก่อน แล้วส่งเฉพาะคำถามกับคำตอบนี้
+      function ttReportBtn(q, a, call = tutorCall) {
+        const b = mk('button', 'tt-rep', 'รายงานคำตอบนี้'); b.type = 'button';
+        b.onclick = async () => {
+          if (!confirm('ส่งคำถามและคำตอบนี้ให้ผู้ดูแลตรวจ? เก็บไว้ไม่เกิน 90 วัน โดยไม่ระบุว่าใครส่ง')) return;
+          b.disabled = true;
+          const r = await call({ action: 'report', question: q, answer: a });
+          b.textContent = r.ok ? 'ส่งรายงานแล้ว ขอบคุณนะ' : 'ส่งไม่สำเร็จ แตะเพื่อลองใหม่'; b.disabled = !!r.ok;
+        };
+        return b;
       }
       function ttGrow() { const t = document.getElementById('ttInput'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 128) + 'px'; }
       function ttChip(text) {
@@ -7737,8 +7967,75 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (typeof r.left === 'number') ttLeft(r.left);
         if (!r.ok) { mine.remove(); if (!preset && !g('ttInput').value) { g('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
         const a = r.answer + (r.cut ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');
-        ttAdd('a', a); ttHist = [...ttHist, { r: 'u', t: q, ...(pic ? { p: 1 } : {}) }, { r: 'a', t: a }].slice(-TT_KEEP); ttSave(); g('ttClear').style.visibility = '';
+        ttAdd('a', a, null, q); ttHist = [...ttHist, { r: 'u', t: q, ...(pic ? { p: 1 } : {}) }, { r: 'a', t: a }].slice(-TT_KEEP); ttSave(); g('ttClear').style.visibility = '';
       }
+      // เหรียญจากประวัติส่งงานบนเซิร์ฟเวอร์: นับเฉพาะงานที่เลยกำหนดแล้วและมีการติดตามการส่ง อย่างน้อย 3 งาน · ไม่ครบก็ไม่แสดงอะไร
+      function workBadge(items, now) {
+        const sent = (x) => x.sent || x.status === 'submitted' || x.status === 'late';
+        const past = items.filter((x) => x.due_at && Date.parse(x.due_at) < now && (x.submit_app || x.status || x.grading !== 'none'));   // ชุดเดียวกับที่รายการขึ้นว่า "ยังไม่ส่ง · เลยกำหนด"
+        if (past.length < 3 || !past.every(sent)) return null;
+        const onTime = past.every((x) => !(x.sent && x.late) && x.status !== 'late');
+        return (onTime ? 'เหรียญส่งงานครบตรงเวลา' : 'เหรียญส่งงานครบ') + ' · ' + past.length + ' งานที่ผ่านมา';
+      }
+
+      // ===== คลังชีทกลางตามวิชา (ลิงก์อย่างเดียว · แอดมินตรวจก่อนขึ้น) =====
+      const LIB_ERR = { login: 'ต้องเข้าด้วยอีเมลโรงเรียนหรือรหัสครูก่อน', subject: 'เลือกวิชา', level: 'เลือกชั้น', title: 'ใส่หัวข้ออย่างน้อย 3 ตัวอักษร', filter: 'หัวข้อมีคำไม่สุภาพ ลิงก์ หรือช่องทางติดต่อ', link: 'ลิงก์ต้องเป็น https จากเว็บที่ระบุ', dup: 'ลิงก์นี้มีคนส่งไว้แล้ว', rate: 'ส่งครบจำนวนแล้ว รอแอดมินตรวจก่อน', busy: 'มีชีทรอตรวจเยอะมาก ลองใหม่ภายหลัง', net: 'ไม่มีอินเทอร์เน็ต' };
+      const LIB_STATUS = { pending: 'รอตรวจ', approved: 'ขึ้นคลังแล้ว', rejected: 'ไม่ผ่าน' };
+      let libData = null;
+      async function libCall(body) {
+        const tt = teacherMode ? teacherToken() : null, sid = getSid();
+        if (!tt && !sid) return { ok: false, error: 'login' };
+        const who = tt ? { ttoken: tt, tname: (readProfile().name || '').trim().slice(0, 20) || undefined } : { sid };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/library`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ ...body, ...who }) });
+          return await res.json().catch(() => ({}));
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      const libFail = (r) => LIB_ERR[r.error] || 'ใช้งานไม่ได้ชั่วคราว ลองใหม่';
+      const libClose = () => document.getElementById('libSheet').classList.add('hidden');
+      function libOpen() {
+        const g = (id) => document.getElementById(id);
+        if (!g('libLevel').childElementCount) for (let n = 0; n <= 6; n++) { const o = mk('option', null, n ? 'ม.' + n : 'ทุกชั้น'); o.value = n; g('libLevel').append(o); }
+        g('libMsg').textContent = ''; g('libSheet').classList.remove('hidden'); libLoad(); if (window.lucide) lucide.createIcons();
+      }
+      async function libLoad() {
+        const g = (id) => document.getElementById(id);
+        g('libList').replaceChildren(mk('p', 'pf-note', 'กำลังโหลด…'));
+        const r = await libCall({ action: 'list' });
+        if (!r.ok) { libData = null; g('libList').replaceChildren(mk('p', 'pf-note', libFail(r))); g('libMine').replaceChildren(); return; }
+        libData = r;
+        if (!g('libSubject').childElementCount) {
+          const all = mk('option', null, 'ทุกวิชา'); all.value = ''; g('libFilter').replaceChildren(all);
+          for (const s of r.subjects) for (const id of ['libFilter', 'libSubject']) { const o = mk('option', null, s); o.value = s; g(id).append(o); }
+        }
+        libRender();
+        g('libMine').replaceChildren(...(r.mine.length ? [mk('p', 'pf-l', 'ที่ฉันส่ง')] : []), ...r.mine.map((m) => {
+          const row = mk('div', 'ap-row'), del = mk('button', null, 'ลบ');
+          row.append(mk('span', null, m.title + ' · ' + (LIB_STATUS[m.status] || m.status)), del);
+          del.type = 'button'; del.onclick = async () => { if (confirm('ลบชีทนี้?')) { await libCall({ action: 'delete', id: m.id }); libLoad(); } };
+          return row;
+        }));
+      }
+      function libRender() {
+        if (!libData) return;
+        const want = document.getElementById('libFilter').value, list = libData.items.filter((x) => !want || x.subject === want);
+        document.getElementById('libList').replaceChildren(...(list.length ? list.map((x) => {
+          const row = mk('div', 'ap-row'), a = mk('a', null, x.title);
+          if (/^https:\/\//.test(x.link_url)) { a.href = x.link_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+          const box = mk('span');
+          box.append(a, mk('br'), mk('small', null, x.subject + ' · ' + (x.level ? 'ม.' + x.level : 'ทุกชั้น') + ' · ' + x.by_name));
+          row.append(box); return row;
+        }) : [mk('p', 'pf-note', 'ยังไม่มีชีทในคลัง')]));
+      }
+      async function libSubmit() {
+        const g = (id) => document.getElementById(id);
+        g('libSend').disabled = true; g('libMsg').textContent = 'กำลังส่ง…';
+        const r = await libCall({ action: 'submit', subject: g('libSubject').value, level: Number(g('libLevel').value), title: g('libTitle').value, link: g('libLink').value });
+        g('libSend').disabled = false;
+        if (!r.ok) { g('libMsg').textContent = libFail(r); return; }
+        g('libTitle').value = ''; g('libLink').value = ''; g('libAdd').open = false; g('libMsg').textContent = 'ส่งแล้ว รอแอดมินตรวจก่อนขึ้นคลัง'; libLoad();
+      }
+
       // ===== แนวข้อสอบ/ชีทจากครู (ฟีดแบ็กข้อ 17 ส่วนที่ 1): โพสต์ลงคลังสรุป/ชีทของห้องที่เลือก =====
       const exCall = (body) => apptCall(body, 'study');
       function exClose() { document.getElementById('exSheet').classList.add('hidden'); }
@@ -7771,6 +8068,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // ===== กระดานสอนแทน (ครู) =====
       const SUB_ERR = {
+        not_your_room: 'ขอสอนแทนได้เฉพาะห้องที่คุณมีสอนในตาราง ถ้าตารางในระบบไม่ถูกต้อง แจ้งแอดมิน',
         auth: 'ออกจากระบบแล้วเข้าใหม่ด้วยอีเมลหรือรหัสครู แล้วลองอีกครั้ง', day: 'เลือกวันจันทร์–ศุกร์ ตั้งแต่วันนี้ถึง 14 วันข้างหน้า', period: 'คาบนั้นจบไปแล้วหรือไม่ถูกต้อง', room: 'เลือกห้องจากรายการ', dup: 'ห้องนี้คาบนี้มีคนขอไว้แล้ว',
         rate: 'วันนี้ทำรายการครบจำนวนที่กำหนดแล้ว', taken: 'มีครูท่านอื่นรับไปแล้ว', gone: 'รายการนี้ถูกยกเลิกแล้ว', own: 'รับคำขอของตัวเองไม่ได้', busy: 'คาบนี้คุณมีสอนหรือรับสอนแทนไว้แล้ว',
         filter_link: 'ห้ามมีลิงก์', filter_contact: 'ห้ามมีเบอร์ ไอดี หรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
@@ -7879,7 +8177,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         poll_options: 'ต้องมีตัวเลือก 2–5 ข้อ และห้ามซ้ำกัน', video: 'วิดีโอนี้ใช้ไม่ได้ ลองเลือกคลิปใหม่ (ไม่เกิน 15 วินาที)', videos_off: 'ตอนนี้แอดมินปิดการแนบวิดีโอชั่วคราว โพสต์เป็นข้อความหรือรูปได้ตามปกติ', rate_video: 'วันนี้ขอส่งวิดีโอครบ 2 ครั้งแล้ว พรุ่งนี้ส่งต่อได้', poll_closed: 'โหวตนี้หมดเวลาแล้ว', poll_voted: 'คุณโหวตข้อนี้ไปแล้ว เปลี่ยนไม่ได้',
         review_unavailable: 'ตอนนี้ตรวจข้อความไม่ได้ ลองใหม่ภายหลัง', nick_taken: 'ชื่อเล่นนี้มีคนใช้แล้วในห้อง', nick_length: 'ชื่อเล่นต้องยาว 2–16 ตัวอักษร',
         nick_chars: 'ใช้ได้เฉพาะตัวอักษรไทย อังกฤษ ตัวเลข และเว้นวรรค', nick_reserved: 'ชื่อนี้สงวนไว้ เลือกชื่ออื่น', nick_word: 'ชื่อนี้ไม่อนุญาต เลือกชื่ออื่น',
-        img: 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปใหม่ (แนบได้ไม่เกิน 4 รูป)', rate_photo_try: 'วันนี้ส่งรูปให้ตรวจครบจำนวนแล้ว พรุ่งนี้ลองใหม่ หรือโพสต์เป็นข้อความได้ตามปกติ', photos_off: 'ตอนนี้แอดมินปิดการแนบรูปชั่วคราว โพสต์เป็นข้อความได้ตามปกติ', rate_photo: 'วันนี้โพสต์แนบรูปครบ 3 ครั้งแล้ว พรุ่งนี้ส่งต่อได้',
+        img: 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปใหม่ (แนบได้ไม่เกิน 4 รูป)', rate_check: 'วันนี้ส่งข้อความให้ตรวจครบจำนวนแล้ว พรุ่งนี้ลองใหม่', rate_photo_try: 'วันนี้ส่งรูปให้ตรวจครบจำนวนแล้ว พรุ่งนี้ลองใหม่ หรือโพสต์เป็นข้อความได้ตามปกติ', photos_off: 'ตอนนี้แอดมินปิดการแนบรูปชั่วคราว โพสต์เป็นข้อความได้ตามปกติ', rate_photo: 'วันนี้โพสต์แนบรูปครบ 3 ครั้งแล้ว พรุ่งนี้ส่งต่อได้',
         aiimg_sexual: 'รูปนี้ไม่เหมาะกับพื้นที่นี้ เลือกรูปอื่น', aiimg_violence: 'รูปนี้มีความรุนแรงหรือภาพที่น่ากลัว เลือกรูปอื่น', aiimg_private: 'รูปมีข้อมูลส่วนตัว (เช่น บัตร เอกสาร หน้าจอแชท ป้ายทะเบียน) ครอบหรือเปลี่ยนรูปแล้วลองใหม่',
         aiimg_bullying: 'รูปนี้อาจทำให้เพื่อนอับอายหรือไม่สบายใจ เลือกรูปอื่น', aiimg_other: 'รูปนี้ใช้ไม่ได้ที่นี่ (ไม่โฆษณา ไม่ขายของ ไม่มีของต้องห้าม ไม่มี QR/ลิงก์) เลือกรูปอื่น',
       };
@@ -9765,7 +10063,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         soBusy = true; soCount(); soMsg(!isPoll && soPics.length ? 'กำลังตรวจข้อความและรูป อาจใช้เวลาสักครู่…' : 'กำลังตรวจข้อความ…', 'ok');
         const r = isWork ? await soCall({ action: 'post', kind: soWorkKind, tag: soWorkSkill, title: wTitle, line, av: soMyAv(), images: soPics.length ? soPics : undefined }) : soVid && !isPoll ? await soVideoSend(line, isStory) : await soCall(isPoll ? { action: 'post', kind: 'poll', question, options, hours: Number(document.getElementById('soPHrs').value), av: soMyAv() } : { action: 'post', kind: 'post', line, av: soMyAv(), images: soPics.length ? soPics : undefined, story: isStory || undefined });
         soBusy = false; soCount();
-        if (r.ok) { soPics = []; soVid = null; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soWTitle').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote(isStory ? 'แชร์สตอรี่แล้ว จะหายเองใน 24 ชม.' : isWork ? 'ลงผลงานแล้ว ดูได้ที่แท็บผลงานในโปรไฟล์' : 'โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
+        if (r.ok) { soPics = []; soVid = null; document.getElementById('soBody').value = ''; document.getElementById('soPQ').value = ''; document.getElementById('soWTitle').value = ''; document.getElementById('soPOpts').textContent = ''; soMode('text'); soCount(); soCompClose(); soMsg('', ''); soNote(r.review ? 'ส่งคลิปแล้ว รอทีมงานอนุมัติก่อนคลิปจะแสดง' : isStory ? 'แชร์สตอรี่แล้ว จะหายเองใน 24 ชม.' : isWork ? 'ลงผลงานแล้ว ดูได้ที่แท็บผลงานในโปรไฟล์' : 'โพสต์แล้ว', 'ok'); await soLoad(); setTimeout(() => soNote('', ''), 2500); return; }
         if (r.error === 'care') { soMsg('ข้อความนี้ยังไม่ขึ้น แต่เราห่วงคุณ ถ้าไม่สบายใจหรืออยากคุยกับใคร โทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชม. หรือบอกครูที่ไว้ใจ ดูช่องทางอื่นที่หน้า "ติดต่อ"', 'care'); return; }
         if (r.error === 'banned') { soMsg(r.auto ? 'คุณใช้ถ้อยคำรุนแรงหลายครั้ง จึงถูกระงับชั่วคราว ' + (r.hours || 24) + ' ชั่วโมง' : SO_ERR.banned, ''); return; }
         if (r.error === 'filter_word' && r.left != null) { soMsg(SO_ERR.filter_word + ' (เหลืออีก ' + r.left + ' ครั้งก่อนถูกระงับชั่วคราว)', ''); return; }
@@ -10618,8 +10916,8 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         updateMenuV2();
         pfSyncAll();
         livePeek();
-        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); hrPeek(); ckPeek(); }
-        else { avPeek(); loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
+        if (teacherMode) { syncTeacherPush(); openPeek(); apptStripLoad(); window._food = null; foodPeek(); hrPeek(); ckPeek(); document.body.classList.remove('sc-on'); }
+        else { scPeek(); avPeek(); loadVerified(); loadAnnouncements(); chatPeek(); openPeek(); syncPush(); loadAppts(); loadSubs(); foodPeek(); }
         langGroupCheck();
         setTimeout(pushAskMaybe, 2500);
       }
@@ -10685,8 +10983,8 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
             const timeStr = periods[item.period - 1].time;
             html += `
               <div class="bg-white p-3 rounded-xl border text-xs ${reportMode ? 'border-rose-300 ring-1 ring-rose-200 cursor-pointer' : 'border-slate-200/80'}" onclick="cardTap('${day}', ${item.period})">
-                <div class="font-bold text-slate-800">${subjectTitle(item)} <span class="font-normal text-slate-500">(คาบ ${item.period})</span></div>
-                <div class="text-slate-500 text-[11px] mt-0.5">${timeStr}${codeSuffix(item)}${item.room !== '-' ? ' • ห้อง ' + item.room : ''}${item.teacher !== '-' ? ' • ' + item.teacher : ''}</div>
+                <div class="font-bold text-slate-800">${htmlText(subjectTitle(item))} <span class="font-normal text-slate-500">(คาบ ${item.period})</span></div>
+                <div class="text-slate-500 text-[11px] mt-0.5">${timeStr}${htmlText(codeSuffix(item))}${item.room !== '-' ? ' • ห้อง ' + htmlText(item.room) : ''}${item.teacher !== '-' ? ' • ' + htmlText(item.teacher) : ''}</div>
               </div>
             `;
           });
@@ -10793,5 +11091,23 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         setTimeout(function () { document.documentElement.classList.add('ck-ready'); }, 6000);
       })();
     </script>
+<!-- คลังชีทกลางตามวิชา: ครู/รุ่นพี่ส่งลิงก์ แอดมินตรวจก่อนขึ้น -->
+<div id="libSheet" class="pf-sheet hidden" onclick="if(event.target===this)libClose()">
+  <div class="pf-panel" role="dialog" aria-label="คลังชีทกลาง">
+    <div class="pf-ph"><b>คลังชีทกลางตามวิชา</b><button onclick="libClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+    <label class="pf-l">วิชา<select id="libFilter" onchange="libRender()"></select></label>
+    <div id="libList"></div>
+    <details id="libAdd"><summary class="pf-l">+ ส่งชีทเข้าคลัง (แอดมินตรวจก่อนขึ้น)</summary>
+      <label class="pf-l">วิชา<select id="libSubject"></select></label>
+      <label class="pf-l">สำหรับชั้น<select id="libLevel"></select></label>
+      <label class="pf-l">หัวข้อ<input id="libTitle" maxlength="80" autocomplete="off" placeholder="เช่น สรุปแรงและการเคลื่อนที่"></label>
+      <label class="pf-l">ลิงก์ (Google Drive/Docs, YouTube, Canva, Notion, Quizlet, Wordwall, สทศ./TCAS)<input id="libLink" maxlength="300" autocomplete="off" placeholder="https://"></label>
+      <p class="pf-note">ส่งเฉพาะของที่ทำเองหรือได้รับอนุญาต ห้ามใส่ข้อสอบที่ครูไม่ให้เผยแพร่ เปิดสิทธิ์ลิงก์ให้คนอื่นดูได้ด้วย</p>
+      <button id="libSend" type="button" class="pf-save" onclick="libSubmit()">ส่งให้แอดมินตรวจ</button>
+    </details>
+    <p id="libMsg" class="pf-note" aria-live="polite"></p>
+    <div id="libMine"></div>
+  </div>
+</div>
 </body>
 </html>

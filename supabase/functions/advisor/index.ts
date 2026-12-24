@@ -1,3 +1,4 @@
+import { safe } from '../_shared/limit.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyTeacherToken, verifyToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
@@ -242,7 +243,7 @@ async function student(b: any, sid: string, classId: string) {
 
 // deno-lint-ignore no-explicit-any
 async function admin(b: any, ip: string) {
-  const g = await adminGate(db, 'adv', ip, b.password);
+  const g = await adminGate(db, ip, b.password);
   if (g !== 'ok') return json({ ok: false, error: g }, g === 'rate' ? 429 : 401);
   const term = termOf(new Date());
   if (b.action === 'admin_list') {
@@ -283,7 +284,7 @@ async function admin(b: any, ip: string) {
   return json({ ok: false }, 400);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
@@ -304,4 +305,4 @@ Deno.serve(async (req) => {
     console.error('advisor', b?.action, String((e as Error)?.message ?? e).slice(0, 160));
     return json({ ok: false, error: 'server' }, 500);
   }
-});
+}));

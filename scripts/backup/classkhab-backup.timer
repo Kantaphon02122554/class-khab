@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly ClassKhab database backup
+
+[Timer]
+# 02:30 เวลาไทย
+OnCalendar=*-*-* 19:30:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

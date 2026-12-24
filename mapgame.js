@@ -57,7 +57,7 @@
       function card(title, text, btn, fn) {
         var c = mk('div'); c.appendChild(mk('b', null, title)); if (text) c.appendChild(mk('div', null, text));
         if (btn) { var b = mk('button', null, btn); b.type = 'button'; b.onclick = fn; c.appendChild(b); }
-        c.appendChild(mk('small', null, 'เกมที่นักเรียนสร้าง · ClassKhab ไม่มีวันขอรหัส OTP หรือรหัสผ่านในเกม'));
+        c.appendChild(mk('small', null, 'เกมที่นักเรียนสร้าง · ClassKhab ไม่มีวันขอรหัส OTP หรือรหัสผ่านในเกม · อย่าพิมพ์ชื่อจริงหรือเบอร์โทร'));
         box.replaceChildren(c); box.classList.remove('hidden');
       }
       function clearObjs() { Object.keys(st.objs).forEach(remove); qa.classList.add('hidden'); }

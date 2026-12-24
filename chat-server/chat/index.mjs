@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { WebSocketServer } from 'ws';
 import { db, IMG_DIR } from './db.mjs';
 import { bridge, cached, forget } from './bridge.mjs';
-import { checkText, checkOpenText, takeYouTube } from './filter.mjs';
+import { checkText, checkOpenText, takeYouTube, aiTake } from './filter.mjs';
 import * as files from './files.mjs';
 import * as pushQ from './push.mjs';
 
@@ -45,7 +45,7 @@ const clean = (s, n) => (typeof s === 'string' ? Array.from(s.replace(/[ \t\r\f\
 function userFrom(p) {
   const u = {
     uid: p.u, teacher: p.k === 't', c: p.c || null, cn: p.cn || null, on: p.on || null, tn: p.tn || null, tf: p.tf || p.tn || null,
-    cr: !!p.cr, oe: !!p.oe, te: !!p.te, cb: Number(p.cb) || 0, ob: Number(p.ob) || 0, at: Date.now(),
+    cr: !!p.cr, oe: !!p.oe, te: !!p.te, cb: Number(p.cb) || 0, ob: Number(p.ob) || 0, at: Date.now(), since: Date.now(),
   };
   u.h = handle(u.uid);
   u.dn = u.teacher ? (u.tn || 'ครู') : (u.cn || u.on || 'เพื่อน');
@@ -58,7 +58,11 @@ const isTest = (uid) => uid.startsWith('X:');   // บัญชีทดสอ�
 async function fresh(u) {
   if (Date.now() - u.at < 120000 || isTest(u.uid)) return;
   const r = await cached('id:' + u.uid, 60000, () => bridge('identity', { uid: u.uid }));
-  if (!r.ok) return;
+  if (r.error === 'none') { Object.assign(u, { gone: true, at: Date.now() }); return; }   // ไม่มีบัญชีนี้ในระบบแล้ว
+  if (!r.ok) { u.at = Date.now() - 90000; return; }   // ถามไม่สำเร็จ: คงสิทธิ์เดิม อีก 30 วินาทีค่อยถามใหม่
+  if (typeof r.cut === 'number') u.cut = r.cut;   // null = อ่านไม่ได้รอบนี้ คงค่าเดิม
+  u.gone = (u.cut || 0) > u.since;   // แอดมินตัดบัญชีหลังจากเชื่อมต่อครั้งนี้
+  if (!u.teacher && r.c) u.c = r.c;   // ย้ายห้อง
   Object.assign(u, { cb: Number(r.cb) || 0, ob: Number(r.ob) || 0, cr: !!r.cr, oe: !!r.oe, te: !!r.te, at: Date.now() });
   if (!u.teacher) { u.cn = r.cn || u.cn; u.on = r.on || null; }
 }
@@ -67,7 +71,7 @@ async function fresh(u) {
 const roomRow = db.prepare('SELECT * FROM rooms WHERE id = ?');
 const memberRow = db.prepare('SELECT role, last_read FROM members WHERE room_id = ? AND uid = ?');
 function access(u, id) {
-  if (typeof id !== 'string' || id.length > 80) return null;
+  if (u.gone || typeof id !== 'string' || id.length > 80) return null;
   if (id === 'o') {
     const nick = u.teacher ? (u.tn || 'ครู') : u.on;
     if (!u.oe || !nick) return null;
@@ -245,7 +249,10 @@ export async function vetText(u, a, raw, allowEmpty) {
     if (bad) return { error: 'filter_' + bad };
   }
   if (a.kind === 'open' && body) {
+    const back = aiTake(u.uid, 'text', 30);   // ข้อความที่ตรวจแล้วไม่ผ่าน (รวมที่กำลังตรวจอยู่) ได้ 30 ครั้ง/วัน
+    if (!back) return { error: 'rate' };
     const v = isTest(u.uid) ? { ok: true, v: 'ok' } : await bridge('mod_text', { text: body, teacher: u.teacher });
+    if (!v.ok || v.v === 'ok') back();
     if (!v.ok) return { error: 'review_unavailable' };
     if (v.v === 'care') return { error: 'care' };
     if (v.v === 'sexual') return await strike(u, a, 'ai_sexual');
@@ -330,6 +337,7 @@ async function handle_(c, d) {
   const no = (error, x = {}) => sendTo(c, { t: 'r', q: d.q, ok: false, error, ...x });
   switch (d.t) {
     case 'open': {
+      if (u.gone) await fresh(u);
       const a = access(u, d.room);
       if (!a) return no('room');
       c.rooms.add(d.room);
@@ -359,13 +367,15 @@ async function handle_(c, d) {
     }
     case 'close': if (c.rooms.has(d.room)) markRead(u.uid, d.room); leaveRoom(c, d.room); return ok();
     case 'send': {
+      await fresh(u);
       const a = access(u, d.room);
       if (!a) return no('room');
-      await fresh(u);
       const b = banned(u, a);
       if (b) return no('banned', { until: b });
       if (!rateOk(u.uid)) return no('rate10');
       if (a.kind === 'open') { const s = openSlowOk(u.uid); if (s) return no(s); }
+      const nm = await dmBlock(u, d.room, a);
+      if (nm) return no(nm);
       const v = await vetText(u, a, d.body, false);
       if (v.error) return no(v.error, v);
       if (!access(u, d.room)) return no('room');
@@ -553,11 +563,23 @@ function inbox(u) {
   return { rooms, invites, pins };
 }
 
-async function mutual(a, b) {
+// true/false = ติดตามกันสองฝ่ายหรือไม่ · null = ถามไม่สำเร็จ · จำไว้ไม่เกิน 60 วินาที (เลิกติดตามแล้วมีผลภายใน 1 นาที)
+async function mutualState(a, b) {
   if (isTest(a) || isTest(b)) return isTest(a) && isTest(b);
   const key = 'mu:' + [a, b].sort().join('|');
-  const r = await cached(key, 300000, () => bridge('mutual', { a, b }));
-  return !!(r.ok && r.mutual);
+  const r = await cached(key, 60000, () => bridge('mutual', { a, b }));
+  return r.ok ? !!r.mutual : null;
+}
+async function mutual(a, b) {
+  return (await mutualState(a, b)) === true;
+}
+// แชทส่วนตัว: ต้องยังติดตามกันสองฝ่ายทุกครั้งที่ส่ง (ข้อความเก่ายังอ่านได้) คืนรหัสข้อผิดพลาด หรือ null = ส่งได้
+async function dmBlock(u, roomId, a) {
+  if (a.kind !== 'dm') return null;
+  const other = db.prepare('SELECT uid FROM members WHERE room_id = ? AND uid != ?').get(roomId, u.uid);
+  if (!other) return 'not_mutual';
+  const s = await mutualState(u.uid, other.uid);
+  return s === null ? 'unavailable' : s ? null : 'not_mutual';
 }
 async function mutualList(u) {
   if (isTest(u.uid)) return db.prepare("SELECT h, nick FROM people WHERE uid LIKE 'X:%' AND uid != ? LIMIT 300").all(u.uid);
@@ -575,13 +597,20 @@ async function mutualList(u) {
 
 // ---------- WebSocket /chat ----------
 const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: false });
+// จำกัดเฉพาะการเชื่อมต่อที่ยังไม่ยืนยันตัว (โรงเรียนใช้ IP เดียวกัน แต่การยืนยันใช้เวลาไม่ถึงวินาที จึงไม่จำกัดคนที่เข้าแล้ว)
+const PENDING_PER_IP = Number(process.env.CHAT_PENDING_PER_IP || 150), pendingByIp = new Map();
+const ipOfReq = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',').pop().trim();
 export function upgrade(req, socket, head) {
-  if (!ORIGINS.includes(req.headers.origin) || conns.size >= MAX_CONN) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
-  wss.handleUpgrade(req, socket, head, (ws) => connection(ws));
+  const ip = ipOfReq(req);
+  if (!ORIGINS.includes(req.headers.origin) || conns.size >= MAX_CONN || (pendingByIp.get(ip) || 0) >= PENDING_PER_IP) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+  wss.handleUpgrade(req, socket, head, (ws) => connection(ws, ip));
 }
-function connection(ws) {
+function connection(ws, ip) {
+  pendingByIp.set(ip, (pendingByIp.get(ip) || 0) + 1);
+  let pending = true;
+  const settle = () => { if (!pending) return; pending = false; const n = pendingByIp.get(ip) - 1; if (n > 0) pendingByIp.set(ip, n); else pendingByIp.delete(ip); };
   const c = { ws, u: null, rooms: new Set(), sk: null, n: 0, at: Date.now(), alive: true };
-  const timer = setTimeout(() => ws.close(4003, 'no ticket'), 8000);
+  const timer = setTimeout(() => ws.close(4003, 'no ticket'), 5000);
   ws.on('pong', () => { c.alive = true; });
   ws.on('error', () => {});
   ws.on('message', async (raw, binary) => {
@@ -594,6 +623,7 @@ function connection(ws) {
       const p = d.t === 'auth' ? readTicket(d.ticket) : null;
       if (!p || p.k === 'a') { ws.close(4003, 'bad ticket'); return; }
       clearTimeout(timer);
+      settle();
       c.u = userFrom(p);
       c.sk = randomBytes(18).toString('base64url');
       sessions.set(c.sk, { conn: c, until: Date.now() + 12 * 3600000 });
@@ -607,6 +637,7 @@ function connection(ws) {
   });
   ws.on('close', () => {
     clearTimeout(timer);
+    settle();
     conns.delete(c);
     for (const r of [...c.rooms]) { if (c.u) markRead(c.u.uid, r); leaveRoom(c, r); }
     if (c.u) { const s = byUid.get(c.u.uid); if (s) { s.delete(c); if (!s.size) byUid.delete(c.u.uid); } }
@@ -614,6 +645,23 @@ function connection(ws) {
   });
 }
 setInterval(() => { for (const c of conns) { if (!c.alive) { c.ws.terminate(); continue; } c.alive = false; c.ws.ping(); } }, 30000).unref();
+
+// คนที่เปิดห้องค้างไว้เฉยๆ: ตรวจสิทธิ์ซ้ำเมื่อข้อมูลเก่าเกิน 30 นาที (ย้ายห้อง ถูกลบ ถูกตัดบัญชี) · ห่างไว้เพื่อไม่เรียก Supabase ถี่
+let rechecking = false;
+export async function recheck(now = Date.now()) {
+  if (rechecking) return;
+  rechecking = true;
+  try {
+    for (const c of [...conns]) {
+      if (!c.u || (!c.rooms.size && !c.u.gone) || now - c.u.at < 1800000) continue;   // !c.u = ยังไม่ยืนยันตัว
+      try {
+        await fresh(c.u);
+        for (const room of [...c.rooms]) if (!access(c.u, room)) { leaveRoom(c, room); sendTo(c, { t: 'kicked', room }); }
+      } catch (e) { console.error('recheck', e.message); }
+    }
+  } finally { rechecking = false; }
+}
+setInterval(() => { recheck().catch((e) => console.error('recheck', e.message)); }, 60000).unref();
 
 // ---------- HTTP: อัปโหลดรูป/ไฟล์, ดาวน์โหลดไฟล์, หน้าแอดมิน ----------
 function cors(req, res) {
@@ -638,9 +686,9 @@ export const sessionUser = (req) => { const s = sessions.get(String(req.headers[
 async function uploadImage(req, res, u) {
   let d;
   try { d = JSON.parse((await readBody(req, 1_600_000)).toString('utf8')); } catch { return jsonOut(res, 413, { ok: false, error: 'big' }); }
+  await fresh(u);
   const a = access(u, d.room);
   if (!a) return jsonOut(res, 403, { ok: false, error: 'room' });
-  await fresh(u);
   const b = banned(u, a);
   if (b) return jsonOut(res, 403, { ok: false, error: 'banned', until: b });
   const m = typeof d.img === 'string' ? d.img.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/) : null;
@@ -650,10 +698,14 @@ async function uploadImage(req, res, u) {
   if (head.includes('Exif') || head.includes('ns.adobe.com') || head.includes('photoshop')) return jsonOut(res, 400, { ok: false, error: 'img' });
   if (!rateOk(u.uid)) return jsonOut(res, 429, { ok: false, error: 'rate10' });
   if (a.kind === 'open') { const s = openSlowOk(u.uid); if (s) return jsonOut(res, 429, { ok: false, error: s }); }
+  const nm = await dmBlock(u, d.room, a);
+  if (nm) return jsonOut(res, 403, { ok: false, error: nm });
   const v = await vetText(u, a, d.body || '', true);
   if (v.error) return jsonOut(res, 422, { ok: false, ...v });
+  const back = aiTake(u.uid, 'img', 30);   // รูปที่ส่งตรวจได้ 30 ครั้ง/วัน
+  if (!back) return jsonOut(res, 429, { ok: false, error: 'rate' });
   const verdict = await bridge('mod_img', { img: m[1], level: a.img, text: v.body }, 45000);
-  if (!verdict.ok) return jsonOut(res, 503, { ok: false, error: 'review_unavailable' });
+  if (!verdict.ok) { back(); return jsonOut(res, 503, { ok: false, error: 'review_unavailable' }); }
   if (verdict.v === 'care') return jsonOut(res, 422, { ok: false, error: 'care' });
   if (verdict.v !== 'ok') return jsonOut(res, 422, { ok: false, error: 'img_' + verdict.v });
   if (!access(u, d.room)) return jsonOut(res, 403, { ok: false, error: 'room' });
@@ -661,6 +713,24 @@ async function uploadImage(req, res, u) {
   writeFileSync(join(IMG_DIR, id + '.jpg'), bin, { mode: 0o644 });
   const mid = postMessage(u, d.room, a, { body: v.body, yt: v.yt, reply: d.reply }, { id, kind: 'img', mime: 'image/jpeg', bytes: bin.length });
   return jsonOut(res, 200, { ok: true, id: mid });
+}
+
+// เครื่องมี RAM 1 GB และอัปโหลดอ่านทั้งไฟล์เข้าหน่วยความจำ: พร้อมกันได้ไม่เกิน 4 ทั้งระบบ คนละไม่เกิน 2
+const uploading = new Map();
+let uploads = 0;
+function uploadSlot(uid, res) {
+  const mine = uploading.get(uid) || 0;
+  if (uploads >= 4 || mine >= 2) return false;
+  uploads++; uploading.set(uid, mine + 1);
+  // ส่งค้างครึ่งทางไม่ให้จองช่องนานเกิน 2 นาที
+  const stall = setTimeout(() => { if (!res.req.complete) res.req.destroy(); }, 120000);
+  res.once('close', () => {
+    clearTimeout(stall);
+    uploads--;
+    const left = uploading.get(uid) - 1;
+    if (left) uploading.set(uid, left); else uploading.delete(uid);
+  });
+  return true;
 }
 
 export async function http(req, res) {
@@ -672,6 +742,7 @@ export async function http(req, res) {
     if (path.startsWith('/chat/file/') && req.method === 'GET') return await files.download(req, res, path.slice(11));
     const u = sessionUser(req);
     if (!u) return jsonOut(res, 401, { ok: false, error: 'auth' });
+    if ((path === '/chat/upload' || path === '/chat/upload-file') && req.method === 'POST' && !uploadSlot(u.uid, res)) { req.resume(); return jsonOut(res, 503, { ok: false, error: 'busy_upload' }); }
     if (path === '/chat/upload' && req.method === 'POST') return await uploadImage(req, res, u);
     if (path === '/chat/upload-file' && req.method === 'POST') return await files.upload(req, res, u);
     if (path === '/chat/file-ticket' && req.method === 'POST') return await files.ticket(req, res, u);
@@ -749,4 +820,4 @@ async function admin(req, res) {
 }
 
 export const stats = () => ({ online: conns.size });
-export { access, isTest, rateOk, banned, fresh };
+export { access, isTest, rateOk, banned, fresh, dmBlock };

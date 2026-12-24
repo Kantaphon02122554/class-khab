@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { genCode, hashCode, mailContent, ndlpHash, routeLogin, teacherHash } from '../_shared/otp.ts';
 import { sendMail } from '../_shared/mail.ts';
+import { reserve, safe } from '../_shared/limit.ts';
 
 // ขอรหัส OTP ทางอีเมล: {email}
 //  นักเรียน: อีเมลโรงเรียน (หรือเลขประจำตัวล้วน) → ส่งรหัส 6 หลักไปอีเมลโรงเรียน อายุ 10 นาที
@@ -13,6 +14,11 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const DOMAIN = Deno.env.get('OTP_DOMAIN') ?? 'thaboschool.ac.th';
 // ถึงสิ้นวันที่ 18 ธ.ค. 2569 (ประชุมให้นักเรียนลงแอป) ได้ 2,500 ฉบับ/วัน หลังจากนั้น 500 พอสำหรับคนล็อกอินใหม่ตามปกติ
 const dailyMailCap = () => (Date.now() < Date.parse('2026-12-19T00:00:00+07:00') ? 2500 : 500);
+// เครือข่ายของโรงเรียน (env SCHOOL_IPS คั่นด้วย , · ค่าที่ลงท้ายด้วย . หรือ : = ขึ้นต้นด้วย)
+// ตั้งแล้ว: คนนอกเครือข่ายนี้ขอได้ไม่เกิน OUTSIDE_PER_HOUR ครั้ง/ชม./IP และใช้เพดานอีเมลรวมได้ไม่เกิน 70% (เหลือไว้ให้ที่โรงเรียน) · ไม่ตั้ง = เหมือนเดิม
+const SCHOOL_IPS = (Deno.env.get('SCHOOL_IPS') ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+const atSchool = (ip: string) => SCHOOL_IPS.some((p) => (p.endsWith('.') || p.endsWith(':') ? ip.startsWith(p) : ip === p));
+const OUTSIDE_PER_HOUR = 40;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const findNdlp = async (e: string) => {
@@ -24,7 +30,7 @@ const isTeacher = async (e: string) => {
   return !!data;
 };
 
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
@@ -49,9 +55,14 @@ Deno.serve(async (req) => {
   const th = temail ? await teacherHash(temail) : null;
   const id = sid ?? 't:' + th!.slice(0, 16);   // ใช้เป็นกุญแจจำกัดอัตราเท่านั้น
 
-  // จำกัดการขอ (กันสแปมอีเมลคนอื่น): ต่อ IP 6000 ครั้ง/15 นาที · ต่อเลข/ต่ออีเมล 5 ครั้ง/ชม. · เพดานรวม 'oall' = อีเมลที่ส่งจริงต่อ 24 ชม.
+  // จำกัดการขอ (กันสแปมอีเมลคนอื่น): ต่อ IP 6000 ครั้ง/15 นาที · ต่อเลข/ต่ออีเมล 5 ครั้ง/ชม. · เพดานรวม 'oall' = อีเมลที่ส่งจริงต่อวันไทย รีเซ็ตเที่ยงคืน (migration 20261223_mail_cap_thai_day)
   // 18 ธ.ค.: ประชุมลงแอปแล้วล็อกอินพร้อมกันจนฐานข้อมูลตัน → รวมเช็กเพดาน+นับเป็นคำขอเดียว (otp_gate) จากเดิม ~9 คำขอ/ครั้งเหลือ ~5 เพดานเท่าเดิม
   const allKey: [string, number] = ['oall', 86400];
+  if (SCHOOL_IPS.length && !atSchool(ip)) {
+    const { data: full } = await db.rpc('auth_blocked', { p_key: allKey[0], p_max: Math.floor(dailyMailCap() * 0.7), p_window_secs: allKey[1] });
+    if (full) return json({ ok: false, error: 'quota' }, 429);
+    if (!(await reserve(db, 'om:' + ip, OUTSIDE_PER_HOUR, 3600)).ok) return json({ ok: false, error: 'rate' }, 429);
+  }
   const { data: gate, error: gateErr } = await db.rpc('otp_gate', { p_ip: ip, p_id: id, p_cap: dailyMailCap() });
   if (gateErr) { console.error('otp_gate', gateErr); return json({ ok: false }, 500); }
   if (gate === 'rate') return json({ ok: false, error: 'rate' }, 429);
@@ -64,7 +75,7 @@ Deno.serve(async (req) => {
     const { data: te } = await db.from('teacher_emails').select('email_hash').eq('email_hash', th).maybeSingle();
     if (!te) return json({ ok: true });   // ไม่อยู่ในรายชื่อครู: ตอบเหมือนส่งแล้ว แต่ไม่ส่งอีเมลจริง
     const { data: prev } = await db.from('teacher_otp').select('sent_at').eq('email_hash', th).maybeSingle();
-    if (prev && Date.now() - Date.parse(prev.sent_at) < 60_000) return json({ ok: true, wait: true });
+    if (prev && Date.now() - Date.parse(prev.sent_at) < 60_000) return json({ ok: true });   // ตอบเหมือนกรณีอื่นทุกประการ
     const code = genCode();
     const { error } = await db.from('teacher_otp').upsert({
       email_hash: th, code_hash: await hashCode(code, 't:' + th, key), expires_at: new Date(Date.now() + 10 * 60_000).toISOString(), attempts: 0, sent_at: new Date().toISOString(),
@@ -83,7 +94,7 @@ Deno.serve(async (req) => {
   if (!st) return json({ ok: true });   // ไม่มีในรายชื่อ: ตอบเหมือนส่งแล้ว แต่ไม่ส่งอีเมลจริง
 
   const { data: prev } = await db.from('otp_codes').select('sent_at').eq('student_id', sid!).maybeSingle();
-  if (prev && Date.now() - Date.parse(prev.sent_at) < 60_000) return json({ ok: true, wait: true });   // ขอถี่เกินไป
+  if (prev && Date.now() - Date.parse(prev.sent_at) < 60_000) return json({ ok: true });   // ขอถี่เกินไป: ไม่ส่งซ้ำ ตอบเหมือนกรณีอื่น
 
   const code = genCode();
   const { error } = await db.from('otp_codes').upsert({
@@ -98,4 +109,4 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: 'mail' }, 502);
   }
   return json({ ok: true });
-});
+}));

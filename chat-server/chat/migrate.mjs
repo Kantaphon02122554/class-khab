@@ -13,7 +13,13 @@ const ins = db.prepare('INSERT OR IGNORE INTO messages (room_id, uid, nick, teac
 const byLegacy = db.prepare('SELECT id FROM messages WHERE legacy = ?');
 const report = [];
 
+// ข้อความย้ายครั้งเดียว: รันซ้ำจะเติมเฉพาะอีโมจิ/รายงาน เพราะข้อความที่ลบบนเซิร์ฟเวอร์แชทแล้วยังอยู่ใน Supabase
+// (ดึงเข้ามาใหม่ = ของที่ลบไปแล้วกลับมา) · บังคับย้ายข้อความด้วย --messages เท่านั้น
+const WITH_MESSAGES = process.argv.includes('--messages');
+const migrated = db.prepare('SELECT 1 FROM messages WHERE legacy IS NOT NULL LIMIT 1').get() !== undefined;
+
 for (const s of SRC) {
+  if (!migrated || WITH_MESSAGES) {
   let after = 0, total = 0, got = 0;
   const rows = [];
   for (;;) {
@@ -41,22 +47,33 @@ for (const s of SRC) {
   })();
   const now = db.prepare('SELECT count(*) n FROM messages WHERE legacy LIKE ?').get(s.table + ':%').n;
   report.push({ table: s.table, supabase: total, fetched: rows.length, sqlite: now, match: now === total });
+  }
 
   const pre = s.table.split('_')[0];
   for (const kind of ['reactions', 'reports']) {
-    const r = await bridge('export', { table: pre + '_' + kind }, 60000);
-    if (!r.ok) throw new Error(pre + '_' + kind + ': ' + r.error);
-    let n = 0, skip = 0;
+    // ดึงทีละหน้าจนครบ (chat-gate รุ่นเก่าไม่ส่ง total → match จะเป็น false ให้ deploy chat-gate ก่อน)
+    const items = [];
+    let want = null;
+    for (;;) {
+      const r = await bridge('export', { table: pre + '_' + kind, after: items.length }, 60000);
+      if (!r.ok) throw new Error(pre + '_' + kind + ': ' + r.error);
+      want = typeof r.total === 'number' ? r.total : null;
+      items.push(...r.rows);
+      if (want === null || !r.rows.length || items.length >= want) break;
+    }
+    // เติมเฉพาะที่ขาด: คีย์ของตาราง (message_id, uid/reporter) กันซ้ำ รันกี่รอบก็ได้
+    let added = 0, had = 0, skip = 0;
     db.transaction(() => {
-      for (const x of r.rows) {
+      for (const x of items) {
         const m = byLegacy.get(s.table + ':' + x.message_id);
         if (!m || !x.uid) { skip++; continue; }
-        if (kind === 'reactions') db.prepare('INSERT OR IGNORE INTO reactions (message_id, uid, emoji) VALUES (?, ?, ?)').run(m.id, x.uid, x.emoji);
-        else db.prepare("INSERT OR IGNORE INTO reports (message_id, room_id, reporter, what, created_at) VALUES (?, (SELECT room_id FROM messages WHERE id = ?), ?, 'msg', ?)").run(m.id, m.id, x.uid, Date.parse(x.created_at));
-        n++;
+        const res = kind === 'reactions'
+          ? db.prepare('INSERT OR IGNORE INTO reactions (message_id, uid, emoji) VALUES (?, ?, ?)').run(m.id, x.uid, x.emoji)
+          : db.prepare("INSERT OR IGNORE INTO reports (message_id, room_id, reporter, what, created_at) VALUES (?, (SELECT room_id FROM messages WHERE id = ?), ?, 'msg', ?)").run(m.id, m.id, x.uid, Date.parse(x.created_at));
+        if (res.changes) added++; else had++;
       }
     })();
-    report.push({ table: pre + '_' + kind, supabase: r.rows.length, sqlite: n, skipped: skip, match: n + skip === r.rows.length });
+    report.push({ table: pre + '_' + kind, supabase: want, fetched: items.length, added, already: had, skipped: skip, match: items.length === want });
   }
 }
 console.table(report);

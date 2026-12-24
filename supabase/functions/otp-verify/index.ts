@@ -59,25 +59,24 @@ Deno.serve(async (req) => {
 
   const ip = (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
   // ต่อ IP 3000 ครั้งผิด/15 นาที (16 ธ.ค.: จาก 300 — ประชุมให้นักเรียน 800–900 คนลงแอปพร้อมกันจาก Wi-Fi โรงเรียน IP เดียว ถ้าชนเพดานทั้งโรงเรียนเข้าไม่ได้แม้รหัสถูก)
-  // กำแพงกันเดารหัสจริงคือ ต่อรหัส 5 ครั้ง + ต่อคน 15 ครั้ง/ชม. (ไม่ได้ผ่อน)
-  const keys: [string, number, number][] = [[`vip:${ip}`, 3000, 900], [`vs:${id}`, 15, 3600]];
+  // กำแพงกันเดารหัสจริงคือ ต่อรหัส 5 ครั้ง (ทุก IP รวมกัน) + ออกรหัสได้ 5 ครั้ง/ชม./คน (otp_gate) · ตัวนับรายบัญชีผูกกับ IP ของคนที่ใส่ผิด
+  const keys: [string, number, number][] = [[`vip:${ip}`, 3000, 900], [`vs:${id}:${ip}`, 15, 3600]];
   for (const [k, max, win] of keys) {
     const { data: blocked } = await db.rpc('auth_blocked', { p_key: k, p_max: max, p_window_secs: win });
     if (blocked) return json({ ok: false, error: 'rate' }, 429);
   }
   const fail = async () => { for (const [k, , win] of keys) await db.rpc('auth_fail', { p_key: k, p_window_secs: win }); };
-  // รหัสหมดอายุ/ไม่มีรหัส/ชนกันพร้อมกัน: ไม่ได้ตรวจรหัสจริง เดาไม่ได้อยู่แล้ว → นับเฉพาะต่อคน ไม่นับเข้า IP ร่วมของโรงเรียน
-  const failSelf = async () => { await db.rpc('auth_fail', { p_key: keys[1][0], p_window_secs: keys[1][2] }); };
+  // รหัสหมดอายุ/ไม่มีรหัส/ชนกันพร้อมกัน: ไม่ได้ตรวจรหัสจริง เดาไม่ได้อยู่แล้ว → ไม่นับ
 
   const key = Deno.env.get('TOKEN_SECRET');
   if (!key) { console.error('missing TOKEN_SECRET'); return json({ ok: false }, 500); }
 
   if (th) {   // ---- ครู ----
     const { data: row } = await db.from('teacher_otp').select('code_hash, expires_at, attempts').eq('email_hash', th).maybeSingle();
-    if (!row || Date.parse(row.expires_at) < Date.now() || row.attempts >= MAX_ATTEMPTS) { await failSelf(); return json({ ok: false, error: 'expired' }); }
+    if (!row || Date.parse(row.expires_at) < Date.now() || row.attempts >= MAX_ATTEMPTS) { return json({ ok: false, error: 'expired' }); }
     // จองครั้งที่ลองแบบอะตอมิกก่อนตรวจรหัส: คำขอพร้อมกันที่อ่านค่า attempts เดียวกัน จะผ่านได้แค่คำขอเดียว ที่เหลือโดนปฏิเสธโดยไม่ได้ตรวจรหัส (กันยิงเดารหัสพร้อมกันหลายคำขอ)
     const { data: claimed } = await db.from('teacher_otp').update({ attempts: row.attempts + 1 }).eq('email_hash', th).eq('attempts', row.attempts).select('email_hash');
-    if (!claimed?.length) { await failSelf(); return json({ ok: false, error: 'rate' }, 429); }
+    if (!claimed?.length) { return json({ ok: false, error: 'rate' }, 429); }
     if (!safeEqual(await hashCode(code, 't:' + th, key), row.code_hash)) {
       await fail();
       return json({ ok: false, error: 'wrong', left: Math.max(0, MAX_ATTEMPTS - row.attempts - 1) });
@@ -91,11 +90,11 @@ Deno.serve(async (req) => {
   }
 
   const { data: row } = await db.from('otp_codes').select('code_hash, expires_at, attempts').eq('student_id', sid!).maybeSingle();
-  if (!row || Date.parse(row.expires_at) < Date.now() || row.attempts >= MAX_ATTEMPTS) { await failSelf(); return json({ ok: false, error: 'expired' }); }
+  if (!row || Date.parse(row.expires_at) < Date.now() || row.attempts >= MAX_ATTEMPTS) { return json({ ok: false, error: 'expired' }); }
 
   // จองครั้งที่ลองแบบอะตอมิกก่อนตรวจรหัส (เหมือนฝั่งครู)
   const { data: claimed } = await db.from('otp_codes').update({ attempts: row.attempts + 1 }).eq('student_id', sid!).eq('attempts', row.attempts).select('student_id');
-  if (!claimed?.length) { await failSelf(); return json({ ok: false, error: 'rate' }, 429); }
+  if (!claimed?.length) { return json({ ok: false, error: 'rate' }, 429); }
   const good = safeEqual(await hashCode(code, sid!, key), row.code_hash);
   if (!good) {
     await fail();

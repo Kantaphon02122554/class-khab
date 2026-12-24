@@ -277,7 +277,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   <form onsubmit="signIn(event)">
     <input id="pw" type="password" autocomplete="current-password" placeholder="รหัสแอดมิน" aria-label="รหัสแอดมิน" required />
     <div class="err" id="loginErr"></div>
-    <label><input type="checkbox" id="remember" /> จำไว้ในเครื่องนี้</label>
+    <label><input type="checkbox" id="remember" /> จำไว้ในเครื่องนี้ (7 วัน)</label>
     <button class="pri" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
   </form>
 </div>
@@ -400,6 +400,8 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     </section>
 
     <section id="viewCommunity" data-view="community" class="stack hidden">
+      <details class="fold" id="sec-lib"><summary>คลังชีทกลาง (รอตรวจ)<span class="bd" id="bd-lib"></span></summary><div id="libAdmin" style="padding:0 20px 16px"></div></details>
+      <details class="fold" id="sec-video"><summary>วิดีโอโซเชียล (รออนุมัติ)<span class="bd" id="bd-video"></span></summary><div id="videoAdmin" style="padding:0 20px 16px"></div></details>
       <details class="fold" id="sec-market" open><summary>ร้านนักเรียน<span class="bd" id="bd-market"></span></summary>
         <p class="sub">ต้องอนุมัติก่อนคนอื่นเห็น แอปไม่แตะเงิน รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนร้านอัตโนมัติ</p>
         <div id="marketBox" class="muted">กำลังโหลด…</div>
@@ -433,6 +435,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     </section>
 
     <section id="viewUsers" data-view="users" class="stack hidden">
+      <details class="fold" id="sec-cut"><summary>ตัดการเข้าสู่ระบบของบัญชี</summary>
+        <p class="sub">ใช้เมื่อสงสัยว่าบัญชีถูกคนอื่นใช้ เครื่องที่ล็อกอินบัญชีนั้นจะใช้สิทธิ์รายคนไม่ได้จนกว่าล็อกอินใหม่ บัญชีอื่นไม่กระทบ (สิทธิ์จากรหัสห้องตัดรายคนไม่ได้)</p>
+        <div id="cutBox" style="padding:0 20px 16px">กำลังโหลด…</div>
+      </details>
       <div class="card" id="sec-gaps"><h2>นักเรียนที่ยังเข้าระบบไม่ได้</h2>
         <div class="stats" id="gStats"></div>
         <p class="sub" id="gNote">กำลังโหลด…</p>
@@ -444,7 +450,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <div class="chips" id="lClass" style="margin-top:12px"></div>
       </div>
       <details class="fold" id="sec-ndlp" open><summary>คำขอผูกอีเมล ndlp<span class="bd" id="bd-ndlp"></span></summary>
-        <p class="sub">นักเรียนที่เข้าด้วยรหัสห้องส่งคำขอผูกอีเมล @ndlp.go.th กับเลขประจำตัว เทียบชื่อที่กรอกกับชื่อในทะเบียนก่อนอนุมัติ (อนุมัติแล้วระบบส่งอีเมลแจ้งนักเรียน)</p>
+        <p class="sub">ปิดรับคำขอจากรหัสห้องแล้ว รายการที่ค้างอยู่ยังไม่ได้พิสูจน์ว่าผู้ขอเป็นเจ้าของเลขประจำตัว ให้ถามเจ้าตัวก่อนกดอนุมัติ</p>
         <div id="ndlpBox" class="muted">กำลังโหลด…</div>
       </details>
       <div class="card" id="sec-push"><h2>เครื่องที่เปิดแจ้งเตือน</h2>
@@ -469,6 +475,17 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     </section>
 
     <section id="viewSystem" data-view="system" class="stack hidden">
+      <div class="card" id="sec-ai"><h2>ถาม<span data-bot></span>เรื่องระบบ</h2>
+        <p class="sub"><span data-bot></span> เป็น AI อาจตอบผิดได้ · อ่านได้เฉพาะตัวเลขรวมของระบบ แก้อะไรไม่ได้ · ถามได้ 10 ครั้งต่อวัน</p>
+        <form onsubmit="askAi(event)" style="display:flex;gap:8px;margin:12px 0">
+          <input type="text" id="aiQ" maxlength="500" placeholder="เช่น วันนี้แจ้งเตือนส่งปกติไหม" aria-label="คำถามเรื่องระบบ" style="flex:1;min-width:0" />
+          <button id="aiGo">ถาม</button>
+        </form>
+        <p class="sub" id="aiNote" role="status"></p>
+        <p id="aiOut" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin:8px 0"></p>
+        <button type="button" id="aiRep" class="hidden" onclick="reportAi()">รายงานคำตอบนี้</button>
+      </div>
+      <details class="fold" id="sec-aireports"><summary>คำตอบ AI ที่ถูกรายงาน</summary><div id="aiReps" style="padding:0 20px 16px"></div></details>
       <div class="cols">
         <div class="card" id="sec-status"><h2>เช็กสดทุกส่วน</h2><div id="checks"></div></div>
         <div class="card"><h2>ตัวส่งแจ้งเตือน (ทุกนาที)</h2>
@@ -486,10 +503,16 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
           <div class="bars" id="bars"></div>
         </div>
       </div>
+      <div class="card hidden" id="sec-quota"><h2>โควตา Supabase (แพ็กฟรี) และการใช้ฟีเจอร์</h2>
+        <div class="stats" id="qStats"></div>
+        <p class="sub">ปริมาณดาวน์โหลด (egress 5 GB + 5 GB แคช) และจำนวนเรียกฟังก์ชัน (500,000/เดือน) ดูได้ที่ <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener">หน้า Usage ของ Supabase</a></p>
+        <p class="sub" style="margin-top:12px">ใช้ใน 7 วันล่าสุด (วันนี้)</p>
+        <div class="chips" id="qFeatures"></div>
+      </div>
       <div class="card" id="sec-storage"><h2>พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (play.classkhab.com)</h2>
         <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
-      <details class="fold" id="sec-tutor"><summary>แชตบอทเพื่อนติว (AI)<span class="bd" id="bd-tutor"></span></summary>
+      <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI) (AI)<span class="bd" id="bd-tutor"></span></summary>
         <p class="sub">ถามทั่วไปได้ 4 ครั้ง/คน/วัน ถามเรื่องการบ้านได้อีก 10 ครั้ง/คน/วัน ทั้งระบบรวมไม่เกิน 300 ครั้ง/วัน ใช้งบ AI ได้ไม่เกินครึ่งหนึ่งของเดือน ไม่เก็บบทสนทนา</p>
         <div id="tutorBox" class="muted">กำลังโหลด…</div>
       </details>
@@ -551,11 +574,18 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-status`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ password, ...extra }) });
     return { status: res.status, body: await res.json().catch(() => ({})) };
   }
+  // เก็บโทเค็นแอดมินอายุสั้นแทนรหัสจริง (ฟังก์ชันรุ่นเก่ายังไม่มีคำสั่งนี้ = เก็บแบบเดิม)
+  async function keepSession(pw, keep) {
+    if (pw.startsWith('adm1.')) return;
+    let value = pw;
+    try { const r = await call(pw, { action: 'admin_login', keep }); if (r.body.token) value = r.body.token; } catch (e) { /* เน็ตหลุด: ลองใหม่ตอนเปิดหน้าครั้งหน้า */ }
+    store.clear(); store.set(value, keep);
+  }
   async function signIn(e) {
     e.preventDefault(); const pw = $('pw').value.trim(), b = $('loginBtn'); b.disabled = true; b.textContent = 'กำลังตรวจ…'; $('loginErr').textContent = '';
     try {
       const r = await call(pw);
-      if (r.body.ok) { store.set(pw, $('remember').checked); show(); render(r.body); }
+      if (r.body.ok) { await keepSession(pw, $('remember').checked); show(); render(r.body); }
       else $('loginErr').textContent = r.status === 401 ? 'รหัสไม่ถูกต้อง' : 'เซิร์ฟเวอร์ตอบผิดปกติ ลองใหม่';
     } catch (err) { $('loginErr').textContent = 'เชื่อมต่อไม่ได้'; }
     b.disabled = false; b.textContent = 'เข้าสู่ระบบ';
@@ -612,6 +642,8 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   }
 
   function render(d) {
+    loadLibrary();   // ตัวเลขชีทรอตรวจ
+    loadVideos(false);
     const h = d.health;
     // cron ไม่เคยรันเลย (ไม่มีประวัติ) ต้องไม่ขึ้นเขียว: ฝั่งเซิร์ฟเวอร์เตือนเฉพาะในเวลาเรียน จึงเติมตรงนี้ให้ขึ้นแดงเสมอ
     if (h.cron && !h.cron.last_run && !d.alerts.some((a) => a.key === 'cron_off' || a.key === 'cron_stopped')) d.alerts = [{ key: 'cron_never', level: 'red', text: 'ไม่พบประวัติการรันของ cron ส่งแจ้งเตือนเลย' }, ...d.alerts];
@@ -632,8 +664,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     $('nDevNote').textContent = h.notify.devices_since ? (Date.now() - Date.parse(h.notify.devices_since) < 86_400_000 ? `เริ่มนับ ${fmt(h.notify.devices_since)} (ยังไม่ครบ 24 ชม.)` : '') : 'ยังไม่มีข้อมูล จะเริ่มนับตอนส่งแจ้งเตือนรอบถัดไป';
     // งบ AI: ถ้าเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai มา) แสดงขีดไว้ก่อน
     if (d.ai && d.ai.cap > 0) {
-      const pct = Math.min(100, Math.round(d.ai.pct)), usd = (d.ai.micro / 1e6).toFixed(2), capUsd = (d.ai.cap / 1e6).toFixed(0);
-      $('aiB').textContent = `${pct}%`; $('aiBNote').textContent = `ใช้ไป ${usd} จาก ${capUsd} ดอลลาร์ · เตือนเข้าเครื่องที่ 70% และ 90% · เต็มแล้วการตรวจโพสต์ด้วย AI จะหยุด`;
+      // ตัวเลขใหญ่ = บทบาทที่ใช้ไปมากที่สุด (ยอดรวมอาจดูน้อยทั้งที่บทบาทหนึ่งหมดแล้ว)
+      const TH = { student: 'นักเรียน', teacher: 'ครู', admin: 'แอดมิน', moderation: 'ตรวจเนื้อหา' }, roles = d.ai.roles || [];
+      const pct = Math.min(100, Math.round(roles.length ? Math.max(...roles.map((r) => r.pct)) : d.ai.pct)), usd = (d.ai.micro / 1e6).toFixed(2), capUsd = +(d.ai.cap / 1e6).toFixed(1);
+      $('aiB').textContent = `${pct}%`; $('aiBNote').textContent = `ใช้ไป ${usd} จาก ${capUsd} ดอลลาร์` + (roles.length ? ' · ' + roles.map((r) => `${TH[r.role] || r.role} ${Math.round(r.pct)}%`).join(' · ') + ' · เตือนเข้าเครื่องเมื่อบทบาทใดเหลือไม่ถึง 20% · งบตรวจเนื้อหาหมดแล้วโพสต์ใหม่จะไม่ผ่าน' : '');
     } else { $('aiB').textContent = '—'; $('aiBNote').textContent = ''; }
     const bars = $('bars'); bars.textContent = ''; const max = Math.max(1, ...h.notify.by_day.map((x) => x.n));
     const days = []; for (let i = 6; i >= 0; i--) { const dt = new Date(Date.now() - i * 86400000); days.push(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(dt)); }
@@ -662,8 +696,21 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     });
   }
   function statBox(el, items) { el.textContent = ''; items.forEach(([k, v]) => { const d = mk('div'); d.append(mk('b', null, v), document.createTextNode(k)); el.append(d); }); }
+  const FEATURE_TH = { announce: 'ประกาศ/การบ้าน', submit: 'ส่งงานในแอป', market: 'ร้านนักเรียน', food: 'สั่งอาหาร', photo: 'รูปโพสต์', clip: 'คลิป', comment: 'คอมเมนต์', kudos: 'กำแพงขอบคุณ', appt: 'นัดครู', sub: 'สอนแทน', lost: 'ของหาย', study: 'ติวกับเพื่อน', song: 'ขอเพลง', gradefix: 'แก้ 0 ร มส', transcript: 'ขอเอกสาร', tutor: 'ติวเตอร์ AI' };
+  async function loadUsage() {   // การ์ดซ่อนอยู่จนกว่าฟังก์ชันฝั่งเซิร์ฟเวอร์จะพร้อม
+    const r = await api({ action: 'usage' });
+    const u = r.body.ok && r.body.usage;
+    if (!u || typeof u.db_bytes !== 'number') return;
+    const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+    statBox($('qStats'), [['ฐานข้อมูล จาก 500 MB', `${mb(u.db_bytes)} (${Math.round(u.db_bytes / 5242880)}%)`], ['ไฟล์ใน Storage จาก 1 GB', `${mb(Number(u.storage_bytes))} (${Math.round(Number(u.storage_bytes) / 10737418.24)}%)`]]);
+    const box = $('qFeatures'); box.textContent = '';
+    u.features.forEach((x) => { const c = mk('span', 'chip', FEATURE_TH[x.k] || x.k); c.append(mk('b', null, ` ${x.week} (${x.today})`)); box.append(c); });
+    if (!u.features.length) box.append(mk('span', 'muted', 'ยังไม่มี'));
+    $('sec-quota').classList.remove('hidden');
+  }
   async function loadStats() {
     if (Date.now() - statsAt < 300000) return; statsAt = Date.now();
+    loadUsage().catch(() => {});
     try {
       const r = await api({ action: 'stats' }); if (!r.body.ok) { statsAt = 0; return; }
       const s = r.body.stats, visits = s.visits, days = visits.map((v) => v.day);
@@ -803,6 +850,130 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       else $('cmdOut').textContent = 'บันทึกไม่สำเร็จ' + (r.body.error === 'date' ? ' (วันที่ไม่ถูกต้อง)' : ' ลองใหม่อีกครั้ง');
     } catch (e) { /* ล็อกเอาต์ */ }
   }
+
+  // ---------- ถามน้องคาบเรื่องระบบ (ฟังก์ชัน tutor บทบาทแอดมิน: อ่านตัวเลขรวมอย่างเดียว) ----------
+  const BOT_NAME = 'น้องคาบ';
+  document.querySelectorAll('[data-bot]').forEach((e) => (e.textContent = BOT_NAME));
+  const AI_ERR = { auth: 'รหัสแอดมินไม่ถูกต้อง ลองเข้าสู่ระบบใหม่', rate: 'ลองรหัสบ่อยเกินไป รอสักครู่', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', busy: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', budget: 'งบ AI ของแอดมินเดือนนี้หมดแล้ว', off: 'ปิด AI อยู่', refused: 'คำถามนี้ตอบให้ไม่ได้', unavailable: 'ตอนนี้ถามไม่ได้ ลองใหม่ภายหลัง' };
+  let aiLast = null;
+  async function tutorAdmin(body) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/tutor`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ ...body, password: store.get() }) });
+    return res.json().catch(() => ({}));
+  }
+  async function askAi(e) {
+    e.preventDefault();
+    const q = $('aiQ').value.trim(); if (q.length < 2) return;
+    $('aiGo').disabled = true; $('aiNote').textContent = 'กำลังดูข้อมูล…'; $('aiOut').textContent = ''; $('aiRep').classList.add('hidden');
+    let r; try { r = await tutorAdmin({ action: 'ask', question: q }); } catch (err) { r = { error: 'unavailable' }; }
+    $('aiGo').disabled = false;
+    if (!r.ok) { $('aiNote').textContent = AI_ERR[r.error] || AI_ERR.unavailable; return; }
+    aiLast = { question: q, answer: r.answer };
+    $('aiOut').textContent = r.answer; $('aiNote').textContent = 'วันนี้ถามได้อีก ' + r.left + ' ครั้ง';
+    const rep = $('aiRep'); rep.disabled = false; rep.textContent = 'รายงานคำตอบนี้'; rep.classList.remove('hidden');
+  }
+  async function reportAi() {
+    if (!aiLast || !confirm('ส่งคำถามและคำตอบนี้ให้ทีมงานตรวจ?')) return;
+    const rep = $('aiRep'); rep.disabled = true;
+    let r; try { r = await tutorAdmin({ action: 'report', ...aiLast }); } catch (err) { r = {}; }
+    rep.textContent = r.ok ? 'ส่งรายงานแล้ว' : 'ส่งไม่สำเร็จ กดอีกครั้ง'; rep.disabled = !!r.ok;
+  }
+
+  // คำตอบที่ผู้ใช้กดรายงาน: โหลดเมื่อเปิดกล่อง
+  async function loadAiReports() {
+    const box = $('aiReps'); if (!$('sec-aireports').open || !store.get()) return;
+    box.textContent = 'กำลังโหลด…';
+    let r; try { r = await tutorAdmin({ action: 'reports' }); } catch (err) { r = {}; }
+    box.textContent = '';
+    if (!r.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
+    if (!r.items.length) { box.textContent = 'ไม่มีรายการค้าง'; return; }
+    const ROLE = { student: 'นักเรียน', teacher: 'ครู', admin: 'แอดมิน' };
+    for (const x of r.items) {
+      const d = mk('div', 'post'), done = mk('button', null, 'จัดการแล้ว');
+      const q = mk('p', null, 'ถาม: ' + (x.question || '-')), a = mk('p', null, 'ตอบ: ' + x.answer);
+      for (const p of [q, a]) p.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0';
+      done.type = 'button';
+      done.onclick = async () => { done.disabled = true; let res; try { res = await tutorAdmin({ action: 'done', id: x.id }); } catch (err) { res = {}; } if (res.ok) d.remove(); else done.disabled = false; };
+      d.append(mk('b', null, (ROLE[x.role] || x.role) + ' · ' + fmt(x.created_at)), q, a, done); box.append(d);
+    }
+  }
+  $('sec-aireports').addEventListener('toggle', loadAiReports);
+
+  // คลังชีทกลาง: ของรอตรวจและที่ขึ้นแล้ว (ฟังก์ชัน library)
+  async function libraryApi(body) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/library`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ ...body, password: store.get() }) });
+    return res.json().catch(() => ({}));
+  }
+  async function loadLibrary() {
+    const box = $('libAdmin'); if (!store.get()) return;
+    let r; try { r = await libraryApi({ action: 'queue' }); } catch (err) { r = {}; }
+    box.textContent = '';
+    if (!r.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
+    $('bd-lib').textContent = r.pending.length || '';
+    const add = (x, buttons) => {
+      const d = mk('div', 'post'), a = mk('a', null, x.link_url), bar = mk('div');
+      if (/^https:\/\//.test(x.link_url)) { a.href = x.link_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.style.cssText = 'display:block;overflow-wrap:anywhere;margin:4px 0';
+      for (const [label, ok] of buttons) {
+        const b = mk('button', null, label); b.type = 'button'; b.style.marginRight = '8px';
+        b.onclick = async () => { b.disabled = true; let res; try { res = await libraryApi({ action: 'review', id: x.id, ok }); } catch (err) { res = {}; } if (res.ok) loadLibrary(); else b.disabled = false; };
+        bar.append(b);
+      }
+      d.append(mk('b', null, x.title), mk('p', null, x.subject + ' · ' + (x.level ? 'ม.' + x.level : 'ทุกชั้น') + ' · ' + x.by_name + ' · ' + fmt(x.created_at)), a, bar); box.append(d);
+    };
+    if (!r.pending.length) box.append(mk('p', null, 'ไม่มีชีทรอตรวจ'));
+    for (const x of r.pending) add(x, [['ขึ้นคลัง', true], ['ไม่ผ่าน', false]]);
+    if (r.live.length) box.append(mk('h4', null, 'ขึ้นคลังแล้ว'));
+    for (const x of r.live) add(x, [['เอาลง', false]]);
+  }
+  $('sec-lib').addEventListener('toggle', () => { if ($('sec-lib').open) loadLibrary(); });
+
+  // วิดีโอโซเชียลที่รออนุมัติ (ฟังก์ชัน admin-status)
+  async function loadCuts() {
+    const box = $('cutBox'); if (!store.get()) return;
+    let r; try { r = (await call(store.get(), { action: 'token_accounts' })).body; } catch (err) { r = {}; }
+    box.textContent = '';
+    if (!r.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
+    if (!r.ready) { box.textContent = 'ยังใช้ไม่ได้: ต้องรัน migration token_cuts ก่อน'; return; }
+    const msg = mk('p', 'muted'), cut = async (account, what) => {
+      if (!confirm('ตัดการเข้าสู่ระบบของ ' + what + ' ?')) return;
+      let res; try { res = (await call(store.get(), { action: 'token_cut', account })).body; } catch (err) { res = {}; }
+      if (res.ok) { await loadCuts(); $('cutBox').append(mk('p', 'muted', 'ตัดแล้ว: ' + res.label)); }
+      else msg.textContent = res.error === 'not_found' ? 'ไม่พบบัญชีนี้' : 'ตัดไม่สำเร็จ';
+    };
+    const s = mk('div', 'row'), sid = mk('input'); sid.type = 'text'; sid.inputMode = 'numeric'; sid.placeholder = 'เลขประจำตัวนักเรียน'; sid.setAttribute('aria-label', 'เลขประจำตัวนักเรียน');
+    const sb = mk('button', null, 'ตัดบัญชีนักเรียน'); sb.type = 'button';
+    sb.onclick = () => { const v = sid.value.trim(); if (/^\d{4,8}$/.test(v)) cut('S:' + v, 'นักเรียนเลขประจำตัว ' + v); else msg.textContent = 'ใส่เลขประจำตัว 4–8 หลัก'; };
+    s.append(sid, sb);
+    const t = mk('div', 'row'), sel = mk('select'); sel.setAttribute('aria-label', 'เลือกครู');
+    sel.append(new Option('เลือกครู…', ''));
+    for (const x of r.teachers) sel.append(new Option(x.name + ' (' + x.code_id + ')', x.code_id));
+    const tb = mk('button', null, 'ตัดบัญชีครู'); tb.type = 'button';
+    tb.onclick = () => { if (sel.value) cut('T:' + sel.value, sel.options[sel.selectedIndex].text); else msg.textContent = 'เลือกครูก่อน'; };
+    t.append(sel, tb);
+    box.append(s, t, msg);
+    if (r.cuts.length) box.append(mk('p', 'muted', 'ตัดล่าสุด: ' + r.cuts.slice(0, 5).map((c) => c.account + ' · ' + fmt(c.cut_at)).join(' / ')));
+  }
+  $('sec-cut').addEventListener('toggle', () => { if ($('sec-cut').open) loadCuts(); });
+  async function loadVideos(force) {
+    const box = $('videoAdmin'), sec = $('sec-video'); if (!store.get()) return;
+    if (!force && sec.open && box.querySelector('video')) return;   // กำลังดูคลิปอยู่ ไม่โหลดทับ
+    let r; try { r = (await call(store.get(), { action: 'social_video_queue' })).body; } catch (err) { r = {}; }
+    box.textContent = '';
+    if (!r.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
+    $('bd-video').textContent = r.pending.length || '';
+    if (!r.pending.length) { box.append(mk('p', null, 'ไม่มีคลิปรออนุมัติ')); return; }
+    for (const x of r.pending) {
+      const d = mk('div', 'post'), v = mk('video'), bar = mk('div');
+      v.src = x.url; v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.style.cssText = 'display:block;width:100%;max-width:320px;max-height:420px;margin:4px 0';
+      for (const [label, ok] of [['อนุมัติ', true], ['ไม่อนุมัติ', false]]) {
+        const b = mk('button', null, label); b.type = 'button'; b.style.marginRight = '8px';
+        b.onclick = async () => { if (!ok && !confirm('ลบคลิปนี้?')) return; b.disabled = true; let res; try { res = (await call(store.get(), { action: 'social_video_review', id: x.id, ok })).body; } catch (err) { res = {}; } if (res.ok) loadVideos(true); else b.disabled = false; };
+        bar.append(b);
+      }
+      d.append(mk('b', null, x.class_id + ' · ' + x.nick + ' · ' + x.student_id), mk('p', null, (x.line || '-') + ' · ' + fmt(x.created_at)), v, bar); box.append(d);
+    }
+  }
+  $('sec-video').addEventListener('toggle', () => { if ($('sec-video').open) loadVideos(true); });
 
   // ======================= แท็บ "ห้อง" =======================
   const api = async (extra) => { const r = await call(store.get(), extra); if (r.status === 401) { signOut(); throw new Error('auth'); } return r; };
@@ -1803,7 +1974,11 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   if ($('sec-adv')) $('sec-adv').addEventListener('toggle', () => { if ($('sec-adv').open && store.get()) loadAdv(); });
   if ($('sec-ss')) $('sec-ss').addEventListener('toggle', () => { if ($('sec-ss').open && !ssBusy && store.get()) loadSS(); });
 
-  if (store.get()) { const h = location.hash.slice(1); show(); refresh(); if (VIEWS[h] && h !== 'overview') tab(h); }
+  if (store.get()) {
+    const h = location.hash.slice(1); let kept = false;
+    try { kept = !!localStorage.getItem('ck_admin'); } catch (e) { /* ไม่มี localStorage */ }
+    keepSession(store.get(), kept).then(() => { show(); refresh(); if (VIEWS[h] && h !== 'overview') tab(h); });
+  }
   setInterval(() => { if ($('auto').checked && !document.hidden) refresh(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>

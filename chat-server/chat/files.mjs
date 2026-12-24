@@ -19,7 +19,8 @@ const USER_QUOTA = Number(process.env.CHAT_FILE_QUOTA || 200 * MB);
 const TOTAL_MAX = Number(process.env.CHAT_FILE_TOTAL || 0);   // เพดานรวมทั้งระบบ: ผู้ใช้เลือกไม่ใช้ (0 = ปิด) ตั้งค่าได้ภายหลังถ้าต้องการ
 const KEEP = 365 * DAY;
 const FILES_PER_10MIN = 10;
-const GAME_DIR = process.env.GAME_DIR || '/opt/classkhab-play';
+// โฟลเดอร์เกมที่นักเรียนสร้าง (ตั้ง GAME_DIR ใน /etc/classkhab-play.env) · ไม่ตั้ง = รายงาน 0 ไม่นับทั้ง /opt/classkhab-play
+const GAME_DIR = process.env.GAME_DIR || '';
 
 const TYPES = {
   pdf: { mime: 'application/pdf', kind: 'pdf' },
@@ -129,6 +130,8 @@ export async function upload(req, res, u) {
   const len = Number(req.headers['content-length'] || 0);
   if (len > MAX_FILE) { req.resume(); return out(res, 413, { ok: false, error: 'file_big' }); }
   await chat.fresh(u);
+  const nm = await chat.dmBlock(u, room, a);
+  if (nm) { req.resume(); return out(res, 403, { ok: false, error: nm }); }
   const ban = chat.banned(u, a);
   if (ban) { req.resume(); return out(res, 403, { ok: false, error: 'banned', until: ban }); }
   const now = Date.now();
@@ -239,7 +242,7 @@ export function measure() {
     disk_used: total - free, disk_total: total,
     chat_files: dirBytes(FILE_DIR), chat_imgs: dirBytes(IMG_DIR),
     chat_db: fileBytes(dbf) + fileBytes(dbf + '-wal') + fileBytes(dbf + '-shm'),
-    game: dirBytes(GAME_DIR),
+    game: GAME_DIR ? dirBytes(GAME_DIR) : 0,
   };
 }
 const bkkDay = (t = Date.now()) => new Date(t + BKK).toISOString().slice(0, 10);

@@ -2,6 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyToken, verifyTeacherToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
 import { avatarsFor } from '../_shared/avatars.ts';
+import { charge, overBudget } from '../_shared/aiPrice.ts';
+import { reserve, safe } from '../_shared/limit.ts';
 
 // รูปโปรไฟล์: อวตารสำเร็จรูป 72 แบบ (เลข 0-35 หน้าตาคน · 36-71 รูปสัตว์) หรืออัปโหลดรูปถ่าย
 // {action:'mine'|'set_preset'|'set_photo'|'set_outfit'|'remove'|'set_prefs'|'set_albums', token, sid, ...}  ต้องล็อกอินด้วยอีเมลโรงเรียน (มี sid) เพราะผูกกับเลขประจำตัว
@@ -19,8 +21,8 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 const MODEL = 'claude-haiku-5-5';
-const PRICE_IN = 0.10, PRICE_OUT = 0.50;
-const MONTHLY_USD = Number(Deno.env.get('AI_MONTHLY_USD') ?? 4);
+
+// งบและราคา AI อยู่ที่ _shared/aiPrice.ts (บทบาท moderation)
 const MAX_BYTES = 90 * 1024;
 const MIN_GAP_MS = 20_000;          // เปลี่ยนรูปได้ทุก 20 วินาที
 // ชุดแต่งตัว: หมวก 0-5 · แว่น 0-4 · กรอบ 0-5 · เอฟเฟกต์ 0-4 (0 = ไม่ใส่) ตัวเลขต้องตรงกับแค็ตตาล็อกในหน้าเว็บ
@@ -38,8 +40,7 @@ async function moderateImage(b64: string): Promise<Verdict> {
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
   if (!apiKey) return { err: 'unavailable' };
   const month = bkkMonth();
-  const { data: bud } = await db.from('ai_budget').select('micro_usd').eq('month', month).maybeSingle();
-  if ((bud?.micro_usd ?? 0) >= Math.round(MONTHLY_USD * 1_000_000)) return { err: 'unavailable' };
+  if (await overBudget(db, 'moderation', month)) return { err: 'unavailable' };
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -55,8 +56,7 @@ async function moderateImage(b64: string): Promise<Verdict> {
     });
     if (!res.ok) { console.error('avatar moderation http', res.status); return { err: 'unavailable' }; }
     const j = await res.json();
-    const micro = Math.round((j.usage?.input_tokens ?? 0) * PRICE_IN + (j.usage?.output_tokens ?? 0) * PRICE_OUT);
-    await db.rpc('ai_charge', { p_month: month, p_micro: micro });
+    await charge(db, 'moderation', j.usage, month);
     // deno-lint-ignore no-explicit-any
     const out = (j.content ?? []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('').trim();
     const m = out.match(/\{[^{}]*\}/);
@@ -93,7 +93,7 @@ function cleanAlbums(v: unknown): any[] | null {
   return out;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
 
@@ -189,6 +189,9 @@ Deno.serve(async (req) => {
     if (bytes.length > MAX_BYTES) return json({ ok: false, error: 'too_big' }, 422);
     if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return json({ ok: false, error: 'file' }, 422);   // ต้องเป็น JPEG จริง
 
+    const q = await reserve(db, 'aia:' + sid, 10, 86400);   // รูปที่ส่งให้ AI ตรวจได้ 10 ครั้ง/คน/วัน
+    if (!q.ok) return json({ ok: false, error: 'slow' }, 429);
+    await q.fail();
     const v = await moderateImage(data);
     if ('err' in v) return json({ ok: false, error: 'review_unavailable' }, 503);
     if (!v.ok) return json({ ok: false, error: 'ai_' + v.reason }, 422);
@@ -205,4 +208,4 @@ Deno.serve(async (req) => {
   }
 
   return json({ ok: false }, 400);
-});
+}));

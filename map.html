@@ -917,6 +917,94 @@ function roads() {
 // ทางเดินมีหลังคาโค้ง (walkway.glb ยาว 24 ม.) เลียบฝั่งตะวันออกของถนนข้างอาคาร 5 ตั้งแต่มุมทางเข้าโรงเรียนไปถึงอาคาร 4 (ปันขอ) · เสาแถวเดียวฝั่งสนาม หลังคายื่นคลุมทางฝั่งถนน
 var WALK = { x: 53.4, z0: -49.2, n: 5 };   // 15 ธ.ค.: เริ่มที่ขอบถนนทางเข้าใหม่ ไปจบก่อนสนามฟุตซอล (เดิม z0 -33 n 6)
 var ENTRY = null;   // ทางเดินเลียบถนนทางเข้า (ตั้งค่าใน approach())   // เมตร: กึ่งกลางทางเดินในแกน x · เริ่มที่ขอบใต้ของถนนทางเข้า · 6 ชุด = 144 ม. (ลงไปถึงปลายอาคาร 4)
+// สนามฟุตซอล + สนามตะกร้อ รุ่น 24 ธ.ค. (ตามภาพที่ปันถ่าย 11 ธ.ค.): models/futsal.glb, takraw.glb จาก ต้นแบบ/blender/courts.py + พื้นสนามสีซีดที่วาดในนี้
+// ?courts=old = แบบเดิม (วาดใน init3d) ไว้เทียบ · โหลดโมเดลไม่ได้ก็ใช้แบบเดิมต่อ
+var COURTS_OLD = /[?&]courts=old/.test(location.search);
+// เมตรจากกลางสนามตามทิศจริง (x ตะวันออก, z ใต้) · slab [x0, x1, z0, z1, สูง] เดินขึ้นได้ · solid [x0, x1, z0, z1] เดินชน (รั้ว อัฒจันทร์ ประตู ตาข่าย)
+var COURTS = {
+  sfutsal: { url: 'models/futsal.glb', dirt: [-15.5, 11.7, -18, 17.9], slab: [-9.5, 9.5, -17.25, 17.25, 0.12],
+    solid: [[-10.4, 11.4, -17.62, -17.62], [-10.4, 11.4, 17.62, 17.62], [-12.5, -10.7, -9.5, 9.5], [-10.4, -10.4, 10.6, 17.6], [-1.5, 1.5, -16.9, -16], [-1.5, 1.5, 16, 16.9], [10, 11.4, -15.4, -14.4], [10, 11.4, 14.4, 15.4], [10.5, 10.5, -3.7, -1.9]] },
+  stakraw: { url: 'models/takraw.glb', dirt: [-8.6, 8.15, 6.5, 11.8], slab: [-8.15, 8.15, -11.85, 6.9, 0.26],
+    solid: [[-7.1, -0.4, -2.5, -2.5], [0.4, 7.1, -2.5, -2.5], [-3.9, 7.6, 7.5, 9.8], [-6.3, -4.5, 7.6, 8.4], [-4.6, 8.1, 11.62, 11.62]] }
+};
+function courtH(x, z) {   // ความสูงพื้นสนาม (ม.) · null = ชน · 0 = นอกสนาม
+  for (var k in COURTS) {
+    var o = COURTS[k], c = CAMPUS_BY[k]; if (!o.on || !c) continue;
+    var u = x / S - c.x, v = z / S - c.z, a = o.slab;
+    if (Math.abs(u) > 17 || Math.abs(v) > 19) continue;
+    for (var i = 0; i < o.solid.length; i++) { var s = o.solid[i]; if (u > s[0] - 0.3 && u < s[1] + 0.3 && v > s[2] - 0.3 && v < s[3] + 0.3) return null; }
+    if (u >= a[0] && u <= a[1] && v >= a[2] && v <= a[3]) return a[4];
+  }
+  return 0;
+}
+function courtPaint(key, b, px) {   // วาดพื้น: สีลอก รอยแตก เส้นสนาม (สุ่มแบบตายตัว) · พิกัดเมตรจากกลางสนาม
+  var w = b[1] - b[0], h = b[3] - b[2], seed = 4217, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  var t = canvasTex(Math.round(w * px), Math.round(h * px), function (x) {
+    x.scale(px, px); x.translate(-b[0], -b[2]);
+    var rect = function (col, a, c, d, e) { x.fillStyle = col; x.fillRect(a, c, d - a, e - c); };
+    var wear = function (n, cols, a, c, d, e, lx, lz, al) {   // คราบ/สีลอกเป็นริ้ว
+      x.save(); x.beginPath(); x.rect(a, c, d - a, e - c); x.clip();
+      for (var i = 0; i < n; i++) { x.globalAlpha = al * (0.35 + R() * 0.65); x.fillStyle = cols[Math.floor(R() * cols.length)]; x.beginPath(); x.ellipse(a + R() * (d - a), c + R() * (e - c), lx * (0.2 + R()), lz * (0.2 + R()), (R() - 0.5) * 0.25, 0, 7); x.fill(); }
+      x.restore();
+    };
+    var crack = function (p, q, n) { x.strokeStyle = 'rgba(50,42,34,.5)'; x.lineWidth = 0.05; x.beginPath(); x.moveTo(p, q); for (var i = 0; i < n; i++) { p += 0.5 + R() * 0.5; q += (R() - 0.45) * 0.8; x.lineTo(p, q); } x.stroke(); };
+    var line = function (lw) { x.strokeStyle = '#cfcfc8'; x.lineWidth = lw; };
+    if (key === 'dirt') { rect('#8a7058', b[0], b[2], b[1], b[3]); wear(260, ['#7a5a44', '#9a8268', '#86705a'], b[0], b[2], b[1], b[3], 1.4, 0.9, 0.35); wear(500, ['#5e4530', '#a88a5c', '#6e4a30'], b[0], b[2], b[1], b[3], 0.09, 0.06, 0.8); return; }
+    if (key === 'sfutsal') {
+      rect('#476a5a', b[0], b[2], b[1], b[3]); wear(90, ['#3f6152', '#517565'], b[0], b[2], b[1], b[3], 2.6, 1.2, 0.5);
+      wear(3000, ['#8b897b', '#7f8276', '#96917f'], b[0], b[2], b[1], b[3], 0.08, 0.6, 0.55);   // ริ้วสีลอกตามแนวยาวสนาม
+      wear(60, ['#8b897b'], b[0], b[2], b[1], b[3], 0.5, 1.5, 0.35); wear(14, ['#3f7391', '#467f8c'], 1.5, -7, 7, 5, 0.9, 0.5, 0.45);
+      rect('#4a79ab', 7.95, b[2], b[1], b[3]); wear(1300, ['#8b8a82', '#96938a'], 7.95, b[2], b[1], b[3], 0.1, 0.22, 0.6);   // แถบฟ้าฝั่งศาลา
+      line(0.12); x.strokeRect(-8.6, -16, 16.2, 32); x.beginPath(); x.moveTo(-8.6, 0); x.lineTo(7.6, 0); x.stroke();
+      x.beginPath(); x.arc(-0.5, 0, 3, 0, 7); x.stroke();
+      [-1, 1].forEach(function (s) {   // เขตประตู: เสี้ยววงกลม 5 ม. จากเสาประตูสองข้าง
+        x.beginPath(); x.arc(1.1, s * 16, 5, s < 0 ? 0 : -Math.PI / 2, s < 0 ? Math.PI / 2 : 0); x.stroke();
+        x.beginPath(); x.arc(-2.1, s * 16, 5, s < 0 ? Math.PI / 2 : Math.PI, s < 0 ? Math.PI : Math.PI * 1.5); x.stroke();
+        x.beginPath(); x.moveTo(-2.1, s * 11); x.lineTo(1.1, s * 11); x.stroke();
+      });
+      crack(-7, 6, 14); crack(0, -9, 9);
+    } else {
+      rect('#94846a', b[0], b[2], b[1], b[3]); wear(220, ['#a08c62', '#857a68', '#77705f', '#8b8272'], b[0], b[2], b[1], b[3], 1.6, 1.1, 0.4);
+      [-3.75, 3.75].forEach(function (cx) {
+        var x0 = cx - 3.05, x1 = cx + 3.05, z0 = -9.2, z1 = 4.2, zm = -2.5;
+        rect('#5b7565', x0, z0, x1, z1); wear(150, ['#667f6f', '#506a5b', '#7b8576'], x0, z0, x1, z1, 0.9, 0.7, 0.4);
+        line(0.09); x.strokeRect(x0, z0, x1 - x0, z1 - z0); x.beginPath(); x.moveTo(x0, zm); x.lineTo(x1, zm); x.stroke();
+        [z0 + 2.45, z1 - 2.45].forEach(function (z) { x.beginPath(); x.arc(cx, z, 0.3, 0, 7); x.stroke(); });   // วงเสิร์ฟ
+        x.beginPath(); x.arc(x0, zm, 0.9, -Math.PI / 2, Math.PI / 2); x.stroke(); x.beginPath(); x.arc(x1, zm, 0.9, Math.PI / 2, Math.PI * 1.5); x.stroke();   // เสี้ยววงกลมที่เส้นกลาง
+      });
+      crack(-7.5, 5.2, 9); crack(-2, -10.4, 10);
+      wear(260, ['#5e4530', '#8a6a3c'], b[0], b[2], b[1], b[3], 0.08, 0.05, 0.8);   // ใบไม้ร่วง
+    }
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; if (renderer) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+}
+function loadCourts(ld) {
+  var netT = {}, net = function (name) {   // ผืนตาข่าย: ลายตารางทแยง ซ้ำทุก 0.5 ม. (uv ในไฟล์เป็นเมตร)
+    if (netT[name]) return netT[name];
+    var n = name === 'mesh_net' ? 4 : 5, t = canvasTex(128, 128, function (x) { x.strokeStyle = '#fff'; x.lineWidth = n === 4 ? 2.2 : 2.6; for (var i = -n; i <= n * 2; i++) { var p = i * 128 / n; x.beginPath(); x.moveTo(p, 0); x.lineTo(p + 128, 128); x.moveTo(p, 0); x.lineTo(p - 128, 128); x.stroke(); } });
+    t.repeat.set(2, 2); if (renderer) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return (netT[name] = t);
+  };
+  Object.keys(COURTS).forEach(function (k) {
+    ld.load(COURTS[k].url, function (gl) {
+      var o = COURTS[k], c = CAMPUS_BY[k], g = groups[k]; if (!c || !g) return;
+      g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
+      var w = gl.scene, mats = {}, add = function (m, day) { m.receiveShadow = true; m.userData = { type: 's', id: c.id, key: c.k, role: 'flat', day: day, night: day }; meshes.push(m); };
+      w.traverse(function (m) {
+        if (!m.isMesh) return;
+        var nm = m.material.name, isNet = /^mesh_/.test(nm), col = m.material.color.clone().convertLinearToSRGB();
+        var mt = mats[nm] || (mats[nm] = isNet ? new THREE.MeshLambertMaterial({ color: col, map: net(nm), transparent: true, depthWrite: false, side: THREE.DoubleSide }) : lam({ color: col }));
+        m.material = mt; if (isNet) { decor.push(m); return; }
+        m.castShadow = true; add(m, mt);
+      });
+      [['dirt', o.dirt, 0.04, 12], [k, o.slab, o.slab[4], 26]].forEach(function (f) {
+        var b = f[1], side = lam({ color: 0x8b8478 }), top = lam({ map: courtPaint(f[0], b, f[3]) }), day = [side, side, top, side, side, side];
+        var m = new THREE.Mesh(new THREE.BoxGeometry(b[1] - b[0], f[2], b[3] - b[2]), day); m.position.set((b[0] + b[1]) / 2, f[2] / 2, (b[2] + b[3]) / 2); w.add(m); add(m, day);
+      });
+      w.scale.setScalar(S); w.rotation.y = c.r * Math.PI / 180;   // หักมุมกรอบ ให้โมเดลอยู่ตามทิศจริง
+      g.add(w); o.on = true; scene.updateMatrixWorld(true); req();
+    });
+  });
+}
 function loadModels() {
   // กันต้นไม้ขึ้นบนทางเดิน (ต้องทำก่อน plantTrees ไม่รอโหลดโมเดล)
   for (var d = 0; d <= WALK.n * 24; d += 1) AVOID.push([WALK.x * S, (WALK.z0 + d) * S, 0.4]);
@@ -925,6 +1013,7 @@ function loadModels() {
   if (!THREE.GLTFLoader) return;
   var ld = new THREE.GLTFLoader();
   if (HQ && THREE.DRACOLoader) { var dl = new THREE.DRACOLoader(); dl.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/'); ld.setDRACOLoader(dl); }   // โมเดลคุณภาพสูงบีบอัด Draco
+  if (!COURTS_OLD) loadCourts(ld);
   ld.load('models/walkway.glb', function (gl) {
     for (var k = 0; k < WALK.n; k++) {
       var w = gl.scene.clone(true);
@@ -1310,7 +1399,8 @@ function blocked(x, z) {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return true;
   for (var bi = 0; bi < 4; bi++) { var kk = bi < 3 ? B_KEYS[bi] : 'b4'; if (!BW[kk]) continue; var r1 = bi < 3 ? bProbe(kk, x, z) : b4Probe(x, z); if (r1 !== undefined) { B1P = r1; return r1 === null; } }
   var ph = platH(x, z); if (ph === null) return true;
-  B1P = domeH(x, z) || ph; B4I = false;
+  var ch = courtH(x, z); if (ch === null) return true;
+  B1P = domeH(x, z) || ph || ch; B4I = false;
   for (var i = 0; i < SOLID.length; i++) {
     var c = SOLID[i]; tv.set(x, 0, z); groups[c.k].worldToLocal(tv);
     if (Math.abs(tv.x) < c.l * S / 2 + 0.04 && Math.abs(tv.z) < c.w * S / 2 + 0.04) return true;

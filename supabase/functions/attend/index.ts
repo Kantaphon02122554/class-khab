@@ -1,3 +1,4 @@
+import { safe } from '../_shared/limit.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyTeacherToken } from '../_shared/token.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
@@ -5,6 +6,9 @@ import { bangkok, holidayNote, isReal, periodTimes } from '../_shared/schedule.t
 import { knownRooms, roomsOfLabel } from '../_shared/teacher.ts';
 import { noRoute, ssConfigured, ssFetch } from '../_shared/smartschool.ts';
 import { roomsDay } from '../_shared/ssday.ts';
+import { verifyToken } from '../_shared/token.ts';
+import { studentOf } from '../_shared/student.ts';
+import { attSecret, attTicket } from '../_shared/atticket.ts';
 
 // เช็กชื่อรายคาบ (22 ธ.ค. 2569) · Smart School เป็นที่เก็บผล ที่นี่เก็บแค่จำนวนใน smartschool_sync_log (kind 'att') ไม่มีเลขประจำตัวหรือชื่อ
 //  ครู {ttoken}: my-period → คาบของวันนี้ · roster {class_id, period} → รายชื่อ + ใบลาอนุมัติ · submit {class_id, period, items:[{id,status}]}
@@ -14,6 +18,11 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const ROOM = /^ม\.[1-6]\/\d{1,2}$/, STATUS = ['PRESENT', 'LATE', 'ABSENT', 'LEAVE'], EARLY_MIN = 5;
+// ตั๋วเช็กชื่อ QR ให้เครื่อง play.classkhab.com · ไม่มี GAME_SECRET = ปิด QR (กดเช็กเองได้ตามเดิม)
+async function qrTicket(payload: Record<string, unknown>, secs: number): Promise<string | null> {
+  const gs = Deno.env.get('GAME_SECRET');
+  return gs ? attTicket(await attSecret(gs), { ...payload, e: Math.floor(Date.now() / 1000) + secs }) : null;
+}
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const refOf = (date: string, room: string, period: number) => `ck-att-${date}-${room}-${period}`;
 // deno-lint-ignore no-explicit-any
@@ -86,6 +95,11 @@ async function teacher(b: any, tid: string) {
     });
   }
 
+  if (b.action === 'qr_ticket') {   // ครูเปิด QR ของคาบตัวเอง · เวลาเริ่มคาบใช้แยก มา/สาย ฝั่งหน้าเว็บ
+    const ticket = await qrTicket({ k: 't', tid, c: slot.class_id, p: slot.period, d: s.date }, 5400);
+    return ticket ? json({ ok: true, ticket, start: Date.parse(`${s.date}T${slot.start}:00+07:00`) }) : json({ ok: false, error: 'off' }, 503);
+  }
+
   if (b.action === 'submit') {
     if (!ssConfigured()) return json({ ok: false, error: 'off' }, 503);
     const ids = new Set(list.map((x) => x.student_id)), got = new Map<string, string>();
@@ -97,7 +111,7 @@ async function teacher(b: any, tid: string) {
     const ref = refOf(s.date, slot.class_id, slot.period);
     const r = await ssFetch('/attendance/period-checks', {   // PUT อย่างเดียว: โฮสต์บล็อก POST
       method: 'PUT', timeoutMs: 25000,
-      body: { external_id: ref, date: s.date, class: slot.class_id, period: slot.period, subject: slot.subject, teacher_code: tid, source: 'classkhab-manual', items: [...got].map(([student_code, status]) => ({ student_code, status })), dry_run: false },
+      body: { external_id: ref, date: s.date, class: slot.class_id, period: slot.period, subject: slot.subject, teacher_code: tid, source: b.qr === true ? 'classkhab-qr' : 'classkhab-manual', items: [...got].map(([student_code, status]) => ({ student_code, status })), dry_run: false },
     });
     const ok = r.status === 200, n = (k: string) => [...got.values()].filter((v) => v === k).length, num = (v: unknown) => Number(v) || 0;
     // deno-lint-ignore no-explicit-any
@@ -112,9 +126,23 @@ async function teacher(b: any, tid: string) {
   return json({ ok: false }, 400);
 }
 
+// นักเรียน: scan_peek = ห้องนี้เปิดเช็กชื่อไหม · scan_ticket = ตั๋วส่งให้เครื่องเช็กชื่อพร้อมรหัสจาก QR
+// deno-lint-ignore no-explicit-any
+async function student(b: any) {
+  const classId = await verifyToken(b.token);
+  if (!classId) return json({ ok: false, error: 'auth' }, 401);
+  const [known, p] = await Promise.all([knownRooms(db), pilot()]);
+  const enabled = !!Deno.env.get('GAME_SECRET') && plain(classId, known) && (p.all || p.rooms.includes(classId));
+  if (b.action === 'scan_peek') return json({ ok: true, enabled });
+  if (!enabled) return json({ ok: false, error: 'off' }, 403);
+  const sid = await studentOf(db, b.sid, classId);
+  if (!sid) return json({ ok: false, error: 'auth' }, 401);
+  return json({ ok: true, ticket: await qrTicket({ k: 's', sid, c: classId }, 300) });
+}
+
 // deno-lint-ignore no-explicit-any
 async function admin(b: any, ip: string) {
-  const g = await adminGate(db, 'att', ip, b.password);
+  const g = await adminGate(db, ip, b.password);
   if (g !== 'ok') return json({ ok: false, error: g }, g === 'rate' ? 429 : 401);
   const known = await knownRooms(db), can = [...known].filter((c) => plain(c, known)).sort((x, y) => x.localeCompare(y, 'th', { numeric: true }));
   if (b.action === 'admin_set') {
@@ -129,7 +157,7 @@ async function admin(b: any, ip: string) {
   return json({ ok: true, ...await pilot(), classes: can, log });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
@@ -137,10 +165,11 @@ Deno.serve(async (req) => {
   try {
     if (typeof b?.action !== 'string') return json({ ok: false }, 400);
     if (b.action.startsWith('admin_')) return await admin(b, ipOf(req));
+    if (b.action.startsWith('scan_')) return await student(b);
     const tid = await verifyTeacherToken(b.ttoken);
     return tid ? await teacher(b, tid) : json({ ok: false, error: 'auth' }, 401);
   } catch (e) {
     console.error('attend', b?.action, String((e as Error)?.message ?? e).slice(0, 160));
     return json({ ok: false, error: 'server' }, 500);
   }
-});
+}));

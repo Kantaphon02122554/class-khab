@@ -1,0 +1,10 @@
+[Unit]
+Description=ClassKhab database backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/classkhab-backup
+Nice=10
+TimeoutStartSec=15min

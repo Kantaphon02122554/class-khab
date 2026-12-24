@@ -1,15 +1,16 @@
+import { safe } from '../_shared/limit.ts';
+import { adminGate } from '../_shared/admin.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { genCode, hashCode, linkedMailContent, linkMailContent, parseNdlpEmail, safeEqual } from '../_shared/otp.ts';
 import { sendMail } from '../_shared/mail.ts';
-import { verifyStudentToken, verifyToken } from '../_shared/token.ts';
+import { verifyStudentToken } from '../_shared/token.ts';
 import { nameKeys, similarity } from '../_shared/thainame.ts';
 
 // ผูกอีเมล @ndlp.go.th กับเลขประจำตัว สำหรับนักเรียนที่จับคู่อัตโนมัติไม่ได้ (21 ธ.ค. 2569)
 //  ก. ผูกเอง (เชื่อได้ เพราะยืนยันทั้งสองอีเมล): ต้องมีโทเค็นนักเรียน sid (S:เลข) ที่ได้จากล็อกอินอีเมลโรงเรียน
 //     {action:'send', sid, email}            → ส่งรหัส 6 หลักไปอีเมล ndlp (ต่อคน 5 ครั้ง/ชม. เหมือน OTP เดิม)
 //     {action:'confirm', sid, email, code}   → รหัสถูก เพิ่มแถวใน student_emails (ห้ามทับแถวเดิม)
-//  ข. ส่งคำขอจากเซสชันรหัสห้อง (รหัสห้องรู้กันทั้งห้อง จึงต้องให้แอดมินตรวจ)
-//     {action:'ask', token, student_id, name, email} → เข้าคิวรออนุมัติ ห้องละ 3 คำขอ/วัน
+//  ข. คำขอจากเซสชันรหัสห้อง (action 'ask') ปิดแล้ว · คำขอเก่าที่ค้างยังดู/ตัดสินได้จากหน้าแอดมิน
 //  แอดมิน (รหัสแอดมินเดียวกับ admin-status)
 //     {action:'admin_list', password}                  → คำขอที่รอ + ชื่อในทะเบียน + คะแนนความใกล้ + จำนวนอีเมล ndlp ที่ติดอยู่
 //     {action:'admin_decide', password, id, approve}   → อนุมัติ = เพิ่มแถว + ส่งอีเมลแจ้ง / ปฏิเสธ
@@ -19,21 +20,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const dailyMailCap = () => 500;   // เพดานเดียวกับ otp-request (นับรวมในกุญแจ oall)
 const MAX_ATTEMPTS = 5;
-const ASKS_PER_CLASS_DAY = 3;
-const enc = new TextEncoder();
 
-const fromHex = (h: string) => new Uint8Array(h.match(/../g)!.map((x) => parseInt(x, 16)));
-async function passwordOk(pw: unknown): Promise<boolean> {   // เหมือน admin-status
-  const stored = Deno.env.get('ADMIN_HASH');
-  if (!stored || typeof pw !== 'string' || pw.length > 200) return false;
-  const [saltHex, hashHex] = stored.split(':');
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const got = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: 100_000 }, key, 256));
-  const want = fromHex(hashHex);
-  let diff = got.length ^ want.length;
-  for (let i = 0; i < got.length; i++) diff |= got[i] ^ (want[i] ?? 0);
-  return diff === 0;
-}
 
 // เพิ่มแถวแบบ on conflict do nothing แล้วดูว่าอีเมลนี้เป็นของใคร: 'ok' = ของคนนี้ (ใหม่หรือมีอยู่แล้ว), 'taken' = ของคนอื่น
 async function linkEmail(email: string, sid: string): Promise<'ok' | 'taken' | 'error'> {
@@ -48,7 +35,7 @@ async function ownerOf(email: string): Promise<string | null> {
 }
 const clean = (s: unknown, n: number) => (typeof s === 'string' ? s.normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '');
 
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
   // deno-lint-ignore no-explicit-any
@@ -112,39 +99,13 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  // ---------- ข. คำขอจากเซสชันรหัสห้อง ----------
-  if (b?.action === 'ask') {
-    const classId = await verifyToken(b.token);
-    if (!classId) return json({ ok: false, error: 'auth' }, 401);
-    const studentId = typeof b.student_id === 'string' ? b.student_id.trim() : '';
-    const name = clean(b.name, 80);
-    const email = parseNdlpEmail(b.email);
-    if (!/^\d{4,8}$/.test(studentId) || [...name].length < 3 || !email) return json({ ok: false, error: 'format' }, 400);
-    const { data: st } = await db.from('students').select('class_id').eq('student_id', studentId).maybeSingle();
-    if (!st || st.class_id !== classId) return json({ ok: false, error: 'not_in_class' });
-    const owner = await ownerOf(email);
-    if (owner === studentId) return json({ ok: false, error: 'already' });
-    if (owner) return json({ ok: false, error: 'taken' });
-    const { count: dup } = await db.from('ndlp_link_requests').select('id', { count: 'exact', head: true }).eq('email', email).eq('status', 'pending');
-    if (dup) return json({ ok: false, error: 'pending' });
-    const since = new Date(Date.now() - 86400_000).toISOString();
-    const { count } = await db.from('ndlp_link_requests').select('id', { count: 'exact', head: true }).eq('class_id', classId).gte('created_at', since);
-    if ((count ?? 0) >= ASKS_PER_CLASS_DAY) return json({ ok: false, error: 'rate' }, 429);
-    const { error } = await db.from('ndlp_link_requests').insert({ class_id: classId, student_id: studentId, name_given: name, email });
-    if (error) { console.error('ask insert', error.code); return json({ ok: false }, 500); }
-    return json({ ok: true });
-  }
+  // ---------- ข. คำขอจากเซสชันรหัสห้อง: ปิดแล้ว (ยืนยันตัวผู้ขอไม่ได้) ----------
+  if (b?.action === 'ask') return json({ ok: false, error: 'closed' }, 410);
 
   // ---------- แอดมิน ----------
   if (b?.action === 'admin_list' || b?.action === 'admin_decide') {
-    const ak = 'nla:' + ip;
-    const { data: blocked } = await db.rpc('auth_blocked', { p_key: ak, p_max: 10, p_window_secs: 600 });
-    if (blocked) return json({ ok: false, error: 'rate' }, 429);
-    if (!(await passwordOk(b.password))) {
-      await db.rpc('auth_fail', { p_key: ak, p_window_secs: 600 });
-      await new Promise((r) => setTimeout(r, 800));
-      return json({ ok: false, error: 'admin' }, 401);
-    }
+    const gate = await adminGate(db, ip, b.password);
+    if (gate !== 'ok') return json({ ok: false, error: gate }, gate === 'rate' ? 429 : 401);
 
     if (b.action === 'admin_list') {
       const { data: reqs } = await db.from('ndlp_link_requests').select('id, class_id, student_id, name_given, email, created_at').eq('status', 'pending').order('created_at').limit(200);
@@ -188,4 +149,4 @@ Deno.serve(async (req) => {
   }
 
   return json({ ok: false }, 400);
-});
+}));

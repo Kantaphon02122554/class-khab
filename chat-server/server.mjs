@@ -22,6 +22,10 @@ if (SECRET.length < 32) { console.error('GAME_SECRET ต้องยาวอย
 let chat = null;
 try { chat = await import('./chat/index.mjs'); console.log('chat: พร้อม'); } catch (e) { console.error('chat: ปิดอยู่', e.message); }
 
+// เช็กชื่อ QR (attend.mjs) เปิดไม่ได้ก็ไม่กระทบเกมและแชท ครูยังเช็กชื่อแบบกดเองได้
+let att = null;
+try { att = await import('./attend.mjs'); await att.open(); console.log('attend: พร้อม'); } catch (e) { att = null; console.error('attend: ปิดอยู่', e.message); }
+
 function readTicket(t) {
   if (typeof t !== 'string' || t.length > 600) return null;
   const [body, sig] = t.split('.');
@@ -91,22 +95,31 @@ const safe = (ws, fn) => { try { fn(); } catch (e) { console.error('chess', e); 
 const http = createServer((req, res) => {
   if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, players: total, chess: chess.count(), rooms: games.count(), chat: chat ? chat.stats().online : null })); return; }
   if (chat && req.url.startsWith('/chat/')) { chat.http(req, res); return; }
+  if (att && req.url.startsWith('/att/')) { att.http(req, res); return; }
   res.writeHead(404); res.end();
 });
 const wss = new WebSocketServer({
   noServer: true, maxPayload: 1024, perMessageDeflate: false,
   verifyClient: ({ origin }) => ORIGINS.includes(origin),   // ไม่จำกัดต่อ IP เพราะ Wi-Fi โรงเรียนออกเน็ต IP เดียวกันทั้งโรงเรียน
 });
+// จำกัดเฉพาะการเชื่อมต่อที่ยังไม่ยืนยันตัว ต่อ IP (คนที่เข้าแล้วไม่จำกัด เพราะทั้งโรงเรียนใช้ IP เดียวกัน)
+const PENDING_PER_IP = Number(process.env.PENDING_PER_IP || 150), pendingByIp = new Map();
+const ipOfReq = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',').pop().trim();
 http.on('upgrade', (req, socket, head) => {
   if (req.url === '/chat' || req.url.startsWith('/chat?')) {
     if (chat) chat.upgrade(req, socket, head); else { socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n'); socket.destroy(); }
     return;
   }
+  if ((pendingByIp.get(ipOfReq(req)) || 0) >= PENDING_PER_IP) { socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy(); return; }
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
 });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
   if (wss.clients.size > TOTAL_MAX + 50) { ws.close(4002, 'full'); return; }
+  const ip = ipOfReq(req);
+  pendingByIp.set(ip, (pendingByIp.get(ip) || 0) + 1);
+  let pending = true;
+  const settle = () => { if (!pending) return; pending = false; const n = pendingByIp.get(ip) - 1; if (n > 0) pendingByIp.set(ip, n); else pendingByIp.delete(ip); };
   let me = null, player = null, seat = null, count = 0, windowAt = Date.now();
   const timer = setTimeout(() => ws.close(4003, 'no ticket'), 5000);
   ws.alive = true;
@@ -124,6 +137,7 @@ wss.on('connection', (ws) => {
       const who = d.t === 'join' ? readTicket(d.ticket) : null;
       if (!who) { ws.close(4003, 'bad ticket'); return; }
       clearTimeout(timer);
+      settle();
       if (d.app === 'chess') { safe(ws, () => { if (chess.enter(ws, who, d)) player = who; else ws.close(4005, 'no room'); }); return; }
       if (d.app === 'room') { safe(ws, () => { seat = games.enter(ws, who, d); if (!seat) ws.close(4005, 'no room'); }); return; }
       me = join(ws, who);
@@ -134,7 +148,7 @@ wss.on('connection', (ws) => {
     else if (d.t === 'v0') { me.seen = false; me.dirty = false; others(me, JSON.stringify({ t: 'hide', id: me.id })); }
     else if (d.t === 'e' && Number.isInteger(d.i) && d.i >= 0 && d.i < EMOTES && now - me.emoteAt > 1500) { me.emoteAt = now; others(me, JSON.stringify({ t: 'e', id: me.id, i: d.i })); }
   });
-  ws.on('close', () => { clearTimeout(timer); if (me) leave(me); if (player) safe(ws, () => chess.drop(ws, player)); if (seat) safe(ws, () => games.drop(seat)); });
+  ws.on('close', () => { clearTimeout(timer); settle(); if (me) leave(me); if (player) safe(ws, () => chess.drop(ws, player)); if (seat) safe(ws, () => games.drop(seat)); });
 });
 
 // รวมตำแหน่งที่เปลี่ยนแล้วส่งทีเดียว 10 ครั้ง/วินาที

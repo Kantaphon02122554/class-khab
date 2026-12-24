@@ -45,6 +45,23 @@ async function imgFirst(req, u) {
   return (await p).clone();
 }
 
+// เปิดเว็บครั้งแรก ไฟล์โหลดไปก่อน service worker จะคุมหน้า: หน้าเว็บส่งรายชื่อมาให้เก็บ จะได้เปิดออฟไลน์ได้ตั้งแต่ครั้งแรก
+const SKIP_PATH = /\/(admin\.html|sw\.js|music\.mp4)$/;
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'precache' || !Array.isArray(event.data.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    for (const url of event.data.urls.slice(0, 40)) {
+      try {
+        const u = new URL(url, self.registration.scope), same = u.origin === self.location.origin;
+        if ((!same && !CDN_HOSTS.includes(u.hostname)) || (same && SKIP_PATH.test(u.pathname)) || /\.(mp4|webm|mp3)$/.test(u.pathname) || (await cache.match(u.href))) continue;
+        const res = await fetch(u.href, same ? {} : { mode: 'no-cors' });
+        if (res.status === 200 || res.type === 'opaque') await cache.put(u.href, res);
+      } catch (e) { /* ไฟล์นี้เก็บไม่ได้ ข้าม */ }
+    }
+  })());
+});
+
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
@@ -65,7 +82,7 @@ self.addEventListener('fetch', (event) => {
   if (u.hostname.endsWith('.supabase.co') && IMG_PATH.test(u.pathname)) { event.respondWith(imgFirst(req, u)); return; }
   const same = u.origin === self.location.origin;
   if (!same && !CDN_HOSTS.includes(u.hostname)) return;
-  if (same && /\/(admin\.html|sw\.js|music\.mp4)$/.test(u.pathname)) return;
+  if (same && SKIP_PATH.test(u.pathname)) return;
   event.respondWith(networkFirst(req));
 });
 

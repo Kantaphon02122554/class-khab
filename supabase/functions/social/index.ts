@@ -7,6 +7,8 @@ import { avatarsFor } from '../_shared/avatars.ts';
 import { signedUrls } from '../_shared/signed.ts';
 import { pushToPerson } from '../_shared/push.ts';
 import { isServiceRole } from '../_shared/auth.ts';
+import { charge, overBudget } from '../_shared/aiPrice.ts';
+import { reserve, safe } from '../_shared/limit.ts';
 const db = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
 const CORS = {
  'Access-Control-Allow-Origin': '*',
@@ -133,10 +135,13 @@ async function clipMeta(c) {
  catch { return 'unavailable'; }
 }
 const MODEL = 'claude-haiku-5-5';
-const PRICE_IN = 0.10, PRICE_OUT = 0.50;
-const MONTHLY_USD = Number(Deno.env.get('AI_MONTHLY_USD') ?? 4);
+
+// งบและราคา AI อยู่ที่ _shared/aiPrice.ts (บทบาท moderation)
 const anon = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 6)
  .map((x) => x.toString(16).padStart(2, '0')).join('');
+// รหัสจัดกลุ่มเจ้าของโพสต์ในฟีด (au): ใช้คีย์ฝั่งเซิร์ฟเวอร์ คำนวณจากข้างนอกไม่ได้ · หน้าเว็บใช้แค่เทียบว่าเป็นคนเดียวกัน
+const auKey = crypto.subtle.importKey('raw', new TextEncoder().encode('social-au|' + (Deno.env.get('TOKEN_SECRET') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+const auCode = async (s) => Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', await auKey, new TextEncoder().encode(s)))).slice(0, 4).map((x) => x.toString(16).padStart(2, '0')).join('');
 // รหัสคน (u) สำหรับเปิดโปรไฟล์/ติดตามคนที่ยังไม่เคยโพสต์: เข้ารหัส poster ด้วย AES-GCM ผูกกับคนดู (me) ไม่ส่ง poster ตรงๆ และคนอื่นเอารหัสไปใช้ต่อไม่ได้
 const te = new TextEncoder();
 const hKey = crypto.subtle.digest('SHA-256', te.encode('social-u|' + (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''))).then((d) => crypto.subtle.importKey('raw', d, 'AES-GCM', false, ['encrypt', 'decrypt']));
@@ -178,8 +183,7 @@ async function moderate(text, kind) {
  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
  if (!apiKey) return { err: 'unavailable' };
  const month = bkkMonth();
- const { data: bud } = await db.from('ai_budget').select('micro_usd').eq('month', month).maybeSingle();
- if ((bud?.micro_usd ?? 0) >= Math.round(MONTHLY_USD * 1_000_000)) return { err: 'unavailable' };
+ if (await overBudget(db, 'moderation', month)) return { err: 'unavailable' };
  try {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
    method: 'POST',
@@ -192,8 +196,7 @@ async function moderate(text, kind) {
   });
   if (!res.ok) { console.error('moderation http', res.status); return { err: 'unavailable' }; }
   const j = await res.json();
-  const micro = Math.round((j.usage?.input_tokens ?? 0) * PRICE_IN + (j.usage?.output_tokens ?? 0) * PRICE_OUT);
-  await db.rpc('ai_charge', { p_month: month, p_micro: micro });
+  await charge(db, 'moderation', j.usage, month);
   const out = (j.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
   const m = out.match(/\{[^{}]*\}/);
   if (!m) return { err: 'unavailable' };
@@ -204,6 +207,7 @@ async function moderate(text, kind) {
  }
  catch (e) { console.error('moderation', e.name); return { err: 'unavailable' }; }
 }
+const AI_TEXT_PER_DAY = 100;   // ข้อความที่ส่งให้ AI ตรวจได้ต่อคนต่อวัน (นับทุกครั้ง ผ่านหรือไม่ผ่าน)
 const PHOTO_BUCKET = 'social-photos';
 const VIDEO_BUCKET = 'social-videos', VIDEO_MAX_BYTES = 7_000_000, VIDEO_PER_DAY = 2;
 const PHOTO_MAX = 4;
@@ -224,8 +228,7 @@ async function moderateImages(images, text, video = false) {
  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
  if (!apiKey) return { err: 'unavailable' };
  const month = bkkMonth();
- const { data: bud } = await db.from('ai_budget').select('micro_usd').eq('month', month).maybeSingle();
- if ((bud?.micro_usd ?? 0) >= Math.round(MONTHLY_USD * PHOTO_BUDGET_SHARE * 1_000_000)) return { err: 'unavailable' };
+ if (await overBudget(db, 'moderation', month, PHOTO_BUDGET_SHARE)) return { err: 'unavailable' };
  try {
   const content = images.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } }));
   content.push({ type: 'text', text: `<post>${text.replace(/<\/?post>/gi, '') || '(ไม่มีข้อความ)'}</post>` });
@@ -240,8 +243,7 @@ async function moderateImages(images, text, video = false) {
   });
   if (!res.ok) { console.error('img moderation http', res.status); return { err: 'unavailable' }; }
   const j = await res.json();
-  const micro = Math.round((j.usage?.input_tokens ?? 0) * PRICE_IN + (j.usage?.output_tokens ?? 0) * PRICE_OUT);
-  await db.rpc('ai_charge', { p_month: month, p_micro: micro });
+  await charge(db, 'moderation', j.usage, month);
   const out = (j.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
   const m = out.match(/\{[^{}]*\}/);
   if (!m) return { err: 'unavailable' };
@@ -287,13 +289,13 @@ async function purgePhotos() {
 }
 const ownerOf = (k) => k.student_id ? String(k.student_id) : typeof k.poster === 'string' && /^T:[A-Z0-9]{4}$/.test(k.poster) ? k.poster : null;
 const postSnip = (k) => { const t = String(k.title || k.line || '').replace(/\s+/g, ' ').trim(); return t ? `โพสต์ “${t.length > 50 ? t.slice(0, 49) + '…' : t}” · กดดูในแอป` : 'กดดูในแท็บโซเชียล'; };
-Deno.serve(async (req) => {
+Deno.serve(safe(async (req) => {
  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
  if (req.method !== 'POST') return json({ ok: false }, 405);
  let b;
  try { b = await req.json(); } catch { return json({ ok: false }, 400); }
  if (b?.action === 'purge') {
-  if (!isServiceRole(req)) return json({ ok: false }, 401);
+  if (!(await isServiceRole(req))) return json({ ok: false }, 401);
   await purgePhotos();
   return json({ ok: true });
  }
@@ -336,7 +338,8 @@ Deno.serve(async (req) => {
   db.from('social_settings').select('enabled').eq('scope', 'photos').maybeSingle(),
   db.from('social_settings').select('enabled').eq('scope', 'videos').maybeSingle(),
  ]);
- const videosOn = gv?.enabled !== false;
+ // วิดีโอ: ต้องตั้งเปิดไว้ชัดๆ เท่านั้น (ไม่มีแถวตั้งค่า = ปิด)
+ const videosOn = gv?.enabled === true;
  const photosOn = gp?.enabled !== false;
  const member = teacher ? { nick: teacher.nick } : memberRow;
  const enabled = g?.enabled !== false && !!room?.enabled;
@@ -351,6 +354,9 @@ Deno.serve(async (req) => {
    if (st?.ban) return json({ ok: false, error: 'banned', hours: st.hours, auto: true }, 403);
    return json({ ok: false, error: 'filter_word', left: st?.left }, 422);
   }
+  const slot = await reserve(db, 'aim:' + sid, AI_TEXT_PER_DAY, 86400);
+  if (!slot.ok) return json({ ok: false, error: 'rate_check' }, 429);
+  await slot.fail();   // เก็บไว้ในโควตา
   const v = await moderate(extra ? extra + '\n' + text : text, kind);
   if ('err' in v) return json({ ok: false, error: 'review_unavailable' }, 503);
   if (!v.ok) return json({ ok: false, error: v.reason === 'selfharm' ? 'care' : 'ai_' + v.reason }, 422);
@@ -456,7 +462,7 @@ Deno.serve(async (req) => {
    : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
   // ปุ่ม "ติดตาม" ข้างชื่อในฟีด: fol = เราติดตามเจ้าของโพสต์อยู่ไหม · au = รหัสเจ้าของโพสต์เฉพาะคนดู (จับคู่โพสต์คนเดียวกันได้ แต่โยงข้ามคนดูไม่ได้)
   const iFol = new Set((myFol ?? []).map((r) => r.following_id));
-  const auOf = new Map(await Promise.all(posters.map(async (p) => [p, (await anon(me + '|au|' + p)).slice(0, 8)])));
+  const auOf = new Map(await Promise.all(posters.map(async (p) => [p, await auCode(me + '|au|' + p)])));
   const likeN = new Map(), liked = new Set();
   for (const l of likes ?? []) {
    likeN.set(l.kudos_id, (likeN.get(l.kudos_id) ?? 0) + 1);
@@ -872,11 +878,13 @@ Deno.serve(async (req) => {
     if ('err' in v) { await dropVideo(); return json({ ok: false, error: 'review_unavailable' }, 503); }
     if (!v.ok) { await dropVideo(); return json({ ok: false, error: v.reason === 'selfharm' ? 'care' : 'aiimg_' + v.reason }, 422); }
     const { data: kd, error: ke } = await db.from('social_kudos')
-     .insert({ class_id: classId, poster: me, nick: member.nick, student_id: sid, av: av5(b.av), kind, story, tag: null, title: null, line: line || null }).select('id').single();
+     .insert({ class_id: classId, poster: me, nick: member.nick, student_id: sid, av: av5(b.av), kind, story, tag: null, title: null, line: line || null, hidden: true }).select('id').single();
     if (ke) { console.error(ke); await dropVideo(); return json({ ok: false }, 500); }
-    await db.from('social_videos').update({ kudos_id: kd.id, status: 'ok' }).eq('id', vrow.id);
+    // วิดีโอยังไม่แสดงจนกว่าทีมงานกดอนุมัติ (ตัวตรวจอัตโนมัติเห็นแค่ภาพตัวอย่าง)
+    const { error: se } = await db.from('social_videos').update({ kudos_id: kd.id, status: 'review' }).eq('id', vrow.id);
+    if (se) { console.error('video review', se.message); await db.from('social_kudos').delete().eq('id', kd.id); await dropVideo(); return json({ ok: false, error: 'review_unavailable' }, 503); }
     await purgePhotos();
-    return json({ ok: true, id: kd.id });
+    return json({ ok: true, id: kd.id, review: true });
    }
    if (!line && !imgs) return json({ ok: false, error: 'empty' }, 400);
    if (imgs) {
@@ -1138,4 +1146,4 @@ Deno.serve(async (req) => {
   return json({ ok: true });
  }
  return json({ ok: false }, 400);
-});
+}));
