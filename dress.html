@@ -82,7 +82,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     { name: 'ชุดนักเรียน', look: {} },
     { name: 'ขาวคาดน้ำเงิน', look: { pat: 'band', acc: '#2563eb', shorts: '#1b1b1f' } },
     { name: 'ดำล้วน', look: { shirt: '#23262d', shorts: '#1b1b1f', socks: '#23262d', shoes: '#e9ebef' } },
-    { name: 'แขนแดง', look: { pat: 'sleeves', acc: '#dc2626', shorts: '#7b818c', hair: '#6b4226' } },
+    { name: 'แขนแดง', look: { pat: 'sleeves', acc: '#dc2626', shorts: '#7b818c', hair: '#4a2a18' } },
     { name: 'เขียวแถบข้าง', look: { shirt: '#16a34a', shorts: '#1b1b1f', pat: 'side', acc: '#ffffff', shoes: '#e9ebef' } },
     { name: 'เหลืองลายขวาง', look: { shirt: '#facc15', pat: 'stripes', acc: '#23262d', shorts: '#b69263', shoes: '#7c4a24' } }
   ].map(function (l) { l.look = C.clean(l.look); return l; });
@@ -190,7 +190,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       figs.forEach(function (f, i) { if (!f.object.visible) return; f.object.rotation.y = i === at ? turned : 0; f.pose(0, 0, still ? 0 : t + i * 1.7); });
       renderer.render(scene, camera);
     });
-    window.__dress = { figs: figs, go: go, turn: function (a) { turn = a; } };
   }).catch(function (e) { console.error(e); $('msg').style.display = 'flex'; $('msg').textContent = 'โหลดตัวละครไม่สำเร็จ ลองรีเฟรชอีกครั้ง'; });
   panel();
 })();
