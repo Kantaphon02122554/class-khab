@@ -840,7 +840,7 @@ function salas() {   // ศาลาหลังคากระเบื้อ�
 // วัดใหม่ 23 พ.ย.: ถนนอยู่แนว y 897 บนผัง (ฝั่งเหนือของแถบถนน ทางเดินมีหลังคาอยู่ฝั่งใต้ ไม่ทับศาลาครูเวร/นาตรีชน)
 // ปลายถนนไปชนถนนข้างอาคาร 5 (ROADS.lane) · รั้ว = ขอบตะวันออกของผัง · ถนนใหญ่และรั้วยาวตลอดแนวโรงเรียน (hwX/hwLen, fenceA/fenceB ในกรอบของสนาม)
 // 15 ธ.ค.: สนามขยายตามขนาดจริง (Google Earth) ถนนทางเข้า รั้ว ถนนใหญ่ เลื่อนตาม · ค่าเดิม x -94.4 fence -32.2 hw -47.2 roadEnd 61.5
-var GATE = { x: -107.4, fence: -59.1, hw: -76.8, hwW: 22, roadW: 8, roadEnd: 88.9, hwX: -60, hwLen: 500, fenceA: -237, fenceB: 103 };
+var GATE = { x: -107.4, fence: -59.1, hw: -76.8, hwW: 22, roadW: 8, roadEnd: 85.9, hwX: -60, hwLen: 500, fenceA: -237, fenceB: 103 };
 function approach() {
   var c = CAMPUS.filter(function (x) { return x.k === 'sfield'; })[0]; if (!c) return;
   var g = new THREE.Group(); g.position.set(c.x * S, 0, c.z * S); g.rotation.y = -c.r * Math.PI / 180; scene.add(g); g.updateMatrixWorld(true);
@@ -910,9 +910,9 @@ function roads() {
     t.repeat.set(Math.max(1, Math.round(len / 0.5)), 1);
     var p = new THREE.Mesh(new THREE.PlaneGeometry(len, w), lam({ map: t })); p.rotation.x = -Math.PI / 2; p.position.y = 0.007; p.receiveShadow = true; g.add(p); decor.push(p);
     [-1, 1].forEach(function (s2) { bar(g, len, asphalt ? 0.012 : 0.02, 0.03, 0, asphalt ? 0.006 : 0.012, s2 * w / 2, asphalt ? 0x8d8880 : 0xe3e1db).receiveShadow = true; });
-    if (asphalt) {   // ขอบคันแดงขาวฝั่งลานโล่ง (z 33–69 ม.) · แกน +z ของกลุ่มชี้ตะวันตก ฝั่งตะวันออกจึงเป็น -w/2
+    if (asphalt) {   // ขอบคันแดงขาวฝั่งลานโล่ง หน้าศาลา (z 48–61 ม.) · แกน +z ของกลุ่มชี้ตะวันตก ฝั่งตะวันออกจึงเป็น -w/2
       var mid = (az + bz) / 2;
-      for (var zz = 33, n2 = 0; zz < 69; zz += 0.8, n2++) bar(g, 0.08, 0.015, 0.022, zz * S + 0.04 - mid, 0.008, -w / 2 - 0.01, n2 % 2 ? 0xdedbd3 : 0xa8433c);
+      for (var zz = 48, n2 = 0; zz < 61; zz += 0.8, n2++) bar(g, 0.08, 0.015, 0.022, zz * S + 0.04 - mid, 0.008, -w / 2 - 0.01, n2 % 2 ? 0xdedbd3 : 0xa8433c);
     }
     for (var d = 0; d <= len; d += 0.5) AVOID.push([ax + (bx - ax) * d / len, az + (bz - az) * d / len, w / 2 + 0.35]);
   });
@@ -1279,7 +1279,8 @@ function loadModels() {
         if (data && !soft) { o.userData = { type: 's', id: data.id, key: data.k, day: mt, night: mt }; meshes.push(o); } else decor.push(o);
       });
       if (done) done();
-      site.scale.setScalar(S); site.position.set(x * S, 0, z * S); scene.add(site); scene.updateMatrixWorld(true); req();
+      site.scale.setScalar(S); site.position.set(x * S, 0, z * S); scene.add(site); scene.updateMatrixWorld(true);
+      solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; }); req();
     });
   }
   function dropDrawn(k, only) {   // เอาของที่วาดในโค้ดออกเมื่อโมเดลมาแล้ว (only = เอาเฉพาะแผ่นพื้น เก็บประตูฟุตบอลไว้)
