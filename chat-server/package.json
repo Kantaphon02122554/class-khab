@@ -1,0 +1,12 @@
+{
+  "name": "classkhab-play",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "ws": "^8.22.1"
+  }
+}
