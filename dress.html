@@ -30,6 +30,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 aside{background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:44%;overflow-y:auto}
 aside h2{font-size:14px;font-weight:600}
 .rows{display:flex;flex-direction:column}
+.note{font-size:14px;color:var(--muted);padding:9px 0;border-bottom:1px solid var(--line)}
 .row{border-bottom:1px solid var(--line)}
 .row>button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .dot{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);flex:none}
@@ -84,9 +85,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     { name: 'ดำล้วน', look: { shirt: '#23262d', shorts: '#1b1b1f', socks: '#23262d', shoes: '#e9ebef' } },
     { name: 'แขนแดง', look: { pat: 'sleeves', acc: '#dc2626', shorts: '#7b818c', hair: '#4a2a18' } },
     { name: 'เขียวแถบข้าง', look: { shirt: '#16a34a', shorts: '#1b1b1f', pat: 'side', acc: '#ffffff', shoes: '#e9ebef' } },
-    { name: 'เหลืองลายขวาง', look: { shirt: '#facc15', pat: 'stripes', acc: '#23262d', shorts: '#b69263', shoes: '#7c4a24' } }
+    { name: 'เหลืองลายขวาง', look: { shirt: '#facc15', pat: 'stripes', acc: '#23262d', shorts: '#b69263', shoes: '#7c4a24' } },
+    { name: 'เสื้อกันหนาว', look: { body: 'sweater' } }
   ].map(function (l) { l.look = C.clean(l.look); return l; });
   var N = LOOKS.length, at = 0, pos = 0, open = null, figs = [];
+  var mine = {};   // "ชุดของฉัน" มีตัวละครเตรียมไว้แบบละตัว สลับตัวเมื่อเปลี่ยนแบบ
+  function setMine(look) {
+    var f = mine[look.body]; if (!f) return;
+    if (figs[0] !== f) { figs[0].object.visible = false; figs[0] = f; }
+    f.setLook(look);
+  }
 
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -139,6 +147,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   function panel() {
     var look = LOOKS[at].look, rows = $('rows');
     rows.textContent = '';
+    $('lookName').textContent = LOOKS[at].name;
+    if (look.body === 'sweater') {
+      var note = document.createElement('div'); note.className = 'note'; note.textContent = 'ชุดสำเร็จ: เสื้อกันหนาวกับยีนส์ ยังเปลี่ยนสีและลายไม่ได้'; rows.appendChild(note); return;
+    }
     C.PARTS.forEach(function (p) {
       rows.appendChild(row(p, C.LABEL[p], look[p] || BASE[p], name(C.COLORS[p], look[p]), C.COLORS[p].map(function (c) {
         return { text: c[1], color: c[0] || BASE[p], on: look[p] === c[0], pick: function () { change(p, c[0]); } };
@@ -147,12 +159,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     rows.appendChild(row('pat', 'ลาย', look.pat === 'none' ? 'transparent' : look.acc, name(C.PATS, look.pat) + (look.pat === 'none' ? '' : ' · ' + name(C.ACCENTS, look.acc)),
       C.PATS.map(function (c) { return { text: c[1], on: look.pat === c[0], pick: function () { change('pat', c[0]); } }; })
         .concat(look.pat === 'none' ? [] : C.ACCENTS.map(function (c) { return { text: 'ลายสี' + c[1], color: c[0], on: look.acc === c[0], pick: function () { change('acc', c[0]); } }; }))));
-    $('lookName').textContent = LOOKS[at].name;
   }
   function change(key, value) {
     var next = C.clean(LOOKS[at].look); next[key] = value;
-    if (at !== 0) { LOOKS[0].look = next; figs[0].setLook(next); at = 0; pos = 0; }   // แก้ลุคสำเร็จรูป = ย้ายมาเป็นชุดของฉัน
-    else { LOOKS[0].look = next; figs[0].setLook(next); }
+    LOOKS[0].look = next; setMine(next);
+    if (at !== 0) { at = 0; pos = 0; }   // แก้ลุคสำเร็จรูป = ย้ายมาเป็นชุดของฉัน
     $('toMap').style.display = 'none'; $('use').textContent = 'ใช้ชุดนี้';
     panel();
   }
@@ -171,12 +182,26 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   $('use').onclick = function () {
     var look = C.clean(LOOKS[at].look);
     if (!C.save(look)) { $('use').textContent = 'บันทึกไม่ได้ในเครื่องนี้'; return; }
-    LOOKS[0].look = look; figs[0].setLook(look); go(0);
+    LOOKS[0].look = look; setMine(look); go(0);
     $('use').textContent = 'บันทึกชุดแล้ว'; $('toMap').style.display = 'block';
   };
 
-  C.load(renderer.outputEncoding).then(function (base) {
-    LOOKS.forEach(function (l) { var f = base.make(l.look, 1.75); figs.push(f); scene.add(f.object); });
+  Promise.all([
+    C.load(renderer.outputEncoding, 'student'),
+    C.load(renderer.outputEncoding, 'sweater').catch(function (e) { console.error(e); return null; })   // ตัวเสื้อกันหนาวโหลดไม่ได้ ชุดอื่นยังใช้ได้
+  ]).then(function (r) {
+    var base = { student: r[0], sweater: r[1] };
+    if (!base.sweater) {
+      LOOKS = LOOKS.filter(function (l, i) { return i === 0 || l.look.body !== 'sweater'; }); N = LOOKS.length; at = wrap(at);
+      LOOKS[0].look.body = 'student';   // เปลี่ยนแค่บนจอ ของที่บันทึกไว้ยังอยู่
+    }
+    function add(look) { var f = base[look.body].make(look, 1.75); scene.add(f.object); return f; }
+    LOOKS.forEach(function (l) { figs.push(add(l.look)); });
+    ['student', 'sweater'].forEach(function (b) {
+      if (!base[b]) return;
+      if (LOOKS[0].look.body === b) { mine[b] = figs[0]; return; }
+      var spare = C.clean(LOOKS[0].look); spare.body = b; mine[b] = add(spare); mine[b].object.visible = false;
+    });
     $('msg').style.display = 'none';
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, clock = new THREE.Clock(), turned = 0, last = 0;
     resize(); panel();
