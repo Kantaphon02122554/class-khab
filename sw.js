@@ -73,7 +73,9 @@ async function networkFirst(req, event) {
   });
   event.waitUntil(net.then(() => put, () => {}));
   // หน้าเว็บที่มีพารามิเตอร์ (map.html?tour=1) ใช้ไฟล์หน้าเดียวกันก่อน ไม่มีจริง ๆ ค่อยถอยไปหน้าแรก
-  const own = async () => (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(req, { ignoreSearch: true }) : undefined);
+  // ลำดับ: ลิงก์ตรงตัว → หน้าเดียวกันแบบไม่มีพารามิเตอร์ → สำเนาที่มีพารามิเตอร์อื่น
+  const own = async () => (await cache.match(req)) || (req.mode === 'navigate'
+    ? (await cache.match(req.url.split('?')[0])) || (await cache.match(req, { ignoreSearch: true })) : undefined);
   const saved = await own();
   if (saved) return Promise.race([net.catch(() => saved), new Promise((done) => setTimeout(() => done(saved), NET_WAIT))]);
   try {
