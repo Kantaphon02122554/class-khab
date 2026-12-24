@@ -152,7 +152,7 @@ const ready = () => { reset(); rows.students = { class_id: 'ม.3/1' }; rows.stu
 test('เครื่องมืออ่าน: ใช้ห้องจากโทเค็น ไม่ส่งรายละเอียดงานหรือชื่อครู บอกว่าใบ้เท่านั้น และคิดโทเค็นตามจริงทุกรอบ', async () => {
   ready();
   rows.announcements = [{ id: 1, kind: 'homework', title: 'ใบงานเรื่องแรง ครูสมศรีตรวจ', body: 'เฉลยคือ 42', subject: 'ฟิสิกส์', due_date: '2026-12-30', ai_mode: 'hint', teacher_name: 'ครูสมศรี ใจดี' }];
-  replies = [call('get_work', { days: 30, class_id: 'ม.6/9' }), { ...say('มีใบงาน 1 งาน'), usage: { input_tokens: 200, output_tokens: 20 } }];
+  replies = [call('get_work', { days: 30, class_id: 'ม.6/9' }), { ...say('มีใบงาน 1 งาน'), usage: { input_tokens: 200, output_tokens: 20, cache_creation_input_tokens: 30, cache_read_input_tokens: 4005 } }];
   const r = await post(await student());
   assert.equal(r.answer, 'มีใบงาน 1 งาน');
   const out = JSON.stringify(sent[1].messages.at(-1));
@@ -160,7 +160,7 @@ test('เครื่องมืออ่าน: ใช้ห้องจาก
   assert.ok(!out.includes('เฉลยคือ') && !out.includes('สมศรี'), out);
   const eqs = ops.filter((o) => o.table === 'announcements').flatMap((o) => o.calls).filter((c) => c[0] === 'eq' && c[1] === 'class_id');
   assert.ok(eqs.length && eqs.every((c) => c[2] === 'ม.3/1'));
-  assert.deepEqual(settled(), [370]);   // 150 (รอบขอเครื่องมือ) + 220
+  assert.deepEqual(settled(), [765]);   // รอบขอเครื่องมือ 100+4+10 · รอบตอบ 200+30+401+20 (อ่านแคชคิด 1/10 ปัดขึ้น)
   rows.announcements = undefined;
 });
 
@@ -318,7 +318,7 @@ test('ตั้งเตือนแล้ว AI ล่มรอบสอง: �
   replies = [remind()];
   const r = await post(await student());
   assert.equal(r.status, 200); assert.equal(r.cards.length, 1);
-  assert.deepEqual(settled(), [150]);
+  assert.deepEqual(settled(), [114]);
 });
 
 test('ยกเลิกเตือนและตั้งสรุปเช้า: จำกัดด้วยเลขของตัวเอง เวลาต้องอยู่ในช่วง', async () => {

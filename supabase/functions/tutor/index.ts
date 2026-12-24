@@ -143,7 +143,8 @@ async function studentQuota(sid: string) {
   return { left: Math.ceil(rest / HOLD), per: Math.ceil(STUDENT_TOKENS / HOLD), pct: Math.round(rest * 100 / STUDENT_TOKENS), reset_at };
 }
 
-const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) + (u?.cache_read_input_tokens ?? 0) + (u?.output_tokens ?? 0);
+// โควตานักเรียน: ส่วนที่อ่านจากแคชคิด 1/10 ตามราคาจริง · ปัดขึ้นเพราะคอลัมน์เป็นจำนวนเต็ม
+const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) + Math.ceil((u?.cache_read_input_tokens ?? 0) / 10) + (u?.output_tokens ?? 0);
 
 // เรียก AI และทำตามเครื่องมือที่ขอจนได้คำตอบ · used.n สะสมโทเค็นแม้จะพังกลางทาง
 // ความจำยังไม่บันทึกที่นี่ คืนรายการไว้ให้บันทึกหลังได้คำตอบแล้ว
