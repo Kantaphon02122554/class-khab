@@ -1225,18 +1225,19 @@ function loadModels() {
   });
   // ซุ้มสิบเซียน: ศาลาสี่เหลี่ยมหลังคาแดง 10 หลัง เรียง 2 แถว × 5 แทนของที่สร้างในโค้ด
   // ten.glb รอบ 3 (ภาพ 10เซียน): หน่วยเป็นเมตรจริง เสาอิฐมีลายในตัว ที่เหลือเก็บสีที่ vertex color · สองแถวหันป้ายเข้าหาทางเดินกลาง
-  ld.load('models/ten.glb?v=2', function (gl) {
+  ld.load('models/ten.glb?v=3', function (gl) {
     var mats = {};   // ใช้วัสดุชุดเดียวกันทั้ง 10 หลัง
     gl.scene.traverse(function (o) {
       if (!o.isMesh || mats[o.material.name]) return;
       var mp = o.material.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
-      mats[o.material.name] = lam({ color: 0xffffff, map: mp, vertexColors: !mp });
+      var mt = mats[o.material.name] = lam({ color: 0xffffff, map: mp, vertexColors: !mp });
+      if (HQ && o.geometry.attributes.uv2) { hqBake(mt, 'models/hq/ten.jpg'); hqNeutral(mt); }   // เงาที่อบไว้ (ใช้ภาพเดียวกันทั้ง 10 หลัง)
     });
     CAMPUS.forEach(function (c) {
       if (KIND[c.id] !== 'hexes' || c.t !== 's') return;
       var g = groups[c.k]; if (!g) return;
       g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
-      var L = c.l * S, ROW = 3.4 * S;   // แนวกลางแถวห่างจากกลางทางเดิน 3.4 ม. (ชายคาเว้นทางเดินราว 2 ม.)
+      var L = c.l * S, ROW = 4.4 * S;   // แนวกลางแถวห่างจากกลางทางเดิน 4.4 ม. (เว้นทางเดินกับแนวหญ้าปลูกต้นไม้)
       for (var ri = 0; ri < 5; ri++) for (var ci = 0; ci < 2; ci++) {
         var w = gl.scene.clone(true);
         w.traverse(function (o) {
@@ -1247,9 +1248,28 @@ function loadModels() {
         });
         w.scale.setScalar(S); w.position.set(((ri + 0.5) / 5 - 0.5) * L, 0, ci ? ROW : -ROW); if (ci) w.rotation.y = Math.PI; g.add(w);
       }
+      tenSite(c);
     });
     scene.updateMatrixWorld(true); req();
   });
+  // ลานรอบสิบเซียน (ten_site.glb): พื้นทางเดิน หญ้า กระเบื้อง ต้นไม้ พุ่ม ของตกแต่ง ตามรูป · เป็นฉากประกอบ กดเลือกไม่ได้
+  function tenSite(c) {
+    ld.load('models/ten_site.glb', function (gl) {
+      var mats = {}, site = gl.scene;
+      site.traverse(function (o) {
+        if (!o.isMesh) return;
+        var mp = o.material.map || null, key = mp ? o.material.name : 'solid', mt = mats[key];
+        if (!mt) {
+          if (mp) mp.encoding = THREE.LinearEncoding;
+          mt = mats[key] = lam({ color: 0xffffff, map: mp, vertexColors: !mp });
+          if (HQ && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/ten_site.jpg');
+        }
+        o.material = mt; o.castShadow = !mp; o.receiveShadow = true; decor.push(o);
+      });
+      site.scale.setScalar(S); site.position.set(c.x * S, 0, c.z * S); site.rotation.y = -c.r * Math.PI / 180;
+      scene.add(site); scene.updateMatrixWorld(true); req();
+    });
+  }
 }
 var trees = null;
 function plantTrees() {   // ต้นไม้ตามช่องว่าง (สุ่มแบบตายตัว ทุกเครื่องเห็นเหมือนกัน) ไม่ขึ้นบนตึก สนาม หรือลาน · เดินผ่านได้
