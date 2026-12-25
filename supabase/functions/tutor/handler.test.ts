@@ -58,6 +58,12 @@ const post = async (body: unknown) => {
   const res = await handler(new Request('http://x/tutor', { method: 'POST', body: JSON.stringify(body) }));
   return { status: res.status, ...(await res.json()) };
 };
+// ตรึงนาฬิกา: โควตาขึ้นกับวันที่ (มีวันแจกโควตา)
+const at = async (iso: string, fn: () => Promise<void>) => {
+  const real = Date.now;
+  Date.now = () => Date.parse(iso);
+  try { await fn(); } finally { Date.now = real; }
+};
 const reset = () => { sent.length = 0; log.length = 0; ops.length = 0; args.length = 0; replies = []; rpcs.tutor_reserve = 'ok'; rpcs.tutor_hold = 'ok'; };
 
 test('นักเรียน: ถามได้ คิดเงินตามบทบาท และคำถามของคนที่ไม่ได้ล็อกอินถูกปฏิเสธ', async () => {
@@ -216,7 +222,7 @@ test('AI พังกลางทาง: คืนโควตาและไม
   assert.deepEqual(sent[2].tool_choice, { type: 'none' });
 });
 
-test('โควตา: ครบแล้วหรือปิดสวิตช์ไม่เรียก AI · บอกเปอร์เซ็นต์และเวลารีเซ็ต · การบ้านใช้วงเดียวกันและไม่มีเครื่องมือ', async () => {
+test('โควตา: ครบแล้วหรือปิดสวิตช์ไม่เรียก AI · บอกเปอร์เซ็นต์และเวลารีเซ็ต · การบ้านใช้วงเดียวกันและไม่มีเครื่องมือ', () => at('2026-12-28T12:00:00+07:00', async () => {
   ready();
   for (const [state, status] of [['limit', 429], ['off', 503], ['busy', 503]] as const) {
     rpcs.tutor_hold = state;
@@ -236,6 +242,21 @@ test('โควตา: ครบแล้วหรือปิดสวิตช
   assert.equal(sent[0].tools, undefined);
   assert.equal(args.find((x) => x.name === 'tutor_hold')!.a.p_student, '90001');
   rows.announcements = undefined;
+}));
+
+test('วันแจกโควตา: 25 ธ.ค. ไม่จำกัดต่อคน พ้นเที่ยงคืนกลับเป็น 4 หมื่นกับ 300 เอง', async () => {
+  for (const [iso, cap, daily, pct] of [['2026-12-25T23:59:00+07:00', 1_000_000_000, 1_000, 100], ['2026-12-26T00:01:00+07:00', 40_000, 300, 0]] as const) {
+    await at(iso, async () => {
+      ready();
+      rows.tutor_usage = { tokens: 45_000 };
+      replies = [say('ตอบ')];
+      assert.equal((await post(await student())).ok, true);
+      const hold = args.find((x) => x.name === 'tutor_hold')!.a;
+      assert.equal(hold.p_cap, cap); assert.equal(hold.p_daily, daily);
+      assert.equal((await post(await student({ action: 'quota' }))).pct, pct);
+      rows.tutor_usage = undefined;
+    });
+  }
 });
 
 test('ประวัติ 12 ข้อความ: เลขประจำตัวในข้อความเก่าสุดก็ไม่ไปถึง AI', async () => {

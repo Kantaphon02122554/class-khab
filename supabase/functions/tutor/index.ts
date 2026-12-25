@@ -143,12 +143,19 @@ async function homework(id: number, classId: string): Promise<{ hw: Homework; mo
   return { hw: { title: a.title, body: a.body, subject: a.subject }, mode: a.ai_mode };
 }
 
+// วันแจกโควตา (คริสต์มาส เวลาไทย): ไม่จำกัดต่อคน และเพดานรวมทั้งโรงเรียนเป็นอย่างน้อย 1,000 คำถาม
+// พ้นวันแล้วกลับเป็นปกติเอง · งบต่อเดือน (overBudget) ยังคุมอยู่เสมอ
+const FREE_DAY = '2026-12-25';
+const capOn = (day: string) => day === FREE_DAY ? 1_000_000_000 : STUDENT_TOKENS;   // p_cap เป็น integer ของ Postgres ห้ามใช้ Infinity
+const dailyOn = (day: string) => day === FREE_DAY ? Math.max(1_000, DAILY_CAP) : DAILY_CAP;
+
 // โควตาที่เหลือ: เปอร์เซ็นต์ของวันกับเวลารีเซ็ต · left/per เป็นจำนวนคำถามโดยประมาณ สำหรับหน้าเว็บรุ่นเดิม
 async function studentQuota(sid: string) {
-  const { data } = await db.from('tutor_usage').select('tokens').eq('day', bkkDay()).eq('student_id', sid).maybeSingle();
-  const rest = Math.max(0, STUDENT_TOKENS - (data?.tokens ?? 0));
-  const reset_at = new Date(Date.parse(bkkDay() + 'T00:00:00+07:00') + 86_400_000).toISOString();
-  return { left: Math.ceil(rest / HOLD), per: Math.ceil(STUDENT_TOKENS / HOLD), pct: Math.round(rest * 100 / STUDENT_TOKENS), reset_at };
+  const day = bkkDay(), cap = capOn(day);
+  const { data } = await db.from('tutor_usage').select('tokens').eq('day', day).eq('student_id', sid).maybeSingle();
+  const rest = Math.max(0, cap - (data?.tokens ?? 0));
+  const reset_at = new Date(Date.parse(day + 'T00:00:00+07:00') + 86_400_000).toISOString();
+  return { left: Math.ceil(rest / HOLD), per: Math.ceil(cap / HOLD), pct: Math.round(rest * 100 / cap), reset_at };
 }
 
 // โควตานักเรียน: ส่วนที่อ่านจากแคชคิด 1/10 ตามราคาจริง · ปัดขึ้นเพราะคอลัมน์เป็นจำนวนเต็ม
@@ -284,7 +291,7 @@ async function student(b: any): Promise<Response> {
 
   const day = bkkDay();
   if (await overBudget(db, 'student', bkkMonth())) return json({ ok: false, error: 'budget' }, 503);
-  const { data: rsv, error: rerr } = await db.rpc('tutor_hold', { p_student: sid, p_day: day, p_hold: HOLD, p_cap: STUDENT_TOKENS, p_daily: DAILY_CAP });
+  const { data: rsv, error: rerr } = await db.rpc('tutor_hold', { p_student: sid, p_day: day, p_hold: HOLD, p_cap: capOn(day), p_daily: dailyOn(day) });
   if (rerr) { console.error('reserve', rerr.message); return json({ ok: false, error: 'unavailable' }, 503); }
   if (rsv !== 'ok') return json({ ok: false, error: rsv, ...(rsv === 'limit' ? { left: 0, pct: 0 } : {}) }, rsv === 'limit' ? 429 : 503);
   const used: { n: number; cards: Card[]; info: InfoCard[]; game?: GameCard } = { n: 0, cards: [], info: [] };
@@ -361,7 +368,7 @@ async function compact(b: any, sid: string): Promise<Response> {
 
   const day = bkkDay();
   if (await overBudget(db, 'student', bkkMonth())) return json({ ok: false, error: 'budget' }, 503);
-  const { data: rsv, error: rerr } = await db.rpc('tutor_hold', { p_student: sid, p_day: day, p_hold: HOLD, p_cap: STUDENT_TOKENS, p_daily: DAILY_CAP });
+  const { data: rsv, error: rerr } = await db.rpc('tutor_hold', { p_student: sid, p_day: day, p_hold: HOLD, p_cap: capOn(day), p_daily: dailyOn(day) });
   if (rerr || rsv !== 'ok') return json({ ok: false, error: rerr ? 'unavailable' : rsv }, rsv === 'limit' ? 429 : 503);
   let used = 0, recap = '';
   try {
