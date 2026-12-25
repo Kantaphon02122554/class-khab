@@ -203,7 +203,14 @@
               <span id="edQuota" class="text-right text-xs text-slate-500 dark:text-slate-400"></span>
             </div>
             <div id="chat" class="space-y-2 overflow-y-auto px-4 py-3 text-sm"></div>
-            <form id="chatForm" class="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
+            <form id="chatForm" class="flex flex-wrap items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
+              <div id="chatPic" class="hidden w-full items-center gap-3">
+                <img id="chatPicImg" alt="รูปอ้างอิงที่แนบ" class="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                <span class="min-w-0 flex-1 text-xs text-slate-500 dark:text-slate-400">ช่างเกมจะดูรูปนี้เป็นตัวอย่าง อย่าใช้รูปที่มีหน้าคนหรือข้อมูลส่วนตัว</span>
+                <button type="button" id="chatPicOff" class="shrink-0 rounded-lg px-3 py-2.5 text-sm font-semibold text-rose-700 disabled:opacity-50 dark:text-rose-400">เอาออก</button>
+              </div>
+              <input id="chatFile" type="file" accept="image/*" hidden />
+              <button type="button" id="chatPick" aria-label="แนบรูปอ้างอิง" title="แนบรูปอ้างอิง" class="shrink-0 rounded-xl border border-slate-300 p-3 text-slate-700 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200"></button>
               <textarea id="chatIn" rows="2" maxlength="800" placeholder="บอกว่าอยากได้เกมแบบไหน หรืออยากแก้อะไร" class="min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-[#0b1220]"></textarea>
               <button id="chatSend" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-slate-700">ส่ง</button>
             </form>
@@ -324,7 +331,7 @@
         $('edStage').addEventListener('click', () => setPane('game'));   // กด ▶ บนจอกว้างแล้วหมุนเป็นแนวตั้ง จะยังเห็นเกม
 
         // ไอคอนเส้นชุดเดียว (ค่าคงที่ของเราเองเท่านั้น) · หมุด = เครื่องหมายเกมในแผนที่
-        const PATHS = { pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', play: '<path d="M7 4v16l13-8Z"/>' };
+        const PATHS = { pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', play: '<path d="M7 4v16l13-8Z"/>', image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>' };
         function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); for (const [k, v] of Object.entries({ class: 'ic', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v); s.innerHTML = PATHS[n]; return s; }
         function playButton(label) { const b = el('button'); b.type = 'button'; b.append(icon('play'), el('span', '', label)); return b; }
         function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -464,6 +471,7 @@
           if (!r.ok) { stageMsg($('edStage'), errText(r)); return; }
           cur = r.game;
           $('pasteIn').value = ''; countCode();
+          picSeq++; setPic('');
           $('vEdit').classList.toggle('nocode', cur.kind === 'map');
           paintEdit(); paintScene();
           $('edRestart').classList.toggle('hidden', cur.kind === 'map'); $('edFull').classList.toggle('hidden', cur.kind === 'map');
@@ -500,6 +508,34 @@
         $('edRestart').addEventListener('click', () => cur && runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)));
         $('edFull').addEventListener('click', () => full($('edStage')));
 
+        // รูปอ้างอิงให้ช่างเกม: ย่อและวาดใหม่ในเครื่องก่อนส่ง (ไม่มีข้อมูลตำแหน่งจากกล้องติดไป) ส่งเฉพาะตอนสั่ง ไม่เก็บในระบบ
+        let pic = '', picSeq = 0;
+        function setPic(d) {
+          pic = d;
+          $('chatPic').classList.toggle('hidden', !d); $('chatPic').classList.toggle('flex', !!d);
+          if (d) $('chatPicImg').src = d; else $('chatPicImg').removeAttribute('src');
+        }
+        async function shrink(file) {
+          const img = await createImageBitmap(file);
+          let k = Math.min(1, 1024 / img.width, 1536 / img.height);
+          for (let n = 0; n < 4; n++, k *= 0.75) {
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+            const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+            for (const q of [0.82, 0.68, 0.54]) { const d = c.toDataURL('image/jpeg', q); if ((d.length - 23) * 0.75 <= 300 * 1024) return d; }
+          }
+          throw new Error('image_big');
+        }
+        $('chatPick').appendChild(icon('image'));
+        $('chatPick').addEventListener('click', () => $('chatFile').click());
+        $('chatPicOff').addEventListener('click', () => { picSeq++; setPic(''); });
+        $('chatFile').addEventListener('change', async () => {
+          const file = $('chatFile').files[0]; $('chatFile').value = '';
+          if (!file) return;
+          const seq = ++picSeq;   // เปลี่ยนเกมหรือเลือกรูปใหม่ระหว่างย่อ = ทิ้งผลนี้
+          try { const d = await shrink(file); if (seq === picSeq) setPic(d); }
+          catch (e) { if (seq === picSeq) toast('ใช้รูปนี้ไม่ได้ ลองรูปอื่น'); }
+        });
+
         let busy = false, sendPaste = false;
         $('chatForm').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -507,19 +543,22 @@
           if (busy || !cur) return;
           const msg = $('chatIn').value.trim();
           const paste = withCode && cur.kind !== 'map' ? $('pasteIn').value.trim() : '';
-          if (!paste && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
+          const image = pic;
+          if (!paste && !image && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
           if (paste.length > 60000) { toast('โค้ดยาวเกิน 60,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
-          busy = true; $('chatSend').disabled = true; $('pasteSend').disabled = true; if (paste) setPane('chat'); $('edPublish').disabled = true;
-          addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg); $('chatIn').value = '';
+          busy = true; $('chatSend').disabled = true; $('pasteSend').disabled = true; $('chatPick').disabled = true; $('chatPicOff').disabled = true; if (paste) setPane('chat'); $('edPublish').disabled = true;
+          const said = addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg || 'ทำเกมโดยใช้รูปนี้เป็นแบบอ้างอิง'); $('chatIn').value = '';
+          if (image) { const t = el('img', 'mt-2 block max-h-40 rounded-lg'); t.src = image; t.alt = 'รูปที่แนบ'; said.firstChild.appendChild(t); $('chat').scrollTop = $('chat').scrollHeight; }
           const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
           wait.firstChild.classList.add('dots');
-          const r = await api({ action: 'chat', id: cur.id, message: msg, paste: paste || undefined });
-          wait.remove(); busy = false; $('chatSend').disabled = false; $('pasteSend').disabled = false; $('edPublish').disabled = false;
+          const r = await api({ action: 'chat', id: cur.id, message: image && msg.length < 2 ? '' : msg, paste: paste || undefined, image: image ? image.slice(image.indexOf(',') + 1) : undefined });
+          wait.remove(); busy = false; $('chatSend').disabled = false; $('pasteSend').disabled = false; $('chatPick').disabled = false; $('chatPicOff').disabled = false; $('edPublish').disabled = false;
           if (!r.ok) { addBubble('a', errText(r)); if (!$('chatIn').value) $('chatIn').value = msg; if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
           addBubble('a', r.reply);
           if (r.note) toast(r.note);
           if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
           if (r.game_status) cur.status = r.game_status;
+          if (r.code && pic === image) setPic('');   // ยังไม่ได้เกม (ช่างเกมถามกลับ) = เก็บรูปไว้ส่งรอบหน้า
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
