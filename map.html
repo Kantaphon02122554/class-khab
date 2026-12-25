@@ -1217,7 +1217,7 @@ function loadModels() {
   });
   // อาคาร 4 (b4.glb รอบ 3 จากภาพโสตฯ 7 ธ.ค.: ผนังขาวอมชมพู กันสาดแดงที่พื้นชั้น 2–3 ยาวตลอดรวมหน้าปีก บล็อกช่องลมบนผนังห้อง ปีกยื่นแผงอิฐ คานชั้นล่างมีป้ายเรียนดี/กีฬาเก่ง/เคร่งวินัย) แทนกล่องที่สร้างในโค้ด
   // ชิ้นในโมเดลตั้งชื่อ lvl0..lvl3 (ชั้นล่าง..ชั้น 3) และ roof (นับเป็นชั้นบนสุด) เพื่อให้กดเลือก/ไฮไลต์ชั้นได้เหมือนเดิม · ระเบียงหันเข้าโดมตาม faceDome()
-  ld.load(HQ ? 'models/hq/b4.glb?v=5' : 'models/b4.glb', function (gl) {   // ?hq=1: รายละเอียดเพิ่ม + เงาที่อบไว้ (สีชมพูอ่อนของอาคาร 4 เอง)
+  ld.load(HQ ? 'models/hq/b4.glb?v=6' : 'models/b4.glb', function (gl) {   // ?hq=1: รายละเอียดเพิ่ม + เงาที่อบไว้ (สีชมพูอ่อนของอาคาร 4 เอง)
     var c = CAMPUS_BY.b4, g = c && groups.b4; if (!g) return;
     g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[4], w = gl.scene;
@@ -1228,7 +1228,7 @@ function loadModels() {
       // สีในโมเดลเก็บเป็นค่าเชิงเส้น แปลงกลับเป็น sRGB ให้ตรงกับสีที่เลือกไว้ (แผนที่ไม่ได้แปลงสีตอนแสดงผล) · ลายบล็อกช่องลมใช้ภาพในโมเดล
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, vertexColors: !!o.geometry.attributes.color });   // รอบ 5: สีล้วนรวมเป็นชิ้นเดียว สีเก็บที่จุดยอด
-      if (HQ && m && o.geometry.attributes.uv2) { hqBake(mt, 'models/hq/b4_' + m[1] + '.jpg?v=5'); hqNeutral(mt); }
+      if (HQ && m && o.geometry.attributes.uv2) { hqBake(mt, 'models/hq/b4_' + m[1] + '.jpg?v=6'); hqNeutral(mt); }
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 4, level: level, key: 'b4', has: !!(ROOMS[4] && ROOMS[4][level] && ROOMS[4][level].length), day: mt, night: mt }; meshes.push(o);
     });
