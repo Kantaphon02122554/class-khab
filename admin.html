@@ -475,7 +475,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     </section>
 
     <section id="viewSystem" data-view="system" class="stack hidden">
-      <div class="card" id="sec-ai"><h2>ถาม<span data-bot></span>เรื่องระบบ</h2>
+      <div class="card" id="sec-ai"><h2>ถาม <span data-bot></span> เรื่องระบบ</h2>
         <p class="sub"><span data-bot></span> เป็น AI อาจตอบผิดได้ · อ่านได้เฉพาะตัวเลขรวมของระบบ แก้อะไรไม่ได้ · ถามต่อจากคำตอบเดิมได้ · ถามได้ 10 ครั้งต่อวัน</p>
         <div id="aiThread"></div>
         <form onsubmit="askAi(event)" style="display:flex;gap:8px;margin:12px 0">
@@ -852,7 +852,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   }
 
   // ---------- ถามน้องคาบเรื่องระบบ (ฟังก์ชัน tutor บทบาทแอดมิน: อ่านตัวเลขรวมอย่างเดียว) ----------
-  const BOT_NAME = 'น้องคาบ';
+  const BOT_NAME = 'Khabind';
   document.querySelectorAll('[data-bot]').forEach((e) => (e.textContent = BOT_NAME));
   const AI_ERR = { auth: 'รหัสแอดมินไม่ถูกต้อง ลองเข้าสู่ระบบใหม่', rate: 'ลองรหัสบ่อยเกินไป รอสักครู่', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', busy: 'วันนี้ถามครบแล้ว พรุ่งนี้ถามได้ใหม่', budget: 'งบ AI ของแอดมินเดือนนี้หมดแล้ว', off: 'ปิด AI อยู่', refused: 'คำถามนี้ตอบให้ไม่ได้', unavailable: 'ตอนนี้ถามไม่ได้ ลองใหม่ภายหลัง' };
   // ประวัติอยู่ในหน่วยความจำของหน้านี้เท่านั้น (ออกจากระบบ = โหลดหน้าใหม่ หายหมด)

@@ -55,7 +55,7 @@ async function reminders(now: Date, dry: boolean, k = PUPILS) {
     const { data: subs, error: serr } = await db.from(k.push).select('endpoint, p256dh, auth').eq(k.pushCol, r[k.col]).limit(5);
     if (serr) { failed++; await release(); return; }
     if (!subs?.length) return;
-    if (await send(subs, { title: 'น้องคาบเตือน', body: r.title, url: './', tag: k.tag + r.id }, 6 * 3600, k.push)) sent++;
+    if (await send(subs, { title: 'Khabind เตือน', body: r.title, url: './', tag: k.tag + r.id }, 6 * 3600, k.push)) sent++;
     else { failed++; await release(); }
   });
   if (!dry) await db.from(k.table).delete().lt('sent_at', new Date(now.getTime() - 7 * 86_400_000).toISOString());
@@ -175,7 +175,7 @@ async function summaries(now: Date, dry: boolean) {
       const body = await summaryOf(classId, date, now).catch((e) => { console.error('summary', (e as Error).message.slice(0, 40)); return null; });
       if (body === null) { failed++; await release(); continue; }
       if (!body) continue;
-      if (await send(subs, { title: 'สรุปเช้านี้จากน้องคาบ', body, url: './', tag: 'tutor-sum-' + date }, 3 * 3600)) sent++;
+      if (await send(subs, { title: 'สรุปเช้านี้จาก Khabind', body, url: './', tag: 'tutor-sum-' + date }, 3 * 3600)) sent++;
       else { failed++; await release(); }
     }
   });

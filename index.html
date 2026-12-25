@@ -2279,12 +2279,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             <!-- ความจำของน้องคาบ + ล้างแชต -->
             <div id="ttMem" class="pf-sheet hidden" style="z-index:82" onclick="if(event.target===this)ttMemClose()">
               <div class="pf-panel" role="dialog" aria-modal="true" aria-labelledby="ttMemT">
-                <div class="tt-sh"><h2 id="ttMemT"><span data-bot></span>จำอะไรไว้</h2><button id="ttMemX" type="button" class="tt-ib" aria-label="ปิด" onclick="ttMemClose()"><i data-lucide="x"></i></button></div>
+                <div class="tt-sh"><h2 id="ttMemT"><span data-bot></span> จำอะไรไว้</h2><button id="ttMemX" type="button" class="tt-ib" aria-label="ปิด" onclick="ttMemClose()"><i data-lucide="x"></i></button></div>
                 <p id="ttMemErr" class="pf-err hidden" role="alert"></p>
                 <p id="ttMemOff" class="tt-lead">ตอนนี้ยังเปิดดูความจำไม่ได้</p>
                 <div id="ttMemBody" class="hidden">
                   <p class="tt-lead">จำเฉพาะเรื่องการเรียน เพื่อปรับคำตอบให้เหมาะกับเรา ครูและแอดมินไม่มีหน้าเปิดดู</p>
-                  <div class="tt-toggle"><div>ให้<span data-bot></span>จำ<small>ปิดแล้วจะไม่จดเพิ่มและไม่เอาของเดิมมาใช้</small></div><button id="ttMemSw" type="button" class="tt-sw" role="switch" aria-checked="false" aria-label="ให้จำ"></button></div>
+                  <div class="tt-toggle"><div>ให้ <span data-bot></span> จำ<small>ปิดแล้วจะไม่จดเพิ่มและไม่เอาของเดิมมาใช้</small></div><button id="ttMemSw" type="button" class="tt-sw" role="switch" aria-checked="false" aria-label="ให้จำ"></button></div>
                   <div id="ttMemItems"></div>
                   <button id="ttClearAll" type="button" class="tt-danger">ลบความจำทั้งหมด</button>
                 </div>
@@ -2929,7 +2929,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
     </div>
 
     <script>      // ชื่อ AI ของเว็บ (ฝั่งเซิร์ฟเวอร์อยู่ที่ tutor/prompt.ts) เปลี่ยนชื่อแก้สองบรรทัดนี้กับบรรทัดนั้นเท่านั้น
-      const BOT_NAME = 'น้องคาบ';
+      const BOT_NAME = 'Khabind';
       document.querySelectorAll('[data-bot]').forEach((e) => { e.textContent = BOT_NAME; });
       const periods = [
         { p: 1, time: '08:20-09:10' },
@@ -7010,7 +7010,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const HW_KIND_T = { homework: 'การบ้าน', announce: 'ประกาศ', exam: 'แจ้งสอบ' };
       const HW_GRADING = { status: 'เก็บสถานะ ส่งแล้ว/ยังไม่ส่ง', score: 'ให้คะแนน', none: 'ไม่เก็บงาน (แจ้งอย่างเดียว)' };
       const HW_AI = { hint: 'ใบ้เท่านั้น', explain: 'อธิบายได้', off: 'ปิด AI' };
-      const HW_AI_NOTE = { hint: BOT_NAME + 'ใบ้ทีละขั้นและตรวจวิธีทำ แต่ไม่บอกคำตอบ', explain: BOT_NAME + 'อธิบายวิธีทำได้ และเฉลยได้ถ้านักเรียนลองทำแล้ว', off: 'งานนี้จะไม่มีปุ่มถาม AI' };
+      const HW_AI_NOTE = { hint: BOT_NAME + ' ใบ้ทีละขั้นและตรวจวิธีทำ แต่ไม่บอกคำตอบ', explain: BOT_NAME + ' อธิบายวิธีทำได้ และเฉลยได้ถ้านักเรียนลองทำแล้ว', off: 'งานนี้จะไม่มีปุ่มถาม AI' };
       const HW_STATUS = { submitted: 'ส่งแล้ว', late: 'ส่งช้า', missing: 'ยังไม่ส่ง' };
       const hwWhen = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
       const hwWhenFull = (iso) => new Date(iso).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.';
@@ -7041,7 +7041,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (it.files && it.files.length) body.append(mk('div', 'pf-l', 'ใบงาน'), hwFilesBox(it.files, { teacher: false }));
         // ถาม AI เรื่องงานนี้: ซ่อนเมื่อครูปิด AI หรือเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai_mode มา)
         if (it.kind === 'homework' && (it.ai_mode === 'hint' || it.ai_mode === 'explain')) {
-          const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถาม' + BOT_NAME + 'เรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
+          const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถาม ' + BOT_NAME + ' เรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
           ai.disabled = !r.login; ai.onclick = () => tutorOpen({ id: it.id, title: it.title, mode: it.ai_mode }); body.append(ai); if (window.lucide) lucide.createIcons();
         }
         if (it.grading && it.grading !== 'none') {
@@ -7926,7 +7926,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // แชตทั่วไปยาว: ย่อของเก่าเป็นสรุป (recap) เก็บในเครื่อง ส่งให้เซิร์ฟเวอร์แค่สรุปกับข้อความที่ยังไม่ย่อ · แชตการบ้านส่ง 4 รายการล่าสุด ไม่ย่อ
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
-      const TT_ERR = { bad_output: 'AI ตอบมาไม่ครบ ลองใหม่อีกครั้ง (นับสิทธิ์แล้ว)', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิด' + BOT_NAME + 'ชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
+      const TT_ERR = { bad_output: 'AI ตอบมาไม่ครบ ลองใหม่อีกครั้ง (นับสิทธิ์แล้ว)', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิด ' + BOT_NAME + ' ชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
       const TT_KEY = 'classkhab_tutor', TT_DAYS = 30, TT_KEEP = 40, TT_CHATS = 12;
       const TT_COMPACT_AT = 12, TT_COMPACT_KEEP = 4;   // ข้อความที่ยังไม่ย่อครบ 12 = ย่อของเก่า เหลือ 4 ข้อความล่าสุดไว้เต็ม
       const TT_MODE = { hint: 'ครูให้ใบ้ได้อย่างเดียว ไม่บอกคำตอบ', explain: 'ครูให้อธิบายวิธีทำได้' };
@@ -8079,7 +8079,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const log = ttEl('ttLog'); log.replaceChildren(); ttNodes.clear();
         if (ttHw) ttAdd('a', (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
         else if (!ttHist.length && ttT()) ttAdd('a', `สวัสดีครับ/ค่ะ ${BOT_NAME} เป็น AI ถามเรื่องคาบสอน งานที่ยังไม่ส่ง สอนแทน นัดนักเรียน หรือให้ร่างประกาศได้เลย ร่างแล้วต้องกดส่งเอง`);
-        else if (!ttHist.length) ttAdd('a', `สวัสดี เรา${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย สั่งตั้งเตือนได้ด้วย ถ่ายรูปโจทย์มาก็ได้`);
+        else if (!ttHist.length) ttAdd('a', `สวัสดี เรา ${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย สั่งตั้งเตือนได้ด้วย ถ่ายรูปโจทย์มาก็ได้`);
         const today = bkkToday(), card = ttHw ? null : ttToday(); let day = '', carded = false;
         const putDay = (d) => { log.append(mk('div', 'tt-day', ttDayLabel(d))); if (d === today && card && !carded) { log.append(card); carded = true; } };
         ttHist.forEach((h, i) => {
@@ -8117,7 +8117,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttRemBlocks() {
         const list = mk('div', 'tt-block'), sum = mk('div', 'tt-block'), line = mk('div', 'tt-line'), txt = mk('div', 'tt-txt');
         list.append(mk('h3', null, 'เตือนที่ตั้งไว้'));
-        if (!ttRem.reminders.length) list.append(mk('p', 'tt-lead', 'ยังไม่มี พิมพ์บอก' + BOT_NAME + 'ในแชทได้เลย'));
+        if (!ttRem.reminders.length) list.append(mk('p', 'tt-lead', 'ยังไม่มี พิมพ์บอก ' + BOT_NAME + ' ในแชทได้เลย'));
         for (const x of ttRem.reminders) {
           const row = mk('div', 'tt-line'), t = mk('div', 'tt-txt'), b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(x.id, b));
           t.append(mk('b', null, x.title), mk('small', null, ttWhen(x.at))); row.append(t, b); list.append(row);
@@ -8145,7 +8145,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const p = mk('p', 'tt-quotaline'), b = mk('b', ttPct <= 10 ? 'bad' : ttPct <= 30 ? 'warn' : '', 'เหลือ ' + ttPct + '%');
           p.append('โควตาวันนี้ ', b, ' · เติมใหม่ ' + ttResetAt + ' น.'); side.append(p);
         }
-        side.append(ttBtn('tt-act', ttT() ? 'ล้างแชท' : 'สิ่งที่' + BOT_NAME + 'จำไว้', ttMemOpen));
+        side.append(ttBtn('tt-act', ttT() ? 'ล้างแชท' : 'สิ่งที่ ' + BOT_NAME + ' จำไว้', ttMemOpen));
       }
       function ttTab(todo) { if (todo) ttMicStop();
         ttEl('ttLog').classList.toggle('hidden', todo); ttEl('ttTodo').classList.toggle('hidden', !todo);
@@ -8172,7 +8172,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttEl('ttMemOff').textContent = ttMemWait ? 'กำลังโหลด…' : 'ตอนนี้ยังเปิดดูความจำไม่ได้';
         ttEl('ttWipeGroup').classList.toggle('hidden', !ttHist.length);
         if (ttT()) ttEl('ttMemOff').classList.add('hidden');
-        ttEl('ttMemT').textContent = ttT() ? 'แชท' : BOT_NAME + 'จำอะไรไว้';
+        ttEl('ttMemT').textContent = ttT() ? 'แชท' : BOT_NAME + ' จำอะไรไว้';
         if (!on) return;
         ttEl('ttMemSw').setAttribute('aria-checked', String(ttMemory.enabled));
         const box = ttEl('ttMemItems'); box.replaceChildren();
@@ -8203,7 +8203,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const answer = async (body) => { if (await ttMemSend({ action: 'memory_set', ...body })) n.remove(); };
         n.dataset.memNotice = '1';
         row.append(ttBtn('tt-act tt-fill', 'รับทราบ', () => answer({ noticed: true })), ttBtn('tt-act', 'ไม่ให้จำ', () => answer({ noticed: true, enabled: false })));
-        n.append(mk('b', null, BOT_NAME + 'จำเรื่องการเรียนของเราได้'), mk('span', null, 'เช่น วิชาที่ยังไม่ถนัด หรือชอบคำตอบแบบไหน เพื่อตอบให้ตรงขึ้น ดูและลบได้ที่ปุ่มที่คั่นหนังสือด้านบน'), row);
+        n.append(mk('b', null, BOT_NAME + ' จำเรื่องการเรียนของเราได้'), mk('span', null, 'เช่น วิชาที่ยังไม่ถนัด หรือชอบคำตอบแบบไหน เพื่อตอบให้ตรงขึ้น ดูและลบได้ที่ปุ่มที่คั่นหนังสือด้านบน'), row);
         log.append(n); ttScroll();
       }
       async function ttMemLoad() {
@@ -8240,7 +8240,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttPicked() {
         const s = ttEl('ttSubject').value, what = ttHw ? '' : [s === 'ทั่วไป' ? '' : s, ttEl('ttExam').value].filter(Boolean).join(' · ');
         ttEl('ttOptBtn').classList.toggle('on', !!what);
-        ttEl('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : what ? 'ถามเรื่อง' + what : 'ถามหรือสั่ง' + BOT_NAME;
+        ttEl('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : what ? 'ถามเรื่อง' + what : 'ถามหรือสั่ง ' + BOT_NAME;
       }
       function ttInit() {
         for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; ttEl('ttSubject').append(o); }
@@ -8310,7 +8310,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       // ให้น้องคาบช่วยครู: กล่องพับใช้ร่วมกับฟอร์มสั่งงานและควิซ · ผลเติมลงฟอร์มเท่านั้น ครูตรวจแล้วกดส่งเอง
       const teachCall = (body) => apptCall(body, 'tutor');
       function aiHelpBox(title, placeholder, max, min, extra, run) {
-        const d = mk('details', 'tt-help'), ta = mk('textarea'), go = mk('button', 'fo-act', 'ให้' + BOT_NAME + 'ร่าง'), rep = mk('div');
+        const d = mk('details', 'tt-help'), ta = mk('textarea'), go = mk('button', 'fo-act', 'ให้ ' + BOT_NAME + ' ร่าง'), rep = mk('div');
         const note = mk('p', 'pf-note', 'อย่าใส่ชื่อนักเรียน เบอร์ หรือข้อมูลส่วนตัว · ' + BOT_NAME + ' เป็น AI อาจผิดได้ ตรวจก่อนส่ง · ใช้ได้ 15 ครั้งต่อวัน');
         ta.rows = 4; ta.maxLength = max; ta.placeholder = placeholder; ta.setAttribute('aria-label', title); go.type = 'button'; note.setAttribute('role', 'status');
         go.onclick = async () => {
@@ -8330,7 +8330,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function aiQuizBox() {
         const num = mk('select'); num.setAttribute('aria-label', 'จำนวนข้อ');
         for (const n of [5, 10, 15, 20]) { const o = mk('option', null, n + ' ข้อ'); o.value = n; num.append(o); }
-        return aiHelpBox('ให้' + BOT_NAME + 'ช่วยออกข้อสอบ', 'วางเนื้อหาที่จะออกข้อสอบ (ไม่เกิน 3,000 ตัวอักษร)', 3000, 40, num, async (material) => {
+        return aiHelpBox('ให้ ' + BOT_NAME + ' ช่วยออกข้อสอบ', 'วางเนื้อหาที่จะออกข้อสอบ (ไม่เกิน 3,000 ตัวอักษร)', 3000, 40, num, async (material) => {
           const r = await teachCall({ action: 'quiz', material, n: Number(num.value), subject: document.getElementById('qtSubject').value });
           if (!r.ok) return r;
           const box = document.getElementById('qtQs'); if (!box) return { ok: false, error: 'cancel' };
@@ -8347,7 +8347,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         });
       }
       function aiDraftBox() {
-        return aiHelpBox('ให้' + BOT_NAME + 'ช่วยร่าง', 'พิมพ์ประเด็นสั้นๆ เช่น ส่งใบงานบทที่ 3 วันศุกร์ เขียนลงสมุด', 600, 5, null, async (points) => {
+        return aiHelpBox('ให้ ' + BOT_NAME + ' ช่วยร่าง', 'พิมพ์ประเด็นสั้นๆ เช่น ส่งใบงานบทที่ 3 วันศุกร์ เขียนลงสมุด', 600, 5, null, async (points) => {
           const g = (id) => document.getElementById(id);
           if ((g('hwtTitle').value.trim() || g('hwtBodyIn').value.trim()) && !confirm('แทนที่หัวข้อและรายละเอียดที่พิมพ์ไว้ด้วยร่างใหม่?')) return { ok: false, error: 'cancel' };
           const typed = () => (g('hwtTitle') ? g('hwtTitle').value + '\n' + g('hwtBodyIn').value : null), before = typed();

@@ -150,8 +150,8 @@ test('TUTOR_SUMMARY_CLASSES จำกัดสรุปเช้าไว้เ�
     tables.tutor_reminders = [reminder(1, MON, '90009')];
     tables.push_subscriptions = [sub('mine', '90001'), sub('other', '90009', 'ม.4/2')];
     await run(MON);
-    assert.deepEqual(pushed.filter((p) => p.title === 'สรุปเช้านี้จากน้องคาบ').map((p) => p.to), ['mine']);
-    assert.deepEqual(pushed.filter((p) => p.title === 'น้องคาบเตือน').map((p) => p.to), ['other']);
+    assert.deepEqual(pushed.filter((p) => p.title === 'สรุปเช้านี้จาก Khabind').map((p) => p.to), ['mine']);
+    assert.deepEqual(pushed.filter((p) => p.title === 'Khabind เตือน').map((p) => p.to), ['other']);
     assert.equal(asked.length, 1);
   } finally { delete env.TUTOR_SUMMARY_CLASSES; }
 });
