@@ -3717,7 +3717,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               apikey: SUPABASE_ANON_KEY,
               Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             },
-            body: JSON.stringify({ ...body, token: tokenOverride || localStorage.getItem('classkhab_token') || undefined, sid: body.action === 'subscribe' ? getSid() : undefined }),
+            body: JSON.stringify({ ...body, token: tokenOverride || localStorage.getItem('classkhab_token') || undefined, sid: body.action === 'subscribe' ? getSid() : undefined, nobody: body.action === 'subscribe' && !getSid() ? true : undefined }),
           });
           return res.ok ? await res.json() : { ok: false, status: res.status };
         } catch (e) {
@@ -4925,9 +4925,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         localStorage.removeItem('classkhab_token');
         currentGrade = null;
         localStorage.removeItem('classkhab_student');
+        pushUnbind();
         stForget(); leaveTeacher(); avItems = null; avN = 0; hrClasses = []; document.body.classList.remove('hr-on', 'ck-on'); try { localStorage.removeItem(CK_KEY); localStorage.removeItem(AV_KEY); localStorage.removeItem(TT_KEY); tutorClose(); } catch (e) { /* ไม่มี storage */ }
         if (UI2) document.documentElement.dataset.view = 'home';
         showAuthScreen();
+      }
+
+      // ออกจากระบบแล้ว: การแจ้งเตือนของห้องยังอยู่ แต่เครื่องนี้ไม่รับแจ้งเตือนรายคนของบัญชีเดิมต่อ
+      function pushUnbind() {
+        try { navigator.serviceWorker.getRegistration().then((r) => r && r.pushManager.getSubscription()).then((s) => s && callPushApi({ action: 'unbind', subscription: s.toJSON() })).catch(() => {}); } catch (e) { /* เครื่องไม่รองรับ */ }
       }
 
       function showAuthScreen() {
@@ -8674,7 +8680,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         aiimg_sexual: 'รูปนี้ไม่เหมาะกับพื้นที่นี้ เลือกรูปอื่น', aiimg_violence: 'รูปนี้มีความรุนแรงหรือภาพที่น่ากลัว เลือกรูปอื่น', aiimg_private: 'รูปมีข้อมูลส่วนตัว (เช่น บัตร เอกสาร หน้าจอแชท ป้ายทะเบียน) ครอบหรือเปลี่ยนรูปแล้วลองใหม่',
         aiimg_bullying: 'รูปนี้อาจทำให้เพื่อนอับอายหรือไม่สบายใจ เลือกรูปอื่น', aiimg_other: 'รูปนี้ใช้ไม่ได้ที่นี่ (ไม่โฆษณา ไม่ขายของ ไม่มีของต้องห้าม ไม่มี QR/ลิงก์) เลือกรูปอื่น',
       };
-      let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soNick = null, soCanPost = false, soPhotosOn = false, soVideosOn = false, soPics = [], soVid = null;
+      let soItems = [], soTimer = null, soBusy = false, soOpenNow = false, soLoadFailed = false, soNick = null, soCanPost = false, soPhotosOn = false, soVideosOn = false, soPics = [], soVid = null;
       var soTeacherRoom = '';
       // ลิงก์รูป/วิดีโอจาก Storage: ไฟล์เดิมใช้ลิงก์แรกที่ได้จนใกล้หมดอายุ (token เปลี่ยนทุกครั้งที่ดึงรายการ เบราว์เซอร์จึงเคยโหลดรูปเดิมซ้ำทุก 30 วินาที)
       const ST_URL = new Map();
@@ -10492,6 +10498,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const r = await soCall({ action: 'list', q: soQuery });
         const closedHint = document.getElementById('soNeedLogin');
         if (r.error === 'need_email_login') { soShow(true); closedHint.classList.remove('hidden'); document.getElementById('soNickBox').classList.add('hidden'); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); return; }
+        if (!r.ok && (r.error === 'net' || r.status >= 500)) {   // ดึงไม่ได้ ไม่ใช่ยังไม่เปิดใช้: ของที่แสดงอยู่คงไว้
+          if (!soOpenNow) { soShow(true); soCanPost = false; soPaintNew(); document.getElementById('soList').textContent = ''; document.getElementById('soEmpty').classList.add('hidden'); }
+          soLoadFailed = true; soNote('โหลดโพสต์ไม่ได้ กำลังลองใหม่ให้ ตรวจอินเทอร์เน็ตด้วยนะ', ''); return;
+        }
+        if (soLoadFailed) { soLoadFailed = false; soNote('', ''); }
         if (!r.ok || !r.enabled) { soOpenNow = false; soCanPost = false; soPaintNew(); soShow(false); soNfShow(false); return; }
         soOpenNow = true; soShow(true); closedHint.classList.add('hidden');
         soNick = r.nick || null; soItems = r.items || []; soStoryItems = r.stories || []; soPhotosOn = r.photos !== false; soVideosOn = r.videos !== false;
@@ -10508,9 +10519,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soSchedule() {
         clearTimeout(soTimer); soTimer = null;
-        if (document.documentElement.dataset.view !== 'social' || !soOpenNow) return;
-        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, 60000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
+        if (document.documentElement.dataset.view !== 'social' || !(soOpenNow || soLoadFailed)) return;
+        soTimer = setTimeout(async () => { if (!document.hidden && !soBusy && document.getElementById('soComp').classList.contains('hidden') && !document.querySelector('#soWall .so-rep, #soWall .so-cm')) await soLoad(); soSchedule(); }, soLoadFailed ? 15000 : 60000);   // เปิดหน้านี้อยู่เท่านั้น ไม่ดึงตอนซ่อนแท็บ ไม่ดึงทับตอนกำลังเขียน
       }
+      addEventListener('online', async () => { if (soLoadFailed && document.documentElement.dataset.view === 'social') { await soLoad(); soSchedule(); } });
       // ครู: เลือกห้องที่สอนจากตารางสอน (ชื่อห้องตัดคำต่อท้าย เช่น "ม.1/2 พิเศษ" → "ม.1/2")
       function soTeacherRooms() {
         let sc = []; try { sc = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).schedule || []; } catch (e) { /* ไม่มีตาราง */ }
