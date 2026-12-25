@@ -1102,7 +1102,7 @@ function loadModels() {
   });
   // อาคาร 1 (b1.glb รอบ 2 จากภาพที่ปันถ่าย 8 ธ.ค.: ใต้ถุนโล่ง 2.8 ม. + 2 ชั้น เสาครีม มุขบันได 2 จุด เชิงชายขาวหนา · รอบ 1 จากภาพโสตฯ 07: ผนังครีม เสาฟ้าเทา ผนังกันตกครีมราวน้ำตาล แผงกระเบื้องตาหมากรุกชั้นล่าง มุขทางเข้าจั่วเทาเข้ม บันไดหลังคาจั่วที่หัวตึกขวา หลังคาเมทัลชีทจั่วต่ำ)
   // ชิ้น lvl0..lvl2 + roof เหมือน b4 · ป้าย สวน และเสาธงหน้าอาคาร (frontOf1) เก็บไว้ ไม่ได้อยู่ในโมเดล
-  ld.load(HQ ? 'models/hq/b1.glb' : 'models/b1.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/b1.glb?v=2' : 'models/b1.glb', function (gl) {
     var c = CAMPUS_BY.b1, g = c && groups.b1; if (!g) return;
     g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[1], w = gl.scene;
@@ -1112,7 +1112,7 @@ function loadModels() {
       var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
-      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg');
+      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg?v=2');
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: mt }; meshes.push(o);
     });
