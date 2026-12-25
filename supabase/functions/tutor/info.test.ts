@@ -75,6 +75,9 @@ test('ของหาย: AI เห็นแค่จำนวน รายล�
   const none = (await runInfo(fake({ lost_items: rows }), who, { kind: 'lost_found', q: 'ร่ม' }, fri))!;
   assert.ok(none.content.includes('ไม่พบ') && !none.card);
   assert.ok((await runInfo(fake({}), who, { kind: 'lost_found' }, fri))!.content.startsWith('ไม่มี'));
+  const many = (await runInfo(fake({ lost_items: Array.from({ length: 23 }, () => ({ title: 'ร่ม', found_on: '2026-12-24' })) }), who, { kind: 'lost_found' }, fri))!;
+  assert.equal(many.card!.items.length, 8);
+  assert.ok(many.content.includes('8 จาก 23 รายการ'), many.content);
 });
 
 test('นัดครู: เห็นของห้องและของตัวเองเท่านั้น · ชื่อครูไม่ถึง AI · AI เลือกห้องหรือคนไม่ได้', async () => {

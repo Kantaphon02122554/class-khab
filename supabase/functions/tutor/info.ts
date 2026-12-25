@@ -29,9 +29,11 @@ export const INFO_TOOL = {
 const DAY = 86_400_000;
 const int = (v: unknown, max: number) => (Number.isInteger(v) && (v as number) >= 1 && (v as number) <= max ? v as number : 0);
 const line = (v: unknown, max = 80) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const shown = (n: number, total: number, rest = '') => (total > n ? `${n} จาก ${total} รายการ${rest}` : `${n} รายการ`);
 const join = (...parts: unknown[]) => parts.map((p) => line(p)).filter(Boolean).join(' · ');
-const carded = (kind: string, items: InfoCard['items'], what: string): Info => (items.length
-  ? { content: `แสดงการ์ด${what}ให้นักเรียนแล้ว ${items.length} รายการ รายละเอียดอยู่ในการ์ดซึ่งคุณไม่เห็น ห้ามเดา ให้บอกสั้นๆ ว่าดูในการ์ดด้านล่าง`, card: { type: 'info', kind, items } }
+// count = ข้อความบอกจำนวนให้ AI (การ์ดตัดเหลือบางรายการได้ ห้ามให้ AI เข้าใจว่านั่นคือทั้งหมด)
+const carded = (kind: string, items: InfoCard['items'], what: string, count = `${items.length} รายการ`): Info => (items.length
+  ? { content: `แสดงการ์ด${what}ให้นักเรียนแล้ว ${count} รายละเอียดอยู่ในการ์ดซึ่งคุณไม่เห็น ห้ามเดา ให้บอกสั้นๆ ว่าดูในการ์ดด้านล่าง`, card: { type: 'info', kind, items } }
   : { content: `ไม่มี${what}ในระบบตอนนี้` });
 
 // ตารางของทั้งโรงเรียนอ่านทีละ 1,000 แถว · เก็บไว้ 10 นาทีจะได้ไม่อ่านซ้ำทุกคำถาม
@@ -118,7 +120,7 @@ async function lostFound(db: any, q: string, now: Date): Promise<Info> {
   return carded('lost_found', hit.slice(0, 8).map((r: any) => ({
     date: String(r.found_on ?? r.created_at ?? '').slice(0, 10),
     text: join(r.title, r.place && 'เจอที่ ' + r.place, r.pickup && 'รับที่ ' + r.pickup),
-  })), 'ของที่มีคนเก็บได้');
+  })), 'ของที่มีคนเก็บได้', shown(Math.min(hit.length, 8), hit.length, ' (ที่เหลือดูได้ในหน้าของหายได้คืน)'));
 }
 
 // deno-lint-ignore no-explicit-any
@@ -126,9 +128,11 @@ async function appointments(db: any, classId: string, sid: string, now: Date): P
   const { data } = await db.from('appointments').select('teacher_name, place, note, at, student_id').eq('class_id', classId).eq('cancelled', false)
     .gte('at', new Date(now.getTime() - 2 * 3_600_000).toISOString()).order('at', { ascending: true }).limit(30);
   // deno-lint-ignore no-explicit-any
-  return carded('appointments', (data ?? []).filter((r: any) => !r.student_id || r.student_id === sid).slice(0, 8).map((r: any) => ({
+  const own = (data ?? []).filter((r: any) => !r.student_id || r.student_id === sid);
+  // deno-lint-ignore no-explicit-any
+  return carded('appointments', own.slice(0, 8).map((r: any) => ({
     at: r.at, text: join(r.student_id ? 'นัดคุณ' : 'นัดทั้งห้อง', r.teacher_name, r.place, r.note),
-  })), 'นัดกับครู');
+  })), 'นัดกับครู', shown(Math.min(own.length, 8), own.length, ' (เรียงจากใกล้สุด)'));
 }
 
 // deno-lint-ignore no-explicit-any
@@ -137,12 +141,13 @@ async function requests(db: any, sid: string): Promise<Info> {
     db.from('transcript_requests').select('purpose_label, copies, request_date, status_label, note').eq('student_id', sid).neq('status', 'sending').order('id', { ascending: false }).limit(5),
     db.from('grade_fix_petitions').select('subject_code, subject_name, grade, status_label, note, created_at').eq('student_id', sid).neq('status', 'sending').order('id', { ascending: false }).limit(8),
   ]);
-  return carded('requests', [
+  const items = [
     // deno-lint-ignore no-explicit-any
     ...(t.data ?? []).map((r: any) => ({ date: String(r.request_date ?? '').slice(0, 10), text: join(`ปพ.1 ${r.copies ?? 1} ชุด`, r.purpose_label, r.status_label, r.note) })),
     // deno-lint-ignore no-explicit-any
     ...(p.data ?? []).map((r: any) => ({ date: r.created_at ? bangkok(new Date(r.created_at)).date : '', text: join(`แก้ ${r.grade} ${r.subject_code ?? ''} ${r.subject_name ?? ''}`, r.status_label, r.note) })),
-  ], 'คำขอ');
+  ];
+  return carded('requests', items, 'คำขอ', `ล่าสุด ${items.length} รายการ (ดูทั้งหมดได้ในหน้าของคำขอ)`);
 }
 
 // คืน null เมื่อค่าที่ส่งมาใช้ไม่ได้ · อ่านฐานข้อมูลไม่ได้ = โยน error (ผู้เรียกบอก AI ว่าอ่านไม่ได้ ไม่ใช่ "ไม่มี")

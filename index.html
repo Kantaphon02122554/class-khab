@@ -8515,7 +8515,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttHist = [...ttHist, asked, got].slice(-TT_KEEP); ttNodes.set(asked, mine); ttNodes.set(got, bubble); ttSave();
         ttScroll(bubble); refreshIcons();
         if (r.remembered) ttMemory = null;   // เปิดหน้าความจำครั้งหน้าจะโหลดใหม่
-        if (r.cards && !ttT()) ttRemLoad();
+        if ((r.cards || []).some((c) => c.type !== 'info') && !ttT()) ttRemLoad();   // การ์ดข้อมูลไม่เปลี่ยนรายการเตือน
         ttCompact();
       }
       // เหรียญจากประวัติส่งงานบนเซิร์ฟเวอร์: นับเฉพาะงานที่เลยกำหนดแล้วและมีการติดตามการส่ง อย่างน้อย 3 งาน · ไม่ครบก็ไม่แสดงอะไร
