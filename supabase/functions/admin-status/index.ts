@@ -277,15 +277,19 @@ async function broadcast(b: any) {
   const banner = !!b.banner, hours = Math.min(168, Math.max(1, Number(b.banner_hours) || 24));
   const audience = (everyone ? 'ทุกห้อง' : picked.join(',')) + (b.teachers ? ' + ครู' : '');
   const total = list.length + tlist.length;
-  if (b.dry) return json({ ok: true, dry: true, recipients: total, students: list.length, teachers: tlist.length, audience, banner, banner_hours: hours });
+  // ปลายทางเมื่อแตะแจ้งเตือน: รับเฉพาะค่าที่กำหนดไว้ ไม่รับ URL จากผู้ส่ง
+  const open = b.open === 'ai' ? 'ai' : '';
+  if (b.dry) return json({ ok: true, dry: true, recipients: total, students: list.length, teachers: tlist.length, audience, banner, banner_hours: hours, open });
 
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
   const { count } = await db.from('broadcasts').select('id', { count: 'exact', head: true }).gte('created_at', hourAgo);
   if ((count ?? 0) >= 5) return json({ ok: false, error: 'rate' }, 429);
 
-  const payload = { title: `📢 ${title}`, body: body || 'เปิดดูรายละเอียดในเว็บ', url: './' };
-  const r1 = list.length ? await sendPush(db, list, payload) : { sent: 0, failed: 0, removed: 0 };
-  const r2 = tlist.length ? await sendPush(db, tlist, payload, 'teacher_push') : { sent: 0, failed: 0, removed: 0 };
+  const payload = { title: `📢 ${title}`, body: body || 'เปิดดูรายละเอียดในเว็บ', url: open ? './?ai=1' : './' };
+  // ชวนใช้แชท AI เป็นเรื่องของวันนั้น: เก็บไว้ส่งจนถึงเที่ยงคืน (เครื่องที่ดับอยู่ยังได้รับ) · ประกาศทั่วไปใช้ค่าเดิม
+  const ttl = open ? Math.ceil((86_400_000 - ((Date.now() + 7 * 3_600_000) % 86_400_000)) / 1000) : undefined;
+  const r1 = list.length ? await sendPush(db, list, payload, 'push_subscriptions', ttl) : { sent: 0, failed: 0, removed: 0 };
+  const r2 = tlist.length ? await sendPush(db, tlist, payload, 'teacher_push', ttl) : { sent: 0, failed: 0, removed: 0 };
   const res = { sent: r1.sent + r2.sent, failed: r1.failed + r2.failed, removed: r1.removed + r2.removed };
   await db.from('broadcasts').insert({ title, body: body || null, audience, recipients: total, sent: res.sent, failed: res.failed, removed: res.removed, banner });
   if (banner) await db.from('site_notices').insert({ message: (body ? `${title} — ${body}` : title).slice(0, 200), expires_at: new Date(Date.now() + hours * 3_600_000).toISOString() });

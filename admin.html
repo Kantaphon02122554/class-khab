@@ -540,6 +540,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     <textarea id="mBody" maxlength="200" placeholder="รายละเอียด" oninput="preview()"></textarea>
     <div class="cnt"><span id="cB">0</span>/200</div>
     <label class="f check"><input type="checkbox" id="mTeachers" checked /> ส่งถึงครูที่เปิดแจ้งเตือนด้วย</label>
+    <label class="f check"><input type="checkbox" id="mOpenAi" /> แตะแจ้งเตือนแล้วเปิดแชท Khabind</label>
     <label class="f check"><input type="checkbox" id="mBanner" /> ขึ้นแถบประกาศบนเว็บด้วย นาน
       <select id="mHours"><option value="6">6 ชม.</option><option value="24" selected>24 ชม.</option><option value="72">3 วัน</option><option value="168">7 วัน</option></select></label>
     <div class="preview"><img src="icon-192.png" alt="" /><div><b id="pvT">📢 หัวข้อ</b><span id="pvB">ข้อความจะแสดงตรงนี้</span><br><small>ClassKhab · ตอนนี้</small></div></div>
@@ -1616,19 +1617,19 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     if (!title) return show('ใส่หัวข้อก่อน', true);
     const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'กำลังตรวจ…';
     try {
-      const base = { action: 'broadcast', title, body, classes: AUD, teachers, banner, banner_hours: hours };
+      const base = { action: 'broadcast', title, body, classes: AUD, teachers, banner, banner_hours: hours, open: $('mOpenAi').checked ? 'ai' : '' };
       const dry = await api({ ...base, dry: true });
       if (!dry.body.ok) return show('ข้อมูลไม่ถูกต้อง (' + (dry.body.error || dry.status) + ')', true);
       const n = dry.body.recipients;
       if (n === 0 && !banner) return show(`ห้อง ${dry.body.audience} ยังไม่มีเครื่องไหนเปิดแจ้งเตือน (ติ๊ก "ขึ้นแถบประกาศ" เพื่อให้ขึ้นบนเว็บแทน)`, true);
-      const ok = confirm(`ส่งข้อความนี้ถึง ${n} เครื่อง (นักเรียน ${dry.body.students} + ครู ${dry.body.teachers}) (${dry.body.audience})\n\n📢 ${title}\n${body}\n\n${banner ? `+ ขึ้นแถบประกาศบนเว็บ ${hours} ชม. (ทุกคนที่เปิดเว็บเห็น)\n\n` : ''}ส่งแล้วเรียกคืนไม่ได้ ยืนยันส่ง?`);
+      const ok = confirm(`ส่งข้อความนี้ถึง ${n} เครื่อง (นักเรียน ${dry.body.students} + ครู ${dry.body.teachers}) (${dry.body.audience})\n\n📢 ${title}\n${body}\n\nแตะแล้วเปิด: ${dry.body.open === 'ai' ? 'แชท Khabind' : 'หน้าแรก'}\n\n${banner ? `+ ขึ้นแถบประกาศบนเว็บ ${hours} ชม. (ทุกคนที่เปิดเว็บเห็น)\n\n` : ''}ส่งแล้วเรียกคืนไม่ได้ ยืนยันส่ง?`);
       if (!ok) return show('ยกเลิกแล้ว ยังไม่ได้ส่ง', true);
       btn.textContent = 'กำลังส่ง…';
       const r = await api({ ...base });
       if (r.status === 429) return show('ส่งถี่เกินไป (สูงสุด 5 ครั้งต่อชั่วโมง) รอสักครู่', true);
       if (!r.body.ok) return show('ส่งไม่สำเร็จ ลองใหม่', true);
       show(`ส่งแล้ว: สำเร็จ ${r.body.sent}/${r.body.recipients} เครื่อง${r.body.failed ? ` · ล้มเหลว ${r.body.failed}` : ''}${r.body.removed ? ` · ลบเครื่องที่หมดอายุ ${r.body.removed}` : ''}${r.body.banner ? ' · ขึ้นแถบประกาศแล้ว' : ''}`);
-      $('mTitle').value = ''; $('mBody').value = ''; $('mBanner').checked = false; preview(); loadHist(); refresh();
+      $('mTitle').value = ''; $('mBody').value = ''; $('mBanner').checked = false; $('mOpenAi').checked = false; preview(); loadHist(); refresh();
     } catch (e) { if (e.message !== 'auth') show('เชื่อมต่อไม่ได้ ยังไม่ได้ส่ง', true); }
     finally { btn.disabled = false; btn.textContent = 'ตรวจจำนวนผู้รับ แล้วส่ง'; }
   }

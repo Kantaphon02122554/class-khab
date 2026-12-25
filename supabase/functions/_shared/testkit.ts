@@ -93,7 +93,7 @@ export async function load(path: URL): Promise<(body: unknown, headers?: Record<
   registerHooks({
     resolve: (s, c, next) => (s.startsWith('npm:@supabase/') || s.startsWith('https://esm.sh/@supabase/') || s.startsWith('jsr:@supabase/')
       ? { url: 'data:text/javascript,export const createClient = () => globalThis.__db;', shortCircuit: true }
-      : s.startsWith('npm:web-push') ? { url: 'data:text/javascript,export default { setVapidDetails() {}, sendNotification: async () => ({}) };', shortCircuit: true }
+      : s.startsWith('npm:web-push') ? { url: 'data:text/javascript,export default { setVapidDetails() {}, sendNotification: async (...a) => globalThis.__push?.(...a) ?? {} };', shortCircuit: true }
       : next(s, c)),
   });
   await import(path.href);
