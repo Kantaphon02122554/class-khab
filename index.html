@@ -664,6 +664,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-link { min-width: 2.5rem; min-height: 2.5rem; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 600; text-decoration: underline; }
       .tt-done { display: flex; align-items: center; gap: 0.75rem; }
       .tt-dot { width: 2.25rem; height: 2.25rem; flex: none; display: grid; place-items: center; border-radius: 0.75rem; background: var(--tt-soft); color: var(--tt-link); } .tt-dot svg { width: 1.25rem; height: 1.25rem; }
+      .tt-intro { flex: none; padding-top: 0.25rem; padding-bottom: 0.5rem; } .tt-intro button { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.375rem 0; border-bottom: 1px solid var(--tt-line); text-align: left; } .tt-intro p { padding-top: 0.5rem; font-size: 0.75rem; color: var(--mut); }
       .tt-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tt-txt b { display: block; font-size: 0.875rem; font-weight: 600; } .tt-txt small { display: block; font-size: 0.75rem; color: var(--mut); }
       .tt-cancel { flex: none; min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.75rem; font-weight: 600; } .tt-cancel:disabled { opacity: 0.5; }
       .tt-gone { flex: none; font-size: 0.75rem; color: var(--mut); }
@@ -8318,11 +8319,35 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         d.append(mk('summary', null, 'ย่อแชทก่อนหน้าแล้ว · ดูสรุป'), mk('p', null, ttRecap));
         if (node) node.before(d); else log.append(d);
       }
+      // แชตว่างของนักเรียน: บอกว่าทำอะไรได้ · กดแล้วใส่ตัวอย่างลงช่องพิมพ์ ไม่ส่งเอง (ไม่กินโควตา) · ไม่เก็บในประวัติแชท
+      const TT_INTRO = [
+        ['calendar-days', 'ถามตาราง การบ้าน และสอบ', 'พรุ่งนี้มีอะไรต้องส่งบ้าง'],
+        ['book-open', 'อธิบายบทเรียนและออกโจทย์ฝึก', 'อธิบายเรื่องเศษส่วนแบบง่ายๆ'],
+        ['camera', 'ถ่ายรูปโจทย์มาถาม', null],
+        ['bell', 'ตั้งเตือนและสรุปทุกเช้า', 'พรุ่งนี้ 6 โมงครึ่ง เตือนเอาชุดพละ'],
+        ['gamepad-2', 'ทำเกมและเขียนโค้ดเล่นๆ', 'ทำเกมเก็บดาวให้หน่อย'],
+      ];
+      function ttIntro() {
+        const card = mk('div', 'tt-card tt-intro');
+        for (const [icon, title, say] of TT_INTRO) {
+          const b = mk('button'), dot = mk('span', 'tt-dot'), txt = mk('span', 'tt-txt');
+          b.type = 'button'; dot.append(ttIco(icon)); txt.append(mk('b', null, title), mk('small', null, say || 'กดเพื่อเลือกรูป')); b.append(dot, txt);
+          b.onclick = () => {
+            if (!say) return ttPickImage();
+            const t = ttEl('ttInput');
+            if (!t.value || TT_INTRO.some((x) => x[2] === t.value)) t.value = say;   // ไม่ทับข้อความที่นักเรียนพิมพ์เอง
+            ttGrow(); t.focus();
+          };
+          card.append(b);
+        }
+        card.append(mk('p', null, 'ส่งงานหรือลาแทนไม่ได้ แต่พาไปหน้านั้นให้ได้'));
+        return card;
+      }
       function ttDraw() {
         const log = ttEl('ttLog'); log.replaceChildren(); ttNodes.clear();
         if (ttHw) ttAdd('a', (ttHw.mode === 'hint' ? 'งานนี้ครูให้ใบ้ได้อย่างเดียวนะ บอกคำตอบไม่ได้ แต่ช่วยใบ้ทีละขั้นและตรวจวิธีทำให้ได้' : 'งานนี้ช่วยอธิบายวิธีทำให้ได้') + ' เราเห็นแค่หัวข้อกับรายละเอียดงาน ไม่เห็นไฟล์ใบงาน ถ้าโจทย์อยู่ในไฟล์ให้ถ่ายรูปหรือพิมพ์มา');
         else if (!ttHist.length && ttT()) ttAdd('a', `สวัสดีครับ/ค่ะ ${BOT_NAME} เป็น AI ถามเรื่องคาบสอน งานที่ยังไม่ส่ง สอนแทน นัดนักเรียน หรือให้ร่างประกาศได้เลย ร่างแล้วต้องกดส่งเอง`);
-        else if (!ttHist.length) ttAdd('a', `สวัสดี เรา ${BOT_NAME} เป็น AI นะ ถามเรื่องเรียน ตาราง การบ้าน หรือขอโจทย์ฝึกได้เลย สั่งตั้งเตือนได้ด้วย ถ่ายรูปโจทย์มาก็ได้`);
+        else if (!ttHist.length) { ttAdd('a', `สวัสดี เรา ${BOT_NAME} เป็น AI นะ ช่วยได้ตามนี้ กดดูตัวอย่างได้เลย`); log.append(ttIntro()); }
         const today = bkkToday(), card = ttHw ? null : ttToday(); let day = '', carded = false;
         const putDay = (d) => { log.append(mk('div', 'tt-day', ttDayLabel(d))); if (d === today && card && !carded) { log.append(card); carded = true; } };
         ttHist.forEach((h, i) => {
