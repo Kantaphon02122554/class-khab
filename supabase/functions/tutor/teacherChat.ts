@@ -34,6 +34,42 @@ export const TEACHER_TOOLS = [
   { name: 'open_page', description: 'แสดงปุ่มให้ครูกดเปิดหน้าในแอป', input_schema: obj({ page: { type: 'string', enum: Object.keys(TEACHER_PAGES) } }, ['page']) },
 ];
 
+// ควิซ: โมเดลแชทส่งแค่หัวข้อกับการตั้งค่า ข้อสอบออกด้วยการเรียกอีกครั้ง (index.ts) แล้วครูกดสร้างเองในการ์ด
+export const QUIZ_TOOL = {
+  name: 'draft_quiz',
+  description: 'ออกข้อสอบปรนัยแล้วแสดงการ์ดให้ครูตรวจเฉลยและกดสร้างควิซเอง ใช้เมื่อครูขอให้สร้างหรือออกควิซหรือแบบทดสอบ ไม่ต้องเขียนคำถามเอง ระบบออกข้อให้จากหัวข้อ',
+  input_schema: obj({
+    topic: { type: 'string', description: 'เรื่องที่จะออกข้อสอบ ระดับชั้น และรายละเอียดหรือเนื้อหาที่ครูให้มา ไม่เกิน 600 ตัวอักษร' },
+    title: { type: 'string', description: 'ชื่อควิซ ไม่เกิน 60 ตัวอักษร' },
+    subject: { type: 'string', description: 'วิชา ไม่เกิน 30 ตัวอักษร' },
+    n: { type: 'integer', description: 'จำนวนข้อ 1-20 ถ้าครูไม่บอกใช้ 5' },
+    rooms: { type: 'array', items: { type: 'string' }, description: 'รหัสห้อง เช่น ห้อง#1 เว้นว่างถ้าครูไม่ได้บอก' },
+    per_q_secs: { type: 'integer', description: 'วินาทีต่อข้อ 10-60 ใส่เมื่อครูบอก' },
+    open_until: { type: 'string', description: 'วันปิดรับ YYYY-MM-DD ใส่เมื่อครูบอก' },
+    mode: { type: 'string', enum: ['normal', 'walk'], description: 'walk = เดินในแผนที่ ใส่เมื่อครูขอ' },
+  }, ['topic', 'title']),
+};
+
+export type QuizMeta = { topic: string; title: string; subject: string; n: number; rooms: string[]; per_q_secs: number; open_until: string | null; mode: 'normal' | 'walk' };
+// ค่าต้องผ่านกติกาเดียวกับฟังก์ชัน quiz action 'create' · topic ที่ส่งให้ AI ออกข้อสอบไม่มีรหัสห้อง
+export function quizMeta(input: unknown, al: Aliases, now = new Date()): QuizMeta | null {
+  const i = (input ?? {}) as Record<string, unknown>;
+  const line = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '');
+  const int = (v: unknown, lo: number, hi: number, d: number) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, Math.trunc(Number(v)))) : d);
+  const topic = line(line(i.topic, 700).replace(/ห้อง\s*#\s*\d+/g, ''), 600);
+  const title = line(al.show(line(i.title, 80)), 60);
+  const subject = line(al.show(line(i.subject, 40)), 30);
+  if (topic.length < 2 || title.length < 2 || checkText(title) || checkText(topic)) return null;
+  const until = line(i.open_until, 10);
+  const open = /^\d{4}-\d{2}-\d{2}$/.test(until) && !Number.isNaN(Date.parse(until)) && until >= day(now) && until <= day(now, 60) ? until : null;
+  return { topic, title, subject: subject && !checkText(subject) ? subject : '', n: int(i.n, 1, 20, 5), rooms: al.rooms(i.rooms).slice(0, 30), per_q_secs: int(i.per_q_secs, 10, 60, 20), open_until: open, mode: i.mode === 'walk' ? 'walk' : 'normal' };
+}
+
+// AI บอกว่าสร้างควิซแล้ว ทั้งที่การสร้างเกิดจากปุ่มของครูเท่านั้น
+const QUIZ_CLAIM = /(?<!(?:ยังไม่ได้|ไม่ได้|ยังไม่|ถ้า|หาก|เมื่อ|พอ|กด|หลังจาก|หลัง|ปุ่ม)(?:ครู)?\s*)(?:สร้าง|ส่ง)(?:ควิซ|แบบทดสอบ)[^\n]{0,40}?(?:แล้ว|เรียบร้อย)|(?:ควิซ|แบบทดสอบ)[^\n]{0,30}?(?:ถูกสร้าง|สร้าง(?:ให้)?(?:เสร็จ|เรียบร้อย)?แล้ว)/;
+export const falseQuizClaim = (answer: string, history: string) => QUIZ_CLAIM.test(answer) && !history.includes('ควิซ สร้างแล้ว');
+export const QUIZ_NOT_DONE = 'ยังไม่ได้สร้างควิซนะครับ บอกหัวข้อกับจำนวนข้อมาได้เลย จะออกข้อให้ตรวจก่อน แล้วครูกดสร้างเองในการ์ด';
+
 export const teacherPage = (input: unknown): { key: string; label: string } | null => {
   const key = (input as { page?: unknown } | null)?.page;
   return typeof key === 'string' && Object.hasOwn(TEACHER_PAGES, key) ? { key, label: TEACHER_PAGES[key] } : null;
@@ -73,7 +109,7 @@ export async function teacherAliases(db: unknown, tid: string, t: Teacher): Prom
   return aliases([...r.rooms, ...r.extra]);
 }
 
-export type Card = Record<string, unknown> & { type: 'missing' | 'subs' | 'appts' | 'draft' };
+export type Card = Record<string, unknown> & { type: 'missing' | 'subs' | 'appts' | 'draft' | 'quiz' };
 type Slot = { day?: number; period?: number; subject?: string; class?: string; room?: string };
 export type ToolOut = { content: string; is_error?: boolean; card?: Card };
 

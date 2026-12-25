@@ -9,8 +9,8 @@ import { budgetFacts, gapFacts, healthFacts, roomFacts, statsFacts } from './adm
 import { adminPage, nongkhabStats, OPEN_SECTION_TOOL } from './adminChat.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
-import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, teacherChatSystem, adminSystem, redact, arabic } from './prompt.ts';
-import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, teacherAliases, teacherPage } from './teacherChat.ts';
+import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, teacherQuizTopic, teacherChatSystem, adminSystem, redact, arabic } from './prompt.ts';
+import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, teacherAliases, teacherPage, QUIZ_TOOL, quizMeta, type QuizMeta, falseQuizClaim, QUIZ_NOT_DONE } from './teacherChat.ts';
 import { type GameCard, gameOf, MAKE_GAME_TOOL, OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
 import { INFO_TOOL, type InfoCard, runInfo } from './info.ts';
 import { type Memory, memoryAction, memoryBlock, memoryState, type Note, parseNote, rememberTool, saveNote } from './memory.ts';
@@ -423,8 +423,11 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
     const me = staff(tid), agent = Number(b.v) >= 2;
     let mineNow: Reminder[] = [];
     const pending = agent ? await reminderState(db, me).then((s) => (mineNow = s.reminders).map((r) => `เตือนเลข ${r.id} · ${localTime(r.at)} ${strip(al.hide(r.title))}`).join('\n') || 'ไม่มีเตือนที่ตั้งไว้', () => null) : null;
-    const tools = pending === null ? TEACHER_TOOLS : [...TEACHER_TOOLS, ...TEACHER_REMINDER_TOOLS];
-    const system = teacherChatSystem({ now, rooms: al.list.length, reminders: pending });
+    // ควิซ: เฉพาะหน้าเว็บรุ่นที่แสดงการ์ดควิซได้ (v >= 3)
+    const canQuiz = Number(b.v) >= 3;
+    const tools = [...TEACHER_TOOLS, ...(canQuiz ? [QUIZ_TOOL] : []), ...(pending === null ? [] : TEACHER_REMINDER_TOOLS)];
+    const system = teacherChatSystem({ now, rooms: al.list.length, reminders: pending, quiz: canQuiz });
+    let quiz: QuizMeta | null = null;
     let set = 0;
     const hist = history(past, '', known), before = String(hist.at(-1)?.content ?? '');
     const messages: Msg[] = [...hist, { role: 'user', content: `<q>${question}</q>${agent && question.includes('เตือน') ? '\n' + CLAIM_NOTE : ''}` }];
@@ -447,6 +450,12 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
           results.push({ type: 'tool_result', tool_use_id: u.id, ...(p ? { content: 'แสดงปุ่มเปิดหน้าให้แล้ว' } : { content: 'ไม่มีหน้านี้', is_error: true }) });
           continue;
         }
+        if (canQuiz && name === 'draft_quiz') {   // ออกข้อหลังจบเครื่องมือรอบนี้ (ครั้งเดียวต่อคำถาม)
+          const meta: QuizMeta | null = quiz ? null : quizMeta(u.input, al);
+          if (meta) quiz = meta;
+          results.push({ type: 'tool_result', tool_use_id: u.id, ...(meta ? { content: 'กำลังออกข้อ' } : { content: 'ใช้ชื่อหรือหัวข้อนี้ไม่ได้ หรือออกควิซไปแล้วในคำถามนี้', is_error: true }) });
+          continue;
+        }
         if (pending !== null && TEACHER_REMINDER_TOOLS.some((x) => x.name === name)) {   // บันทึกทันที · ต่อคำถามไม่เกิน 3 รายการ
           if (set >= 3) { results.push({ type: 'tool_result', tool_use_id: u.id, content: 'ครั้งนี้ตั้งครบแล้ว', is_error: true }); continue; }
           const i = (u.input ?? {}) as { title?: unknown };
@@ -464,6 +473,8 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
           results.push({ type: 'tool_result', tool_use_id: u.id, content: 'อ่านข้อมูลนี้ไม่ได้ในตอนนี้ (ไม่ได้แปลว่าไม่มี)', is_error: true });
         }
       }
+      // ออกข้อแล้วตอบเลยด้วยข้อความคงที่: เรียกแชทอีกรอบหลังออกข้อจะเกินเวลา และกันบอกว่าสร้างแล้ว
+      if (quiz) return await quizReply(apiKey, quiz, known, cards, page, key, me);
       // เขียนคำตอบมาแล้วและขอแค่ปุ่มหรือร่าง = ไม่ต้องเรียกอีกรอบ
       const done = !uses.length || (text && uses.every((u) => u.name === 'open_page' || u.name === 'draft_post') && !results.some((r) => (r as { is_error?: boolean }).is_error));
       if (done) {
@@ -473,7 +484,8 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
           messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: uses.length ? [...results, { type: 'text', text: CLAIM_FIX }] : CLAIM_FIX });
           continue;
         }
-        const answer = al.show(kind ? NOT_DONE[kind] : text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
+        const made = canQuiz && !kind && falseQuizClaim(text, past.map((h: { t: string }) => h.t).join(' '));
+        const answer = al.show(kind ? NOT_DONE[kind] : made ? QUIZ_NOT_DONE : text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
         if (!answer) return (await reminded()) ?? json({ ok: false, error: 'unavailable' }, 503);
         const needPush = cards.some((c) => (c.type as string) === 'reminder') && !(await hasDevice(db, me));
         return json({ ok: true, answer, cut: j.stop_reason === 'max_tokens', ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(needPush ? { need_push: true } : {}), ...(await teacherQuota(key)) });
@@ -487,6 +499,24 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
     if (!charged) await db.rpc('tutor_refund', { p_student: key, p_day: day });
     return json({ ok: false, error: 'unavailable' }, 503);
   }
+}
+
+// ออกข้อสอบให้การ์ดควิซในแชท: ใช้ตัวตรวจเดียวกับหน้าสร้างควิซ (parseQuiz) · ไม่บันทึกอะไร ครูกดสร้างเอง
+async function quizReply(apiKey: string, m: QuizMeta, known: Set<string>, cards: TeacherCard[], page: { key: string; label: string } | null, key: string, me: string): Promise<Response> {
+  const p = teacherQuizTopic(m.subject, m.n, strip(redact(m.topic, { ids: true, known })));
+  let questions: ReturnType<typeof parseQuiz> = [];
+  try {
+    const j = await claude(apiKey, 'teacher', { max_tokens: 3500, system: p.system, messages: [{ role: 'user', content: p.user }] }, 60_000);
+    if (j.stop_reason === 'refusal') await flag('refused'); else questions = parseQuiz(textOf(j), m.n);
+  } catch (e) { console.error('teacher quiz', (e as Error).message.slice(0, 60)); }
+  const { topic: _t, n, ...set } = m;
+  const short = questions.length < n ? ` (ออกได้ ${questions.length} จาก ${n} ข้อ)` : '';
+  const answer = questions.length
+    ? `ออกข้อให้แล้ว ${questions.length} ข้อ${short} ตรวจเฉลยทุกข้อก่อน แล้ว${set.rooms.length ? '' : 'เลือกห้องและ'}กด “สร้างควิซ” ในการ์ด ตอนนี้ยังไม่ได้สร้าง`
+    : 'ออกข้อสอบเรื่องนี้ไม่สำเร็จ ลองบอกหัวข้อให้ชัดขึ้นหรือลดจำนวนข้อ';
+  if (questions.length) cards.push({ type: 'quiz', ...set, questions });
+  const needPush = cards.some((c) => (c.type as string) === 'reminder') && !(await hasDevice(db, me));
+  return json({ ok: true, answer, ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(needPush ? { need_push: true } : {}), ...(await teacherQuota(key)) });
 }
 
 // โควตาครูนับเป็นครั้ง · pct/reset_at ให้หน้าแชทวาดวงโควตาแบบเดียวกับนักเรียน

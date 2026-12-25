@@ -800,3 +800,68 @@ test('โควตา: ส่วนที่แคชร่วมกันนั
   await post(await student());
   assert.deepEqual(settled(), [100 + 750 + 50]);
 });
+
+// ---------- ควิซผ่านแชทครู ----------
+const quizJson = (n: number) => say(JSON.stringify({ questions: Array.from({ length: n }, (_, k) => ({ q: `ข้อที่ ${k + 1} สองบวกสอง`, o: ['3', '4'], a: 1, why: 'บวกตรงๆ' })) }));
+const askQuiz = (ttoken: string, question = 'สร้างควิซการบวกเลข 2 ข้อ ห้อง 3/1', v = 3) => post({ action: 'ask', v, ttoken, question });
+
+test('ควิซในแชท: ได้การ์ดพร้อมเฉลย ชื่อห้องจริงกลับมา แต่ไม่ถูกส่งให้ AI และไม่บันทึกอะไร', async () => {
+  const ttoken = await teacherSetup();
+  const at = sent.length;
+  replies = [call('draft_quiz', { topic: 'การบวกเลข ห้อง#1 ม.1', title: 'บวกเลข ห้อง#1', n: 2, rooms: ['ห้อง#1'], per_q_secs: 500, open_until: '2001-01-01', mode: 'x' }), quizJson(2)];
+  const r = await askQuiz(ttoken);
+  assert.equal(r.status, 200);
+  const c = r.cards[0];
+  assert.equal(c.type, 'quiz'); assert.equal(c.questions.length, 2);
+  assert.deepEqual(c.rooms, ['ม.3/1']); assert.equal(c.title, 'บวกเลข ม.3/1');
+  assert.equal(c.per_q_secs, 60); assert.equal(c.open_until, null); assert.equal(c.mode, 'normal');
+  assert.ok(r.answer.includes('ยังไม่ได้สร้าง'), r.answer);
+  assert.equal(sent.length - at, 2, 'เรียกแชท 1 ครั้ง ออกข้อ 1 ครั้ง');
+  assert.ok(!/ม\.3\/1/.test(JSON.stringify(sent.slice(at).map((s) => s.messages))), 'ชื่อห้องต้องไม่ถูกส่งให้ AI');
+  assert.ok(!ops.some((o) => o.table === 'quizzes' && o.calls.some((x) => x[0] === 'insert')), 'ต้องไม่สร้างควิซเอง');
+  assert.equal(log.filter((x) => x === 'tutor_reserve').length, 1);
+});
+
+test('ควิซในแชท: หน้าเว็บรุ่นเก่าไม่ได้เครื่องมือ · รุ่นใหม่ได้', async () => {
+  let ttoken = await teacherSetup();
+  replies = [say('ได้ครับ')];
+  await askQuiz(ttoken, undefined, 2);
+  assert.ok(!sent.at(-1)!.tools!.some((t) => t.name === 'draft_quiz'));
+  ttoken = await teacherSetup();
+  replies = [say('เรื่องอะไรดีครับ')];
+  await askQuiz(ttoken, 'สร้างควิซให้หน่อย');
+  assert.ok(sent.at(-1)!.tools!.some((t) => t.name === 'draft_quiz'));
+});
+
+test('ควิซในแชท: ออกข้อไม่สำเร็จหรืออ่านไม่ได้ ตอบข้อความตรงๆ ไม่มีการ์ด', async () => {
+  for (const second of [[say('ไม่ใช่ json')], []]) {
+    const ttoken = await teacherSetup();
+    replies = [call('draft_quiz', { topic: 'การบวกเลข', title: 'บวกเลข' }), ...second];
+    const r = await askQuiz(ttoken);
+    assert.equal(r.status, 200); assert.equal(r.cards, undefined);
+    assert.ok(r.answer.startsWith('ออกข้อสอบเรื่องนี้ไม่สำเร็จ'), r.answer);
+  }
+});
+
+test('ควิซในแชท: คำตอบถูกตัดเก็บข้อที่ครบ บอกจำนวนที่ได้ · ไม่มีห้องให้เลือกในการ์ด', async () => {
+  const ttoken = await teacherSetup();
+  replies = [call('draft_quiz', { topic: 'การบวกเลข', title: 'บวกเลข', n: 3 }), say('{"questions":[{"q":"สองบวกสอง","o":["3","4"],"a":1},{"q":"สามบวก')];
+  const r = await askQuiz(ttoken);
+  assert.equal(r.cards[0].questions.length, 1); assert.deepEqual(r.cards[0].rooms, []);
+  assert.ok(r.answer.includes('1 จาก 3') && r.answer.includes('เลือกห้อง'), r.answer);
+});
+
+test('ควิซในแชท: บอกว่าสร้างแล้วโดยไม่มีการ์ด ถูกแทนด้วยข้อความจริง', async () => {
+  let ttoken = await teacherSetup();
+  replies = [say('สร้างควิซให้เรียบร้อยแล้วครับ')];
+  assert.ok((await askQuiz(ttoken)).answer.startsWith('ยังไม่ได้สร้างควิซ'));
+  for (const fine of ['เมื่อครูกดสร้างควิซแล้ว นักเรียนจะเห็นทันที', 'ยังไม่ได้สร้างควิซครับ', 'ตรวจเฉลยแล้วกดปุ่มสร้างควิซได้เลย']) {
+    ttoken = await teacherSetup();
+    replies = [say(fine)];
+    assert.equal((await askQuiz(ttoken)).answer, fine);
+  }
+  ttoken = await teacherSetup();
+  replies = [say('ควิซสร้างแล้วครับ')];
+  const r = await post({ action: 'ask', v: 3, ttoken, question: 'ควิซเมื่อกี้สร้างยัง', history: [{ r: 'u', t: 'สร้างควิซ' }, { r: 'a', t: '(ควิซ สร้างแล้ว · ชื่อ: บวกเลข) ออกข้อให้แล้ว' }] });
+  assert.equal(r.answer, 'ควิซสร้างแล้วครับ');
+});
