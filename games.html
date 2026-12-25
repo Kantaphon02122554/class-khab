@@ -523,7 +523,7 @@
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
         });
-        const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; $('pasteCount').classList.toggle('text-rose-700 dark:text-rose-400', n > 60000); };
+        const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; ['text-rose-700', 'dark:text-rose-400'].forEach((c) => $('pasteCount').classList.toggle(c, n > 60000)); };
         $('pasteIn').addEventListener('input', countCode);
         $('pasteSend').addEventListener('click', () => {
           if (busy || !cur) return;
