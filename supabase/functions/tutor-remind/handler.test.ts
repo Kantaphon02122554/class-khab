@@ -156,6 +156,18 @@ test('TUTOR_SUMMARY_CLASSES จำกัดสรุปเช้าไว้เ�
   } finally { delete env.TUTOR_SUMMARY_CLASSES; }
 });
 
+test('แตะเตือนที่ตั้งไว้ต้องเปิดแชท: ลิงก์ไม่ซ้ำกันต่อรายการ แอปที่เปิดค้างจึงพาไปใหม่ทุกครั้ง', async () => {
+  reset();
+  const links: string[] = [], real = g.__push;
+  g.__push = (s: unknown, p: string, o: unknown) => { links.push(JSON.parse(p).url); return real(s, p, o); };
+  try {
+    tables.tutor_reminders = [reminder(1, MON, '90001'), reminder(2, MON, '90001')];
+    tables.push_subscriptions = [sub('mine', '90001')];
+    await run(MON);
+    assert.deepEqual(links.filter((u) => u.startsWith('./?ai=')).sort(), ['./?ai=tutor-r1', './?ai=tutor-r2']);
+  } finally { g.__push = real; }
+});
+
 test('ข้อความ AI ชนเพดานคำตอบ: ยังใช้ได้และตัดที่ 160 ตัวอักษร', async () => {
   reset();
   aiStop = 'max_tokens'; aiText = 'อย่าลืมใบงาน '.repeat(30);
