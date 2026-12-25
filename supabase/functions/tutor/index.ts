@@ -14,7 +14,7 @@ import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, 
 import { type GameCard, gameOf, MAKE_GAME_TOOL, OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
 import { INFO_TOOL, type InfoCard, runInfo } from './info.ts';
 import { type Memory, memoryAction, memoryBlock, memoryState, type Note, parseNote, rememberTool, saveNote } from './memory.ts';
-import { type Card, cancelReminder, hasDevice, localTime, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool, staff, TEACHER_REMINDER_TOOLS } from './remind.ts';
+import { type Card, CLAIM_FIX, CLAIM_NOTE, falseClaim, NOT_DONE, type Reminder, cancelReminder, hasDevice, localTime, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool, staff, TEACHER_REMINDER_TOOLS } from './remind.ts';
 import { bangkok, DAY_TH } from '../_shared/schedule.ts';
 
 // "น้องคาบ" AI ตัวเดียว (Claude Haiku) · เว็บเรียกด้วย anon key + โทเค็น · บทบาทตัดสินฝั่งเซิร์ฟเวอร์จากโทเค็นที่ตรวจผ่านเท่านั้น
@@ -154,10 +154,11 @@ const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + (u?.cache_creation_input
 
 // เรียก AI และทำตามเครื่องมือที่ขอจนได้คำตอบ · used.n สะสมโทเค็นแม้จะพังกลางทาง
 // ความจำยังไม่บันทึกที่นี่ คืนรายการไว้ให้บันทึกหลังได้คำตอบแล้ว
-async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Msg[]; tools: unknown[]; classId: string; sid: string; known?: Set<string>; deadline: number; timeout: number; maxTokens: number; used: { n: number; cards: Card[]; info: InfoCard[]; game?: GameCard } }) {
+async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Msg[]; tools: unknown[]; classId: string; sid: string; known?: Set<string>; deadline: number; timeout: number; maxTokens: number; used: { n: number; cards: Card[]; info: InfoCard[]; game?: GameCard }; claim?: { question: string; before: string; pending: Reminder[] } }) {
   const offered = new Set((o.tools as { name: string }[]).map((t) => t.name));
   const notes: Note[] = [];
   let page: { key: string; label: string } | null = null;
+  let retried = false;   // สั่งให้ทำใหม่ได้ครั้งเดียวเมื่ออ้างว่าตั้งแล้วแต่ไม่ได้ตั้ง
   for (let round = 0; ; round++) {
     const last = round >= TOOL_ROUNDS;
     const j = await claude(o.apiKey, 'student', {
@@ -167,7 +168,14 @@ async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Ms
     o.used.n += tokensOf(j.usage);
     const text = textOf(j);
     const uses = !last && j.stop_reason === 'tool_use' ? (j.content ?? []).filter((c) => c.type === 'tool_use') : [];
-    if (!uses.length) return { stop: j.stop_reason, answer: text, page, notes };
+    const claimed = () => (o.claim ? falseClaim(text, { ...o.claim, cards: o.used.cards }) : null);
+    // ลองใหม่เมื่อยังเหลือรอบที่เรียกเครื่องมือได้และยังมีเวลา
+    const canRetry = () => !retried && round + 1 < TOOL_ROUNDS && o.deadline - Date.now() > 5_000;
+    if (!uses.length) {
+      const kind = claimed();
+      if (kind && canRetry() && j.stop_reason === 'end_turn') { retried = true; o.messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: CLAIM_FIX }); continue; }
+      return { stop: j.stop_reason, answer: kind ? NOT_DONE[kind] : text, page, notes };
+    }
 
     const results: unknown[] = [];
     const run = async (u: (typeof uses)[number]) => {
@@ -209,7 +217,11 @@ async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Ms
     };
     for (const u of uses) results.push(await run(u));   // ทีละตัว: เพดานจำนวนเตือนต้องนับถูก
     // เขียนคำตอบมาแล้วและขอแค่ปุ่มหรือจดความจำ = ไม่ต้องเรียกอีกรอบ
-    if (text && uses.every((u) => u.name === 'open_page' || u.name === 'remember' || (u.name === 'make_game' && o.used.game))) return { stop: 'end_turn', answer: text, page, notes };
+    if (text && uses.every((u) => u.name === 'open_page' || u.name === 'remember' || (u.name === 'make_game' && o.used.game))) {
+      const kind = claimed();
+      if (kind && canRetry()) { retried = true; o.messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: [...results, { type: 'text', text: CLAIM_FIX }] }); continue; }
+      return { stop: 'end_turn', answer: kind ? NOT_DONE[kind] : text, page, notes };
+    }
     o.messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: results });
   }
 }
@@ -295,13 +307,15 @@ async function student(b: any): Promise<Response> {
     const tools = hw ? [] : [...READ_TOOLS, ...(agent ? [OPEN_PAGE_TOOL, ...REMINDER_TOOLS] : []), ...(agent && Number(b.v) >= 3 ? [INFO_TOOL] : []), ...(agent && memory.enabled && memory.noticed ? [REMEMBER_TOOL] : []), ...(canCode ? [MAKE_GAME_TOOL] : [])];
     const bkk = bangkok(new Date());
     const clock = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
-    const system: SystemBlock[] = studentSystem({ subject, exam, hw, mode, context, known, now: clock, memory: memory.enabled ? memoryBlock(memory.items) : '', reminders: agent ? await reminderState(db, sid).then(reminderBlock, () => '') : '', code: canCode });
-    const text = `${recap ? `<recap>${recap}</recap>\n` : ''}${code ? `<last_code>\n${code}\n</last_code>\n` : ''}<q>${strip(question)}</q>`;
+    const state = agent ? await reminderState(db, sid).catch(() => null) : null;
+    const system: SystemBlock[] = studentSystem({ subject, exam, hw, mode, context, known, now: clock, memory: memory.enabled ? memoryBlock(memory.items) : '', reminders: state ? reminderBlock(state) : '', code: canCode });
+    const text = `${recap ? `<recap>${recap}</recap>\n` : ''}${code ? `<last_code>\n${code}\n</last_code>\n` : ''}<q>${strip(question)}</q>${agent && question.includes('เตือน') ? '\n' + CLAIM_NOTE : ''}`;
     const r = await converse({
       apiKey, system, tools, classId, sid, known: mine, used,
       messages: [...hist, { role: 'user', content: image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text }] : text }],
       deadline: Date.now() + ASK_DEADLINE + (image || canCode ? 15_000 : 0), timeout: image || canCode ? 40_000 : 25_000,
       maxTokens: canCode ? CODE_TOKENS : MAX_TOKENS,
+      claim: agent ? { question, before: String(hist.at(-1)?.content ?? ''), pending: state?.reminders ?? [] } : undefined,
     });
     // AI ปฏิเสธคำขอ: มีค่าใช้จ่ายแล้ว จึงคิดโควตาตามจริง
     if (r.stop === 'refusal') { await flag('refused'); await settle(Math.max(1, used.n)); if (used.cards.length) return reminded(); return json({ ok: false, error: 'refused', ...(await studentQuota(sid)) }, 422); }
@@ -397,11 +411,14 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
     const now = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
     // ตั้งเตือนของครู: เฉพาะหน้าเว็บรุ่นที่แสดงการ์ดได้ (v >= 2) · ชื่อห้องในหัวข้อส่งให้ AI เป็นรหัสเหมือนข้อมูลอื่น
     const me = staff(tid), agent = Number(b.v) >= 2;
-    const pending = agent ? await reminderState(db, me).then((s) => s.reminders.map((r) => `เตือนเลข ${r.id} · ${localTime(r.at)} ${strip(al.hide(r.title))}`).join('\n') || 'ไม่มีเตือนที่ตั้งไว้', () => null) : null;
+    let mineNow: Reminder[] = [];
+    const pending = agent ? await reminderState(db, me).then((s) => (mineNow = s.reminders).map((r) => `เตือนเลข ${r.id} · ${localTime(r.at)} ${strip(al.hide(r.title))}`).join('\n') || 'ไม่มีเตือนที่ตั้งไว้', () => null) : null;
     const tools = pending === null ? TEACHER_TOOLS : [...TEACHER_TOOLS, ...TEACHER_REMINDER_TOOLS];
     const system = teacherChatSystem({ now, rooms: al.list.length, reminders: pending });
     let set = 0;
-    const messages: Msg[] = [...history(past, '', known), { role: 'user', content: `<q>${question}</q>` }];
+    const hist = history(past, '', known), before = String(hist.at(-1)?.content ?? '');
+    const messages: Msg[] = [...hist, { role: 'user', content: `<q>${question}</q>${agent && question.includes('เตือน') ? '\n' + CLAIM_NOTE : ''}` }];
+    let retried = false;
     let page: { key: string; label: string } | null = null;
     const deadline = Date.now() + ASK_DEADLINE;
     for (let round = 0; ; round++) {
@@ -440,7 +457,13 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
       // เขียนคำตอบมาแล้วและขอแค่ปุ่มหรือร่าง = ไม่ต้องเรียกอีกรอบ
       const done = !uses.length || (text && uses.every((u) => u.name === 'open_page' || u.name === 'draft_post') && !results.some((r) => (r as { is_error?: boolean }).is_error));
       if (done) {
-        const answer = al.show(text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
+        const kind = agent ? falseClaim(text, { cards: cards as unknown as { type: string }[], question, before, pending: mineNow }) : null;
+        if (kind && !retried && round + 1 < TOOL_ROUNDS && deadline - Date.now() > 5_000 && (uses.length || j.stop_reason === 'end_turn')) {
+          retried = true;
+          messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: uses.length ? [...results, { type: 'text', text: CLAIM_FIX }] : CLAIM_FIX });
+          continue;
+        }
+        const answer = al.show(kind ? NOT_DONE[kind] : text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
         if (!answer) return (await reminded()) ?? json({ ok: false, error: 'unavailable' }, 503);
         const needPush = cards.some((c) => (c.type as string) === 'reminder') && !(await hasDevice(db, me));
         return json({ ok: true, answer, cut: j.stop_reason === 'max_tokens', ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(needPush ? { need_push: true } : {}), ...(await teacherQuota(key)) });

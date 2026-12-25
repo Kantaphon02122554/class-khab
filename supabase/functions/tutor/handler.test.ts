@@ -705,3 +705,70 @@ test('สร้างเกม: ขึ้นการ์ดให้กด ไ�
   const dead = await post(await student({ v: 4 }));
   assert.notEqual(dead.answer, 'ทำให้แล้ว ดูรายละเอียดด้านล่างได้เลย');
 });
+
+// ---------- บอกว่าตั้งแล้วแต่ไม่ได้ตั้ง ----------
+const CLAIMED = 'ตั้งเตือนไว้แล้วนะ เวลา 15:58 น. วันนี้';
+const NOT_SET = 'ยังไม่ได้ตั้งเตือนให้';
+const five = () => student({ question: 'เตือนอีก5นาที' });
+
+test('อ้างว่าตั้งแล้วโดยไม่เรียกเครื่องมือ: สั่งทำใหม่หนึ่งครั้ง แล้วบันทึกจริง', async () => {
+  ready();
+  replies = [say(CLAIMED), remind(), say('ตั้งเตือนให้แล้ว')];
+  const r = await post(await five());
+  assert.equal(r.answer, 'ตั้งเตือนให้แล้ว'); assert.equal(r.cards[0].type, 'reminder');
+  assert.equal(writes('tutor_reminders', 'upsert').length, 1);
+  assert.ok(JSON.stringify(sent[1].messages.at(-1)).includes('ยังไม่มีการบันทึก'));
+  assert.ok(JSON.stringify(sent[0].messages.at(-1)).includes('ไม่นับเป็นการตั้งครั้งนี้'));
+});
+
+test('สั่งใหม่แล้วยังอ้างลอยอีก: ตอบตรงๆ ว่ายังไม่ได้ตั้ง ไม่มีการ์ดและไม่เขียนฐานข้อมูล', async () => {
+  ready();
+  replies = [say(CLAIMED), say(CLAIMED), say('ไม่ควรถูกเรียก')];
+  const r = await post(await five());
+  assert.ok(r.answer.startsWith(NOT_SET), r.answer); assert.equal(r.cards, undefined);
+  assert.equal(sent.length, 2); assert.equal(writes('tutor_reminders', 'upsert').length, 0);
+});
+
+test('เครื่องมือตั้งไม่สำเร็จแล้ว AI บอกว่าตั้งแล้ว: ไม่ถึงนักเรียน', async () => {
+  ready();
+  replies = [remind('ส่งงาน', '2020-01-01'), say(CLAIMED)];
+  const r = await post(await five());
+  assert.ok(r.answer.startsWith(NOT_SET), r.answer); assert.equal(r.cards, undefined);
+});
+
+test('อ้างว่าตั้งแล้วพร้อมเรียกเครื่องมืออื่น (ทางลัดจบรอบเดียว) ก็ถูกจับ', async () => {
+  ready();
+  replies = [{ stop_reason: 'tool_use', content: [{ type: 'text', text: CLAIMED }, { type: 'tool_use', id: 'p', name: 'open_page', input: { page: 'market' } }], usage: { input_tokens: 1, output_tokens: 1 } }, remind(), say('ตั้งเตือนให้แล้ว')];
+  const r = await post(await five());
+  assert.equal(r.cards[0].type, 'reminder');
+  const back = sent[1].messages.at(-1) as { content: { type: string }[] };
+  assert.deepEqual(back.content.map((c) => c.type), ['tool_result', 'text']);
+});
+
+test('ตอบว่ายังไม่ได้ตั้ง หรือไม่เกี่ยวกับเตือน: ไม่เรียก AI ซ้ำ', async () => {
+  for (const [question, answer] of [['เตือนหน่อย', 'ยังไม่ได้ตั้งครับ อยากให้เตือนกี่โมง'], ['อธิบายโจทย์ฟิสิกส์', 'กล้องตั้งไว้สูงแล้วปล่อยลูกบอล']]) {
+    ready(); replies = [say(answer)];
+    assert.equal((await post(await student({ question }))).answer, answer);
+    assert.equal(sent.length, 1);
+  }
+});
+
+test('แชทครู: อ้างว่าตั้งแล้วโดยไม่ได้ตั้ง ถูกจับเหมือนกัน', async () => {
+  const ttoken = await teacherSetup();
+  rows.teacher_reminders = [];
+  replies = [say('ตั้งเตือนให้แล้วครับ'), call('set_reminder', { title: 'ส่งคะแนน', date: soon(), time: '07:30' }), say('ตั้งให้แล้ว')];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'เตือนส่งคะแนนหน่อย' });
+  assert.equal(r.answer, 'ตั้งให้แล้ว'); assert.equal(r.cards[0].type, 'reminder');
+  const again = await teacherSetup();
+  rows.teacher_reminders = [];
+  replies = [say('ตั้งเตือนให้แล้วครับ'), say('ตั้งเตือนให้แล้วครับ')];
+  const bad = await post({ action: 'ask', v: 2, ttoken: again, question: 'เตือนส่งคะแนนหน่อย' });
+  assert.ok(bad.answer.startsWith(NOT_SET), bad.answer); assert.equal(bad.cards, undefined);
+});
+
+test('แชทครู: ร่างประกาศเตือนสำเร็จ ข้อความและการ์ดอยู่ครบ ไม่ถูกมองว่าอ้างว่าตั้งเตือน', async () => {
+  const ttoken = await teacherSetup();
+  replies = [call('draft_post', { kind: 'homework', title: 'ใบงานบทที่ 3', body: 'ห้อง#1 ส่งวันศุกร์', rooms: ['ห้อง#1'] }), say('ร่างประกาศเตือนให้แล้วครับ')];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'ร่างประกาศเตือนส่งงาน ม.3/1 ให้หน่อย' });
+  assert.equal(r.answer, 'ร่างประกาศเตือนให้แล้วครับ'); assert.equal(r.cards[0].type, 'draft');
+});

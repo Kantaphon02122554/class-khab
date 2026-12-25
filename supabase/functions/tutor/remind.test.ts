@@ -1,7 +1,7 @@
 // รัน: node --test supabase/functions/tutor/remind.test.ts
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { localTime, parseWhen, reminderAction, reminderBlock, summaryTime } from './remind.ts';
+import { falseClaim, localTime, parseWhen, reminderAction, reminderBlock, summaryTime } from './remind.ts';
 
 const now = new Date('2026-12-24T10:00:00+07:00');
 
@@ -58,4 +58,51 @@ test('ปุ่มตั้งเตือน: เวลาผ่านแล้
     assert.deepEqual(await reminderAction(f.db, '90001', b, new Set(), now), { ok: false, error });
     assert.equal(f.saved.length, 0);
   }
+});
+
+const none = { cards: [], question: 'เตือนอีก5นาที', before: '', pending: [] };
+const SHOT1 = 'ตั้งเตือนไว้แล้วนะ เวลา 15:58 น. วันนี้\nข้อความคือ "เตือนแล้ว" ถ้าอยากให้เปลี่ยนข้อความเป็นเรื่องอื่น บอกมาได้เลย';
+const SHOT2 = 'ตั้งเตือนให้แล้วครับ เวลา 16:11 น. วันนี้\nข้อความคือ "เตือนแล้ว"\n\nขอแก้ตรงๆ ว่าก่อนหน้านี้ผมพูดว่าตั้งเตือนไว้แล้วหลายครั้ง แต่จริงๆ ยังไม่ได้ตั้งเตือนให้ ขออภัยด้วยครับ ตอนนี้ตั้งให้ใหม่แล้ว';
+
+test('อ้างว่าตั้งแล้วโดยไม่มีการ์ด = จับได้', () => {
+  for (const a of [SHOT1, SHOT2, 'ตั้งให้แล้วครับ', 'ตั้งการแจ้งเตือนให้เรียบร้อยแล้ว', 'ได้เลย เดี๋ยวเตือนตอน 16:00 นะ', 'ทำให้แล้ว ดูรายละเอียดด้านล่างได้เลย', 'โอเค ตั้งเตือน "ส่งงาน" ให้แล้ว']) assert.equal(falseClaim(a, none), 'set', a);
+  assert.equal(falseClaim('ยกเลิกเตือนให้แล้วครับ', { ...none, question: 'ยกเลิกเตือน' }), 'cancel');
+  assert.equal(falseClaim('ปิดสรุปเช้าแล้วนะ', { ...none, question: 'ปิดสรุปเช้า' }), 'summary');
+  assert.equal(falseClaim('ตั้งให้แล้วครับ', { ...none, question: 'เอาอีก 10 นาที', before: 'ตั้งเตือนไว้แล้วนะ' }), 'set');
+});
+
+test('มีเตือนค้างอยู่ แต่เป็นการสั่งใหม่: ยังจับการอ้างลอย', () => {
+  const pending = [{ id: 1, title: 'ส่งงาน', at: '2026-12-25T09:00:00.000Z' }];   // 16:00 น.
+  for (const question of ['ช่วยเตือนอีก 10 นาทีได้ไหม', 'เตือนอีก 10 นาทีได้มั้ย', 'เตือน 16:00 หน่อย', 'เตือนส่งการบ้าน 16:00']) {
+    assert.equal(falseClaim('ตั้งให้แล้วครับ', { ...none, question, pending }), 'set', question);
+    assert.equal(falseClaim('ตั้งเตือนให้แล้ว เวลา 16:00', { ...none, question, pending }), 'set', question);
+  }
+  assert.equal(falseClaim('ตั้งเตือนให้แล้วนะ จะเด้งตอน 16:00', none), 'set');
+});
+
+test('คำตอบที่ถูกต้องไม่ถูกแทนที่: ร่างประกาศ สถานะสรุปเช้า วิธีใช้', () => {
+  const ok = (a: string, question: string) => assert.equal(falseClaim(a, { ...none, question }), null, a);
+  ok('ร่างประกาศเตือนให้แล้วครับ', 'ร่างประกาศเตือนส่งงานให้หน่อย');
+  ok('ตอนนี้เปิดสรุปเช้าไว้แล้ว เวลา 06:30', 'สรุปเช้าเปิดอยู่ไหม');
+  ok('สรุปเช้าจะแจ้งเตือนเวลา 06:30', 'สรุปเช้าส่งกี่โมง');
+  ok('ตั้งเตือนแล้วจะมีแจ้งเตือนเด้ง', 'ตั้งเตือนยังไง');
+  ok('พอตั้งเตือนแล้ว ระบบจะส่งให้ตามเวลา', 'เตือนใช้ยังไง');
+});
+
+test('ไม่ใช่การอ้างลอย = ไม่จับ', () => {
+  const ok = (a: string, o: Partial<typeof none> & Record<string, unknown> = {}) => assert.equal(falseClaim(a, { ...none, ...o }), null, a);
+  ok('ยังไม่ได้ตั้งเตือนให้ครับ อยากให้เตือนกี่โมง');
+  ok('ถ้าตั้งเตือนแล้วจะขึ้นในแท็บเตือนไว้');
+  ok('อยากให้ตั้งเตือนเรื่องอะไรดี');
+  ok('แนะนำให้ตั้งเตือนไว้ทุกวัน อ่านจบแล้วพักได้', { question: 'ช่วยวางแผนอ่านหนังสือ' });
+  ok('ลองตั้งเตือนไว้ก่อนสอบ ทบทวนแล้วเช็กตัวเอง', { question: 'ช่วยวางแผนอ่านหนังสือ' });
+  ok('ตั้งเตือนให้แล้ว', { cards: [{ type: 'reminder' }] });
+  ok('ตั้งให้แล้ว ส่งสรุปเช้าเวลา 06:30', { cards: [{ type: 'summary' }] });
+  ok('ยกเลิกเตือนให้แล้ว', { cards: [{ type: 'reminder_cancelled' }] });
+  const pending = [{ id: 1, title: 'ส่งงาน', at: '2026-12-25T09:00:00.000Z' }];   // 16:00 น.
+  ok('ตั้งเตือนไว้แล้วตอน 16:00 เรื่องส่งงาน', { question: 'มีเตือนอะไร', pending });
+  ok('ตั้งไว้แล้วครับ', { question: 'ตั้งเตือนยัง', pending });
+  ok('คุณมีเตือนที่ตั้งไว้แล้ว 1 รายการ', { question: 'ดูเตือน', pending: [] });
+  ok('กล้องตั้งไว้สูง 2 เมตรแล้วปล่อยลูกบอล', { question: 'ช่วยอธิบายโจทย์ฟิสิกส์ข้อนี้' });
+  ok('ลองโค้ดนี้\n```js\nalert("ตั้งเตือนแล้ว")\n```', { question: 'เขียนเว็บจับเวลาเตือน' });
 });

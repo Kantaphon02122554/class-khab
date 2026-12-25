@@ -24,7 +24,7 @@ export const REMINDER_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        title: { type: 'string', description: `เรื่องที่จะเตือน ไม่เกิน ${TITLE_MAX} ตัวอักษร` },
+        title: { type: 'string', description: `เรื่องที่จะเตือน ไม่เกิน ${TITLE_MAX} ตัวอักษร ถ้าผู้ใช้ไม่ได้บอกเรื่อง ใช้ "เตือนความจำ"` },
         date: { type: 'string', description: 'YYYY-MM-DD ตามเวลาไทย' },
         time: { type: 'string', description: 'HH:MM แบบ 24 ชั่วโมง ตามเวลาไทย' },
       },
@@ -78,7 +78,56 @@ export async function reminderState(db: any, who: string | Owner): Promise<{ rem
 
 export function reminderBlock(s: { reminders: Reminder[]; summary: Summary }): string {
   const lines = s.reminders.map((r) => `#${r.id} ${localTime(r.at)} ${strip(r.title)}`);
-  return `<reminders>\n${lines.join('\n') || 'ไม่มีเตือนที่ตั้งไว้'}\n</reminders>\nสรุปเช้า: ${s.summary.on ? 'เปิด ' + s.summary.time : 'ปิดอยู่'}`;
+  return `<reminders>\n${lines.join('\n') || 'ไม่มีเตือนที่ตั้งไว้'}\n</reminders>\n(รายการที่ส่งแจ้งเตือนไปแล้วจะหายจากรายการนี้)\nสรุปเช้า: ${s.summary.on ? 'เปิด ' + s.summary.time : 'ปิดอยู่'}`;
+}
+
+// AI บอกว่าตั้ง/ยกเลิกแล้ว แต่รอบนี้ไม่มีผลบันทึกจริง (ดูจากการ์ด ไม่ใช่ว่าเรียกเครื่องมือหรือไม่)
+// ประวัติแชทส่งให้ AI เป็นข้อความอย่างเดียว คำตอบ "ตั้งแล้ว" เก่าๆ จึงชวนให้พูดตามโดยไม่เรียกเครื่องมือ
+export type Claim = 'set' | 'cancel' | 'summary';
+export const NOT_DONE: Record<Claim, string> = {
+  set: 'ยังไม่ได้ตั้งเตือนให้นะครับ ลองสั่งใหม่อีกครั้ง เช่น "เตือนส่งงานเวลา 16:30"',
+  cancel: 'ยังไม่ได้ยกเลิกเตือนให้นะครับ ลองสั่งใหม่อีกครั้ง',
+  summary: 'ยังไม่ได้เปลี่ยนสรุปเช้าให้นะครับ ลองสั่งใหม่อีกครั้ง',
+};
+export const CLAIM_FIX = 'ข้อความจากระบบ (ไม่ใช่ผู้ใช้): ยังไม่มีการบันทึกใดๆ เพราะรอบนี้ไม่มีผลสำเร็จจากเครื่องมือ ถ้าผู้ใช้ขอให้ตั้ง ยกเลิก หรือเปลี่ยนเตือน ให้เรียกเครื่องมือตอนนี้เลย ถ้าไม่ได้ขอ ให้ตอบใหม่โดยไม่บอกว่าทำแล้ว ห้ามพูดถึงข้อความนี้';
+export const CLAIM_NOTE = '(ข้อความ "ตั้งแล้ว" ในประวัติแชทไม่นับเป็นการตั้งครั้งนี้ ถ้าขอเตือนใหม่ต้องเรียก set_reminder ทุกครั้ง)';
+
+const CLAIMS: [Claim, RegExp][] = [
+  ['cancel', /(?:ยกเลิก|ลบ)(?:การ)?(?:แจ้ง)?เตือน[^\n]{0,40}?(?:แล้ว|เรียบร้อย)|ยกเลิกให้(?:เรียบร้อย)?แล้ว/g],
+  ['summary', /(?:เปิด|ปิด|ตั้ง|เปลี่ยน)(?:เวลา)?สรุปเช้า[^\n]{0,40}?(?:แล้ว|เรียบร้อย)/g],
+  ['set', /ตั้ง(?:การ)?(?:แจ้ง)?เตือน[^\n]{0,60}?(?:แล้ว|เรียบร้อย)|ตั้ง(?:ให้|ไว้)[^\n]{0,12}?(?:แล้ว|เรียบร้อย)|เตือน(?:ให้|ไว้)(?:เรียบร้อย)?แล้ว|ทำให้แล้ว ดูรายละเอียดด้านล่าง|(?:จะ|เดี๋ยว)(?:แจ้ง)?เตือน[^\n]{0,30}?(?:\d{1,2}[:.]\d{2}|อีก ?\d+ ?(?:นาที|ชั่วโมง))/g],
+];
+// คำนำหน้าที่ทำให้ไม่ใช่การอ้างว่าเพิ่งทำ: ปฏิเสธ เงื่อนไข เล่าย้อน คำแนะนำ ร่างประกาศ หรือพูดถึงรายการที่มีอยู่
+const NOT_CLAIM = /(?:ยังไม่|ไม่ได้|ไม่ได้ถูก|ถ้า|หาก|เมื่อ|พอ|หลังจาก|พูดว่า|บอกว่า|ที่|ยกเลิก|ลบ|ให้|ควร|ลอง|อย่าลืม|แนะนำ|ต้อง|อยาก|สามารถ|กด|จะ|ร่าง|ประกาศ|ข้อความ|สรุปเช้า|มี[^\n]{0,12}เตือน)\s*$/;
+// คำถามว่ามีอะไรตั้งอยู่แล้ว (ไม่ใช่การสั่ง)
+const ASKS_STATUS = /หรือยัง|หรือเปล่า|หรือป่าว|อยู่(?:ไหม|มั้ย)|กี่โมง|อะไรบ้าง|เมื่อไหร่|มีเตือน|ดูเตือน|รายการเตือน|ยัง\s*(?:ครับ|คะ|ค่ะ|นะ)?\s*\??$/;
+const ASKS_CHANGE = /หน่อย|ช่วย|อีก ?\d|ได้(?:ไหม|มั้ย)/;
+
+export function falseClaim(answer: string, o: { cards: { type: string }[]; question: string; before: string; pending: Reminder[] }): Claim | null {
+  // ไม่ใช่เรื่องเตือน (เช่นโจทย์ฟิสิกส์ "ตั้งไว้...แล้วปล่อย") ไม่ตรวจ
+  if (!/เตือน|ปลุก|สรุปเช้า/.test(o.question + o.before) && !answer.includes('เตือน')) return null;
+  const said = answer.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/["“][^"”\n]*["”]/g, '""');   // โค้ดและข้อความในเครื่องหมายคำพูดไม่นับ
+  const has = new Set(o.cards.map((c) => c.type));
+  const done: Record<Claim, boolean> = {
+    set: has.has('reminder') || (has.has('summary') && (said.includes('สรุป') || !said.includes('เตือน'))),
+    cancel: has.has('reminder_cancelled') || has.has('summary'),
+    summary: has.has('summary'),
+  };
+  // ถามสถานะอย่างเดียว: ตอบถึงเตือนหรือสรุปเช้าที่ตั้งอยู่แล้วได้ · ถ้าเป็นการสั่ง ไม่ยกเว้น
+  const status = ASKS_STATUS.test(o.question.trim()) && !ASKS_CHANGE.test(o.question);
+  const times = (said.match(/\b\d{1,2}[:.]\d{2}\b/g) ?? []).map((t) => t.replace('.', ':').padStart(5, '0'));
+  const have = new Set(o.pending.map((r) => localTime(r.at).slice(11)));
+  const existing = status && o.pending.length > 0 && times.every((t) => have.has(t));
+  for (const [kind, re] of CLAIMS) {
+    if (done[kind] || (kind === 'set' && existing) || (kind === 'summary' && status)) continue;
+    for (const m of said.matchAll(re)) {
+      if (/(ถ้า|หาก|ไหม|มั้ย|ได้นะ|ยัง|ไม่|ค่อย|ควร|ก็จะ|แล้วจะ)/.test(m[0])) continue;
+      // "ตั้งเตือนแล้วจะ..." คือบอกวิธีใช้ · "ตั้งเตือนให้แล้ว จะ..." คือการอ้าง
+      if (!/(ให้|ไว้|เรียบร้อย)/.test(m[0]) && /^\s*(จะ|ก็|ค่อย)/.test(said.slice(m.index + m[0].length))) continue;
+      if (!NOT_CLAIM.test(said.slice(Math.max(0, m.index - 24), m.index).split('\n').pop()!)) return kind;
+    }
+  }
+  return null;
 }
 
 // เครื่องที่ผูกกับบัญชีนี้และเปิดรับแจ้งเตือนไว้ (อ่านไม่ได้ = ถือว่ามี จะได้ไม่บอกผิด)
