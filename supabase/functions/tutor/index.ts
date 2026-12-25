@@ -13,7 +13,7 @@ import { type AiMode, type Homework, imageError, strip, studentSystem, type Syst
 import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, teacherAliases, teacherPage } from './teacherChat.ts';
 import { OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
 import { type Memory, memoryAction, memoryBlock, memoryState, type Note, parseNote, rememberTool, saveNote } from './memory.ts';
-import { type Card, hasDevice, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool } from './remind.ts';
+import { type Card, cancelReminder, hasDevice, localTime, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool, staff, TEACHER_REMINDER_TOOLS } from './remind.ts';
 import { bangkok, DAY_TH } from '../_shared/schedule.ts';
 
 // "น้องคาบ" AI ตัวเดียว (Claude Haiku) · เว็บเรียกด้วย anon key + โทเค็น · บทบาทตัดสินฝั่งเซิร์ฟเวอร์จากโทเค็นที่ตรวจผ่านเท่านั้น
@@ -368,19 +368,27 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
   if (rerr) { console.error('reserve', rerr.message); return json({ ok: false, error: 'unavailable' }, 503); }
   if (rsv !== 'ok') return json({ ok: false, error: rsv, ...(rsv === 'limit' ? { left: 0, pct: 0 } : {}) }, rsv === 'limit' ? 429 : 503);
   let charged = false;
+  const cards: TeacherCard[] = [];
+  // ตั้งหรือยกเลิกเตือนไปแล้วแต่ AI ไม่ได้ตอบ: ต้องบอกว่าทำแล้ว ไม่งั้นครูสั่งซ้ำ
+  const reminded = async () => (cards.some((c) => String(c.type).startsWith('reminder'))
+    ? json({ ok: true, answer: 'ทำให้แล้ว ดูรายละเอียดด้านล่างได้เลย', cards, ...(await teacherQuota(key)) }) : null);
   try {
     const bkk = bangkok(new Date());
     const now = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
-    const system = teacherChatSystem({ now, rooms: al.list.length });
+    // ตั้งเตือนของครู: เฉพาะหน้าเว็บรุ่นที่แสดงการ์ดได้ (v >= 2) · ชื่อห้องในหัวข้อส่งให้ AI เป็นรหัสเหมือนข้อมูลอื่น
+    const me = staff(tid), agent = Number(b.v) >= 2;
+    const pending = agent ? await reminderState(db, me).then((s) => s.reminders.map((r) => `เตือนเลข ${r.id} · ${localTime(r.at)} ${strip(al.hide(r.title))}`).join('\n') || 'ไม่มีเตือนที่ตั้งไว้', () => null) : null;
+    const tools = pending === null ? TEACHER_TOOLS : [...TEACHER_TOOLS, ...TEACHER_REMINDER_TOOLS];
+    const system = teacherChatSystem({ now, rooms: al.list.length, reminders: pending });
+    let set = 0;
     const messages: Msg[] = [...history(past, '', known), { role: 'user', content: `<q>${question}</q>` }];
-    const cards: TeacherCard[] = [];
     let page: { key: string; label: string } | null = null;
     const deadline = Date.now() + ASK_DEADLINE;
     for (let round = 0; ; round++) {
       const last = round >= TOOL_ROUNDS;
-      const j = await claude(apiKey, 'teacher', { max_tokens: 1200, system, messages, tools: TEACHER_TOOLS, ...(last ? { tool_choice: { type: 'none' } } : {}) }, Math.max(1_000, Math.min(25_000, deadline - Date.now())));
+      const j = await claude(apiKey, 'teacher', { max_tokens: 1200, system, messages, tools, ...(last ? { tool_choice: { type: 'none' } } : {}) }, Math.max(1_000, Math.min(25_000, deadline - Date.now())));
       charged = true;
-      if (j.stop_reason === 'refusal') { await flag('refused'); return json({ ok: false, error: 'refused', ...(await teacherQuota(key)) }, 422); }
+      if (j.stop_reason === 'refusal') { await flag('refused'); return (await reminded()) ?? json({ ok: false, error: 'refused', ...(await teacherQuota(key)) }, 422); }
       const text = textOf(j);
       const uses = !last && j.stop_reason === 'tool_use' ? (j.content ?? []).filter((c) => c.type === 'tool_use') : [];
       const results: unknown[] = [];
@@ -390,6 +398,14 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
           const p = teacherPage(u.input);
           if (p) page = p;
           results.push({ type: 'tool_result', tool_use_id: u.id, ...(p ? { content: 'แสดงปุ่มเปิดหน้าให้แล้ว' } : { content: 'ไม่มีหน้านี้', is_error: true }) });
+          continue;
+        }
+        if (pending !== null && TEACHER_REMINDER_TOOLS.some((x) => x.name === name)) {   // บันทึกทันที · ต่อคำถามไม่เกิน 3 รายการ
+          if (set >= 3) { results.push({ type: 'tool_result', tool_use_id: u.id, content: 'ครั้งนี้ตั้งครบแล้ว', is_error: true }); continue; }
+          const i = (u.input ?? {}) as { title?: unknown };
+          const { card, ...done } = await runReminderTool(db, me, name, name === 'set_reminder' ? { ...i, title: al.show(String(i.title ?? '')) } : u.input, known);
+          if (card) { set++; cards.push(card as unknown as TeacherCard); }
+          results.push({ type: 'tool_result', tool_use_id: u.id, ...done, content: al.hide(done.content) });
           continue;
         }
         try {
@@ -405,13 +421,16 @@ async function teacherAsk(b: any, tid: string, t: Teacher): Promise<Response> {
       const done = !uses.length || (text && uses.every((u) => u.name === 'open_page' || u.name === 'draft_post') && !results.some((r) => (r as { is_error?: boolean }).is_error));
       if (done) {
         const answer = al.show(text || (cards.length || page ? 'ดูด้านล่างได้เลย' : '')).slice(0, 4000);
-        if (!answer) return json({ ok: false, error: 'unavailable' }, 503);
-        return json({ ok: true, answer, cut: j.stop_reason === 'max_tokens', ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(await teacherQuota(key)) });
+        if (!answer) return (await reminded()) ?? json({ ok: false, error: 'unavailable' }, 503);
+        const needPush = cards.some((c) => (c.type as string) === 'reminder') && !(await hasDevice(db, me));
+        return json({ ok: true, answer, cut: j.stop_reason === 'max_tokens', ...(page ? { page } : {}), ...(cards.length ? { cards } : {}), ...(needPush ? { need_push: true } : {}), ...(await teacherQuota(key)) });
       }
       messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: results });
     }
   } catch (e) {
     console.error('tutor teacher ask', (e as Error).message.slice(0, 60));
+    const done = await reminded();
+    if (done) return done;
     if (!charged) await db.rpc('tutor_refund', { p_student: key, p_day: day });
     return json({ ok: false, error: 'unavailable' }, 503);
   }
@@ -433,6 +452,13 @@ async function teacher(b: any): Promise<Response> {
   if (!t) return json({ ok: false, error: 'auth' }, 401);
   if (b.action === 'report') return report('teacher', b, 'T:' + tid);
   if (b.action === 'missing') return missing(tid);
+  if (b.action === 'reminder_cancel') {   // ปุ่มยกเลิกบนการ์ด: ลบได้เฉพาะของตัวเอง
+    if (!Number.isInteger(b.id) || b.id <= 0) return json({ ok: false }, 400);
+    try {
+      await cancelReminder(db, staff(tid), b.id);
+      return json({ ok: true, reminders: (await reminderState(db, staff(tid))).reminders });
+    } catch (e) { console.error('teacher reminder', (e as Error).message.slice(0, 40)); return json({ ok: false, error: 'unavailable' }, 503); }
+  }
   const key = 'T:' + tid;
   if (b.action === 'quota') {
     const { data: sw } = await db.from('tutor_switch').select('enabled').eq('id', 1).maybeSingle();

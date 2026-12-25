@@ -8000,7 +8000,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         btn.disabled = true;
         const r = await tutorCall({ action: 'reminder_cancel', id });
         if (!r.ok || !Array.isArray(r.reminders)) { btn.disabled = false; return ttNote(TT_ERR[r.error] || 'ยกเลิกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
-        ttRem = r; ttGone(id); ttRemDraw();
+        ttGone(id); if (!ttT()) { ttRem = r; ttRemDraw(); }
       }
       function ttList(icon, title, rows) {
         const c = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco(icon), title); c.append(h);
@@ -8025,9 +8025,15 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (await currentPushSub()) await syncPush(); else await togglePush();
         await ttRemLoad(); if (ttRem && ttRem.device) box.remove();
       }
+      // ครู: ถ้าเครื่องมีการสมัครอยู่แล้วแค่ผูกกับบัญชีครู (ปุ่มเปิดปิดเดิมจะกลายเป็นปิด)
+      async function ttPushTeacher(n) {
+        const s = await currentPushSub();
+        if (s) { const r = await callPushApi({ action: 'subscribe_teacher', subscription: s.toJSON() }, teacherToken()); if (!r.ok) return ttNote('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง'); } else await toggleTeacherPush();
+        if (await currentPushSub()) n.remove();
+      }
       function ttPushNotice() {
         const n = mk('div', 'tt-notice'), row = mk('div');
-        row.append(ttBtn('tt-act tt-fill', 'เปิดแจ้งเตือน', () => ttPushOn(n)));
+        row.append(ttBtn('tt-act tt-fill', 'เปิดแจ้งเตือน', () => (ttT() ? ttPushTeacher(n) : ttPushOn(n))));
         n.append(mk('b', null, 'ยังไม่ได้เปิดแจ้งเตือน'), mk('span', null, 'เปิดก่อน ถึงจะได้รับตามเวลาที่ตั้ง'), row);
         return n;
       }
@@ -8447,7 +8453,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
         if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
         const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
-        const r = await tutorCall(ttT() ? { action: 'ask', question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 2, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
+        const r = await tutorCall(ttT() ? { action: 'ask', v: 2, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 2, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
         ttQuotaSet(r);

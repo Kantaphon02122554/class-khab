@@ -575,3 +575,54 @@ test('แอดมิน: คีย์ปุ่มตรงกับหน้า
   assert.deepEqual(pairs.map((p) => p[0]).sort(), Object.keys(ADMIN_SECTIONS).sort());
   for (const [key, at] of pairs) assert.ok(at.startsWith('sec-') ? html.includes(`id="${at}"`) : html.includes(`data-view="${at}"`), key + ' → ' + at);
 });
+
+test('แชทครู: ตั้งเตือนเป็นของครูคนนี้เอง ลงตารางครูเท่านั้น ชื่อห้องไม่ถึง AI และชวนเปิดแจ้งเตือน', async () => {
+  const ttoken = await teacherSetup();
+  rows.teacher_reminders = [{ id: 3, title: 'ตรวจสมุด ม.3/2', at: '2027-01-05T00:30:00.000Z' }];
+  const day = soon();
+  replies = [call('set_reminder', { title: 'เก็บใบงาน ห้อง#1', date: day, time: '07:30' }), say('ตั้งให้แล้ว เตือนเลข 7')];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'เตือนพรุ่งนี้ให้เก็บใบงาน ม.3/1' });
+  assert.equal(r.status, 200);
+  assert.equal(r.answer, 'ตั้งให้แล้ว เตือนเลข 7');
+  assert.deepEqual([r.cards[0].type, r.cards[0].id, r.cards[0].title], ['reminder', 7, 'เก็บใบงาน ม.3/1']);
+  assert.equal(r.need_push, true);
+  const row = writes('teacher_reminders', 'upsert')[0].calls[0][1] as { teacher_id: string; title: string };
+  assert.deepEqual([row.teacher_id, row.title], ['AB12', 'เก็บใบงาน ม.3/1']);
+  assert.equal(writes('tutor_reminders', 'upsert').length, 0);
+  for (const secret of ['3/1', '3/2']) assert.ok(!wire().includes(secret), secret + ' ต้องไม่ถูกส่งให้ AI');
+  assert.ok(toolNames().includes('set_reminder') && toolNames().includes('cancel_reminder') && !toolNames().includes('set_summary'));
+  assert.ok(sent[0].system[1].text.includes('เตือนเลข 3 ·'));
+});
+
+test('แชทครู: หน้าเว็บรุ่นเก่าไม่มีเครื่องมือเตือน · ยกเลิกจากการ์ดลบได้เฉพาะของตัวเอง · โทเค็นห้องยกเลิกแทนไม่ได้', async () => {
+  const ttoken = await teacherSetup();
+  replies = [say('ได้')];
+  await post({ action: 'ask', ttoken, question: 'เตือนหน่อย' });
+  assert.ok(!toolNames().includes('set_reminder') && !sent[0].system[1].text.includes('<reminders>'));
+  rows.teacher_reminders = [];
+  const r = await post({ action: 'reminder_cancel', ttoken, id: 3 });
+  assert.deepEqual([r.status, r.ok, r.reminders], [200, true, []]);
+  const gone = writes('teacher_reminders', 'delete')[0].calls;
+  assert.ok(gone.some((c) => c[0] === 'eq' && c[1] === 'teacher_id' && c[2] === 'AB12') && gone.some((c) => c[0] === 'eq' && c[1] === 'id' && c[2] === 3));
+  assert.equal(writes('tutor_reminders', 'delete').length, 0);
+  assert.equal((await post({ action: 'reminder_cancel', ttoken: await signToken('ม.3/1'), id: 3 })).status, 401);
+});
+
+test('แชทครู: ตั้งเตือนแล้ว AI ล่มรอบสอง ยังบอกว่าทำให้แล้วพร้อมการ์ด', async () => {
+  const ttoken = await teacherSetup();
+  replies = [call('set_reminder', { title: 'ส่งคะแนน', date: soon(), time: '08:00' })];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'เตือนส่งคะแนน' });
+  assert.deepEqual([r.status, r.ok, r.cards[0].type], [200, true, 'reminder']);
+  assert.ok(!log.includes('tutor_refund'));
+});
+
+test('แชทครู: สั่งน้องคาบยกเลิกเตือน ลบได้เฉพาะของครูคนนี้', async () => {
+  const ttoken = await teacherSetup();
+  rows.teacher_reminders = Object.assign([], { id: 3, title: 'ตรวจสมุด' });   // ฐานข้อมูลปลอมคืนค่าเดียวกันทั้งตอนอ่านรายการ (ต้องเป็นอาร์เรย์) และตอนลบ (ต้องมี id)
+  replies = [call('cancel_reminder', { id: 3 }), say('ยกเลิกให้แล้ว')];
+  const r = await post({ action: 'ask', v: 2, ttoken, question: 'ยกเลิกเตือนตรวจสมุด' });
+  assert.deepEqual([r.status, r.ok, r.cards[0].type, r.cards[0].id, r.need_push], [200, true, 'reminder_cancelled', 3, undefined]);
+  const gone = writes('teacher_reminders', 'delete')[0].calls;
+  assert.ok(gone.some((c) => c[0] === 'eq' && c[1] === 'teacher_id' && c[2] === 'AB12'));
+  assert.equal(writes('tutor_reminders', 'delete').length, 0);
+});
