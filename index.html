@@ -8007,6 +8007,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         for (const [label, ...parts] of rows) { const r = mk('div', 'tt-kv'), s = mk('span'); s.append(...parts); r.append(mk('time', null, label), s); c.append(r); }
         return c;
       }
+      const TT_INFO = { lost_found: ['package-search', 'ของที่มีคนเก็บได้'], appointments: ['calendar-clock', 'นัดกับครู'], requests: ['file-check', 'คำขอของฉัน'] };
+      const ttDay = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+07:00')) : '');
       function ttCardOf(c) {
         if (c.type === 'draft') {
           const card = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco('notebook-pen'), (HW_KIND_T[c.kind] || 'ประกาศ') + ': ' + c.title);
@@ -8018,6 +8020,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (c.type === 'appts') return ttList('calendar-clock', 'นัดนักเรียน', c.items.map((x) => [ttWhen(x.at), (x.student_id ? 'เลข ' + x.student_id : 'ห้อง ' + x.room) + ' · ' + x.place + (x.note ? ' · ' + x.note : '')]));
         if (c.type === 'reminder') { const b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(c.id, b)); b.dataset.rid = c.id; return ttDone('bell', c.title, ttWhen(c.at) + ' · แจ้งเตือนทุกเครื่องที่เปิดรับไว้', b); }
         if (c.type === 'reminder_cancelled') { ttGone(c.id); return ttDone('bell-off', c.title, 'ยกเลิกเตือนแล้ว'); }
+        if (c.type === 'info' && Object.hasOwn(TT_INFO, c.kind)) return ttList(TT_INFO[c.kind][0], TT_INFO[c.kind][1], c.items.map((x) => [x.at ? ttWhen(x.at) : ttDay(x.date), x.text]));
+        if (c.type !== 'summary') return document.createTextNode('');   // การ์ดชนิดที่หน้านี้ยังไม่รู้จัก ไม่แสดงอะไร
         return ttDone('sun', c.on ? 'สรุปทุกเช้า ' + c.time : 'ปิดสรุปเช้าแล้ว', c.on ? 'เฉพาะวันเรียน · พิมพ์บอกเพื่อเปลี่ยนเวลาหรือปิด' : 'พิมพ์บอกเพื่อเปิดอีกครั้ง');
       }
       // เปิดแจ้งเตือน: เครื่องที่เปิดไว้อยู่แล้วให้ผูกกับบัญชี (เรียก togglePush จะกลายเป็นปิด)
@@ -8493,7 +8497,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
         if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
         const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
-        const r = await tutorCall(ttT() ? { action: 'ask', v: 2, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 2, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
+        const r = await tutorCall(ttT() ? { action: 'ask', v: 2, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 3, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
         ttQuotaSet(r);

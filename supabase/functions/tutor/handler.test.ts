@@ -626,3 +626,22 @@ test('แชทครู: สั่งน้องคาบยกเลิกเ
   assert.ok(gone.some((c) => c[0] === 'eq' && c[1] === 'teacher_id' && c[2] === 'AB12'));
   assert.equal(writes('tutor_reminders', 'delete').length, 0);
 });
+
+test('นักเรียน: get_info มีเฉพาะหน้าเว็บ v3 · การ์ดกลับไปที่เครื่อง แต่ชื่อ ผลการเรียน และเลขประจำตัวไม่ถึง AI', async () => {
+  reset();
+  rows.students = { class_id: 'ม.3/1' };
+  rows.grade_fix_petitions = [{ subject_code: 'ค23101', subject_name: 'คณิตศาสตร์', grade: 'มส', status_label: 'รออนุมัติ', created_at: '2026-12-21T03:00:00Z' }];
+  rows.transcript_requests = [];
+  replies = [say('คำตอบ')];
+  await post(await student({ v: 2 }));
+  assert.ok(!(sent.at(-1)!.tools ?? []).some((t) => t.name === 'get_info'));
+  replies = [call('get_info', { kind: 'requests' }), call('get_info', { kind: 'requests' }), say('ดูในการ์ดได้เลย')];
+  const r = await post(await student({ v: 3, question: 'คำขอแก้เกรดถึงไหนแล้ว' }));
+  assert.ok(sent.at(-1)!.tools!.some((t) => t.name === 'get_info'));
+  assert.equal(r.cards.length, 1, 'ชนิดเดียวกันเหลือใบเดียว');
+  assert.equal(r.cards[0].type, 'info');
+  assert.ok(r.cards[0].items[0].text.includes('มส'));
+  const toAi = JSON.stringify(sent.map((s) => s.messages));
+  assert.ok(!toAi.includes('ค23101') && !toAi.includes('รออนุมัติ') && !toAi.includes('90001'), toAi.slice(0, 300));
+  delete rows.grade_fix_petitions; delete rows.transcript_requests;
+});
