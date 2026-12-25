@@ -672,7 +672,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-chips { display: flex; gap: 0.25rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .tt-chips::-webkit-scrollbar { display: none; } .tt-chips button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.875rem; font-weight: 600; color: var(--tt-link); white-space: nowrap; } .tt-chips button svg { width: 1rem; height: 1rem; } .tt-chips button.on { border-color: #2563eb; background: var(--tt-soft); } .tt-chips button:disabled { opacity: 0.5; }
       .tt-opts { position: absolute; left: 0; bottom: calc(100% + 0.75rem); z-index: 4; width: 15rem; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-opts label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--mut); } .tt-opts select { min-height: 2.75rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 0.75rem; background: var(--tt-bg); color: var(--tt-fg); font-size: 1rem; font-weight: 400; }
       .tt-pic { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; font-size: 0.75rem; } .tt-pic img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.75rem; } .tt-pic span { flex: 1; min-width: 0; } .tt-pic button { min-height: 2.5rem; padding: 0 0.5rem; font-weight: 600; color: var(--tt-bad); }
-      .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; padding: 0.5rem 1rem; border: 1px solid var(--tt-line); border-radius: 1.25rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1.55; resize: none; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--tt-line); border-radius: 50%; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; border-color: #2563eb; color: #fff; } .tt-row button:disabled { opacity: 0.5; }
+      .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; padding: 0.5rem 1rem; border: 1px solid var(--tt-line); border-radius: 1.25rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1.55; resize: none; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--tt-line); border-radius: 50%; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; border-color: #2563eb; color: #fff; } .tt-row #ttMic.hidden { display: none; } #ttMic.on { background: var(--tt-soft); border-color: var(--tt-bad); color: var(--tt-bad); } .tt-row button:disabled { opacity: 0.5; }
       .tt-fine { margin-top: 0.5rem; font-size: 0.75rem; color: var(--mut); }
       .tt-pop { position: absolute; top: 4rem; right: 0.75rem; z-index: 4; width: 16rem; padding: 1rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-pop strong { display: block; font-size: 1.125rem; font-weight: 600; } .tt-pop p { font-size: 0.875rem; color: var(--mut); }
       .tt-bar { height: 0.5rem; margin: 0.5rem 0; overflow: hidden; border-radius: 99px; background: var(--tt-line); } .tt-bar i { display: block; height: 100%; background: #2563eb; } .tt-bar i.warn { background: var(--tt-ring-warn); } .tt-bar i.bad { background: var(--tt-bad); }
@@ -2267,7 +2267,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                       <div id="ttQuick" class="tt-chips hidden"></div>
                       <div id="ttChips" class="tt-chips hidden"></div>
                       <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
-                      <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
+                      <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttMic" type="button" class="hidden" onclick="ttMic()" aria-label="พูดแทนพิมพ์" aria-pressed="false" title="พูดแทนพิมพ์"><i data-lucide="mic"></i></button><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
                     </div>
                     <p class="tt-fine"><span id="ttLeft"></span><span data-bot></span> เป็น AI อาจตอบผิดได้ ห้ามใส่ชื่อจริง เบอร์ หรือข้อมูลส่วนตัว เรื่องสำคัญให้ถามครู</p>
                   </div>
@@ -7972,7 +7972,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: คุยต่อได้ แค่ไม่จำ */ }
       }
       function ttForget() { if (ttBusy) return; ttHist = []; ttRecap = ''; ttSave(); ttDraw(); }
-      function tutorClose() { document.getElementById('ttSheet').classList.add('hidden'); document.getElementById('ttMem').classList.add('hidden'); }
+      function tutorClose() { ttMicStop(); document.getElementById('ttSheet').classList.add('hidden'); document.getElementById('ttMem').classList.add('hidden'); }
       function ttNote(msg) { const e = ttEl('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
       // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
       function ttScroll(from) { const log = ttEl('ttLog'); log.scrollTop = from ? Math.min(log.scrollHeight, from.offsetTop - log.offsetTop - 12) : log.scrollHeight; }
@@ -8147,7 +8147,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         side.append(ttBtn('tt-act', ttT() ? 'ล้างแชท' : 'สิ่งที่' + BOT_NAME + 'จำไว้', ttMemOpen));
       }
-      function ttTab(todo) {
+      function ttTab(todo) { if (todo) ttMicStop();
         ttEl('ttLog').classList.toggle('hidden', todo); ttEl('ttTodo').classList.toggle('hidden', !todo);
         ttEl('ttTabChat').setAttribute('aria-selected', String(!todo)); ttEl('ttTabTodo').setAttribute('aria-selected', String(todo));
       }
@@ -8282,7 +8282,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttQuotaDraw(); ttShowOpts(false); ttEl('ttMem').classList.add('hidden');
         ttEl('ttQuick').classList.toggle('hidden', !!ttHw); ttEl('ttChips').classList.toggle('hidden', !ttHw); ttEl('ttHw').classList.toggle('hidden', !ttHw);
         ttEl('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
-        ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
+        ttMicStop(); ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
         const saved = ttLoad().chats[ttChat()] || { m: [] }; ttHist = saved.m; ttRecap = ttHw ? '' : saved.recap || '';
         const top = document.querySelector('header'); ttEl('ttSheet').style.setProperty('--tt-top', (top && top.offsetParent !== null ? Math.max(0, Math.round(top.getBoundingClientRect().bottom)) : 0) + 'px');
         ttEl('ttSheet').classList.remove('hidden'); ttDraw(); ttRemDraw(); if (window.lucide) lucide.createIcons();
@@ -8424,6 +8424,44 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         };
         return b;
       }
+      // ไมค์: พูดแทนพิมพ์ด้วย Web Speech API ของเบราว์เซอร์ · ข้อความลงช่องพิมพ์ให้ตรวจก่อน ไม่ส่งเอง
+      var ttRec = null, ttRecTimer = 0, ttRecPh = '';   // var: tutorClose() เรียก ttMicStop() ได้ตั้งแต่ก่อนถึงบรรทัดนี้
+      function ttMicDone(rec) {
+        if (!rec || rec !== ttRec) return;
+        ttRec = null; clearTimeout(ttRecTimer);
+        const b = ttEl('ttMic'); b.classList.remove('on'); b.setAttribute('aria-pressed', 'false');
+        ttEl('ttInput').placeholder = ttRecPh;
+      }
+      function ttMicStop() { const rec = ttRec; if (!rec) return; ttMicDone(rec); rec.abort(); }
+      function ttMic() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR || ttBusy) return;
+        if (ttRec) return ttRec.stop();
+        let agreed = false; try { agreed = !!localStorage.getItem('ck_mic_ok'); } catch (e) {}
+        if (!agreed) {
+          if (!confirm('ปุ่มไมค์ใช้ตัวแปลงเสียงของเบราว์เซอร์ เสียงที่พูดอาจถูกส่งไปที่ Google หรือ Apple\nอย่าพูดชื่อจริง เบอร์ หรือข้อมูลส่วนตัว\n\nเปิดใช้ไมค์ไหม')) return;
+          try { localStorage.setItem('ck_mic_ok', '1'); } catch (e) {}
+        }
+        const rec = new SR(), t = ttEl('ttInput'), before = t.value.trim(), b = ttEl('ttMic');
+        const giveUp = () => { clearTimeout(ttRecTimer); ttRecTimer = setTimeout(() => { if (rec !== ttRec) return; ttMicStop(); ttNote('แปลงเสียงไม่ได้บนเครื่องนี้ ลองใช้ปุ่มไมค์บนคีย์บอร์ดแทน'); }, 10000); };
+        rec.lang = 'th-TH'; rec.interimResults = true;
+        rec.onresult = (e) => {
+          if (rec !== ttRec) return;
+          const said = Array.from(e.results, (r) => r[0].transcript).join('');
+          t.value = ((before ? before + ' ' : '') + said).slice(0, t.maxLength); ttGrow(); giveUp();
+        };
+        rec.onerror = (e) => {
+          if (rec !== ttRec || e.error === 'aborted') return;
+          ttNote(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'ใช้ไมค์ไม่ได้ อนุญาตไมโครโฟนให้เว็บนี้ หรือใช้ปุ่มไมค์บนคีย์บอร์ดแทน'
+            : e.error === 'no-speech' ? 'ไม่ได้ยินเสียง ลองกดไมค์แล้วพูดใหม่' : 'แปลงเสียงไม่สำเร็จ ลองใหม่ หรือพิมพ์แทน');
+        };
+        rec.onend = () => ttMicDone(rec);
+        ttRec = rec; ttRecPh = t.placeholder; t.placeholder = 'กำลังฟัง พูดได้เลย'; ttNote('');
+        b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); giveUp();
+        try { rec.start(); } catch (e) { ttMicDone(rec); ttNote('เปิดไมค์ไม่ได้ ลองใหม่อีกครั้ง'); }
+      }
+      if (window.SpeechRecognition || window.webkitSpeechRecognition) { const mb = document.getElementById('ttMic'); if (mb) mb.classList.remove('hidden'); }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) ttMicStop(); });
       function ttGrow() { const t = document.getElementById('ttInput'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 128) + 'px'; }
       function ttChip(text) {
         if (text) return tutorSend(text);
@@ -8447,7 +8485,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (ttBusy) return;
         const pic = ttPic, q = preset || ttEl('ttInput').value.trim() || (pic ? 'ช่วยดูรูปนี้ให้หน่อย' : '');
         if (q.length < 2) return ttNote(TT_ERR.empty);
-        const lock = (on) => { ttBusy = on; for (const e of [ttEl('ttSend'), ttEl('ttPick'), ...ttEl('ttChips').children]) e.disabled = on; };
+        ttMicStop();
+        const lock = (on) => { ttBusy = on; for (const e of [ttEl('ttSend'), ttEl('ttMic'), ttEl('ttPick'), ...ttEl('ttChips').children]) e.disabled = on; };
         lock(true); ttNote(''); ttTab(false);
         const log = ttEl('ttLog'), me = ttMe(), mine = ttAdd('u', q, pic); if (!preset) { ttEl('ttInput').value = ''; ttGrow(); } ttPicSet(null);
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
