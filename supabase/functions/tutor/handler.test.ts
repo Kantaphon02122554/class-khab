@@ -160,7 +160,7 @@ test('เครื่องมืออ่าน: ใช้ห้องจาก
   assert.ok(!out.includes('เฉลยคือ') && !out.includes('สมศรี'), out);
   const eqs = ops.filter((o) => o.table === 'announcements').flatMap((o) => o.calls).filter((c) => c[0] === 'eq' && c[1] === 'class_id');
   assert.ok(eqs.length && eqs.every((c) => c[2] === 'ม.3/1'));
-  assert.deepEqual(settled(), [765]);   // รอบขอเครื่องมือ 100+4+10 · รอบตอบ 200+30+401+20 (อ่านแคชคิด 1/10 ปัดขึ้น)
+  assert.deepEqual(settled(), [738]);   // รอบขอเครื่องมือ 100+4+10 · รอบตอบ 200+404+20 (เขียนและอ่านแคชคิด 1/10 ปัดขึ้น)
   rows.announcements = undefined;
 });
 
@@ -771,4 +771,11 @@ test('แชทครู: ร่างประกาศเตือนสำเ
   replies = [call('draft_post', { kind: 'homework', title: 'ใบงานบทที่ 3', body: 'ห้อง#1 ส่งวันศุกร์', rooms: ['ห้อง#1'] }), say('ร่างประกาศเตือนให้แล้วครับ')];
   const r = await post({ action: 'ask', v: 2, ttoken, question: 'ร่างประกาศเตือนส่งงาน ม.3/1 ให้หน่อย' });
   assert.equal(r.answer, 'ร่างประกาศเตือนให้แล้วครับ'); assert.equal(r.cards[0].type, 'draft');
+});
+
+test('โควตา: ส่วนที่แคชร่วมกันนับ 1 ใน 10 ทั้งตอนเขียนและอ่าน', async () => {
+  ready();
+  replies = [{ ...say('ได้เลย'), usage: { input_tokens: 100, cache_creation_input_tokens: 7000, cache_read_input_tokens: 500, output_tokens: 50 } }];
+  await post(await student());
+  assert.deepEqual(settled(), [100 + 750 + 50]);
 });

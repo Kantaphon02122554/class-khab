@@ -109,6 +109,8 @@ async function claude(apiKey: string, role: Role, body: Record<string, unknown>,
   if (!res.ok) throw new Error('anthropic ' + res.status);
   const j = await res.json() as { content?: { type: string; text?: string; id?: string; name?: string; input?: unknown }[]; stop_reason?: string; usage?: Usage };
   await charge(db, role, j.usage);
+  // ตัวเลขล้วนไว้หาว่าโควตาหมดไปกับอะไร: ไม่มีข้อความหรือรหัสผู้ใช้
+  console.log('usage', role, 'tools', Array.isArray(body.tools) ? body.tools.length : 0, 'in', j.usage?.input_tokens ?? 0, 'write', j.usage?.cache_creation_input_tokens ?? 0, 'read', j.usage?.cache_read_input_tokens ?? 0, 'out', j.usage?.output_tokens ?? 0);
   return j;
 }
 const textOf = (j: { content?: { type: string; text?: string }[] }) => (j.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
@@ -150,7 +152,8 @@ async function studentQuota(sid: string) {
 }
 
 // โควตานักเรียน: ส่วนที่อ่านจากแคชคิด 1/10 ตามราคาจริง · ปัดขึ้นเพราะคอลัมน์เป็นจำนวนเต็ม
-const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0) + Math.ceil((u?.cache_read_input_tokens ?? 0) / 10) + (u?.output_tokens ?? 0);
+// ส่วนที่แคชไว้คือคำสั่งกับเครื่องมือที่ใช้ร่วมกันทุกคน จึงนับ 1 ใน 10 ทั้งตอนเขียนและอ่าน (ค่าเงินจริงยังคิดเต็มใน charge)
+const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + Math.ceil(((u?.cache_creation_input_tokens ?? 0) + (u?.cache_read_input_tokens ?? 0)) / 10) + (u?.output_tokens ?? 0);
 
 // เรียก AI และทำตามเครื่องมือที่ขอจนได้คำตอบ · used.n สะสมโทเค็นแม้จะพังกลางทาง
 // ความจำยังไม่บันทึกที่นี่ คืนรายการไว้ให้บันทึกหลังได้คำตอบแล้ว
