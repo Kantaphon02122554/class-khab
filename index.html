@@ -646,6 +646,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-day { align-self: center; padding: 0.25rem 0; font-size: 0.75rem; color: var(--mut); }
       .tt-b { padding: 0.5rem 0.75rem; border-radius: 1.25rem; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 86%; } .tt-u { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 0.25rem; } .tt-a { background: var(--tt-soft); align-self: flex-start; border-bottom-left-radius: 0.25rem; } .tt-b img { display: block; max-width: 100%; max-height: 12rem; border-radius: 0.75rem; margin-bottom: 0.25rem; }
       #ttLog .tt-rep { align-self: flex-start; min-height: 2.5rem; margin: -0.5rem 0 0; padding: 0 0.25rem; color: var(--mut); }
+      .tt-b.tt-wide { max-width: 100%; align-self: stretch; } .tt-code { margin: 0.5rem 0; white-space: normal; } .tt-lang { font-size: 0.75rem; opacity: 0.7; margin-bottom: 0.25rem; }
+      .tt-code pre { margin: 0 0 0.5rem; max-height: 18rem; overflow: auto; padding: 0.75rem; border-radius: 0.75rem; background: #0b1220; color: #e2e8f0; font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow-wrap: normal; }
+      .tt-code .tt-act:not(.tt-fill) { background: var(--tt-bg); } .tt-cutcode { font-size: 0.875rem; margin-top: 0.25rem; }
+      .tt-prev { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #fff; }
+      .tt-prevbar { display: flex; align-items: center; gap: 0.75rem; padding: calc(0.5rem + env(safe-area-inset-top)) 0.75rem 0.5rem; background: #0f172a; color: #fff; font-size: 0.875rem; } .tt-prevbar span { flex: 1; } .tt-prevbar .tt-act { align-self: center; background: #fff; color: #0f172a; }
+      .tt-prev iframe { flex: 1; width: 100%; border: 0; }
       .tt-card { align-self: flex-start; width: 100%; max-width: 34rem; border: 1px solid var(--tt-line); border-radius: 1rem; padding: 0.75rem 1rem; }
       .tt-card h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; } .tt-card h3 svg { width: 1.25rem; height: 1.25rem; flex: none; } .tt-card h3 small { margin-left: auto; font-size: 0.75rem; font-weight: 400; color: var(--mut); }
       .tt-kv { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--tt-line); font-size: 0.875rem; } .tt-card h3 + .tt-kv { margin-top: 0.5rem; } .tt-kv time { flex: none; width: 3.25rem; font-size: 0.75rem; color: var(--mut); font-variant-numeric: tabular-nums; } .tt-kv > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -7981,10 +7987,67 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttNote(msg) { const e = ttEl('ttErr'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg); }
       // คำตอบยาวกว่าจอ: ให้เห็นต้นคำตอบก่อน ไม่ใช่ท้าย
       function ttScroll(from) { const log = ttEl('ttLog'); log.scrollTop = from ? Math.min(log.scrollHeight, from.offsetTop - log.offsetTop - 12) : log.scrollHeight; }
+      // ===== โค้ดในแชท: กล่องโค้ด (ใส่เป็นข้อความล้วน) คัดลอก และลองเปิดเว็บในกรง (preview.html) =====
+      const ttNoCode = (t) => String(t).replace(/```[\s\S]*?(```|$)/g, '[โค้ดที่ส่งให้แล้ว]');
+      function ttLastCode() {
+        for (let i = ttHist.length - 1, seen = 0; i >= 0 && seen < 2; i--) {   // เฉพาะสองคำตอบล่าสุด คุยเรื่องอื่นแล้วไม่ส่งโค้ดซ้ำ (เปลืองโควตา)
+          if (ttHist[i].r !== 'a') continue;
+          seen++;
+          const parts = String(ttHist[i].t).split('```');
+          if (parts.length > 1) return parts[parts.length % 2 ? parts.length - 2 : parts.length - 1].replace(/^[\w+#-]*\n/, '').slice(0, 8000);
+        }
+        return undefined;
+      }
+      // หน้าที่ขอรหัสผ่านหรือออกเน็ตไม่เปิดให้ลองในแอป (กรงกันการส่งออกอยู่แล้ว ข้อนี้กันหน้าหลอกขอรหัส)
+      const TT_NO_RUN = /type\s*=\s*["']?password|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|(src|action)\s*=\s*["']?https?:/i;
+      function ttRich(b, text) {
+        b.classList.add('tt-wide');
+        const parts = text.split('```');
+        parts.forEach((part, i) => {
+          if (!(i % 2)) { const t = part.replace(/^\n+|\n+$/g, ''); if (t) b.append(mk('div', null, t)); return; }
+          const head = part.match(/^([\w+#-]{0,12})[ \t]*\n/), lang = head ? head[1].toLowerCase() : '', code = (head ? part.slice(head[0].length) : part).replace(/\n+$/, '');
+          const done = i < parts.length - 1, box = mk('div', 'tt-code'), pre = mk('pre'), acts = mk('div', 'tt-acts');
+          pre.append(mk('code', null, code));
+          const copy = ttBtn('tt-act', null, () => {
+            const say = (ok) => { copy.lastChild.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้ กดค้างที่โค้ดเพื่อเลือก'; };
+            (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => say(true), () => say(false));
+          });
+          copy.append(ttIco('copy'), mk('span', null, 'คัดลอก'));
+          acts.append(copy);
+          // ลองเปิดได้เฉพาะหน้าเว็บที่เขียนจบแล้ว
+          const page = done && (lang === 'html' || /^\s*<(!doctype html|html)/i.test(code)) && /<\/\w+>/.test(code), risky = page && TT_NO_RUN.test(code);
+          if (page && !risky) {
+            const run = ttBtn('tt-act tt-fill', null, () => ttPreview(code)); run.append(ttIco('play'), 'ลองเปิดดู'); acts.prepend(run);
+          }
+          box.append(mk('div', 'tt-lang', lang || 'โค้ด'), pre, acts);
+          if (risky) box.append(mk('div', 'tt-cutcode', 'โค้ดนี้มีช่องรหัสผ่านหรือต่อเน็ต จึงไม่เปิดให้ลองในแอป'));
+          if (!done) box.append(mk('div', 'tt-cutcode', 'โค้ดยังไม่จบ ลองขอแบบที่สั้นลง'));
+          b.append(box);
+        });
+      }
+      function ttPreview(code) {
+        try { sessionStorage.setItem('ck-preview', code); } catch (e) { return ttNote('เปิดตัวอย่างไม่ได้ในเครื่องนี้'); }
+        const wrap = mk('div', 'tt-prev'), bar = mk('div', 'tt-prevbar'), frame = document.createElement('iframe');
+        const close = ttBtn('tt-act', null, () => wrap.remove()); close.append(ttIco('x'), 'ปิด');
+        bar.append(mk('span', null, 'ตัวอย่างจากโค้ดที่ AI เขียน ห้ามใส่รหัสหรือข้อมูลส่วนตัว'), close);
+        frame.src = 'preview.html'; frame.title = 'ตัวอย่างหน้าเว็บ';
+        wrap.append(bar, frame); ttEl('ttSheet').append(wrap); refreshIcons();
+      }
+      function ttGameCard(c) {
+        const card = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco('gamepad-2'), c.title);
+        const go = ttBtn('tt-act tt-fill', null, () => {
+          try { sessionStorage.setItem('ck-game-order', JSON.stringify({ title: c.title, kind: c.kind, brief: c.brief, at: Date.now() })); } catch (e) { return ttNote('สร้างจากตรงนี้ไม่ได้ ลองเปิดหน้าเกมแล้วพิมพ์เอง'); }
+          location.href = 'games.html';
+        });
+        go.append(ttIco('wand-sparkles'), 'สร้างเกมนี้');
+        card.append(h, mk('p', 'tt-lead', c.kind === 'map' ? 'เกมในแผนที่โรงเรียน' : 'เกมหน้าจอ'), mk('p', 'tt-draft', c.brief), go, mk('p', 'tt-lead', 'ใช้โควตาสร้างเกม คนละส่วนกับโควตาแชท'));
+        return card;
+      }
       function ttAdd(role, text, pic, asked) {
         const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = ttEl('ttLog');
         if (typeof pic === 'string') { const i = mk('img'); i.src = pic; i.alt = 'รูปที่ส่ง'; b.append(i); } else if (pic) b.append(mk('div', null, '[แนบรูป]'));
-        b.append(text); log.append(b); if (asked !== undefined) log.append(ttReportBtn(asked, text));
+        if (role === 'a' && text.includes('```')) ttRich(b, text); else b.append(text);
+        log.append(b); if (asked !== undefined) log.append(ttReportBtn(asked, text));
         ttScroll(role === 'a' ? b : null); return b;
       }
 
@@ -8015,6 +8078,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const TT_INFO = { lost_found: ['package-search', 'ของที่มีคนเก็บได้'], appointments: ['calendar-clock', 'นัดกับครู'], requests: ['file-check', 'คำขอของฉัน'] };
       const ttDay = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+07:00')) : '');
       function ttCardOf(c) {
+        if (c.type === 'game') return ttGameCard(c);
         if (c.type === 'draft') {
           const card = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco('notebook-pen'), (HW_KIND_T[c.kind] || 'ประกาศ') + ': ' + c.title);
           card.append(h, mk('p', 'tt-draft', c.body), mk('p', 'tt-lead', c.rooms.length ? 'ห้อง ' + c.rooms.join(', ') : 'ยังไม่ได้เลือกห้อง'), ttBtn('tt-act tt-fill', 'เติมลงฟอร์ม', () => ttLeave(() => hwtFill(c))));
@@ -8479,7 +8543,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (open.length < TT_COMPACT_AT) return;
         let n = Math.min(TT_COMPACT_AT, open.length - TT_COMPACT_KEEP); n -= n % 2;
         const old = open.slice(0, n), me = ttMe(), chat = ttChat();
-        ttCompacting = tutorCall({ action: 'compact', recap: ttRecap || undefined, history: old.map(({ r, t }) => ({ r, t })) }).then((res) => {
+        ttCompacting = tutorCall({ action: 'compact', recap: ttRecap || undefined, history: old.map(({ r, t }) => ({ r, t: ttNoCode(t) })) }).then((res) => {
           ttCompacting = null;
           if (res.status === 400) ttNoCompact = true;   // เซิร์ฟเวอร์รุ่นเก่ายังไม่รู้จักคำสั่งนี้
           if (!res.ok || !res.recap || me !== ttMe() || chat !== ttChat() || !ttHist.includes(old[n - 1])) return;
@@ -8676,14 +8740,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
         if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
         const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
-        const r = await tutorCall(ttT() ? { action: 'ask', v: 2, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 3, hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t }) => ({ r: who, t })) });
+        const r = await tutorCall(ttT() ? { action: 'ask', v: 2, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 4, code: ttHw ? undefined : ttLastCode(), hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t, c }) => ({ r: who, t: ttHw ? t : (c && c.type === 'game' ? '(การ์ดเกมที่เสนอ: ' + c.title + ' · ' + c.brief + ') ' : '') + ttNoCode(t) })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
         ttQuotaSet(r);
         if (!r.ok) { mine.remove(); if (!preset && !ttEl('ttInput').value) { ttEl('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
-        const a = r.answer + (r.cut ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');
+        const a = r.answer + (r.cut && r.answer.split('```').length % 2 ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');   // ตัดกลางกล่องโค้ด: ไม่เติมข้อความลงในโค้ด
         const d = bkkToday(), g = r.page && Object.hasOwn(TT_PAGES, r.page.key) ? r.page.key : undefined;
-        const draft = (r.cards || []).find((c) => c.type === 'draft');   // เก็บแค่ร่าง การ์ดที่มีเลขประจำตัวไม่เก็บในเครื่อง
+        const draft = (r.cards || []).find((c) => c.type === 'draft' || c.type === 'game');   // เก็บแค่ร่าง การ์ดที่มีเลขประจำตัวไม่เก็บในเครื่อง
         const asked = { r: 'u', t: q, d, ...(pic ? { p: 1 } : {}) }, got = { r: 'a', t: a, d, ...(g ? { g } : {}), ...(draft ? { c: draft } : {}) };
         if (!ttHist.some((h) => h.d === d) && !log.querySelector('.tt-day + .tt-card')) mine.before(mk('div', 'tt-day', ttDayLabel(d)));
         const bubble = ttAdd('a', a, null, q);

@@ -11,7 +11,7 @@ import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
 import { type AiMode, type Homework, imageError, strip, studentSystem, type SystemBlock, teacherDraft, teacherQuiz, teacherChatSystem, adminSystem, redact, arabic } from './prompt.ts';
 import { type Card as TeacherCard, runTeacherTool, type Teacher, TEACHER_TOOLS, teacherAliases, teacherPage } from './teacherChat.ts';
-import { OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
+import { type GameCard, gameOf, MAKE_GAME_TOOL, OPEN_PAGE_TOOL, pageOf, READ_TOOLS, runRead } from './tools.ts';
 import { INFO_TOOL, type InfoCard, runInfo } from './info.ts';
 import { type Memory, memoryAction, memoryBlock, memoryState, type Note, parseNote, rememberTool, saveNote } from './memory.ts';
 import { type Card, cancelReminder, hasDevice, localTime, REMINDER_TOOLS, reminderAction, reminderBlock, reminderState, runReminderTool, staff, TEACHER_REMINDER_TOOLS } from './remind.ts';
@@ -48,6 +48,8 @@ const MODEL = 'claude-haiku-5-5';
 const MAX_TOKENS = 600;
 const STUDENT_TOKENS = Number(Deno.env.get('TUTOR_TOKENS') ?? 40_000);   // โทเค็นต่อนักเรียนต่อวัน (ถามทั่วไป + การบ้าน)
 const HOLD = 8_000;                         // ยอดจองต่อคำถามระหว่างรอ AI
+// หน้าเว็บ v4 ที่แชททั่วไปแสดงกล่องโค้ดได้: คำตอบยาวขึ้น ใช้เวลามากขึ้น
+const CODE_TOKENS = 3000, CODE_ANSWER = 12_000, CODE_LAST = 8_000;
 const HISTORY_MAX = 12;                     // ข้อความก่อนหน้าที่รับจากเครื่องผู้ใช้ (เกินนี้หน้าเว็บย่อด้วย compact)
 const RECAP_MAX = 600;                      // ความยาวสรุปแชทเก่า
 const TOOL_ROUNDS = 2;                      // รอบเรียกเครื่องมือต่อคำถาม
@@ -152,14 +154,14 @@ const tokensOf = (u: Usage) => (u?.input_tokens ?? 0) + (u?.cache_creation_input
 
 // เรียก AI และทำตามเครื่องมือที่ขอจนได้คำตอบ · used.n สะสมโทเค็นแม้จะพังกลางทาง
 // ความจำยังไม่บันทึกที่นี่ คืนรายการไว้ให้บันทึกหลังได้คำตอบแล้ว
-async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Msg[]; tools: unknown[]; classId: string; sid: string; known?: Set<string>; deadline: number; timeout: number; used: { n: number; cards: Card[]; info: InfoCard[] } }) {
+async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Msg[]; tools: unknown[]; classId: string; sid: string; known?: Set<string>; deadline: number; timeout: number; maxTokens: number; used: { n: number; cards: Card[]; info: InfoCard[]; game?: GameCard } }) {
   const offered = new Set((o.tools as { name: string }[]).map((t) => t.name));
   const notes: Note[] = [];
   let page: { key: string; label: string } | null = null;
   for (let round = 0; ; round++) {
     const last = round >= TOOL_ROUNDS;
     const j = await claude(o.apiKey, 'student', {
-      max_tokens: MAX_TOKENS, system: o.system, messages: o.messages,
+      max_tokens: o.maxTokens, system: o.system, messages: o.messages,
       ...(o.tools.length ? { tools: o.tools, ...(last ? { tool_choice: { type: 'none' } } : {}) } : {}),
     }, Math.max(1_000, Math.min(o.timeout, o.deadline - Date.now())));
     o.used.n += tokensOf(j.usage);
@@ -171,6 +173,12 @@ async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Ms
     const run = async (u: (typeof uses)[number]) => {
       const name = String(u.name), fail = { type: 'tool_result', tool_use_id: u.id, content: 'ใช้เครื่องมือนี้กับค่าที่ส่งมาไม่ได้', is_error: true };
       if (!offered.has(name)) return fail;
+      if (name === 'make_game') {
+        const game = gameOf(u.input);
+        if (!game) return { ...fail, is_error: true };
+        o.used.game = game;   // แยกจาก used.cards: ยังไม่ได้ทำอะไรจริง ห้ามเข้าทางตอบ "ทำให้แล้ว"
+        return { type: 'tool_result', tool_use_id: u.id, content: 'ขึ้นการ์ดให้แล้ว ยังไม่ได้สร้างเกม นักเรียนต้องกดปุ่ม "สร้างเกมนี้" เอง บอกสั้นๆ ให้กด ห้ามบอกว่าสร้างแล้ว' };
+      }
       if (name === 'open_page') { const p = pageOf(u.input); if (!p) return fail; page = p; return { type: 'tool_result', tool_use_id: u.id, content: 'แสดงปุ่มเปิดหน้าให้แล้ว' }; }
       if (name === 'remember') {
         const n = notes.length < 4 ? parseNote(u.input, SUBJECTS, o.known) : null;
@@ -201,7 +209,7 @@ async function converse(o: { apiKey: string; system: SystemBlock[]; messages: Ms
     };
     for (const u of uses) results.push(await run(u));   // ทีละตัว: เพดานจำนวนเตือนต้องนับถูก
     // เขียนคำตอบมาแล้วและขอแค่ปุ่มหรือจดความจำ = ไม่ต้องเรียกอีกรอบ
-    if (text && uses.every((u) => u.name === 'open_page' || u.name === 'remember')) return { stop: 'end_turn', answer: text, page, notes };
+    if (text && uses.every((u) => u.name === 'open_page' || u.name === 'remember' || (u.name === 'make_game' && o.used.game))) return { stop: 'end_turn', answer: text, page, notes };
     o.messages.push({ role: 'assistant', content: j.content }, { role: 'user', content: results });
   }
 }
@@ -252,9 +260,11 @@ async function student(b: any): Promise<Response> {
   // เลขประจำตัว (ของคนถามและของเพื่อน) รหัสห้อง เบอร์ อีเมล ไม่ต้องไปถึง AI · เลขในโจทย์ที่ไม่ตรงทะเบียนยังอยู่
   const asked = Array.isArray(b.history) ? b.history.slice(-HISTORY_MAX).map((h: { t?: unknown }) => clean(h?.t, 1500)) : [];
   const past = hw ? '' : clean(b.recap, RECAP_MAX);   // แชทการบ้านไม่ใช้สรุป กันพาคำตอบข้ามกติกาใบ้
-  const mine = await knownIds(question, past, ...asked);
+  const lastCode = !hw && Number(b.v) >= 4 && typeof b.code === 'string' ? b.code.replace(/\r/g, '').trim().slice(0, CODE_LAST) : '';
+  const mine = await knownIds(question, past, ...asked, lastCode);
   const hist = history(b.history, sid, mine);
   question = redact(question, { ids: true, sid, known: mine });
+  const code = lastCode ? strip(redact(lastCode, { ids: true, sid, known: mine })) : '';
   const recap = past ? strip(redact(past, { ids: true, sid, known: mine })) : '';
 
   const day = bkkDay();
@@ -262,7 +272,7 @@ async function student(b: any): Promise<Response> {
   const { data: rsv, error: rerr } = await db.rpc('tutor_hold', { p_student: sid, p_day: day, p_hold: HOLD, p_cap: STUDENT_TOKENS, p_daily: DAILY_CAP });
   if (rerr) { console.error('reserve', rerr.message); return json({ ok: false, error: 'unavailable' }, 503); }
   if (rsv !== 'ok') return json({ ok: false, error: rsv, ...(rsv === 'limit' ? { left: 0, pct: 0 } : {}) }, rsv === 'limit' ? 429 : 503);
-  const used: { n: number; cards: Card[]; info: InfoCard[] } = { n: 0, cards: [], info: [] };
+  const used: { n: number; cards: Card[]; info: InfoCard[]; game?: GameCard } = { n: 0, cards: [], info: [] };
   let settled = false;   // คิดยอดครั้งเดียว: ถ้าพังหลังคิดแล้วต้องไม่คืนซ้ำ
   const settle = async (tokens: number) => {
     if (settled) return;
@@ -280,20 +290,22 @@ async function student(b: any): Promise<Response> {
     const known = hw ? await knownIds(hw.title, hw.body ?? '', hw.subject ?? '') : undefined;
     const memory: Memory = await memoryState(db, sid);
     const agent = !hw && Number(b.v) >= 2;
+    const canCode = !hw && Number(b.v) >= 4;
     // เครื่องมือเฉพาะถามทั่วไป · จดความจำได้เมื่อหน้าเว็บแสดงป้ายลบได้ นักเรียนรับทราบแล้ว และยังเปิดอยู่
-    const tools = hw ? [] : [...READ_TOOLS, ...(agent ? [OPEN_PAGE_TOOL, ...REMINDER_TOOLS] : []), ...(agent && Number(b.v) >= 3 ? [INFO_TOOL] : []), ...(agent && memory.enabled && memory.noticed ? [REMEMBER_TOOL] : [])];
+    const tools = hw ? [] : [...READ_TOOLS, ...(agent ? [OPEN_PAGE_TOOL, ...REMINDER_TOOLS] : []), ...(agent && Number(b.v) >= 3 ? [INFO_TOOL] : []), ...(agent && memory.enabled && memory.noticed ? [REMEMBER_TOOL] : []), ...(canCode ? [MAKE_GAME_TOOL] : [])];
     const bkk = bangkok(new Date());
     const clock = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
-    const system: SystemBlock[] = studentSystem({ subject, exam, hw, mode, context, known, now: clock, memory: memory.enabled ? memoryBlock(memory.items) : '', reminders: agent ? await reminderState(db, sid).then(reminderBlock, () => '') : '' });
-    const text = `${recap ? `<recap>${recap}</recap>\n` : ''}<q>${strip(question)}</q>`;
+    const system: SystemBlock[] = studentSystem({ subject, exam, hw, mode, context, known, now: clock, memory: memory.enabled ? memoryBlock(memory.items) : '', reminders: agent ? await reminderState(db, sid).then(reminderBlock, () => '') : '', code: canCode });
+    const text = `${recap ? `<recap>${recap}</recap>\n` : ''}${code ? `<last_code>\n${code}\n</last_code>\n` : ''}<q>${strip(question)}</q>`;
     const r = await converse({
       apiKey, system, tools, classId, sid, known: mine, used,
       messages: [...hist, { role: 'user', content: image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text }] : text }],
-      deadline: Date.now() + ASK_DEADLINE + (image ? 15_000 : 0), timeout: image ? 40_000 : 25_000,
+      deadline: Date.now() + ASK_DEADLINE + (image || canCode ? 15_000 : 0), timeout: image || canCode ? 40_000 : 25_000,
+      maxTokens: canCode ? CODE_TOKENS : MAX_TOKENS,
     });
     // AI ปฏิเสธคำขอ: มีค่าใช้จ่ายแล้ว จึงคิดโควตาตามจริง
     if (r.stop === 'refusal') { await flag('refused'); await settle(Math.max(1, used.n)); if (used.cards.length) return reminded(); return json({ ok: false, error: 'refused', ...(await studentQuota(sid)) }, 422); }
-    const answer = (r.answer || (r.page ? 'กดปุ่มด้านล่างได้เลย' : used.info.length ? 'ดูในการ์ดด้านล่างได้เลย' : '')).slice(0, 4000);
+    const answer = (r.answer || (r.page ? 'กดปุ่มด้านล่างได้เลย' : used.game ? 'กดปุ่มด้านล่างให้ช่างเกมสร้างได้เลย' : used.info.length ? 'ดูในการ์ดด้านล่างได้เลย' : '')).slice(0, canCode ? CODE_ANSWER : 4000);
     if (!answer && used.cards.length) { await settle(Math.max(1, used.n)); return reminded(); }
     if (!answer) { await settle(0); return json({ ok: false, error: 'unavailable' }, 503); }
     await settle(Math.max(1, used.n));
@@ -303,7 +315,7 @@ async function student(b: any): Promise<Response> {
       const saved = await saveNote(db, sid, n).catch(() => null);
       if (saved) remembered.push(saved);
     }
-    return json({ ok: true, answer, cut: r.stop === 'max_tokens', ...(r.page ? { page: r.page } : {}), ...(remembered.length ? { remembered } : {}), ...(used.cards.length || used.info.length ? { cards: [...used.cards, ...used.info] } : {}), ...(await devices()), ...(await studentQuota(sid)) });
+    return json({ ok: true, answer, cut: r.stop === 'max_tokens', ...(r.page ? { page: r.page } : {}), ...(remembered.length ? { remembered } : {}), ...(used.cards.length || used.info.length || used.game ? { cards: [...used.cards, ...used.info, ...(used.game ? [used.game] : [])] } : {}), ...(await devices()), ...(await studentQuota(sid)) });
   } catch (e) {
     console.error('tutor', (e as Error).message.slice(0, 60));
     if (used.cards.length) { await settle(Math.max(1, used.n)); return reminded(); }

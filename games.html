@@ -515,7 +515,7 @@
           wait.firstChild.classList.add('dots');
           const r = await api({ action: 'chat', id: cur.id, message: msg, paste: paste || undefined });
           wait.remove(); busy = false; $('chatSend').disabled = false; $('pasteSend').disabled = false; $('edPublish').disabled = false;
-          if (!r.ok) { addBubble('a', errText(r)); if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
+          if (!r.ok) { addBubble('a', errText(r)); if (!$('chatIn').value) $('chatIn').value = msg; if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
           addBubble('a', r.reply);
           if (r.note) toast(r.note);
           if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
@@ -631,7 +631,20 @@
           show('vList'); setTab(h === 'mine' ? 'mine' : 'gallery'); loadQuota();
         }
         window.addEventListener('hashchange', route);
-        route();
+        // คำสั่งสร้างเกมจากแชท Khabind (sessionStorage ของแท็บนี้เท่านั้น ไม่รับจาก URL) · ลบก่อนใช้ จึงทำครั้งเดียว
+        async function takeOrder() {
+          let o = null;
+          try { o = JSON.parse(sessionStorage.getItem('ck-game-order') || 'null'); sessionStorage.removeItem('ck-game-order'); } catch (e) {}
+          if (!o || !(Date.now() - o.at < 300000) || !((getToken() && getSid()) || getTeacher())) return false;
+          show('vList'); toast('กำลังสร้างเกม…');
+          const r = await api({ action: 'create', title: String(o.title || '').slice(0, 60), kind: o.kind === 'map' ? 'map' : '2d' });
+          if (!r.ok) { toast(errText(r)); return false; }
+          history.replaceState(null, '', '#edit=' + r.id);
+          await openEdit(r.id);
+          if (cur && cur.id === r.id) { $('chatIn').value = String(o.brief || '').slice(0, 800); $('chatForm').requestSubmit(); }
+          return true;
+        }
+        takeOrder().then((done) => { if (!done) route(); });
       })();
     </script>
   </body>

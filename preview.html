@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <!-- ห้ามกรอบลูกพาตัวเองไปหน้าอื่น (srcdoc ยังรันได้) แบบเดียวกับ games.html -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ตัวอย่างหน้าเว็บ</title>
+    <style>html, body { margin: 0; height: 100%; background: #fff; font-family: system-ui, sans-serif; } #stage { height: 100%; } .msg { padding: 1.5rem 1rem; color: #334155; text-align: center; }</style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script src="game-sandbox.js?v=3"></script>
+    <script>
+      // โค้ดที่ Khabind เขียน รันในกรงเดียวกับเกม: ไม่มีเน็ต แตะข้อมูลของแอปไม่ได้
+      (function () {
+        const stage = document.getElementById('stage'), say = (t) => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = t; stage.replaceChildren(p); };
+        let code = '';
+        try { code = sessionStorage.getItem('ck-preview') || ''; } catch (e) {}
+        if (!code) return say('ไม่มีโค้ดให้แสดง กลับไปกด "ลองเปิดดู" จากแชทอีกครั้ง');
+        CKSandbox.mount(stage, code, {
+          extra: '<style>html,body{height:auto;min-height:100%;overflow:auto;background:#fff;touch-action:auto}</style>',
+          onKilled: (why) => { if (why === 'navigate') say('หน้านี้พยายามเปลี่ยนไปหน้าอื่น จึงปิดให้แล้ว'); },
+        });
+        const f = stage.querySelector('iframe');
+        if (f) { f.style.background = '#fff'; f.title = 'ตัวอย่างหน้าเว็บ'; }
+      })();
+    </script>
+  </body>
+</html>

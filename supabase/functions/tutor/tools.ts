@@ -3,6 +3,7 @@
 import { bangkok, DAY_TH } from '../_shared/schedule.ts';
 import { addDays, chain, COLS, dayInfo, visibleRows } from './context.ts';
 import { dayText, dueText, scrub } from './prompt.ts';
+import { checkText } from '../_shared/chatfilter.ts';
 
 // คีย์ → ชื่อปุ่ม · หน้าเว็บเป็นคนแปลงคีย์เป็นการเปิดหน้า (หน้าที่ซ่อนอยู่ไม่อยู่ในรายการ)
 export const PAGES: Record<string, string> = {
@@ -76,4 +77,29 @@ export async function runRead(raw: any, classId: string, name: string, input: un
     : '- ' + scrub(String(a.title ?? ''), teachers).slice(0, 90));
   const tag = name === 'get_work' ? 'due' : 'news';
   return `<${tag}>\n${lines.join('\n').slice(0, MAX_TEXT) || (name === 'get_work' ? 'ไม่มีงานหรือสอบในช่วงนี้' : 'ไม่มีประกาศในช่วงนี้')}\n</${tag}>`;
+}
+
+// สร้างเกม: เครื่องมือนี้แค่ขึ้นการ์ดให้กด ตัวสร้างจริงคือ game-ai (กรง ตัวตรวจ โควตา และงบของระบบเกมเดิม)
+export const MAKE_GAME_TOOL = {
+  name: 'make_game',
+  description: 'ขึ้นการ์ดให้นักเรียนกดสร้างเกมด้วยช่างเกมของแอป ใช้เมื่อนักเรียนขอให้สร้างเกมไว้เล่น ยังไม่ได้สร้างจนกว่านักเรียนจะกดปุ่มเอง',
+  input_schema: {
+    type: 'object',
+    properties: {
+      title: { type: 'string', description: 'ชื่อเกมสั้นๆ ไม่เกิน 40 ตัวอักษร' },
+      kind: { type: 'string', enum: ['2d', 'map'], description: '2d = เกมหน้าจอเดียว (ปกติใช้อันนี้) · map = เกมเดินในแผนที่โรงเรียน 3 มิติ' },
+      brief: { type: 'string', description: 'คำสั่งถึงช่างเกมเป็นภาษาไทย: แนวเกม วิธีเล่น ปุ่มบนมือถือ การนับคะแนน ไม่เกิน 500 ตัวอักษร ห้ามใส่ชื่อคนหรือข้อมูลส่วนตัว' },
+    },
+    required: ['title', 'kind', 'brief'],
+  },
+};
+
+export type GameCard = { type: 'game'; title: string; kind: '2d' | 'map'; brief: string };
+
+export function gameOf(input: unknown): GameCard | null {
+  const i = (input ?? {}) as { title?: unknown; kind?: unknown; brief?: unknown };
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  const title = text(i.title, 40).replace(/[{}"<>`]/g, '').trim(), brief = text(i.brief, 600);
+  if (!title || brief.length < 2 || checkText(title) || checkText(brief)) return null;
+  return { type: 'game', title, kind: i.kind === 'map' ? 'map' : '2d', brief };
 }
