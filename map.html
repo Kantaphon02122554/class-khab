@@ -669,12 +669,20 @@ function faceDome(c) {   // ฝั่งของอาคารที่หั�
 }
 function frontOf1(g0, L, W, n, f) {
   var g = new THREE.Group(); g.userData.keep = 1; if (f < 0) g.rotation.y = Math.PI; g0.add(g);   // (keep: โมเดล b1.glb ไม่ลบกลุ่มนี้) หันป้าย สวน และเสาธงไปฝั่งโดม   // อาคาร 1: ป้ายดำอักษรเหลืองยาวตลอดหน้าอาคาร + เสาธงและสวนหย่อมด้านหน้า (ฝั่งระเบียง +z)
-  // ป้ายดำอักษรเหลือง 2 แผ่น (ภาพที่ปันถ่าย 8 ธ.ค.): ชื่อโรงเรียนบนผนังกันตกชั้น 2 (ป้ายคติพจน์ชั้น 1 ปันให้เอาออกก่อน) (โมเดล b1 รอบ 2: ผนังกันตกชั้น 1 สูง 3.1–4.1 ม. ชั้น 2 สูง 6.6–7.6 ม.)
-  [['โรงเรียนท่าบ่อ  ๑ อำเภอ ๑ โรงเรียนคุณภาพ', 0.71]].forEach(function (sg) {
-    var draw = function (x, w, h) { x.fillStyle = '#16181b'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c230'; x.font = '600 ' + Math.round(h * 0.62) + 'px Anuphan, Tahoma, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sg[0], w / 2, h * 0.55); };
-    var t = canvasTex(1536, 40, function (x, w, h) { draw(x, w, h); }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    fontTex.push(function () { draw(t.image.getContext('2d'), 1536, 40); t.needsUpdate = true; });
-    var sign = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.3, 0.07), lam({ map: t })); sign.position.set(0, sg[1], W / 2 + 0.012); g.add(sign); decor.push(sign);
+  // ป้ายชื่อโรงเรียนตามภาพ (25 ธ.ค.): ตัวอักษรเหลืองขอบน้ำเงิน + ตรา บนแถบผนังขาวพื้นชั้น 2 (แถบขาวอยู่ในโมเดล b1) · ป้ายคติพจน์ชั้น 1 ปันสั่งไม่ใส่
+  [['โรงเรียนท่าบ่อ ๑ อำเภอ ๑ โรงเรียนคุณภาพ', HQ ? 0.645 : 0.71]].forEach(function (sg) {
+    var draw = function (x, w, h) {
+      x.fillStyle = '#eef0ee'; x.fillRect(0, 0, w, h);
+      var r = h * 0.46, cx = h * 0.62, cy = h / 2;                                    // ตราโรงเรียน (แบบย่อ)
+      [[r, '#f2c230'], [r * 0.86, '#1c2f6e'], [r * 0.5, '#f2c230'], [r * 0.36, '#2f7d4a']].forEach(function (c) { x.fillStyle = c[1]; x.beginPath(); x.arc(cx, cy, c[0], 0, Math.PI * 2); x.fill(); });
+      x.font = '700 ' + Math.round(h * 0.66) + 'px Anuphan, Tahoma, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      var tx = (w + h * 1.3) / 2, mw = w - h * 1.7;
+      x.lineJoin = 'round'; x.strokeStyle = '#1c2f6e'; x.lineWidth = h * 0.17; x.strokeText(sg[0], tx, h * 0.54, mw);
+      x.fillStyle = '#ffce1f'; x.fillText(sg[0], tx, h * 0.54, mw);
+    };
+    var t = canvasTex(1024, 44, function (x, w, h) { draw(x, w, h); }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    fontTex.push(function () { draw(t.image.getContext('2d'), t.image.width, t.image.height); t.needsUpdate = true; });
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(L * 0.28, 0.095), lam({ map: t })); sign.position.set(0, sg[1], W / 2 + 0.012); g.add(sign); decor.push(sign);
   });
   var fz = W / 2 + 1.1;
   var gd = new THREE.Group(); g.add(gd); g0.userData.garden = gd; g0.userData.front = g;   // สวน/เสาธงแบบง่าย ใช้จนกว่า flag.glb (ลานหน้าเสาธง) จะโหลดเสร็จ
@@ -708,7 +716,7 @@ function paint() {
     var top = view === 'map', u = m.userData, hi = top && selected(m), dim = top && !!sel && !hi && u.type === 'b' && sel.keys.indexOf(u.key) >= 0;   // สีฟ้าเฉพาะมุมสูง · เดินสำรวจ/ทัวร์ตึกเป็นสีจริง (ปันขอ 15 ธ.ค.)
     var set = night ? u.night : u.day; if (m.material !== set) m.material = set;
     (Array.isArray(set) ? set : [set]).forEach(function (mt) {
-      mt.emissive.setHex(hi ? pal.acc : 0x000000); mt.emissiveIntensity = hi ? 0.55 : 1;
+      mt.emissive.setHex(hi ? pal.acc : 0x000000); mt.emissiveIntensity = hi ? 0.55 : 1; if (!hi && mt.userData.glow) { if (mt.userData.glow.isColor) mt.emissive.copy(mt.userData.glow); else mt.emissive.setScalar(mt.userData.glow); }
       if (mt.userData.baseOp == null) mt.userData.baseOp = mt.opacity; var tr = dim || mt.userData.baseOp < 1;
       var op = dim ? 0.35 : mt.userData.baseOp; if (mt.opacity !== op || mt.transparent !== tr) { mt.opacity = op; mt.transparent = tr || op < 1; mt.needsUpdate = true; }
     });
@@ -1102,7 +1110,7 @@ function loadModels() {
   });
   // อาคาร 1 (b1.glb รอบ 2 จากภาพที่ปันถ่าย 8 ธ.ค.: ใต้ถุนโล่ง 2.8 ม. + 2 ชั้น เสาครีม มุขบันได 2 จุด เชิงชายขาวหนา · รอบ 1 จากภาพโสตฯ 07: ผนังครีม เสาฟ้าเทา ผนังกันตกครีมราวน้ำตาล แผงกระเบื้องตาหมากรุกชั้นล่าง มุขทางเข้าจั่วเทาเข้ม บันไดหลังคาจั่วที่หัวตึกขวา หลังคาเมทัลชีทจั่วต่ำ)
   // ชิ้น lvl0..lvl2 + roof เหมือน b4 · ป้าย สวน และเสาธงหน้าอาคาร (frontOf1) เก็บไว้ ไม่ได้อยู่ในโมเดล
-  ld.load(HQ ? 'models/hq/b1.glb?v=3' : 'models/b1.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/b1.glb?v=6' : 'models/b1.glb', function (gl) {
     var c = CAMPUS_BY.b1, g = c && groups.b1; if (!g) return;
     g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[1], w = gl.scene;
@@ -1111,10 +1119,12 @@ function loadModels() {
       var p = o, m = null; while (p && !(m = /^(lvl([0-9])|roof)$/.exec(p.name || ''))) p = p.parent;
       var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
-      var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
-      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg?v=3');
-      o.material = mt; o.castShadow = true; o.receiveShadow = true;
-      o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: mt }; meshes.push(o);
+      var cool = HQ && /^(door_(edge|lower|upper|grille|oak)|cler_frame|clerestory|vent_grey|lamp|inner_cream|wall_dado|alu_frame|glass_door|plaque_yellow|horn_grey)$/.test(src.name);   // ของในทางเดินที่ไม่ได้เรืองก็ไม่ให้อมเขียว
+      var mk = function (k) { var m2 = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp }); if (HQ && m && o.geometry.attributes.uv2) hqBake(m2, 'models/hq/b1_' + m[1] + '.jpg?v=6'); if (m2.aoMap && (k || cool)) hqNeutral(m2); if (k) { m2.userData.glow = m2.color.clone().multiplyScalar(k); m2.emissive.copy(m2.userData.glow); } return m2; };
+      var lift = HQ && { ceil_cream: 0.26, wall_upper: 0.12, partition_white: 0.12, wall_lower: 0.08, column_slate: 0.08 }[src.name] || 0;   // ทางเดินชั้น 1–2 (25 ธ.ค.): หน้าที่หันลง/อยู่ในร่มไม่ให้อมเขียว
+      var mt = mk(lift), nm = lift ? mk(lift * 0.15) : mt;
+      o.material = isNight ? nm : mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: nm }; meshes.push(o);
     });
     w.scale.set(c.l / 79 * S, S, c.w / 18 * S); if (faceDome(c) < 0) w.rotation.y = Math.PI;   // โมเดล: ระเบียงอยู่ฝั่ง +z
     g.add(w); scene.updateMatrixWorld(true);
@@ -1125,7 +1135,7 @@ function loadModels() {
   // อาคาร 2 และ 3 (b2.glb / b3.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แบบเดียวกับอาคาร 1 · อาคาร 2 ใต้ถุนโล่ง มุขบันไดจุดเดียว · อาคาร 3 ชั้นล่างเป็นห้อง เสาฟ้าเทา)
   // ชิ้น lvl0..lvl2 + roof เหมือน b1 · โมเดลยาว 79 × ลึก 18 ม. ระเบียงฝั่ง +z หันเข้าหาโดม
   [2, 3].forEach(function (bid) {
-    ld.load((HQ ? 'models/hq/b' : 'models/b') + bid + '.glb', function (gl) {
+    ld.load(HQ ? 'models/hq/b' + bid + '.glb?v=2' : 'models/b' + bid + '.glb', function (gl) {
       var c = CAMPUS_BY['b' + bid], g = c && groups['b' + bid]; if (!g) return;
       g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
       var lv = LEVELS[bid], w = gl.scene;
@@ -1135,7 +1145,7 @@ function loadModels() {
         var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
         var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
         var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
-        if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b' + bid + '_' + m[1] + '.jpg');
+        if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b' + bid + '_' + m[1] + '.jpg?v=2');
         o.material = mt; o.castShadow = true; o.receiveShadow = true;
         o.userData = { type: 'b', id: bid, level: level, key: 'b' + bid, has: !!(ROOMS[bid] && ROOMS[bid][level] && ROOMS[bid][level].length), day: mt, night: mt }; meshes.push(o);
       });
@@ -1148,7 +1158,7 @@ function loadModels() {
   });
   // ลานหน้าเสาธงหน้าอาคาร 1 (flag.glb จากภาพที่ปันถ่าย 9 ธ.ค.: แปลงสวนยกพื้น พุ่มตัดแต่ง ดอกเข็มแดง เสาธง 3 ต้น ต้นไม้ดัด อโศกอินเดีย ลานกระเบื้อง ขั้นบันได)
   // โมเดลหน่วยเมตร แนวเสาหน้าอาคารอยู่ที่ z = 0 ลานยื่นไปทาง +z · แทนสวนแบบง่ายใน frontOf1 (ป้ายชื่อโรงเรียนยังอยู่)
-  ld.load(HQ ? 'models/hq/flag.glb' : 'models/flag.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/flag.glb?v=3' : 'models/flag.glb', function (gl) {
     var g0 = groups.b1, c = CAMPUS_BY.b1; if (!g0 || !c || !g0.userData.front) return;
     var gd = g0.userData.garden, fr = g0.userData.front;
     if (gd) { gd.traverse(function (o) { var i = decor.indexOf(o); if (i >= 0) decor.splice(i, 1); }); fr.remove(gd); g0.userData.garden = null; }
@@ -1157,22 +1167,30 @@ function loadModels() {
       if (!o.isMesh) return;
       var mp = o.material.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, side: THREE.DoubleSide });
-      if (HQ && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/flag_court.jpg');
+      if (HQ && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/flag_court.jpg?v=3');
       o.material = mt; o.castShadow = true; o.receiveShadow = true; decor.push(o);
     });
     w.scale.set(S, S, S); w.position.set(0, 0, c.w * S / 2); fr.add(w); scene.updateMatrixWorld(true); g0.userData.flagW = HQ ? w : null;   // เดินบนลานเสาธง: flagH()
     req();
   });
   // เรือนพยาบาล (nurse.glb จากภาพที่ปันถ่าย 9 ธ.ค.: ชั้นเดียว ผนังขาว หลังคาจั่วกระเบื้องลอนเทา หน้าร้านกระจกกรอบน้ำตาล ม่านฟ้า) โมเดล 14.7 × 12.4 ม. หน้าอาคารฝั่ง +z
-  ld.load('models/nurse.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/nurse.glb?v=3' : 'models/nurse.glb', function (gl) {
     var c = CAMPUS_BY.snurse, g = c && groups.snurse; if (!g) return;
     g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var w = gl.scene;
     w.traverse(function (o) {
       if (!o.isMesh) return;
-      var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff });
-      o.material = mt; o.castShadow = true; o.receiveShadow = true;
-      o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; meshes.push(o);
+      var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
+      var mk = function (k) {
+        var m2 = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
+        if (HQ) { m2.side = THREE.DoubleSide; if (o.geometry.attributes.uv2) { hqBake(m2, 'models/hq/nurse.jpg?v=3'); hqNeutral(m2); } }
+        if (k) { m2.userData.glow = k; m2.emissive.setScalar(k); m2.emissiveMap = mp; }
+        return m2;
+      };
+      var lift = HQ && { wall_white: 0.16, trim_white: 0.1 }[src.name] || 0;   // ผนังในภาพถ่ายขาวจ้า ด้านเงาไม่ควรออกเทา
+      var mt = mk(lift), nm = lift ? mk(lift * 0.15) : mt;
+      o.material = isNight ? nm : mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: nm }; meshes.push(o);
     });
     w.scale.set(c.l / 14.7 * S, S, c.w / 12.4 * S); g.add(w); scene.updateMatrixWorld(true);
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
@@ -1196,7 +1214,7 @@ function loadModels() {
   });
   // ศาลา 9 เหลี่ยม (nine.glb จากภาพที่ปันถ่าย 7 ธ.ค.: ร้านเก้าเหลี่ยมผนังขาวกระจกม่านฟ้า หลังคาเมทัลชีทลาดรอบมีป้อมกลาง + เพิงหลังคาจั่วกระเบื้องแดงติดด้านตะวันออก)
   // หน่วยเมตร ศูนย์กลางเก้าเหลี่ยมอยู่กลางกล่องในผัง · kiosk = ทึบ · annex (เพิง) = เดินลอดได้
-  ld.load('models/nine.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/nine.glb?v=1' : 'models/nine.glb', function (gl) {   // ?hq=0 = รุ่นเดิม 7 ธ.ค.
     CAMPUS.forEach(function (c) {
       if (KIND[c.id] !== 'poly9' || c.t !== 's') return;
       var g = groups[c.k]; if (!g) return;
@@ -1205,9 +1223,12 @@ function loadModels() {
       w.traverse(function (o) {
         if (!o.isMesh) return;
         var p = o; while (p && !/^(kiosk|annex)$/.test(p.name || '')) p = p.parent;
-        var mt = lam({ color: o.material.color ? o.material.color.clone().convertLinearToSRGB() : 0xffffff, side: THREE.DoubleSide });
-        o.material = mt; o.castShadow = true; o.receiveShadow = true;
-        o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: mt }; if (p && p.name === 'annex') o.userData.role = 'canopy'; meshes.push(o);
+        var src = o.material, mp = src.map || null, part = p && p.name; if (mp) mp.encoding = THREE.LinearEncoding;
+        var mk = function (k) { var m2 = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, side: THREE.DoubleSide }); if (HQ && part && o.geometry.attributes.uv2) { hqBake(m2, 'models/hq/nine_' + part + '.jpg?v=1'); hqNeutral(m2); } if (k) { m2.userData.glow = m2.color.clone().multiplyScalar(k); m2.emissive.copy(m2.userData.glow); m2.emissiveMap = mp; } return m2; };
+        var lift = HQ && { wall_white: 0.14, trim_white: 0.1, sign_tbs: 0.14, soffit: 0.18 }[src.name] || 0;
+        var mt = mk(lift), nm = lift ? mk(lift * 0.15) : mt;
+        o.material = isNight ? nm : mt; o.castShadow = true; o.receiveShadow = true;
+        o.userData = { type: 's', id: c.id, key: c.k, day: mt, night: nm }; if (p && p.name === 'annex') o.userData.role = 'canopy'; meshes.push(o);
       });
       w.scale.setScalar(S); g.add(w);
     });
@@ -1241,16 +1262,23 @@ function loadModels() {
   });
   // โดม (dome.glb จากภาพใต้โดม: เสาเหลี่ยมครีมสูง ยอดเสาค้ำตัว Y โครงถักเหล็กโค้งทุกแนวเสา หลังคาเมทัลชีทลอน พื้นสองโทน ขอบแดง-ขาว) แทนของที่สร้างในโค้ด
   // โมเดล 62 × 66 ม. (แกนโค้งตามแกน x) ยืดให้พอดีขนาดในผัง · ทั้งหมดเป็น canopy: เดินลอดได้ กล้องไม่ชน
-  ld.load('models/dome.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/dome.glb?v=3' : 'models/dome.glb', function (gl) {
     var c = CAMPUS_BY.sdome, g = c && groups.sdome; if (!g) return;
     g.children.slice().forEach(function (ch) { g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var w = gl.scene;
     w.traverse(function (o) {
       if (!o.isMesh) return;
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
-      var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, side: THREE.DoubleSide });
-      o.material = mt; o.castShadow = true; o.receiveShadow = true;
-      o.userData = { type: 's', id: c.id, key: c.k, role: 'canopy', day: mt, night: mt }; meshes.push(o);
+      var lift = HQ && { roof_sheet: 0.55, floor: 0.2 }[src.name] || 0;   // ใต้โดมได้แสงสะท้อนจากพื้น ภาพจริงไม่มืดดำ (กลางคืนหรี่ลง)
+      var mk = function (k) {
+        var m2 = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp, side: THREE.DoubleSide });
+        if (HQ && o.geometry.attributes.uv2) hqBake(m2, 'models/hq/dome_base.jpg?v=3');
+        if (k) { m2.userData.glow = k; m2.emissive.setScalar(k); m2.emissiveMap = mp; }
+        return m2;
+      };
+      var mt = mk(lift), nm = lift ? mk(lift * 0.15) : mt;
+      o.material = isNight ? nm : mt; o.castShadow = true; o.receiveShadow = true;
+      o.userData = { type: 's', id: c.id, key: c.k, role: 'canopy', day: mt, night: nm }; meshes.push(o);
     });
     w.scale.set(c.l / 62 * S, S, c.w / 66 * S); g.add(w); scene.updateMatrixWorld(true);
     solidMeshes = meshes.filter(function (m2) { return m2.userData.role !== 'flat' && m2.userData.role !== 'canopy'; });
@@ -1399,7 +1427,7 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
   var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
   var bx = lx / (c.l / 79 * S), by = -lz / (c.w / 18 * S), cur = walk.y;
   if (key === 'b1') { var fh = flagH(x, z); if (fh !== undefined) return fh === null || Math.abs(fh - cur) > 0.6 ? null : fh; }   // ลานเสาธงหน้าอาคาร
-  if (key === 'b1') {   // ประตูหลังตรงโถงบันไดทั้ง 2 จุด (b1_r4.py 25 ธ.ค.): บันไดนอก 4 ขั้น → ทางเดินในระดับ 0.7 ม. → บันไดไม้ขึ้นชั้น 1 (ใต้บันไดช่วง B)
+  if (key === 'b1' || (HQ && B_KEYS.indexOf(key) >= 0)) {   // อาคาร 1–3 ประตูหลังตรงโถงบันไดทั้ง 2 จุด (b123_r5.py 25 ธ.ค.): บันไดนอก 4 ขั้น → ทางเดินในระดับ 0.7 ม. → บันไดไม้ขึ้นชั้น 1 (ใต้บันไดช่วง B)
     B4I = false;
     for (var d = 0; d < 2; d++) {
       var du = bx - B_SW[d], dh = null;
@@ -1422,7 +1450,7 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
   if (cur >= 2.5) {                                      // อาคาร 1–3 (16 ธ.ค.): ทางเดินชั้น 1 และ 2 + โถงบันไดหลังมุขทั้ง 2 จุด (b1.py, b2.py, b3.py: SWC ±29.625)
     var best = null, bd = 0.6;                           // เลือกระดับพื้นที่ใกล้ความสูงตอนนี้ที่สุด (ชั้น 1 กับชั้น 2 ซ้อนกันในแนวเดียว)
     var can = function (h) { var d = Math.abs(h - cur); if (d < bd) { bd = d; best = h; } };
-    if (Math.abs(bx) <= 39.0 && by >= -8.1 && by <= -6.8) { can(3.1); if (Math.abs(bx) <= 35.1) can(6.6); }   // ชั้น 2 สุดที่ผนังห้องหัว/ท้ายตึก (b1.py XE = 35.55)
+    if (bx >= (HQ && key === 'b1' ? -35.1 : -39.0) && bx <= 39.0 && by >= -8.1 && by <= -6.8) { can(3.1); if (Math.abs(bx) <= 35.1) can(6.6); }   // ชั้น 2 สุดที่ผนังห้องหัว/ท้ายตึก (b1.py XE = 35.55)
     for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 1.3 && by > -9.1 && by < -8.1) can(3.1);
     for (k = 0; k < 2; k++) {
       var u = bx - B_SW[k], au = Math.abs(u);
@@ -1439,10 +1467,11 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
     for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 1.3 && by > -9.1 && by < -8.1) return 3.1;
     return null;
   }
+  if (HQ && key === 'b1' && bx > -22.4 && bx < 6.4 && by > -9.6 && by < -8.75) return null;    // ผนังกระเบื้องแนวหน้าอาคาร 1
   if (Math.abs(bx) < 39.6 && by > -9.2 && by < 9.2) {    // ใต้ถุน
-    if (Math.abs(bx) > 39.0 || by > 8.0) return null;
+    if ((Math.abs(bx) > 39.0 && (key === 'b3' || !HQ)) || by > 8.0) return null;   // อาคาร 1–2 หัว–ท้ายใต้ถุนโปร่ง (โมเดลใหม่)
+    if (!HQ && key === 'b1' && bx > -22.4 && bx < 6.4 && by > -8.2 && by < -7.4) return null;                     // ผนังกระเบื้องรุ่นเดิม (?hq=0)
     if (near !== null && by < -8.9) return null;         // ฐานมุขตัน
-    if (key === 'b1' && bx > -22.4 && bx < 6.4 && by > -8.2 && by < -7.4) return null;                          // ผนังกระเบื้อง (อาคาร 1)
     if (key === 'b2' && ((bx > -37.4 && bx < -21.6) || (bx > 21.6 && bx < 37.4)) && by > 1.5) return null;        // ห้องทึบหัว/ท้ายตึก (อาคาร 2)
     if (key === 'b3' && by > -6.4) return null;                                                                   // ชั้นล่างเป็นห้องเรียนทั้งแถว (อาคาร 3)
     var d = (bx + 39.5) / 3.95;
@@ -1454,8 +1483,9 @@ function flagH(x, z) {   // ลานเสาธงหน้าอาคาร 
   var w = groups.b1 && groups.b1.userData.flagW; if (!w) return undefined;
   tv.set(x, 0, z); w.worldToLocal(tv);
   var mx = Math.abs(tv.x), my = -tv.z;
-  if (mx > 13 || my > 0 || my < -13) return undefined;
-  if (my >= -7) return mx < 3 && my > -2.8 && my < -0.4 ? null : 0.9;                 // ลาน (ฐานเสาธงชน)
+  if (mx > 13 || my > -1.2 || my < -13) return undefined;                             // สนามหญ้าหน้าผนังกระเบื้อง (flag_r3.py)
+  if (my > -2.0) return null;                                                         // โซ่ขอบลานด้านชิดอาคาร
+  if (my >= -7) return mx < 3 && my > -4.7 && my < -1.9 ? null : 0.9;                 // ลาน (ฐานเสาธงชน)
   if (Math.abs(mx - 5.5) > 1.1) return null;                                         // แปลงสวน
   if (my >= -8.05) return 0.36 + 0.54 * (my + 8.05) / 1.05;                          // บันได 3 ขั้น
   if (my >= -10) return 0.36;                                                        // ชานพักกรวด
