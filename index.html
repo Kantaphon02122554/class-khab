@@ -8443,12 +8443,12 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           try { localStorage.setItem('ck_mic_ok', '1'); } catch (e) {}
         }
         const rec = new SR(), t = ttEl('ttInput'), before = t.value.trim(), b = ttEl('ttMic');
-        const giveUp = () => { clearTimeout(ttRecTimer); ttRecTimer = setTimeout(() => { if (rec !== ttRec) return; ttMicStop(); ttNote('แปลงเสียงไม่ได้บนเครื่องนี้ ลองใช้ปุ่มไมค์บนคีย์บอร์ดแทน'); }, 10000); };
+        const giveUp = (ms) => { clearTimeout(ttRecTimer); ttRecTimer = setTimeout(() => { if (rec !== ttRec) return; ttMicStop(); ttNote('แปลงเสียงไม่ได้บนเครื่องนี้ ลองใช้ปุ่มไมค์บนคีย์บอร์ดแทน'); }, ms); };
         rec.lang = 'th-TH'; rec.interimResults = true;
         rec.onresult = (e) => {
           if (rec !== ttRec) return;
           const said = Array.from(e.results, (r) => r[0].transcript).join('');
-          t.value = ((before ? before + ' ' : '') + said).slice(0, t.maxLength); ttGrow(); giveUp();
+          t.value = ((before ? before + ' ' : '') + said).slice(0, t.maxLength); ttGrow(); giveUp(10000);
         };
         rec.onerror = (e) => {
           if (rec !== ttRec || e.error === 'aborted') return;
@@ -8456,8 +8456,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             : e.error === 'no-speech' ? 'ไม่ได้ยินเสียง ลองกดไมค์แล้วพูดใหม่' : 'แปลงเสียงไม่สำเร็จ ลองใหม่ หรือพิมพ์แทน');
         };
         rec.onend = () => ttMicDone(rec);
+        rec.onstart = () => giveUp(10000);   // เริ่มฟังจริงแล้ว (ครั้งแรกเบราว์เซอร์ถามสิทธิ์ไมค์ก่อน อาจกดช้า)
         ttRec = rec; ttRecPh = t.placeholder; t.placeholder = 'กำลังฟัง พูดได้เลย'; ttNote('');
-        b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); giveUp();
+        b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); giveUp(60000);
         try { rec.start(); } catch (e) { ttMicDone(rec); ttNote('เปิดไมค์ไม่ได้ ลองใหม่อีกครั้ง'); }
       }
       if (window.SpeechRecognition || window.webkitSpeechRecognition) { const mb = document.getElementById('ttMic'); if (mb) mb.classList.remove('hidden'); }
