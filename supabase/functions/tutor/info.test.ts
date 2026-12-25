@@ -48,6 +48,34 @@ test('ห้องว่าง: ใช้คาบตอนนี้ · นอ�
   assert.ok(picked.includes('วันอังคาร คาบ 2') && !picked.includes('231'), picked);
 });
 
+test('ถามห้องเดียว: บอกว่างหรือไม่ว่างรายคาบ ไม่เดาห้องที่ไม่มีในตาราง และไม่อ่านวิชาหรือครู', async () => {
+  const slots = [{ room: '222', day: 5, period: 3 }, { room: '222', day: 5, period: 4 }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((period) => ({ room: '222', day: 1, period })), { room: '2221', day: 2, period: 1 }];
+  const db = fake({ schedule_items: slots });
+  const r = (await runInfo(db, who, { kind: 'free_rooms', room: 'ห้อง 222' }, fri))!.content;
+  assert.ok(r.includes('ตอนนี้ วันศุกร์ คาบ 3 (10:20 น.): ไม่ว่าง'), r);
+  assert.ok(r.includes('คาบที่ว่างวันศุกร์: 1 (08:20), 2 (09:15), 5 (12:10)'), r);
+  assert.ok(r.includes('จันทร์ ไม่มี · อังคาร 1,2,3,4,5,6,7,8,9') && r.includes('ศุกร์ 1,2,5,6,7,8,9'), r);
+  assert.ok(!r.includes('ที่ถาม'));
+  const tue = (await runInfo(db, who, { kind: 'free_rooms', room: '222', day: 1, period: 2 }, fri))!.content;
+  assert.ok(tue.includes('ที่ถาม วันจันทร์ คาบ 2 (09:15 น.): ไม่ว่าง') && tue.includes('คาบที่ว่างวันจันทร์: ไม่มี'), tue);
+  const night = (await runInfo(db, who, { kind: 'free_rooms', room: '222' }, new Date('2026-12-25T18:00:00+07:00')))!.content;
+  assert.ok(!night.includes('ตอนนี้') && night.includes('คาบที่ว่างวันจันทร์'), night);
+  const no = (await runInfo(db, who, { kind: 'free_rooms', room: '22' }, fri))!.content;
+  assert.ok(no.includes('ไม่พบห้อง 22') && no.includes('ชื่อใกล้เคียง: 222, 2221') && !no.includes(': ว่าง'), no);
+  assert.ok(!/subject|teacher|class_id/.test(JSON.stringify(db.seen)));
+  const dayOnly = (await runInfo(db, who, { kind: 'free_rooms', room: 222, day: 1 }, fri))!.content;
+  assert.ok(!dayOnly.includes('ที่ถาม') && dayOnly.includes('คาบที่ว่างวันจันทร์: ไม่มี'), dayOnly);
+  const early = (await runInfo(db, who, { kind: 'free_rooms', room: '222' }, new Date('2026-12-25T10:15:00+07:00')))!.content;
+  assert.ok(early.includes('คาบถัดไป วันศุกร์ คาบ 3') && !early.includes('ตอนนี้'), early);
+  const named = fake({ schedule_items: [{ room: 'ห้องสมุด', day: 5, period: 3 }, { room: 'เกษตร 1', day: 1, period: 1 }] });
+  for (const [room, want] of [['ห้องสมุด', 'ห้อง ห้องสมุด ตาม'], ['เกษตร1', 'ห้อง เกษตร 1 ตาม']]) {
+    const x = (await runInfo(named, who, { kind: 'free_rooms', room }, fri))!.content;
+    assert.ok(x.includes(want), x);
+  }
+  const odd = (await runInfo(named, who, { kind: 'free_rooms', room: 'สนามบาส' }, fri))!.content;
+  assert.ok(odd.includes('ไม่พบห้อง') && odd.includes('เกษตร 1, ห้องสมุด'), odd);
+});
+
 test('ควิซ: ไม่ขึ้นที่ส่งแล้วหรือหมดเขต · ไม่อ่านข้อสอบ · ตัดชื่อครู · ใช้เลขประจำตัวจากโทเค็น', async () => {
   const db = fake({
     quizzes: [

@@ -1,7 +1,7 @@
 // ข้อมูลเพิ่มที่ Khabind เช็กให้นักเรียนได้ · อ่านอย่างเดียว
 // ห้องว่างกับควิซเป็นข้อความให้ AI อ่าน · ของหาย นัดครู และคำขอ ปพ.1/แก้ 0 ร มส. มีชื่อคนหรือผลการเรียนได้
 // จึงส่งเป็นการ์ดให้เครื่องนักเรียนเท่านั้น AI เห็นแค่จำนวน · เลขประจำตัวและห้องมาจากโทเค็น AI เลือกไม่ได้
-import { bangkok, DAY_TH, periodTimes } from '../_shared/schedule.ts';
+import { bangkok, DAY_TH, type PeriodTimes, periodTimes } from '../_shared/schedule.ts';
 import { chain } from './context.ts';
 import { scrub } from './prompt.ts';
 
@@ -12,7 +12,7 @@ const KINDS = ['free_rooms', 'quizzes', 'lost_found', 'appointments', 'requests'
 
 export const INFO_TOOL = {
   name: 'get_info',
-  description: 'เช็กข้อมูลในแอปให้นักเรียน · free_rooms=ห้องว่าง · quizzes=ควิซจากครูที่ยังไม่ได้ทำ · lost_found=ของหายที่มีคนเก็บได้ · appointments=นัดกับครู · requests=สถานะคำขอ ปพ.1 และแก้ 0 ร มส. ของตัวเอง',
+  description: 'เช็กข้อมูลในแอปให้นักเรียน · free_rooms=ห้องว่าง หรือห้องที่ระบุว่างคาบไหน · quizzes=ควิซจากครูที่ยังไม่ได้ทำ · lost_found=ของหายที่มีคนเก็บได้ · appointments=นัดกับครู · requests=สถานะคำขอ ปพ.1 และแก้ 0 ร มส. ของตัวเอง',
   input_schema: {
     type: 'object',
     properties: {
@@ -20,6 +20,7 @@ export const INFO_TOOL = {
       day: { type: 'integer', description: 'free_rooms: 1=จันทร์ ถึง 5=ศุกร์ ไม่ใส่ = ตอนนี้' },
       period: { type: 'integer', description: 'free_rooms: คาบ 1-9 ไม่ใส่ = ตอนนี้' },
       building: { type: 'integer', description: 'free_rooms: เฉพาะอาคาร 1-6' },
+      room: { type: 'string', description: 'free_rooms: ถามถึงห้องเดียว ใส่เลขหรือชื่อห้อง เช่น 222 ได้คาบที่ห้องนั้นว่างทั้งสัปดาห์' },
       q: { type: 'string', description: 'lost_found: ชื่อสิ่งของสั้นๆ เช่น กระเป๋า ขวดน้ำ' },
     },
     required: ['kind'],
@@ -53,6 +54,30 @@ async function allSlots(raw: any, db: any, now: number) {
   return rows;
 }
 
+// ถามถึงห้องเดียว: บอกแค่ว่างหรือไม่ว่างรายคาบ (เท่ากับที่หน้าห้องว่างให้กดดูได้) ไม่บอกว่าใครเรียนหรือครูคนไหนใช้
+// deno-lint-ignore no-explicit-any
+function oneRoom(asked: string, rooms: string[], slots: any[], times: PeriodTimes, day: number, live: { day: number; period: number; soon: boolean } | null, pick: { day: number; period: number } | null): Info {
+  // เทียบชื่อตามที่พิมพ์ก่อน (ห้องสมุด ห้องพละ) แล้วค่อยตัดคำว่า ห้อง ออก (ห้อง 222) · ไม่สนเว้นวรรค
+  const norm = (v: string) => v.toLowerCase().replace(/\s+/g, '');
+  const short = norm(asked).replace(/^ห้อง/, '');
+  const room = rooms.find((r) => norm(r) === norm(asked)) ?? rooms.find((r) => norm(r) === short);
+  if (!room) {
+    const sorted = [...rooms].sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+    const near = short ? sorted.filter((r) => norm(r).includes(short)).slice(0, 6) : [];
+    const special = near.length || /^\d+$/.test(short) ? [] : sorted.filter((r) => !/^\d{3,4}$/.test(r)).slice(0, 30);
+    return { content: `<rooms>\nไม่พบห้อง ${asked} ในตารางเรียน จึงบอกไม่ได้ว่าว่างหรือไม่${near.length ? ' · ชื่อใกล้เคียง: ' + near.join(', ') : ''}${special.length ? ' · ชื่อห้องที่ไม่ใช่ตัวเลขในตาราง: ' + special.join(', ') : ''}\n</rooms>` };
+  }
+  const used = new Set(slots.filter((s) => line(s.room, 30) === room).map((s) => s.day + ':' + s.period));
+  const free = (d: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((p) => !used.has(d + ':' + p));
+  const state = (x: { day: number; period: number }) => `วัน${DAY_TH[x.day]} คาบ ${x.period} (${times.label[x.period]} น.): ${used.has(x.day + ':' + x.period) ? 'ไม่ว่าง' : 'ว่าง'}`;
+  const lines = [`ห้อง ${room} ตามตารางเรียน`];
+  if (live) lines.push((live.soon ? 'คาบถัดไป ' : 'ตอนนี้ ') + state(live));
+  if (pick && !(live && live.day === pick.day && live.period === pick.period)) lines.push('ที่ถาม ' + state(pick));
+  lines.push(`คาบที่ว่างวัน${DAY_TH[day]}: ${free(day).map((p) => `${p} (${times.label[p]})`).join(', ') || 'ไม่มี'}`);
+  lines.push('คาบที่ว่างทั้งสัปดาห์: ' + [1, 2, 3, 4, 5].map((d) => `${DAY_TH[d]} ${free(d).join(',') || 'ไม่มี'}`).join(' · '));
+  return { content: `<rooms>\n${lines.join('\n')}\n</rooms>` };
+}
+
 // deno-lint-ignore no-explicit-any
 async function freeRooms(raw: any, db: any, i: Record<string, unknown>, now: Date): Promise<Info> {
   const bkk = bangkok(now);
@@ -64,14 +89,21 @@ async function freeRooms(raw: any, db: any, i: Record<string, unknown>, now: Dat
   const day = int(i.day, 5) || (inSchool ? bkk.dow : bkk.dow >= 5 ? 1 : bkk.dow + 1);
   const period = int(i.period, 9) || (day === bkk.dow && inSchool ? next : 1);
 
+  const slots = await allSlots(raw, db, now.getTime());
   const all = new Set<string>(), used = new Set<string>();
-  for (const r of await allSlots(raw, db, now.getTime())) {
+  for (const r of slots) {
     const room = line(r.room, 30);
     if (!room || room === '-' || room === 'IS') continue;
     all.add(room);
     if (r.day === day && r.period === period) used.add(room);
   }
   if (!all.size) return { content: 'ไม่มีข้อมูลตารางห้องในระบบ' };
+  const asked = typeof i.room === 'string' || typeof i.room === 'number' ? String(i.room).replace(/[<>]/g, '').trim().slice(0, 30) : '';
+  if (asked) {
+    const live = inSchool ? { day: bkk.dow, period: next, soon: bkk.minutes < times.start[next] } : null;
+    const pick = int(i.period, 9) ? { day, period } : null;   // ถามแค่วัน ไม่ต้องตอบคาบใดคาบหนึ่ง
+    return oneRoom(asked, [...all], slots, times, day, live, pick);
+  }
   const building = int(i.building, 6);
   const free = [...all].filter((r) => !used.has(r)).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
   const groups = new Map<string, string[]>();
