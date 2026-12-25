@@ -1102,7 +1102,7 @@ function loadModels() {
   });
   // อาคาร 1 (b1.glb รอบ 2 จากภาพที่ปันถ่าย 8 ธ.ค.: ใต้ถุนโล่ง 2.8 ม. + 2 ชั้น เสาครีม มุขบันได 2 จุด เชิงชายขาวหนา · รอบ 1 จากภาพโสตฯ 07: ผนังครีม เสาฟ้าเทา ผนังกันตกครีมราวน้ำตาล แผงกระเบื้องตาหมากรุกชั้นล่าง มุขทางเข้าจั่วเทาเข้ม บันไดหลังคาจั่วที่หัวตึกขวา หลังคาเมทัลชีทจั่วต่ำ)
   // ชิ้น lvl0..lvl2 + roof เหมือน b4 · ป้าย สวน และเสาธงหน้าอาคาร (frontOf1) เก็บไว้ ไม่ได้อยู่ในโมเดล
-  ld.load(HQ ? 'models/hq/b1.glb?v=2' : 'models/b1.glb', function (gl) {
+  ld.load(HQ ? 'models/hq/b1.glb?v=3' : 'models/b1.glb', function (gl) {
     var c = CAMPUS_BY.b1, g = c && groups.b1; if (!g) return;
     g.children.slice().forEach(function (ch) { if (ch.userData && ch.userData.keep) return; g.remove(ch); var i = meshes.indexOf(ch); if (i >= 0) meshes.splice(i, 1); i = decor.indexOf(ch); if (i >= 0) decor.splice(i, 1); });
     var lv = LEVELS[1], w = gl.scene;
@@ -1112,7 +1112,7 @@ function loadModels() {
       var level = m ? (m[2] != null ? Number(m[2]) : lv[1]) : lv[1];
       var src = o.material, mp = src.map || null; if (mp) mp.encoding = THREE.LinearEncoding;
       var mt = lam({ color: src.color ? src.color.clone().convertLinearToSRGB() : 0xffffff, map: mp });
-      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg?v=2');
+      if (HQ && m && o.geometry.attributes.uv2) hqBake(mt, 'models/hq/b1_' + m[1] + '.jpg?v=3');
       o.material = mt; o.castShadow = true; o.receiveShadow = true;
       o.userData = { type: 'b', id: 1, level: level, key: 'b1', has: !!(ROOMS[1] && ROOMS[1][level] && ROOMS[1][level].length), day: mt, night: mt }; meshes.push(o);
     });
@@ -1399,6 +1399,18 @@ function bProbe(key, x, z) {   // → undefined = นอกพื้นที่
   var lx = tv.x, lz = tv.z; if (faceDome(c) < 0) { lx = -lx; lz = -lz; }
   var bx = lx / (c.l / 79 * S), by = -lz / (c.w / 18 * S), cur = walk.y;
   if (key === 'b1') { var fh = flagH(x, z); if (fh !== undefined) return fh === null || Math.abs(fh - cur) > 0.6 ? null : fh; }   // ลานเสาธงหน้าอาคาร
+  if (key === 'b1') {   // ประตูหลังตรงโถงบันไดทั้ง 2 จุด (b1_r4.py 25 ธ.ค.): บันไดนอก 4 ขั้น → ทางเดินในระดับ 0.7 ม. → บันไดไม้ขึ้นชั้น 1 (ใต้บันไดช่วง B)
+    B4I = false;
+    for (var d = 0; d < 2; d++) {
+      var du = bx - B_SW[d], dh = null;
+      if (du < -1.95 || du > 0.55 || by < -5.7 || by > 9.9 || cur > 3.4 || (by < -2.1 && du > -0.15)) continue;
+      if (by > 8.7) { if (du > -1.9 && du < 0.4) dh = 0.7 * (9.9 - by) / 1.2; else continue; }   // บันไดนอก (ข้างขั้นใช้กติกาปกติ)
+      else if (by > -2.1) { if (du > -1.4 && du < -0.1) dh = 0.7; }                               // ทางเดินใน
+      else if (du > -1.45 && du < -0.4) dh = 0.7 + 2.4 * (-2.1 - by) / 3.6;                       // บันไดไม้
+      if (dh !== null && Math.abs(dh - cur) < 0.45) { B4I = by < 8.7; return dh; }                 // ข้างใน = มุมมองตาตัวเอง
+      return null;                                                                                // ผนัง / ใต้บันได
+    }
+  }
   if (Math.abs(bx) > 41 || by < -16.6 || by > 9.5) return undefined;
   var k, near = null;
   for (k = 0; k < 2; k++) if (Math.abs(bx - B_PORCH[k]) < 2.45) near = B_PORCH[k];
