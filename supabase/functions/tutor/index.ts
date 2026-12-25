@@ -20,7 +20,7 @@ import { bangkok, DAY_TH } from '../_shared/schedule.ts';
 // "น้องคาบ" AI ตัวเดียว (Claude Haiku) · เว็บเรียกด้วย anon key + โทเค็น · บทบาทตัดสินฝั่งเซิร์ฟเวอร์จากโทเค็นที่ตรวจผ่านเท่านั้น
 // นักเรียน: {action:'quota'|'ask'|'report', token, sid, v?, hw_id?, subject?, exam?, question, image?, history?:[{r:'u'|'a', t}]}
 //  ถามทั่วไป น้องคาบเรียกเครื่องมืออ่านข้อมูลของห้องเองได้ (tools.ts) · v >= 3 มี get_info (info.ts) ห้องว่าง ควิซ ของหาย นัดครู คำขอ · v >= 2 = หน้าเว็บรุ่นที่แสดงปุ่มเปิดหน้าและป้าย "จำแล้ว · ลบ" ได้
-//  เตือนและสรุปเช้า (remind.ts): สั่งผ่านแชทได้ (v >= 2) หรือ {action:'reminders'|'reminder_cancel'|'summary_set', token, sid, id?, on?, time?} · ตัวส่งอยู่ที่ฟังก์ชัน tutor-remind
+//  เตือนและสรุปเช้า (remind.ts): สั่งผ่านแชทได้ (v >= 2) หรือ {action:'reminders'|'reminder_add'|'reminder_cancel'|'summary_set', token, sid, id?, title?, date?, on?, time?} · ตัวส่งอยู่ที่ฟังก์ชัน tutor-remind
 //  แชทยาว (ถามทั่วไป): {action:'compact', token, sid, recap?, history} → {recap} แล้วเครื่องผู้ใช้ส่ง recap มากับคำถามถัดไปแทนข้อความเก่า
 //  ความจำ (memory.ts): {action:'memory'|'memory_delete'|'memory_clear'|'memory_set', token, sid, id?, enabled?, noticed?} · จดเมื่อรับทราบคำแจ้งแล้วและยังเปิดอยู่เท่านั้น
 //  hw_id = ถามจากหน้าการบ้าน: งานต้องเป็นของห้องนักเรียนและครูไม่ได้ปิด AI (announcements.ai_mode) · image = JPEG base64 ข้อความละ 1 รูป
@@ -218,8 +218,8 @@ async function student(b: any): Promise<Response> {
     return r ? json(r, r.ok ? 200 : 503) : json({ ok: false }, 400);
   }
   if (typeof b.action === 'string' && (b.action.startsWith('reminder') || b.action.startsWith('summary'))) {
-    const r = await reminderAction(db, sid, b);
-    return r ? json(r, r.ok ? 200 : 503) : json({ ok: false }, 400);
+    const r = await reminderAction(db, sid, b, b.action === 'reminder_add' ? await knownIds(clean(b.title, 200)) : undefined);
+    return r ? json(r, r.ok ? 200 : r.error === 'unavailable' ? 503 : 422) : json({ ok: false }, 400);
   }
   if (b.action === 'compact') return compact(b, sid);
   if (b.action !== 'quota' && b.action !== 'ask') return json({ ok: false }, 400);
@@ -460,6 +460,10 @@ async function teacher(b: any): Promise<Response> {
   if (!t) return json({ ok: false, error: 'auth' }, 401);
   if (b.action === 'report') return report('teacher', b, 'T:' + tid);
   if (b.action === 'missing') return missing(tid);
+  if (b.action === 'brief_reminders') {   // เตือนของครูเอง สำหรับสรุปของวันในแชท
+    try { return json({ ok: true, reminders: (await reminderState(db, staff(tid))).reminders }); }
+    catch (e) { console.error('teacher reminder', (e as Error).message.slice(0, 40)); return json({ ok: false, error: 'unavailable' }, 503); }
+  }
   if (b.action === 'reminder_cancel') {   // ปุ่มยกเลิกบนการ์ด: ลบได้เฉพาะของตัวเอง
     if (!Number.isInteger(b.id) || b.id <= 0) return json({ ok: false }, 400);
     try {

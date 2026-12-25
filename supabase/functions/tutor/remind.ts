@@ -107,6 +107,23 @@ export async function saveSummary(db: any, sid: string, on: boolean, time?: stri
 type Done = { content: string; is_error?: boolean; card?: Card };
 const no = (content: string): Done => ({ content, is_error: true });
 
+// ตั้งเตือนหนึ่งรายการ ใช้ร่วมกันทั้งคำสั่งในแชทและปุ่มในแอป · ฐานข้อมูลพัง = throw
+// deno-lint-ignore no-explicit-any
+async function addReminder(db: any, o: Owner, i: { title?: unknown; date?: unknown; time?: unknown }, known: Set<string> | undefined, now: Date): Promise<Reminder | { error: 'title' | 'when' | 'full' }> {
+  const raw = typeof i.title === 'string' ? i.title.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX) : '';
+  // ของครู: เก็บไว้ดูเองจึงคงชื่อห้องไว้ (คำถามถูกตัดเลขและแปลงชื่อห้องก่อนถึง AI อยู่แล้ว) · ของนักเรียนตัดข้อมูลส่วนตัวก่อนเก็บ
+  const title = strip(o.teacher ? raw : redact(raw, { ids: true, sid: o.id, known })).slice(0, TITLE_MAX).trim();
+  if (!title || checkText(title)) return { error: 'title' };
+  const at = parseWhen(i.date, i.time, now);
+  if (!at) return { error: 'when' };
+  const { count, error: cerr } = await db.from(o.table).select('id', { count: 'exact', head: true }).eq(o.col, o.id).is('sent_at', null);
+  if (cerr) throw new Error('count ' + cerr.code);
+  if ((count ?? 0) >= PENDING_MAX) return { error: 'full' };
+  const { data, error } = await db.from(o.table).upsert({ [o.col]: o.id, title, at, sent_at: null }, { onConflict: o.col + ',at,title' }).select('id').maybeSingle();
+  if (error || !data) throw new Error('save ' + error?.code);
+  return { id: data.id, title, at };
+}
+
 // บันทึกทันทีแล้วบอกผลจริง น้องคาบจะได้ไม่บอกว่า "ตั้งแล้ว" ทั้งที่ไม่สำเร็จ
 // deno-lint-ignore no-explicit-any
 export async function runReminderTool(db: any, who: string | Owner, name: string, input: unknown, known?: Set<string>, now = new Date()): Promise<Done> {
@@ -115,19 +132,15 @@ export async function runReminderTool(db: any, who: string | Owner, name: string
   if (o.teacher && name !== 'set_reminder' && name !== 'cancel_reminder') return no('ครูใช้คำสั่งนี้ไม่ได้');
   try {
     if (name === 'set_reminder') {
-      const raw = typeof i.title === 'string' ? i.title.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX) : '';
-      // ของครู: เก็บไว้ดูเองจึงคงชื่อห้องไว้ (คำถามถูกตัดเลขและแปลงชื่อห้องก่อนถึง AI อยู่แล้ว) · ของนักเรียนตัดข้อมูลส่วนตัวก่อนเก็บ
-      const title = strip(o.teacher ? raw : redact(raw, { ids: true, sid, known })).slice(0, TITLE_MAX).trim();
-      if (!title || checkText(title)) return no('ข้อความเตือนนี้ใช้ไม่ได้ ให้ขอข้อความใหม่');
-      const at = parseWhen(i.date, i.time, now);
-      if (!at) return no(`ตั้งไม่ได้: ต้องเป็นวันเวลาข้างหน้า ไม่เกิน ${AHEAD_DAYS} วัน`);
-      const { count, error: cerr } = await db.from(o.table).select('id', { count: 'exact', head: true }).eq(o.col, o.id).is('sent_at', null);
-      if (cerr) throw new Error('count ' + cerr.code);
-      if ((count ?? 0) >= PENDING_MAX) return no(`มีเตือนค้างครบ ${PENDING_MAX} รายการแล้ว ให้ยกเลิกบางอันก่อน`);
-      const { data, error } = await db.from(o.table).upsert({ [o.col]: o.id, title, at, sent_at: null }, { onConflict: o.col + ',at,title' }).select('id').maybeSingle();
-      if (error || !data) throw new Error('save ' + error?.code);
+      const got = await addReminder(db, o, i, known, now);
+      if ('error' in got) {
+        if (got.error === 'title') return no('ข้อความเตือนนี้ใช้ไม่ได้ ให้ขอข้อความใหม่');
+        if (got.error === 'when') return no(`ตั้งไม่ได้: ต้องเป็นวันเวลาข้างหน้า ไม่เกิน ${AHEAD_DAYS} วัน`);
+        return no(`มีเตือนค้างครบ ${PENDING_MAX} รายการแล้ว ให้ยกเลิกบางอันก่อน`);
+      }
+      const { id, title, at } = got;
       const warn = (await hasDevice(db, o)) ? '' : ` · แต่ยังไม่มีเครื่องที่เปิดรับแจ้งเตือนของบัญชีนี้ บอก${you}ให้เปิดแจ้งเตือนก่อน ไม่งั้นจะไม่ได้รับ`;
-      return { content: `ตั้งแล้ว ${o.teacher ? 'เตือนเลข ' : '#'}${data.id} เวลา ${localTime(at)}: ${title}${warn}`, card: { type: 'reminder', id: data.id, title, at } };
+      return { content: `ตั้งแล้ว ${o.teacher ? 'เตือนเลข ' : '#'}${id} เวลา ${localTime(at)}: ${title}${warn}`, card: { type: 'reminder', id, title, at } };
     }
     if (name === 'cancel_reminder') {
       if (!Number.isInteger(i.id) || (i.id as number) <= 0) return no('ไม่พบเตือนเลขนี้');
@@ -148,11 +161,14 @@ export async function runReminderTool(db: any, who: string | Owner, name: string
   }
 }
 
-// คำสั่งจากหน้าแอป (รายการเตือน ปุ่มยกเลิก สลับสรุปเช้า) · คืน null = คำขอผิดรูปแบบ
+// คำสั่งจากหน้าแอป (รายการเตือน ปุ่มตั้ง/ยกเลิก สลับสรุปเช้า) · คืน null = คำขอผิดรูปแบบ
 // deno-lint-ignore no-explicit-any
-export async function reminderAction(db: any, sid: string, b: any): Promise<Record<string, unknown> | null> {
+export async function reminderAction(db: any, sid: string, b: any, known?: Set<string>, now = new Date()): Promise<Record<string, unknown> | null> {
   try {
-    if (b.action === 'reminder_cancel') {
+    if (b.action === 'reminder_add') {   // ปุ่ม "เตือน" บนสรุปของวัน · ไม่เรียก AI ไม่กินโควตา
+      const got = await addReminder(db, owner(sid), b, known, now);
+      if ('error' in got) return { ok: false, error: got.error };
+    } else if (b.action === 'reminder_cancel') {
       if (!Number.isInteger(b.id) || b.id <= 0) return null;
       await cancelReminder(db, sid, b.id);
     } else if (b.action === 'summary_set') {

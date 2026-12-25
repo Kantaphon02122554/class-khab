@@ -175,7 +175,7 @@ async function summaries(now: Date, dry: boolean) {
       const body = await summaryOf(classId, date, now).catch((e) => { console.error('summary', (e as Error).message.slice(0, 40)); return null; });
       if (body === null) { failed++; await release(); continue; }
       if (!body) continue;
-      if (await send(subs, { title: 'สรุปเช้านี้จาก Khabind', body, url: './', tag: 'tutor-sum-' + date }, 3 * 3600)) sent++;
+      if (await send(subs, { title: 'สรุปเช้านี้จาก Khabind', body, url: './?brief=' + date, tag: 'tutor-sum-' + date }, 3 * 3600)) sent++;
       else { failed++; await release(); }
     }
   });
