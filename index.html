@@ -633,6 +633,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
       .tt-hd { display: flex; align-items: center; gap: 0.25rem; padding: 0.75rem 0.75rem 0.25rem 1rem; }
       .tt-av { width: 2.25rem; height: 2.25rem; flex: none; margin-right: 0.25rem; }
+      .tt-av.kb-logo { color: #2563eb; }
+      .kb-logo { stroke-width: 72; } #navV2 #navAi .kb-logo { width: 28px; height: 28px; margin: -3px 0; stroke-width: 84; }
       .tt-name { flex: 1; min-width: 0; } .tt-name b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.25; } .tt-name small { display: block; font-size: 0.75rem; color: var(--mut); }
       .tt-ib { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; display: grid; place-items: center; } .tt-ib:hover { background: var(--tt-soft); } .tt-ib svg { width: 1.25rem; height: 1.25rem; }
       .tt-quota { position: relative; } .tt-quota .tt-ring { width: 2.75rem; height: 2.75rem; transform: rotate(-90deg); } .tt-ring circle { fill: none; stroke-width: 3; stroke: var(--tt-line); } .tt-ring .fg { stroke: #2563eb; stroke-linecap: round; transition: stroke-dashoffset 0.3s; } .tt-quota.warn .fg { stroke: var(--tt-ring-warn); } .tt-quota.bad .fg { stroke: var(--tt-bad); }
@@ -2267,7 +2269,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               <div class="pf-panel tt-panel" role="dialog" aria-labelledby="ttTitle">
                 <div class="tt-main">
                   <div class="tt-hd">
-                    <svg class="tt-av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10V5" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="4.5" r="2.5" fill="#f59e0b"/><rect x="4" y="9" width="32" height="28" rx="11" fill="#2563eb"/><rect x="9" y="14.5" width="22" height="17" rx="8" fill="#fff"/><circle cx="15.5" cy="21.5" r="2.2" fill="#0f172a"/><circle cx="24.5" cy="21.5" r="2.2" fill="#0f172a"/><path d="M15.5 25.8q4.5 3.4 9 0" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                    <svg class="tt-av kb-logo" viewBox="26 26 1228 1228" aria-hidden="true"><use href="#kbLogo"/></svg>
                     <div class="tt-name"><b id="ttTitle"><span data-bot></span> (AI)</b><small id="ttSub">ผู้ช่วยเรื่องเรียน</small></div>
                     <button id="ttQuota" type="button" class="tt-ib tt-quota hidden" aria-controls="ttPop"><svg class="tt-ring" viewBox="0 0 36 36" aria-hidden="true" style="width:2.75rem;height:2.75rem"><circle cx="18" cy="18" r="16"/><circle class="fg" id="ttRing" cx="18" cy="18" r="16" stroke-dasharray="100.5"/></svg><span id="ttPct"></span></button>
                     <button id="ttMemBtn" type="button" class="tt-ib" aria-label="ความจำและแชท"><i data-lucide="bookmark"></i></button>
@@ -2826,6 +2828,17 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         <p>© ClassKhab • Powered by Tailwind CSS & GitHub Pages</p>
       </footer>
       <!-- แถบล่าง (v2) -->
+      <!-- โลโก้ AI (แบบที่ปันเลือก 26 ธ.ค.) วาดครั้งเดียว ใช้ซ้ำบนแถบล่างและหัวแชต · สีตามข้อความของที่วาง (currentColor) -->
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <g id="kbLogo" fill="none" stroke="currentColor">
+            <path stroke-linejoin="round" d="M640 62C600 350 350 600 62 640C350 680 600 930 640 1218C680 930 930 680 1218 640C930 600 680 350 640 62Z"/>
+            <path d="M515 602V400C515 350 475 319 430 319H321V480C321 545 370 605 440 640C520 680 580 700 645 770L780 925"/>
+            <path d="M515 678V880C515 930 475 960 430 960H321V800C321 735 370 675 440 640C520 600 580 580 645 510L780 355"/>
+            <path d="M870 319H1050L690 715C660 750 660 790 690 825L780 925C805 950 830 960 870 960H1050L690 565C660 530 660 490 690 455L780 355C805 330 830 319 870 319Z"/>
+          </g>
+        </defs>
+      </svg>
       <nav id="navSo" class="v2-only" aria-label="เมนูโซเชียล">
         <button id="soNavFeed" class="on" aria-current="page" onclick="soNav('feed')"><i data-lucide="house"></i><span>ฟีด</span></button>
         <button id="soNavReels" onclick="soNav('reels')"><i data-lucide="clapperboard"></i><span>Reels</span></button>
@@ -2835,7 +2848,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       <nav id="navV2" class="v2-only" aria-label="เมนูหลัก">
         <button id="navHome" class="on" aria-current="page" onclick="setView('home')"><i data-lucide="calendar-days"></i><span>ตาราง</span></button>
         <button id="navSocial" onclick="setView('social')"><i data-lucide="sparkles"></i><span>โซเชียล</span></button>
-        <button id="navAi" onclick="aiTab()"><i data-lucide="bot"></i><span>AI</span></button>
+        <button id="navAi" onclick="aiTab()"><svg class="kb-logo" viewBox="26 26 1228 1228" aria-hidden="true"><use href="#kbLogo"/></svg><span>AI</span></button>
         <button id="navRoom" onclick="setView('room')"><i data-lucide="users"></i><span>ห้องเรา</span><span id="navRoomDot" class="hidden absolute top-1 left-1/2 ml-2 w-2 h-2 rounded-full bg-rose-500"></span></button>
         <button id="navPortfolio" style="display:none" onclick="setView('portfolio')"><i data-lucide="file-pen-line"></i><span>พอร์ต</span></button>
         <button id="navMenu" onclick="setView('menu')"><i data-lucide="menu"></i><span>โปรไฟล์</span></button>
