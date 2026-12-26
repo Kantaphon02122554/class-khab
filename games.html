@@ -269,7 +269,7 @@
         <div class="w-full max-w-sm rounded-3xl border border-white/60 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e]">
           <p id="pickTitle" class="text-center text-lg font-bold text-slate-900 dark:text-white">อยากสร้างเกมแบบไหน</p>
           <button type="button" data-kind="2d" class="mt-4 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="flex items-center gap-2 text-slate-900 dark:text-white"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>เกมบนหน้าจอ</b><span class="text-sm text-slate-600 dark:text-slate-400">เกมแบบ 2 มิติ เช่น หลบ เก็บ ปริศนา</span></button>
-          <button type="button" data-kind="map" class="mt-2 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="flex items-center gap-2 text-slate-900 dark:text-white"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>เกมในแผนที่โรงเรียน 3 มิติ</b><span class="text-sm text-slate-600 dark:text-slate-400">เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม</span></button>
+          <button type="button" data-kind="map" class="mt-2 block w-full rounded-2xl border border-slate-200 p-4 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><b class="flex items-center gap-2 text-slate-900 dark:text-white"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="pkMapName">เกมในแผนที่โรงเรียน 3 มิติ</span></b><span id="pkMapDesc" class="text-sm text-slate-600 dark:text-slate-400">เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม</span></button>
           <button type="button" data-kind="" class="mt-3 w-full py-1.5 text-sm font-semibold text-slate-500">ยกเลิก</button>
         </div>
       </div>
@@ -425,7 +425,16 @@
           if (!title) { toast('ตั้งชื่อเกมก่อนนะ'); return; }
           showPick(true);
         });
-        function showPick(on) { $('pickKind').classList.toggle('hidden', !on); $('pickKind').classList.toggle('flex', on); if (on) $('pickKind').querySelector('[data-kind="2d"]').focus(); }
+        // หน้าสร้างแมพ 3 มิติต้องใช้จอกว้าง (studio.js ซ่อนตัวที่ 900px ลงไป) จอเล็กยังเป็นเกมแผนที่แบบคุยกับช่างเกม
+        const wideScreen = () => matchMedia('(min-width: 901px)').matches;
+        function showPick(on) {
+          if (on) {
+            const w = wideScreen();
+            $('pkMapName').textContent = w ? 'แมพ 3 มิติ' : 'เกมในแผนที่โรงเรียน 3 มิติ';
+            $('pkMapDesc').textContent = w ? 'ลากของมาวางหรือสั่งช่างเกม ใช้แผนที่โรงเรียนก็ได้' : 'เดินในโรงเรียน ล่าสมบัติ ตอบคำถาม';
+          }
+          $('pickKind').classList.toggle('hidden', !on); $('pickKind').classList.toggle('flex', on); if (on) $('pickKind').querySelector('[data-kind="2d"]').focus();
+        }
         let creating = false;
         $('pickKind').addEventListener('click', async (e) => {
           const b = e.target.closest('[data-kind]');
@@ -433,6 +442,13 @@
           const kind = b.dataset.kind;
           if (!kind) { showPick(false); return; }
           if (creating) return;
+          if (kind === 'map' && wideScreen()) {
+            // ยังไม่สร้างแถวในฐานข้อมูล: หน้าสร้างแมพบันทึกเองตอนกด "บันทึก" โดยเติมชื่อนี้ให้
+            try { sessionStorage.setItem('ck-studio-title', $('newTitle').value.trim()); } catch (err) { /* ปิดที่เก็บไว้: ถามชื่อตอนบันทึก */ }
+            $('newTitle').value = ''; showPick(false);
+            location.href = 'map.html?game=studio';
+            return;
+          }
           creating = true;
           const r = await api({ action: 'create', title: $('newTitle').value.trim(), kind });
           creating = false; showPick(false);

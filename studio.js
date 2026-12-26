@@ -472,6 +472,10 @@
     var m = x.m, S = x.S, walk = x.walk, W = x.W, places = x.places, list = x.list, scene = m.scene();
     var stage = document.getElementById('stage'), marble = places.marble;
     var prefs = read('ck-studio') || {}, base = prefs.base === 'school' ? 'school' : 'blank', data, undo = [], redo = [];
+    // มาจาก สร้างเกมใหม่ › แมพ 3 มิติ ในหน้าเกม: เริ่มที่พื้นว่าง และเติมชื่อที่ตั้งไว้ให้ตอนบันทึกครั้งแรก
+    var newTitle = '';
+    try { newTitle = sessionStorage.getItem('ck-studio-title') || ''; sessionStorage.removeItem('ck-studio-title'); } catch (e) { /* ปิดที่เก็บไว้ */ }
+    if (newTitle) base = 'blank';
     var sel = null, tool = 'move', playing = false, codeCount = 0, noteT = 0, errBase = 0;
     var doc = blankDoc(), saving = false, loading = false, toastT = 0;   // doc.id = แมพที่บันทึกในบัญชี (null = ร่างในเครื่อง)
 
@@ -824,7 +828,7 @@
       if (!x.who()) { toast('ต้องเข้าสู่ระบบก่อน ถึงจะบันทึกลงบัญชีได้', true); return; }
       if (doc.id && !unsaved() && !rename) { if (then) then(); else toast('บันทึกแล้ว'); return; }
       if ((doc.status === 'published' || doc.pending) && !g.confirm(doc.pending ? 'บันทึกแล้วคำขอเผยแพร่จะถูกยกเลิก ต้องส่งใหม่ บันทึกเลยไหม' : 'บันทึกแล้วแมพจะออกจากหน้าเกม จนกว่าจะตรวจและอนุมัติใหม่ บันทึกเลยไหม')) return;
-      var id = doc.id, title = id ? rename || doc.title : String(g.prompt('ตั้งชื่อแมพ') || '').trim();
+      var id = doc.id, title = id ? rename || doc.title : String(g.prompt('ตั้งชื่อแมพ', newTitle) || '').trim();
       if (!title) return;
       var code = $('sxCode').value.slice(0, MAX_CODE), sent = sig(data, base, code);
       saving = true; syncDoc();
