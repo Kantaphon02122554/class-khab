@@ -73,7 +73,7 @@
       function remove(k) { var o = st.objs[k]; if (!o) return; m.scene().remove(o.g); o.g.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete st.objs[k]; st.n--; }
       function stopGame() { st.on = false; if (st.stop) { st.stop(); st.stop = null; } st.frame = null; host.replaceChildren(); }
       function kill(why) { stopGame(); clearObjs(); clearFx(); W.reset(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, st.studio ? 'กลับไปจัดฉาก' : 'กลับไปหน้าเกม', back); m.req(); }
-      function back() { if (st.studio && st.studio.exit) { st.studio.exit(); return; } location.href = id === 'demo' ? 'modeler.html' : id === 'review' ? 'admin.html' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
+      function back() { if (st.studio && st.studio.exit) { st.studio.exit(); return; } location.href = id === 'demo' ? 'modeler.html' : id === 'review' ? 'admin.html#community' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
       function send(ev, a) { if (st.frame && st.frame.contentWindow) st.frame.contentWindow.postMessage({ ev: ev, a: a }, '*'); }
       function text(v, max) { if (typeof v !== 'string') return ''; var t = v.slice(0, 400).normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim(); if (BAD.test(t)) return '(ข้อความถูกกรอง)'; return t.slice(0, max); }
       function num(v, lim) { return typeof v === 'number' && isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0; }
@@ -314,6 +314,7 @@
 
       m.enter();
       $('gExit').onclick = back;
+      if (id === 'review') { $('gExit').textContent = '‹ แอดมิน'; $('gExit').setAttribute('aria-label', 'กลับหน้าแอดมิน'); }
       var HOW = 'เดินด้วยจอยซ้าย หรือปุ่มลูกศร / WASD';
       function intro(extra) { card(game.title, extra || HOW, '▶ เล่น', start); pickModel(); }
       if (id === 'studio') {   // หน้าสร้างแมพแบบสตูดิโอ (studio.js): ใช้ตัวรันเกมชุดเดียวกัน ไม่โหลดเกมจากเซิร์ฟเวอร์
@@ -360,6 +361,7 @@
         document.head.appendChild(sc);
       }
       if (id === 'review') {   // แอดมินตรวจแมพที่รออนุมัติ: ข้อมูลมาจากหน้าแอดมินในเครื่องเดียวกัน ไม่ส่งรหัสมาหน้านี้
+        var bk = document.querySelector('header a'); if (bk) { bk.href = 'admin.html#community'; bk.textContent = '‹ แอดมิน'; bk.setAttribute('aria-label', 'กลับหน้าแอดมิน'); }
         var rv = null; try { rv = JSON.parse(localStorage.getItem('ck-review') || 'null'); } catch (e) { rv = null; }
         if (!rv || !rv.scene) { card('ไม่มีแมพให้ตรวจ', 'กดดูแมพจากหน้าแอดมินอีกครั้ง', 'ไปหน้าแอดมิน', back); return; }
         playSaved({ scene: rv.scene, code: String(rv.code || '') }, { title: 'ตรวจ: ' + String(rv.title).slice(0, 60) });

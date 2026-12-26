@@ -1430,13 +1430,12 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     const f = base(), m = mk('div', 'stage-msg'), b = mk('button', 'pri', 'เล่น'); m.append(b); f.append(m);
     b.onclick = () => { const g = base(); stopAdminGame = CKSandbox.mount(g, code, { onKilled: (why) => { if (why === 'navigate') { stopAdminGame = null; const x = base(); x.append(mk('div', 'stage-msg', 'เกมนี้พยายามเปิดหน้าอื่น ระบบปิดไว้แล้ว — ควรลบ')); } } }); };
   }
-  // เปิดแมพให้แอดมินลองเดินดู: ส่งข้อมูลให้ map.html ผ่านที่เก็บในเครื่อง ไม่ส่งรหัสแอดมินไปด้วย
+  // เปิดแมพให้แอดมินลองเดินดูในแท็บเดิม (แท็บใหม่โดนบล็อกได้บนบางเครื่อง) · ส่งข้อมูลผ่านที่เก็บในเครื่อง ไม่ส่งรหัสแอดมินไปด้วย
   async function reviewMap(id) {
-    const tabOpen = window.open('', '_blank');   // เปิดแท็บก่อนรอเซิร์ฟเวอร์ เบราว์เซอร์จะได้ไม่บล็อก
     const x = await gameApi({ action: 'admin_code', id });
-    if (!x.ok || !x.studio) { if (tabOpen) tabOpen.close(); alert('โหลดแมพไม่ได้'); return; }
+    if (!x.ok || !x.studio) { alert('โหลดแมพไม่ได้'); return; }
     localStorage.setItem('ck-review', JSON.stringify({ title: x.title, code: x.code, scene: x.scene }));
-    if (tabOpen) tabOpen.location = 'map.html?game=review'; else location.href = 'map.html?game=review';
+    location.href = 'map.html?game=review';
   }
   async function loadGames() {
     const box = $('gamesBox'); if (!box) return;
