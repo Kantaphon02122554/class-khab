@@ -66,12 +66,15 @@ export function parseDay(body: any, date: string): Map<string, DayAtt> | null {
 
 export type Hw = { id: number; class_id: string; title: string; subject: string | null; due_at: string };
 // งานค้างต่อคน: เลยกำหนดแล้ว ไม่ได้ส่งในแอป และครูไม่ได้ติ๊กว่าส่งแล้ว/ส่งช้า
-// งานที่สั่งเฉพาะกลุ่มภาษา นับเฉพาะนักเรียนในกลุ่มนั้น (groupOf = ห้องจริงในตาราง students)
+// นับเฉพาะงานที่นักเรียนเห็นและส่งได้ คือของห้องตัวเอง (groupOf = ห้องจริงในแอป เช่น ม.6/9(JAP)) · คนที่ยังไม่มีในแอปนับงานห้องตามทะเบียน
 export function missingWork(hw: Hw[], students: string[], groupOf: Map<string, string>, done: Set<string>): Map<string, Hw[]> {
   const out = new Map<string, Hw[]>();
   for (const s of students) {
     const g = groupOf.get(s);
-    out.set(s, hw.filter((h) => (h.class_id === baseRoom(h.class_id) || h.class_id === g) && !done.has(h.id + '|' + s)));
+    out.set(s, hw.filter((h) => {
+      const base = baseRoom(h.class_id), own = g && baseRoom(g) === base ? g : base;
+      return h.class_id === own && !done.has(h.id + '|' + s);
+    }));
   }
   return out;
 }

@@ -16,11 +16,19 @@ test('ใช้ภาคล่าสุดของปีเดียวกั�
   const got = activeHomerooms([r('ม.1/1', 'AAAA', '2569/1'), r('ม.1/1', 'BBBB', '2569/2'), r('ม.1/2', 'CCCC', '2569/1'), r('ม.1/3', 'DDDD', '2568/2')], '2569/2');
   assert.deepEqual(got.map((x) => x.code_id), ['BBBB', 'CCCC']);
 });
-test('งานค้าง: ส่งแล้วไม่นับ งานกลุ่มภาษานับเฉพาะกลุ่ม', () => {
+test('งานค้าง: นับเฉพาะงานของห้องตัวเอง ส่งแล้วไม่นับ', () => {
   const h = (id: number, class_id: string): Hw => ({ id, class_id, title: 't', subject: null, due_at: '' });
-  const m = missingWork([h(1, 'ม.4/9'), h(2, 'ม.4/9(JAP)')], ['100', '200'], new Map([['100', 'ม.4/9(JAP)'], ['200', 'ม.4/9(KOR)']]), new Set(['1|200']));
-  assert.deepEqual(m.get('100')!.map((x) => x.id), [1, 2]);
-  assert.deepEqual(m.get('200'), []);
+  const ids = (m: Map<string, Hw[]>, s: string) => m.get(s)!.map((x) => x.id);
+  // งานเดียวกันสั่งทั้งห้องฐานและกลุ่ม: นับครั้งเดียว (กลุ่มมองไม่เห็นของห้องฐาน)
+  const m = missingWork([h(1, 'ม.4/9'), h(2, 'ม.4/9(JAP)'), h(3, 'ม.4/9(KOR)')], ['100', '200', '300', '400'],
+    new Map([['100', 'ม.4/9(JAP)'], ['200', 'ม.4/9(KOR)'], ['300', 'ม.4/9']]), new Set(['3|200']));
+  assert.deepEqual(ids(m, '100'), [2]);
+  assert.deepEqual(ids(m, '200'), []);
+  assert.deepEqual(ids(m, '300'), [1]);
+  assert.deepEqual(ids(m, '400'), [1]);   // ยังไม่มีในแอป: นับงานห้องตามทะเบียน
+  // ม.6/9 = id ของกลุ่มจีนเดิม: ญี่ปุ่น/เกาหลีไม่โดนนับ
+  const six = missingWork([h(4, 'ม.6/9')], ['1', '2', '3'], new Map([['1', 'ม.6/9(JAP)'], ['2', 'ม.6/9(KOR)'], ['3', 'ม.6/9']]), new Set());
+  assert.deepEqual([ids(six, '1'), ids(six, '2'), ids(six, '3')], [[], [], [4]]);
 });
 test('ครูที่ปรึกษาจาก Smart School: จับคู่รหัสก่อนอีเมล ไม่ทับห้องที่แอดมินตั้ง', () => {
   const body = { academic_year: '2569', term: 2, items: [
