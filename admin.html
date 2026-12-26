@@ -415,7 +415,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <div id="openBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="fold" id="sec-games"><summary>เกมนักเรียนสร้าง<span class="bd" id="bd-games"></span></summary>
-        <p class="sub">รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนอัตโนมัติ "คืนเกม" จะกลับเป็นฉบับร่าง เจ้าของต้องส่ง AI ตรวจใหม่</p>
+        <p class="sub">รายงาน 3 ครั้งจากอย่างน้อย 2 ห้องซ่อนอัตโนมัติ "คืนเกม" จะกลับเป็นฉบับร่าง เจ้าของต้องส่ง AI ตรวจใหม่ · แมพจากหน้าสร้างแมพต้องกดอนุมัติก่อน คนอื่นจึงเล่นได้</p>
         <div id="gamesBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="fold" id="sec-ava"><summary>รูปโปรไฟล์ล่าสุด<span class="bd" id="bd-ava"></span></summary>
@@ -1064,7 +1064,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   // ---------- "ควรเปิดดู": รวมเรื่องที่ต้องกดจากทุกส่วนไว้หน้าแรก ----------
   const TODO = {};
   const TODO_AT = { msg: ['ข้อความจากนักเรียนที่ยังไม่อ่าน', 'rooms'], social: ['รายการในโซเชียลที่ถูกรายงาน', 'rooms'], posts: ['โพสต์ที่ถูกรายงาน', 'rooms'], sched: ['คาบที่มีคนแจ้งว่าตารางผิด', 'rooms'],
-    market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], ndlp: ['คำขอผูกอีเมล ndlp ที่รออนุมัติ', 'users', 'sec-ndlp'], games: ['เกมที่ถูกรายงานหรือซ่อน', 'community', 'sec-games'],
+    market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], ndlp: ['คำขอผูกอีเมล ndlp ที่รออนุมัติ', 'users', 'sec-ndlp'], games: ['แมพรออนุมัติ หรือเกมที่ถูกรายงาน', 'community', 'sec-games'],
     open: ['ข้อความในโอเพ่นแชทที่ถูกรายงาน', 'community', 'sec-open'], dl: ['ข้อความแชทส่งอาหารที่ถูกรายงาน', 'food', 'sec-dl'] };
   function todo(key, n) {
     TODO[key] = n || 0;
@@ -1430,6 +1430,14 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     const f = base(), m = mk('div', 'stage-msg'), b = mk('button', 'pri', 'เล่น'); m.append(b); f.append(m);
     b.onclick = () => { const g = base(); stopAdminGame = CKSandbox.mount(g, code, { onKilled: (why) => { if (why === 'navigate') { stopAdminGame = null; const x = base(); x.append(mk('div', 'stage-msg', 'เกมนี้พยายามเปิดหน้าอื่น ระบบปิดไว้แล้ว — ควรลบ')); } } }); };
   }
+  // เปิดแมพให้แอดมินลองเดินดู: ส่งข้อมูลให้ map.html ผ่านที่เก็บในเครื่อง ไม่ส่งรหัสแอดมินไปด้วย
+  async function reviewMap(id) {
+    const tabOpen = window.open('', '_blank');   // เปิดแท็บก่อนรอเซิร์ฟเวอร์ เบราว์เซอร์จะได้ไม่บล็อก
+    const x = await gameApi({ action: 'admin_code', id });
+    if (!x.ok || !x.studio) { if (tabOpen) tabOpen.close(); alert('โหลดแมพไม่ได้'); return; }
+    localStorage.setItem('ck-review', JSON.stringify({ title: x.title, code: x.code, scene: x.scene }));
+    if (tabOpen) tabOpen.location = 'map.html?game=review'; else location.href = 'map.html?game=review';
+  }
   async function loadGames() {
     const box = $('gamesBox'); if (!box) return;
     try {
@@ -1437,22 +1445,34 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       if (!r.ok) { box.textContent = r.error === 'rate' ? 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที' : 'โหลดไม่สำเร็จ (ยังไม่ได้ขึ้นระบบเกม?)'; setBd('games', ''); return; }
       box.textContent = '';
       const s = r.stats || {};
-      setBd('games', (r.games.length ? r.games.length + ' รอตรวจ · ' : '') + (s.enabled ? 'เปิด' : 'ปิด'));
-      todo('games', r.games.length);
+      const wait = r.pending || [], n = r.games.length + wait.length;
+      setBd('games', (n ? n + ' รอตรวจ · ' : '') + (s.enabled ? 'เปิด' : 'ปิด'));
+      todo('games', n);
       const top = mk('div', 'muted'); top.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px';
       top.append(mk('span', null, 'เผยแพร่ ' + (s.published ?? 0) + ' เกม · ทั้งหมด ' + (s.total ?? 0) + ' เกม · งบเกมเดือนนี้ $' + ((s.month_micro || 0) / 1e6).toFixed(3) + ' / $' + ((s.cap_micro || 0) / 1e6).toFixed(2) + ' · สถานะ: ' + (s.enabled ? 'เปิด' : 'ปิด') + ' '));
       const tg = mk('button', null, s.enabled ? 'ปิดการสร้าง/แก้เกม' : 'เปิดการสร้าง/แก้เกม');
       tg.onclick = async () => { if (!confirm(s.enabled ? 'ปิดการสร้าง/แก้เกมตอนนี้เลย? (เกมที่มีอยู่ยังเล่นได้)' : 'เปิดการสร้าง/แก้เกม?')) return; tg.disabled = true; const x = await gameApi({ action: 'admin_toggle', enabled: !s.enabled }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); };
       top.append(tg); box.append(top);
       const stage = mk('div', 'gstage'); stage.style.display = 'none'; box.append(stage);
-      if (!r.games.length) { box.append(mk('div', 'muted', 'ไม่มีเกมที่ถูกรายงานหรือซ่อน')); return; }
+      for (const g of wait) {   // แมพจากหน้าสร้างแมพ: AI ตรวจผ่านแล้ว รอแอดมินอนุมัติ
+        const row = mk('div', 'muted'); row.style.cssText = 'padding:8px 0;border-top:1px solid rgba(128,128,128,.2)';
+        row.append(mk('div', null, 'แมพรออนุมัติ: ' + g.title + ' · ' + fmt(g.updated_at)));
+        const act = mk('div'); act.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+        const btn = (t, fn) => { const b = mk('button', null, t); b.onclick = async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }; act.append(b); };
+        const done = (x) => { if (!x.ok) alert(x.message || 'ทำรายการไม่สำเร็จ'); loadGames(); };
+        btn('ดูแมพ', () => reviewMap(g.id));
+        btn('อนุมัติ', async () => { if (!confirm('อนุมัติแมพ "' + g.title + '" ให้ทุกคนเล่นได้? ลองดูแมพก่อนแล้วใช่ไหม')) return; done(await gameApi({ action: 'admin_approve', id: g.id, rev: g.rev })); });
+        btn('ไม่อนุมัติ', async () => { const note = prompt('บอกเจ้าของว่าทำไมยังไม่อนุมัติ'); if (note === null) return; done(await gameApi({ action: 'admin_reject', id: g.id, rev: g.rev, note: note.slice(0, 200) })); });
+        row.append(act); box.append(row);
+      }
+      if (!r.games.length) { if (!wait.length) box.append(mk('div', 'muted', 'ไม่มีแมพรออนุมัติ หรือเกมที่ถูกรายงาน')); return; }
       for (const g of r.games) {
         const row = mk('div', 'muted'); row.style.cssText = 'padding:8px 0;border-top:1px solid rgba(128,128,128,.2)';
         row.append(mk('div', null, g.title + ' · ' + ({ hidden: 'ซ่อนอยู่', published: 'เผยแพร่อยู่', draft: 'ฉบับร่าง' }[g.status] || g.status) + ' · รายงาน ' + g.reports + ' · เล่น ' + g.plays + ' ครั้ง · ' + fmt(g.updated_at) + (g.review_note ? ' · ' + g.review_note : '')));
         for (const rp of g.report_list) row.append(mk('div', null, '• ' + (rp.cls || '?') + ' ' + fmt(rp.at) + ': ' + (rp.reason || '(ไม่ระบุเหตุผล)')));
         const act = mk('div'); act.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
         const btn = (t, fn, cls) => { const b = mk('button', cls || null, t); b.onclick = async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }; act.append(b); };
-        btn('ดูเกม', async () => { const x = await gameApi({ action: 'admin_code', id: g.id }); if (!x.ok || !x.code) { alert('โหลดเกมไม่ได้'); return; } stage.style.display = ''; adminPlay(stage, x.code, x.kind); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        btn('ดูเกม', async () => { const x = await gameApi({ action: 'admin_code', id: g.id }); if (x.ok && x.studio) { await reviewMap(g.id); return; } if (!x.ok || !x.code) { alert('โหลดเกมไม่ได้'); return; } stage.style.display = ''; adminPlay(stage, x.code, x.kind); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
         btn('คืนเกม', async () => { if (!confirm('คืนเกม "' + g.title + '" เป็นฉบับร่างและล้างรายงาน?')) return; const x = await gameApi({ action: 'admin_restore', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         if (g.status !== 'hidden') btn('ซ่อน', async () => { const x = await gameApi({ action: 'admin_hide', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });
         btn('ลบ', async () => { if (!confirm('ลบเกม "' + g.title + '" ถาวร? ย้อนกลับไม่ได้')) return; const x = await gameApi({ action: 'admin_delete', id: g.id }); if (!x.ok) alert('ทำรายการไม่สำเร็จ'); loadGames(); });

@@ -175,7 +175,8 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <div id="list" class="hidden" aria-label="รายการอาคารและสถานที่"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js?v=4"><\/script><script src="build.js?v=2"><\/script><script src="mood.js?v=3"><\/script><script src="mapworld.js?v=1"><\/script><script src="mapgame.js?v=3"><\/script>');</script>
+<script>if (/[?&]game=/.test(location.search)) document.write('<script src="game-sandbox.js?v=4"><\/script><script src="build.js?v=2"><\/script><script src="mood.js?v=3"><\/script><script src="mapworld.js?v=2"><\/script><script src="mapgame.js?v=4"><\/script>');</script>
+<script>/* หน้าสร้างแมพแบบสตูดิโอ (studio.html) */ if (/[?&]game=studio\b/.test(location.search)) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"><\/script><script src="studio.js?v=1"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
 <script src="mapnet.js"></script>
@@ -1744,7 +1745,7 @@ function setGame(on, v) {
   if (!on && was) { hintOff(); if (history.state && history.state.ckGame) { popSkip = true; history.back(); } }
   if (on !== was) resize();
 }
-window.addEventListener('popstate', function () { if (popSkip) { popSkip = false; return; } if (isGame()) setView('map'); });
+window.addEventListener('popstate', function () { if (popSkip) { popSkip = false; return; } if (/[?&]game=studio\b/.test(location.search)) { history.back(); return; } if (isGame()) setView('map'); });   // หน้าสร้างแมพ: ปุ่มย้อนกลับ = ออกจากหน้า ไม่ใช่กลับไปแผนที่
 $('gEnter').onclick = function () { setView('walk'); };
 if (/[?&]tour=1/.test(location.search)) (function waitTour(n) { if (gl && STOPS.length && n > 8) setView('tour'); else if (n < 200) setTimeout(function () { waitTour(n + 1); }, 150); })(0);   // ลิงก์ทัวร์ตรง (วันรับสมัคร/แขก)
 $('gExit').onclick = function () { setView('map'); };

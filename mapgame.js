@@ -55,7 +55,7 @@
       var css = document.createElement('style');
       css.textContent = '#mgTop{position:absolute;left:8px;right:96px;top:56px;z-index:30;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}#mgTop span{background:rgba(15,23,42,.82);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}' +
         '#mgSay{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:30;max-width:min(86%,420px);background:rgba(15,23,42,.9);color:#fff;border-radius:16px;padding:8px 14px;text-align:center;font-size:15px}#mgSay small,#mgBox small{display:block;color:#fbbf24;font-size:11px}' +
-        '#mgBox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.55);padding:16px}#mgBox>div{background:#fff;color:#0f172a;border-radius:20px;padding:18px;max-width:340px;text-align:center}#mgBox button{margin-top:12px;border:0;border-radius:999px;background:#0f172a;color:#fff;padding:10px 24px;font-weight:700;font-size:16px}#mgBox small{color:#92400e;margin-top:8px}' +
+        '#mgBox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.55);padding:16px}#mgBox>div{background:#fff;color:#0f172a;border-radius:20px;padding:18px;max-width:340px;text-align:center}#mgBox button{margin-top:12px;border:0;border-radius:999px;background:#0f172a;color:#fff;padding:10px 24px;font-weight:700;font-size:16px}#mgBox small{color:#92400e;margin-top:8px}#mgBox button.mg-report{display:block;margin:8px auto 0;background:none;color:#be123c;padding:4px 8px;font-size:13px;font-weight:600}' +
         '#mgAsk{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:35;width:min(92%,440px);background:#fff;color:#0f172a;border-radius:20px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(2,6,23,.3)}#mgAsk small{display:block;color:#92400e;font-size:11px}#mgAsk button{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;background:#0f172a;color:#fff;padding:10px;font-weight:700;font-size:15px}#mgAsk.hidden,' +
         '#mgTop span:empty{display:none}#mgTop.hidden,#mgSay.hidden,#mgBox.hidden{display:none}#mgFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:0;top:0}';
       document.head.appendChild(css);
@@ -72,8 +72,8 @@
       function clearObjs() { Object.keys(st.objs).forEach(remove); qa.classList.add('hidden'); }
       function remove(k) { var o = st.objs[k]; if (!o) return; m.scene().remove(o.g); o.g.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete st.objs[k]; st.n--; }
       function stopGame() { st.on = false; if (st.stop) { st.stop(); st.stop = null; } st.frame = null; host.replaceChildren(); }
-      function kill(why) { stopGame(); clearObjs(); clearFx(); W.reset(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, 'กลับไปหน้าเกม', back); m.req(); }
-      function back() { location.href = id === 'demo' ? 'modeler.html' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
+      function kill(why) { stopGame(); clearObjs(); clearFx(); W.reset(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, st.studio ? 'กลับไปจัดฉาก' : 'กลับไปหน้าเกม', back); m.req(); }
+      function back() { if (st.studio && st.studio.exit) { st.studio.exit(); return; } location.href = id === 'demo' ? 'modeler.html' : id === 'review' ? 'admin.html' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
       function send(ev, a) { if (st.frame && st.frame.contentWindow) st.frame.contentWindow.postMessage({ ev: ev, a: a }, '*'); }
       function text(v, max) { if (typeof v !== 'string') return ''; var t = v.slice(0, 400).normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim(); if (BAD.test(t)) return '(ข้อความถูกกรอง)'; return t.slice(0, max); }
       function num(v, lim) { return typeof v === 'number' && isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0; }
@@ -263,6 +263,7 @@
         else if (d.ck === 'player') W.player(d.o);
         else if (d.ck === 'button') W.button(d.id, d.t);
         else if (d.ck === 'effect') effect(d);
+        else if (d.ck === 'err') { if (st.studio) st.studio.error(d); }   // หน้าสร้างแมพ: บอกว่าโค้ดพังตรงไหน
         else if (d.ck === 'say') { var t = text(d.t, 80); if (!t || now - st.sayLast < 500) return; st.sayLast = now; say.replaceChildren(mk('small', null, 'ข้อความจากเกม'), mk('div', null, t)); say.classList.remove('hidden'); st.sayT = 4; }
         else if (d.ck === 'ask') ask(d);
         else if (d.ck === 'mood') { if (g.CKMood && typeof d.v === 'string' && g.CKMood.set(d.v)) m.req(); }
@@ -276,14 +277,15 @@
         st.on = true; st.at = null; st.started = false; st.ready = false; st.tEnd = 0; st.acc = 0; st.rate = 0; st.search = 0; st.killed = '';
         tTime.textContent = tStat.textContent = ''; tScore.textContent = 'คะแนน 0'; top.classList.remove('hidden');
         var home = places.marble; walk.x = (home.x - 9) * S; walk.z = home.z * S; walk.h = walk.bh = Math.PI / 2; walk.y = walk.yv = 0; walk.snap = true;
+        if (st.studio) st.studio.setup();   // หน้าสร้างแมพ: ตั้งฐาน ของที่วาง และจุดเกิด ก่อนโค้ดเริ่ม
         st.stop = g.CKSandbox.mount(host, game.code, {
-          extra: bridge(list), onMessage: onMsg,
+          extra: (st.studio ? st.studio.extra : '') + bridge(list), onMessage: onMsg,
           onScore: function (v) { tScore.textContent = 'คะแนน ' + v; },
           onKilled: function (why) { if (why === 'navigate') kill('เกมพยายามเปิดหน้าอื่น'); }
         });
         st.frame = host.querySelector('iframe');
       }
-      var W = g.CKWorld.create({ m: m, S: S, walk: walk, places: places, text: text, send: send, free: free, spawned: function () { return st.objs; }, isOn: function () { return st.on; }, starting: function () { return st.on && !st.ready; }, jumped: function () { st.at = whereNow(); } });   // ย้ายด้วยคำสั่งไม่นับว่า "เดินเข้า" สถานที่
+      var W = g.CKWorld.create({ m: m, S: S, walk: walk, places: places, text: text, send: function (ev, a) { if (ev === 'touch' && st.studio && st.studio.quiet(a)) return; send(ev, a); }, free: free,spawned: function () { return st.objs; }, isOn: function () { return st.on; }, starting: function () { return st.on && !st.ready; }, jumped: function () { st.at = whereNow(); } });   // ย้ายด้วยคำสั่งไม่นับว่า "เดินเข้า" สถานที่
 
       g.CKMapGame.step = function (dt) {
         var now = Date.now();
@@ -314,8 +316,55 @@
       $('gExit').onclick = back;
       var HOW = 'เดินด้วยจอยซ้าย หรือปุ่มลูกศร / WASD';
       function intro(extra) { card(game.title, extra || HOW, '▶ เล่น', start); pickModel(); }
+      if (id === 'studio') {   // หน้าสร้างแมพแบบสตูดิโอ (studio.js): ใช้ตัวรันเกมชุดเดียวกัน ไม่โหลดเกมจากเซิร์ฟเวอร์
+        if (!g.CKStudio || !T.OrbitControls || !T.TransformControls) { card('โหลดหน้าสร้างแมพไม่สำเร็จ', 'ตรวจอินเทอร์เน็ตแล้วลองใหม่', 'ลองใหม่', function () { location.reload(); }); return; }
+        box.classList.add('hidden');
+        g.CKStudio.init({ m: m, S: S, walk: walk, W: W, places: places, list: list, free: free,
+          bind: function (hooks) { st.studio = hooks; },
+          play: function (code) { game = { title: 'สตูดิโอ', code: code }; start(); },
+          stop: function () { stopGame(); clearObjs(); clearFx(); W.reset(); if (g.CKMood) { if (g.CKMood.reset) g.CKMood.reset(); else g.CKMood.set(''); } st.sayT = 0; st.tEnd = 0; say.classList.add('hidden'); box.classList.add('hidden'); top.classList.add('hidden'); m.req(); },
+          spawned: function () { return st.n; },
+          who: function () {   // โทเค็นสำหรับคุยกับช่างเกม (นักเรียนล็อกอินอีเมล หรือครู) · null = ยังไม่ล็อกอิน
+            try {
+              var k = localStorage.getItem('classkhab_token'), sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; if (k && sid) return { token: k, sid: sid };
+              var t = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).token; return t ? { ttoken: t } : null;
+            } catch (e) { return null; }
+          },
+          api: function (body) { return fetch(SB + '/functions/v1/game-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: m.anonKey, Authorization: 'Bearer ' + m.anonKey }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); } });
+        return;
+      }
       custom = loadModel(); useKind = '';
       if (id === 'demo') { intro(HOW + ' เดินชนดาวเพื่อเก็บ'); return; }
+      // แมพจากหน้าสร้างแมพสตูดิโอที่บันทึกแล้ว: จัดฉากด้วยตัวเดียวกับปุ่ม "เล่น" ในหน้าสร้าง (studio.js)
+      // ปุ่มรายงานบนการ์ดเริ่มเกม (เกมของคนอื่น) · รายงานหลายครั้งจากหลายห้องจะซ่อนอัตโนมัติ
+      function reportButton(key, who, gameId) {
+        var rp = mk('button', 'mg-report', 'รายงานเกมนี้'); rp.type = 'button';
+        rp.onclick = function () {
+          var reason = g.prompt('รายงานเกมนี้เพราะอะไร (เช่น ไม่เหมาะสม ล้อเพื่อน)'); if (reason === null) return;
+          rp.disabled = true;
+          fetch(SB + '/functions/v1/game-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify(Object.assign({ action: 'report', id: gameId, reason: reason.slice(0, 200) }, who)) })
+            .then(function (r) { return r.json(); })
+            .then(function (r) { rp.textContent = r.ok ? 'ส่งรายงานแล้ว ขอบคุณนะ' : r.message || 'ส่งรายงานไม่สำเร็จ'; rp.disabled = !!r.ok; },
+              function () { rp.textContent = 'ต่ออินเทอร์เน็ตไม่ได้ ลองอีกครั้ง'; rp.disabled = false; });
+        };
+        if (box.firstChild) box.firstChild.appendChild(rp);
+      }
+      function playSaved(saved, meta, then) {
+        var go = function () {
+          var p = g.CKStudio.player({ m: m, S: S, walk: walk, W: W, places: places, list: list, free: free }, saved);
+          st.studio = p.hooks; game = Object.assign({ code: p.code }, meta); intro(); if (then) then();
+        };
+        if (g.CKStudio) { go(); return; }
+        var sc = document.createElement('script'); sc.src = 'studio.js?v=1'; sc.onload = go;
+        sc.onerror = function () { card('โหลดแมพไม่สำเร็จ', 'ตรวจอินเทอร์เน็ตแล้วลองใหม่', 'ลองใหม่', function () { location.reload(); }); };
+        document.head.appendChild(sc);
+      }
+      if (id === 'review') {   // แอดมินตรวจแมพที่รออนุมัติ: ข้อมูลมาจากหน้าแอดมินในเครื่องเดียวกัน ไม่ส่งรหัสมาหน้านี้
+        var rv = null; try { rv = JSON.parse(localStorage.getItem('ck-review') || 'null'); } catch (e) { rv = null; }
+        if (!rv || !rv.scene) { card('ไม่มีแมพให้ตรวจ', 'กดดูแมพจากหน้าแอดมินอีกครั้ง', 'ไปหน้าแอดมิน', back); return; }
+        playSaved({ scene: rv.scene, code: String(rv.code || '') }, { title: 'ตรวจ: ' + String(rv.title).slice(0, 60) });
+        return;
+      }
       card('กำลังโหลดเกม…', '', 'กลับไปหน้าเกม', back);
       var tok = null, sid; try { tok = localStorage.getItem('classkhab_token'); sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; } catch (e) { tok = null; }
       var tt; try { tt = (JSON.parse(localStorage.getItem('classkhab_teacher') || 'null') || {}).token; } catch (e) { tt = null; }
@@ -325,8 +374,11 @@
       fetch(SB + '/functions/v1/game-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify(Object.assign({ action: 'play', id: id }, who)) })
         .then(function (r) { return r.json(); }).then(function (r) {
           if (!r.ok || r.kind !== 'map') { card('เปิดเกมนี้ไม่ได้', 'อาจถูกลบ ซ่อน หรือยังไม่ได้เผยแพร่', 'กลับไปหน้าเกม', back); return; }
+          var meta = { id: id, title: String(r.title).slice(0, 60), mine: !!r.mine };
+          var report = r.mine ? null : function () { reportButton(key, who, id); };
+          if (r.studio) { playSaved({ scene: r.scene, code: String(r.code || '') }, meta, report); return; }
           if (r.scene && g.CKBuild) walls = g.CKBuild.mount(m, r.scene, places, list);
-          game = { id: id, title: String(r.title).slice(0, 60), code: String(r.code), mine: !!r.mine }; intro();
+          game = Object.assign({ code: String(r.code) }, meta); intro(); if (report) report();
         }).catch(function () { card('เชื่อมต่อไม่ได้', 'ตรวจอินเทอร์เน็ตแล้วลองใหม่', 'กลับไปหน้าเกม', back); });
     }
   };

@@ -452,5 +452,5 @@
     return api;
   }
 
-  g.CKWorld = { create: create, paint: null };
+  g.CKWorld = { create: create, paint: null, parts: parseParts, merge: merge };   // parts/merge: หน้าสร้างแมพ (studio.js) วาดของให้ตรงกับตอนเล่น
 })(window);
