@@ -134,7 +134,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 </header>
 
 <div id="stage">
-  <canvas id="cv" role="img" aria-label="แผนที่โรงเรียน 3 มิติ ลากเพื่อหมุน บีบเพื่อซูม หรือเปลี่ยนเป็นโหมดรายการ"></canvas>
+  <canvas id="cv" role="img" aria-label="แผนที่โรงเรียน 3 มิติ ลากเพื่อหมุนและก้มเงย บีบเพื่อซูม ลากสองนิ้วหรือคลิกขวาลากเพื่อเลื่อน หรือเปลี่ยนเป็นโหมดรายการ"></canvas>
   <div id="labels"></div>
   <div class="tools">
     <button id="zin" type="button" aria-label="ซูมเข้า">+</button><button id="zout" type="button" aria-label="ซูมออก">−</button><button id="rst" type="button" aria-label="รีเซ็ตมุม">⟲</button>
@@ -277,6 +277,14 @@ function nextClass(sched, now) {
 var S = 0.1, LH = 0.4;                // 1 เมตร = 0.1 หน่วยโลก · ความสูงต่อชั้น 4 ม. (ตามจริง)
 var gl = null, scene, cam, renderer, cv = $('cv'), stage = $('stage'), labsEl = $('labels');
 var YAW0 = 0, yaw = YAW0, pitch = 0.62, zoom = 1, cx = 0, cz = 0;
+// กล้องมุมบนอิสระ: หมุนรอบได้ไม่จำกัด ก้มเงยจากเกือบระดับพื้นถึงมองตรงลง และเลื่อนได้ (panX/panZ แยกจาก cx/cz ที่แสงกับทัวร์ใช้)
+var PITCH0 = pitch, PITCH_MIN = 0.35, PITCH_MAX = 1.55, panX = 0, panZ = 0, panMaxX = 0, panMaxZ = 0;
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function panTo(x, z) { panX = clamp(x, -panMaxX, panMaxX); panZ = clamp(z, -panMaxZ, panMaxZ); }
+function panBy(dx, dy) {   // เลื่อนให้พื้นตามนิ้ว (พิกเซลบนจอ)
+  var per = 2 * cam.right / (stage.clientWidth || 1), deep = dy * per / Math.max(0.35, Math.sin(pitch)), sy = Math.sin(yaw), cs = Math.cos(yaw);
+  panTo(panX - cs * dx * per - sy * deep, panZ + sy * dx * per - cs * deep);
+}
 var meshes = [], labels = [], groups = {}, sel = null;      // sel = { keys:[...], level }
 var raf = 0;
 function isDark() { return document.documentElement.classList.contains('dark'); }
@@ -542,7 +550,7 @@ function init3d() {
     }
     minx = Math.min(minx, c.x - c.l / 2); maxx = Math.max(maxx, c.x + c.l / 2); minz = Math.min(minz, c.z - c.l / 2); maxz = Math.max(maxz, c.z + c.l / 2);
   });
-  cx = (minx + maxx) / 2 * S; cz = (minz + maxz) / 2 * S;
+  cx = (minx + maxx) / 2 * S; cz = (minz + maxz) / 2 * S; panMaxX = (maxx - minx) / 2 * S; panMaxZ = (maxz - minz) / 2 * S;
   var half = Math.max(maxx - minx, maxz - minz) / 2 * S + 4, sc = sun.shadow.camera;
   sun.position.set(cx - 25, 45, cz + 18); sun.target.position.set(cx, 0, cz);
   sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.near = 1; sc.far = 140; sc.updateProjectionMatrix();
@@ -731,8 +739,10 @@ function frame() {
   var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   if (view !== 'map') { pcam.aspect = w / h; pcam.updateProjectionMatrix(); return; }   // กล้องมุมพื้นตั้งตำแหน่งใน stepWalk/stepTour
   var W = (w < h ? 17 : 16 * w / h) / zoom, H = W * h / w;
-  cam.left = -W; cam.right = W; cam.top = H; cam.bottom = -H; cam.updateProjectionMatrix();
-  var d = 120; cam.position.set(cx + d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), cz + d * Math.cos(pitch) * Math.cos(yaw)); cam.lookAt(cx, 0, cz);
+  // กล้องขนาน ระยะไม่มีผลกับขนาดภาพ แต่ตอนก้มต่ำต้องถอยไกลพอ ไม่งั้นขอบล่างของภาพเริ่มจากใต้พื้น
+  var d = Math.max(120, (H + 5) / Math.tan(pitch)), tx = cx + panX, tz = cz + panZ;
+  cam.left = -W; cam.right = W; cam.top = H; cam.bottom = -H; cam.far = d + 400; cam.updateProjectionMatrix();
+  cam.position.set(tx + d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), tz + d * Math.cos(pitch) * Math.cos(yaw)); cam.lookAt(tx, 0, tz);
 }
 function draw() {
   if (!gl) return;
@@ -1792,14 +1802,14 @@ var ptr = {}, moved = 0, p0 = 0, z0 = 1, rc, mv;
 function bindCtl() {
   rc = new THREE.Raycaster(); mv = new THREE.Vector2();
   cv.addEventListener('pointerdown', function (e) {
-    cv.setPointerCapture(e.pointerId); ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mv: 0, role: '' }; moved = 0;
+    cv.setPointerCapture(e.pointerId); ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mv: 0, role: '', pan: e.button === 2 || e.shiftKey }; moved = 0;
     if (view === 'walk' && isGame()) {
       var r0 = stage.getBoundingClientRect();
       if (e.pointerType !== 'mouse' && joyId == null && e.clientX - r0.left < r0.width / 2) { ptr[e.pointerId].role = 'joy'; joyId = e.pointerId; joyStart(e); } else ptr[e.pointerId].role = 'look';
       return;
     }
     if (view === 'walk' && Object.keys(ptr).length === 1) joyStart(e);
-    var k = Object.keys(ptr); if (k.length === 2) { p0 = Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y); z0 = zoom; }
+    var k = Object.keys(ptr); if (k.length === 2) { p0 = Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y); z0 = zoom; ptr[k[0]].pan = ptr[k[1]].pan = true; }   // สองนิ้ว: ซูม+เลื่อน นิ้วที่เหลือเลื่อนต่อ ภาพไม่กระตุก
   });
   cv.addEventListener('pointermove', function (e) {
     var p = ptr[e.pointerId]; if (!p) return; var k = Object.keys(ptr);
@@ -1810,21 +1820,25 @@ function bindCtl() {
     }
     if (view === 'walk') { moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; if (k.length === 1) joyMove(p); return; }
     if (view === 'tour') { moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; return; }
-    if (k.length === 1) { var dx = e.clientX - p.x; moved += Math.abs(dx) + Math.abs(e.clientY - p.y); yaw -= dx * 0.008; }
-    else if (k.length === 2) { p.x = e.clientX; p.y = e.clientY; zoom = Math.max(0.7, Math.min(3, z0 * Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y) / p0)); moved += 10; req(); return; }
+    if (k.length === 1) {
+      var dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (p.pan) panBy(dx, dy); else { yaw -= dx * 0.008; pitch = clamp(pitch + dy * 0.008, PITCH_MIN, PITCH_MAX); }
+    }
+    else if (k.length === 2) { panBy((e.clientX - p.x) / 2, (e.clientY - p.y) / 2); p.x = e.clientX; p.y = e.clientY; zoom = Math.max(0.7, Math.min(3, z0 * Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y) / p0)); moved += 10; req(); return; }
     p.x = e.clientX; p.y = e.clientY; req();
   });
   function up(e) {
     var pp = ptr[e.pointerId], had = !!pp; delete ptr[e.pointerId];
     if (view === 'walk' && isGame()) { if (e.pointerId === joyId) joyEnd(); else if (had && pp.role === 'look') walk.looking = Object.keys(ptr).some(function (k2) { return ptr[k2].role === 'look'; }); if (had && pp.mv < 6) pick(e); return; }
     if (view === 'walk') joyEnd();
-    if (had && moved < 6 && !Object.keys(ptr).length) { if (view === 'tour') tourPlay(!tour.play); else pick(e); }
+    if (had && moved < 6 && !Object.keys(ptr).length && !(view === 'map' && pp.pan)) { if (view === 'tour') tourPlay(!tour.play); else pick(e); }
   }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptr[e.pointerId]; walk.looking = false; if (view === 'walk' && (!isGame() || e.pointerId === joyId)) joyEnd(); });
+  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); if (view === 'walk') { walk.dist = Math.max(0.3, Math.min(2.5, walk.dist * (e.deltaY < 0 ? 0.9 : 1.1))); return; } if (view !== 'map') return; zoom = Math.max(0.7, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); req(); }, { passive: false });
   $('zin').onclick = function () { zoom = Math.min(3, zoom * 1.25); req(); };
   $('zout').onclick = function () { zoom = Math.max(0.7, zoom / 1.25); req(); };
-  $('rst').onclick = function () { yaw = YAW0; zoom = 1; req(); };
+  $('rst').onclick = function () { yaw = YAW0; pitch = PITCH0; zoom = 1; panX = panZ = 0; req(); };
 }
 function pick(e) {
   if (QZ.on) return;
@@ -1834,7 +1848,13 @@ function pick(e) {
   var u = hit.object.userData;
   if (u.type === 'b') showBuilding(u.id, u.has ? u.level : null); else showPlace(u.id);
 }
-function select(keys, level) { sel = keys && keys.length ? { keys: keys, level: level == null ? null : level } : null; req(); updateList(); if (view === 'walk') setTarget(); }
+function select(keys, level) { sel = keys && keys.length ? { keys: keys, level: level == null ? null : level } : null; if (sel) reveal(sel.keys[0]); req(); updateList(); if (view === 'walk') setTarget(); }
+function reveal(k) {   // เลือกจากรายการตอนซูม/เลื่อนอยู่แล้วเป้าหมายอยู่นอกจอ: เลื่อนกล้องไปหา
+  var c = CAMPUS_BY[k]; if (!c || !gl || view !== 'map' || !stage.clientWidth) return;
+  frame(); cam.updateMatrixWorld();
+  var p = new THREE.Vector3(c.x * S, 0, c.z * S).project(cam);
+  if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1) panTo(c.x * S - cx, c.z * S - cz);
+}
 
 // ===== แผงรายละเอียด =====
 var out = $('out'), viewDay = 0, lastQuery = null, cache = {};
@@ -2269,7 +2289,7 @@ if (window.CKMapGame && gl) window.CKMapGame.init({ anonKey: SUPABASE_ANON_KEY, 
   enter: function () { var keep = saved === 'ls' ? 'list' : '3d'; setMode(true); try { localStorage.setItem('classkhab_map_mode', keep); } catch (e) { /* ไม่เป็นไร */ } ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); }); setView('walk'); ['tgt', 'gWhere', 'legend'].forEach(function (id) { $(id).classList.add('hidden'); }); walk.beacon.visible = false; } });
 // เล่นออนไลน์ (เห็นเพื่อนเดิน) · ไม่เปิดในโหมดควิซและโหมดเกม
 if (window.CKMapNet && gl && !QZ_ID && !/[?&]game=/.test(location.search)) try { window.CKMapNet.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, req: req, scene: function () { return scene; }, view: function () { return view; }, avatarTexture: avatarTexture }); } catch (e) { /* ออนไลน์เสีย แผนที่ยังใช้ได้ */ }
-window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
+window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, yaw: yaw, pitch: pitch, pan: [panX, panZ], gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
 if (QZ_ID) { QZ.savedMode = saved === 'ls' ? 'list' : '3d'; window.__map.quiz = function () { return { phase: QZ.phase, zone: QZ.zone, q: QZ.q ? QZ.q.i : null, score: QZ.score, x: walk.x, z: walk.z, A: QZ.A ? { x: QZ.A.x, z: QZ.A.z, zones: QZ.A.zones.map(function (Z) { return { x: Z.x, z: Z.z, s: Z.s, v: Z.g.visible }; }) } : null }; }; qzInit(); }
 })();
 </script>
