@@ -787,6 +787,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .hw-sub { width: 100%; min-height: 6rem; padding: 0.6rem 0.75rem; border: 1px solid rgba(100, 116, 139, .35); border-radius: 12px; background: transparent; color: inherit; font-size: 1rem; margin-bottom: 0.5rem; }
       .hw-subview { margin: 0.25rem 0 0.5rem; padding: 0.6rem 0.75rem; border-radius: 0.75rem; background: rgba(100, 116, 139, 0.08); font-size: 0.85rem; } .hw-subview p { white-space: pre-wrap; word-break: break-word; margin: 0 0 0.35rem; }
       .hw-meta { font-size: 0.75rem; color: var(--mut); margin-top: 0.25rem; } html.dark .hw-meta { color: #94a3b8; }
+      .cal-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; } #hwBody > .cal-row { margin: -0.5rem 0 1rem; }
+      .cal-btn { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid #bfdbfe; border-radius: 12px; font-size: 0.875rem; font-weight: 600; color: #1d4ed8; } html.dark .cal-btn { border-color: #243152; color: #93c5fd; }
+      .tt-done.cal-wrap { flex-wrap: wrap; } .cal-wrap .tt-txt { flex-basis: 0; } .cal-wrap .cal-row { width: 100%; margin-top: 0; }
       .hw-more { font-size: 0.75rem; font-weight: 600; color: #2563eb; margin-top: 0.4rem; } html.dark .hw-more { color: #60a5fa; }
       .hw-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid rgba(100, 116, 139, 0.15); font-size: 0.85rem; } .hw-row > span { flex: 1; font-variant-numeric: tabular-nums; }
       .hw-row select, .hw-row input { min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid rgba(100, 116, 139, .35); border-radius: 0.6rem; background: transparent; color: inherit; font-size: 0.9rem; } .hw-row input { width: 5rem; text-align: right; }
@@ -3948,6 +3951,39 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       let _icT; function refreshIcons() { clearTimeout(_icT); _icT = setTimeout(() => { try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ไม่มีไอคอนก็ใช้งานต่อได้ */ } }, 0); }
       function ic(name) { const i = document.createElement('i'); i.setAttribute('data-lucide', name); i.className = 'ic'; refreshIcons(); return i; }
       function micon(tag, cls, name, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.append(ic(name)); if (text) e.append(document.createTextNode(' ' + text)); return e; }
+      // [cal] เพิ่มลงปฏิทินของฉัน: ลิงก์ Google ปฏิทิน หรือไฟล์ .ics · คัดลอกครั้งเดียว ไม่เชื่อมบัญชี ไม่ผ่าน AI · ส่งไปแค่หัวข้อกับลิงก์แอป
+      // ev = { uid, title, date: 'YYYY-MM-DD' } = ทั้งวัน · มี at (ISO) ด้วย = ยาว mins นาที · ends = at คือเวลาส่ง (จบที่เวลานั้น)
+      function calSpan(ev) {
+        const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+        const at = ev.at ? Date.parse(ev.at) : NaN;
+        if (!Number.isNaN(at)) { const len = (ev.mins || 60) * 60000, from = ev.ends ? at - len : at; return { day: false, from: stamp(from), to: stamp(from + len) }; }
+        const t = /^\d{4}-\d\d-\d\d$/.test(ev.date || '') ? Date.parse(ev.date + 'T00:00:00Z') : NaN;
+        if (Number.isNaN(t)) return null;
+        const d = (x) => new Date(x).toISOString().slice(0, 10).replace(/-/g, '');
+        return { day: true, from: d(t), to: d(t + 86400000) };
+      }
+      const CAL_NOTE = 'จาก ClassKhab https://classkhab.com/';
+      const calTitle = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      const calGoogle = (ev, s) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: calTitle(ev.title), dates: s.from + '/' + s.to, details: CAL_NOTE });
+      function calIcs(ev, s, now = Date.now()) {
+        const esc = (v) => v.replace(/[\\;,]/g, '\\$&'), kind = s.day ? ';VALUE=DATE' : '';
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClassKhab//TH', 'BEGIN:VEVENT', 'UID:' + ev.uid + '@classkhab.com', 'DTSTAMP:' + new Date(now).toISOString().replace(/[-:]|\.\d{3}/g, ''),
+          'DTSTART' + kind + ':' + s.from, 'DTEND' + kind + ':' + s.to, 'SUMMARY:' + esc(calTitle(ev.title)), 'DESCRIPTION:' + esc(CAL_NOTE), 'END:VEVENT', 'END:VCALENDAR'];
+        // บรรทัดยาวเกิน 75 ไบต์ต้องขึ้นบรรทัดต่อ (นำด้วยเว้นวรรค) โดยไม่ตัดกลางตัวอักษร
+        const enc = new TextEncoder();
+        return lines.map((l) => { let out = '', n = 0; for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 74) { out += '\r\n '; n = 1; } out += ch; n += b; } return out; }).join('\r\n') + '\r\n';
+      }
+      // งาน/สอบ/ประกาศที่มีวันกำหนด: การบ้านจบที่เวลาส่ง (30 นาที) สอบและประกาศเริ่มที่เวลานั้น (1 ชั่วโมง)
+      const calOfPost = (it) => ({ uid: 'post-' + it.id, title: (it.kind === 'exam' ? 'สอบ: ' : it.kind === 'homework' ? 'ส่งงาน: ' : '') + it.title + (it.subject ? ' (' + it.subject + ')' : ''), date: it.due_date, at: it.due_at, mins: it.kind === 'homework' ? 30 : 60, ends: it.kind === 'homework' });
+      function calRow(ev, cls) {
+        const s = calSpan(ev); if (!s) return null;
+        const row = mk('div', 'cal-row'), g = mk('a', cls, 'Google ปฏิทิน'), f = mk('button', cls, 'ปฏิทินอื่น (.ics)');
+        g.href = calGoogle(ev, s); g.target = '_blank'; g.rel = 'noopener noreferrer';
+        f.type = 'button';
+        f.onclick = () => { const a = mk('a'); a.href = URL.createObjectURL(new Blob([calIcs(ev, s)], { type: 'text/calendar;charset=utf-8' })); a.download = 'classkhab.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
+        row.append(g, f); return row;
+      }
+      // [/cal]
       const dueText = (s) => { const d = daysUntil(s); return d < 0 ? 'เลยกำหนด' : d === 0 ? 'วันนี้' : d === 1 ? 'พรุ่งนี้' : `อีก ${d} วัน`; };
 
       // --- แถบนับถอยหลังสอบ: รวมสอบจากปฏิทินโรงเรียน (events) กับโพสต์ "สอบ/ทดสอบ" ของห้องที่มีวันกำหนด ---
@@ -4577,6 +4613,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
             if (it.body) card.append(mk('p', 'text-sm text-slate-600 mt-1.5 whitespace-pre-wrap break-words line-clamp-2', it.body));
             const more = mk('button', 'hw-more', 'ดูรายละเอียด' + (it.grading === 'score' ? ' และคะแนน' : it.grading === 'status' ? ' และสถานะการส่ง' : '') + ' ›'); more.onclick = () => hwOpen(it.id); card.append(more);
           } else if (it.body) card.append(mk('p', 'text-sm text-slate-600 mt-1.5 whitespace-pre-wrap break-words', it.body));
+          if (!it.teacher && isTask(it)) {
+            const cal = calRow(calOfPost(it), 'cal-btn');
+            if (cal) { const open = mk('button', 'hw-more', 'เพิ่มลงปฏิทิน ›'); open.type = 'button'; open.onclick = () => open.replaceWith(cal); card.append(open); }
+          }
           card.append(mk('p', 'text-[11px] text-slate-500 mt-1.5', ago(it.created_at)));
           list.append(card);
         }
@@ -7132,6 +7172,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         body.append(dl);
         if (it.body) body.append(mk('div', 'hw-desc', it.body));
         if (it.files && it.files.length) body.append(mk('div', 'pf-l', 'ใบงาน'), hwFilesBox(it.files, { teacher: false }));
+        // ยังไม่เลยกำหนด: ใส่ลงปฏิทินของตัวเองได้
+        const cal = it.due_date && daysUntil(it.due_date) >= 0 ? calRow(calOfPost(it), 'cal-btn') : null;
+        if (cal) body.append(mk('div', 'pf-l', 'เพิ่มลงปฏิทินของฉัน'), cal);
         // ถาม AI เรื่องงานนี้: ซ่อนเมื่อครูปิด AI หรือเซิร์ฟเวอร์ยังเป็นรุ่นเก่า (ไม่ส่ง ai_mode มา)
         if (it.kind === 'homework' && (it.ai_mode === 'hint' || it.ai_mode === 'explain')) {
           const ai = mk('button', 'hw-ai'); ai.type = 'button'; const ic = mk('i'); ic.dataset.lucide = 'message-circle-question'; const tx = mk('span'); tx.append(mk('b', null, 'ถาม ' + BOT_NAME + ' เรื่องงานนี้'), mk('small', null, r.login ? TT_MODE[it.ai_mode] : 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน')); ai.append(ic, tx);
@@ -8154,7 +8197,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const n = dayNum(date) - dayNum(bkkToday());
         return (n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(at)) + ' ' + time;
       }
-      const ttGone = (id) => ttEl('ttLog').querySelectorAll(`[data-rid="${Number(id)}"]`).forEach((b) => b.replaceWith(mk('span', 'tt-gone', 'ยกเลิกแล้ว')));
+      const ttGone = (id) => { ttEl('ttLog').querySelectorAll(`[data-rid="${Number(id)}"]`).forEach((b) => b.replaceWith(mk('span', 'tt-gone', 'ยกเลิกแล้ว'))); ttEl('ttLog').querySelectorAll(`[data-calrid="${Number(id)}"]`).forEach((r) => r.remove()); };
       async function ttRemCancel(id, btn) {
         btn.disabled = true;
         const r = await tutorCall({ action: 'reminder_cancel', id });
@@ -8179,9 +8222,18 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (c.type === 'missing') return ttList('list-checks', 'ยังไม่ส่งงาน', c.items.map((x) => { const d = mk('details'); d.append(mk('summary', null, x.title + ' · ' + x.missing.length + '/' + x.total + ' คน'), mk('p', 'tt-lead', 'เลข ' + x.missing.join(', '))); return [x.room, d]; }));
         if (c.type === 'subs') return ttList('users', 'สอนแทน', c.items.map((x) => [ttWhen(x.day + 'T12:00:00+07:00').replace(/ 12:00$/, ''), 'คาบ ' + x.period + ' · ' + x.room + ' · ' + x.subject + ' · ' + x.state + (x.who ? ' (' + x.who + ')' : '')]));
         if (c.type === 'appts') return ttList('calendar-clock', 'นัดนักเรียน', c.items.map((x) => [ttWhen(x.at), (x.student_id ? 'เลข ' + x.student_id : 'ห้อง ' + x.room) + ' · ' + x.place + (x.note ? ' · ' + x.note : '')]));
-        if (c.type === 'reminder') { const b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(c.id, b)); b.dataset.rid = c.id; return ttDone('bell', c.title, ttWhen(c.at) + ' · แจ้งเตือนทุกเครื่องที่เปิดรับไว้', b); }
+        if (c.type === 'reminder') {
+          const b = ttBtn('tt-cancel', 'ยกเลิก', () => ttRemCancel(c.id, b)); b.dataset.rid = c.id;
+          const done = ttDone('bell', c.title, ttWhen(c.at) + ' · แจ้งเตือนทุกเครื่องที่เปิดรับไว้', b);
+          const cal = Date.parse(c.at) > Date.now() ? calRow({ uid: 'remind-' + c.id, title: c.title, at: c.at, mins: 30 }, 'tt-act') : null;
+          if (cal) { cal.dataset.calrid = c.id; done.classList.add('cal-wrap'); done.append(cal); }
+          return done;
+        }
         if (c.type === 'reminder_cancelled') { ttGone(c.id); return ttDone('bell-off', c.title, 'ยกเลิกเตือนแล้ว'); }
-        if (c.type === 'info' && Object.hasOwn(TT_INFO, c.kind)) return ttList(TT_INFO[c.kind][0], TT_INFO[c.kind][1], c.items.map((x) => [x.at ? ttWhen(x.at) : ttDay(x.date), x.text]));
+        if (c.type === 'info' && Object.hasOwn(TT_INFO, c.kind)) return ttList(TT_INFO[c.kind][0], TT_INFO[c.kind][1], c.items.map((x, n) => {
+          const cal = c.kind === 'appointments' && Date.parse(x.at) > Date.now() ? calRow({ uid: 'appt-' + Date.parse(x.at) + '-' + n, title: 'นัดกับครู', at: x.at, mins: 30 }, 'tt-act') : null;   // ไม่ส่งชื่อครูหรือสถานที่ออกไป
+          return [x.at ? ttWhen(x.at) : ttDay(x.date), x.text, ...(cal ? [cal] : [])];
+        }));
         if (c.type !== 'summary') return document.createTextNode('');   // การ์ดชนิดที่หน้านี้ยังไม่รู้จัก ไม่แสดงอะไร
         return ttDone('sun', c.on ? 'สรุปทุกเช้า ' + c.time : 'ปิดสรุปเช้าแล้ว', c.on ? 'เฉพาะวันเรียน · พิมพ์บอกเพื่อเปลี่ยนเวลาหรือปิด' : 'พิมพ์บอกเพื่อเปิดอีกครั้ง');
       }
