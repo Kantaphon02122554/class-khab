@@ -310,6 +310,80 @@ async function withReports(rows: any[]) {
   return rows.map((r) => ({ ...r, reports: n.get(r.id) ?? 0 }));
 }
 
+// ---------- รายงานโซเชียลทุกห้อง ----------
+const SOCIAL_SOURCES = new Map([
+  ['post', { table: 'social_kudos', reports: 'social_reports', key: 'kudos_id', cols: 'id, class_id, nick, poster, student_id, kind, title, tag, line, hidden, created_at' }],
+  ['clip', { table: 'social_clips', reports: 'social_clip_reports', key: 'clip_id', cols: 'id, class_id, nick, poster, student_id, src, yt_id, title, note, hidden, created_at' }],
+  ['comment', { table: 'social_comments', reports: 'social_creports', key: 'comment_id', cols: 'id, class_id, nick, poster, student_id, body, hidden, created_at' }],
+]);
+// เกณฑ์ซ่อนอัตโนมัติต้องตรงกับ social/index.ts (REPORT_HIDE, PHOTO_HIDE และเรื่องความปลอดภัยซ่อนทันที)
+const SOCIAL_HIDE = 3, SOCIAL_MEDIA_HIDE = 2;
+
+// รูป/วิดีโอของโพสต์ที่ถูกรายงาน (ลิงก์ชั่วคราว) · counts = โพสต์ที่ใช้เกณฑ์ซ่อนแบบมีรูป/วิดีโอ
+async function postMedia(ids: number[]) {
+  const [{ data: gp }, { data: gv }, ph, vd] = await Promise.all([
+    db.from('social_settings').select('enabled').eq('scope', 'photos').maybeSingle(),
+    db.from('social_settings').select('enabled').eq('scope', 'videos').maybeSingle(),
+    db.from('social_photos').select('kudos_id, path, pos').in('kudos_id', ids).order('pos', { ascending: true }),
+    db.from('social_videos').select('kudos_id, path, status').in('kudos_id', ids).in('status', ['ok', 'review']),
+  ]);
+  if (ph.error || vd.error) return null;
+  const photos = new Map<number, string[]>(), video = new Map<number, string>(), counts = new Set<number>();
+  const sign = async (bucket: string, paths: string[]) => {
+    if (!paths.length) return new Map<string, string>();
+    const { data } = await db.storage.from(bucket).createSignedUrls(paths, 600);
+    return new Map((data ?? []).map((x) => [x.path, x.signedUrl]));
+  };
+  const [pu, vu] = await Promise.all([sign('social-photos', (ph.data ?? []).map((p) => p.path)), sign('social-videos', (vd.data ?? []).map((v) => v.path))]);
+  for (const p of ph.data ?? []) {
+    if (gp?.enabled !== false) counts.add(p.kudos_id);
+    const u = pu.get(p.path); if (u) photos.set(p.kudos_id, [...(photos.get(p.kudos_id) ?? []), u]);
+  }
+  for (const v of vd.data ?? []) {
+    if (gv?.enabled === true && v.status === 'ok') counts.add(v.kudos_id);
+    const u = vu.get(v.path); if (u) video.set(v.kudos_id, u);
+  }
+  return { photos, video, counts };
+}
+
+// รวมรายงานต่อรายการ · ไม่ส่งว่าใครเป็นคนรายงาน · อ่านพลาดตรงไหนคืน null (ห้ามกลายเป็น "ไม่มีรายงาน")
+async function socialReported() {
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = [];
+  for (const [type, src] of SOCIAL_SOURCES) {
+    const { data: reps, error: re } = await db.from(src.reports).select(`${src.key}, reason, created_at`).order('created_at', { ascending: false }).limit(500);
+    if (re) return null;
+    const by = new Map<number, { n: number; reasons: Record<string, number>; last: string }>();
+    // deno-lint-ignore no-explicit-any
+    for (const r of (reps ?? []) as any[]) {
+      const v = by.get(r[src.key]) ?? { n: 0, reasons: {}, last: r.created_at };
+      v.n++; v.reasons[r.reason] = (v.reasons[r.reason] ?? 0) + 1; by.set(r[src.key], v);
+    }
+    if (!by.size) continue;
+    const ids = [...by.keys()];
+    const { data: rows, error } = await db.from(src.table).select(src.cols).in('id', ids);
+    if (error) return null;
+    const media = type === 'post' ? await postMedia(ids) : { photos: new Map(), video: new Map(), counts: new Set() };
+    if (!media) return null;
+    // deno-lint-ignore no-explicit-any
+    for (const r of (rows ?? []) as any[]) {
+      const rep = by.get(r.id)!;
+      const text = type === 'comment' ? r.body : type === 'clip' ? [r.title, r.note].filter(Boolean).join(' — ')
+        : r.kind === 'kudos' ? (r.line || r.tag || '') : [r.title, r.line].filter(Boolean).join(' — ');
+      const selfharm = !!rep.reasons.selfharm;
+      out.push({
+        type, id: r.id, class_id: r.class_id, nick: r.nick, poster: r.poster, student_id: r.student_id, text: text || '', created_at: r.created_at,
+        hidden: !!r.hidden, reports: rep.n, reasons: rep.reasons, last_report: rep.last, selfharm,
+        auto_hidden: selfharm || rep.n >= (media.counts.has(r.id) ? SOCIAL_MEDIA_HIDE : SOCIAL_HIDE),
+        photos: media.photos.get(r.id) ?? [], video: media.video.get(r.id) ?? null,
+        src: type === 'clip' ? r.src || 'yt' : null, yt_id: type === 'clip' ? r.yt_id : null,
+      });
+    }
+  }
+  // ยังไม่ได้จัดการขึ้นก่อน แล้วเรื่องความปลอดภัย จำนวนรายงาน และเวลาที่แจ้งล่าสุด
+  return out.sort((a, b) => Number(a.hidden) - Number(b.hidden) || Number(b.selfharm) - Number(a.selfharm) || b.reports - a.reports || (a.last_report < b.last_report ? 1 : -1));
+}
+
 // รายละเอียดของห้องเดียว
 async function room(classId: string) {
   const [subs, line, anns, logs, items, pw, cls] = await Promise.all([
@@ -962,6 +1036,18 @@ Deno.serve(safe(async (req) => {
       }
       await db.from(t).delete().eq('id', id);
       return json({ ok: true });
+    }
+    case 'social_reports': {   // สิ่งที่ถูกรายงานในโซเชียลทุกห้อง (โพสต์ คลิป ความเห็น) รวมหน้าเดียว
+      const items = await socialReported();
+      return items ? json({ ok: true, items }) : json({ ok: false }, 500);
+    }
+    case 'social_dismiss': {   // "ไม่ผิด": เลิกซ่อนแล้วล้างรายงาน (ลบรายงานพลาด รายการยังค้างให้กดใหม่)
+      const src = SOCIAL_SOURCES.get(String(b.type)), id = Number(b.id);
+      if (!src || !Number.isInteger(id)) return json({ ok: false }, 400);
+      const { error: ue } = await db.from(src.table).update({ hidden: false }).eq('id', id);
+      if (ue) return json({ ok: false }, 500);
+      const { error } = await db.from(src.reports).delete().eq(src.key, id);
+      return error ? json({ ok: false }, 500) : json({ ok: true });
     }
     case 'schedule_reports': {   // รายงานตารางผิดที่ยังไม่ปิด รวมต่อคาบ
       const { data } = await db.from('schedule_reports')

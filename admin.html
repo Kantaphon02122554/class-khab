@@ -1063,7 +1063,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   }
   // ---------- "ควรเปิดดู": รวมเรื่องที่ต้องกดจากทุกส่วนไว้หน้าแรก ----------
   const TODO = {};
-  const TODO_AT = { msg: ['ข้อความจากนักเรียนที่ยังไม่อ่าน', 'rooms'], posts: ['โพสต์ที่ถูกรายงาน', 'rooms'], sched: ['คาบที่มีคนแจ้งว่าตารางผิด', 'rooms'],
+  const TODO_AT = { msg: ['ข้อความจากนักเรียนที่ยังไม่อ่าน', 'rooms'], social: ['รายการในโซเชียลที่ถูกรายงาน', 'rooms'], posts: ['โพสต์ที่ถูกรายงาน', 'rooms'], sched: ['คาบที่มีคนแจ้งว่าตารางผิด', 'rooms'],
     market: ['ร้านหรือสินค้าที่รออนุมัติหรือถูกรายงาน', 'community', 'sec-market'], ndlp: ['คำขอผูกอีเมล ndlp ที่รออนุมัติ', 'users', 'sec-ndlp'], games: ['เกมที่ถูกรายงานหรือซ่อน', 'community', 'sec-games'],
     open: ['ข้อความในโอเพ่นแชทที่ถูกรายงาน', 'community', 'sec-open'], dl: ['ข้อความแชทส่งอาหารที่ถูกรายงาน', 'food', 'sec-dl'] };
   function todo(key, n) {
@@ -1078,7 +1078,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     }
     if (!ul.children.length) ul.append(mk('li', 'empty', 'ไม่มีเรื่องให้ดู'));
     const badge = (id, sum) => { const e = $(id); e.textContent = sum; e.classList.toggle('hidden', !sum); };
-    badge('roomsCount', (TODO.msg || 0) + (TODO.posts || 0) + (TODO.sched || 0));
+    badge('roomsCount', (TODO.msg || 0) + (TODO.social || 0) + (TODO.posts || 0) + (TODO.sched || 0));
     badge('commCount', (TODO.market || 0) + (TODO.games || 0) + (TODO.open || 0));
     badge('foodCount', TODO.dl || 0);
   }
@@ -1086,11 +1086,65 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   async function loadTodo() {
     if (Date.now() - todoAt < 120000) return; todoAt = Date.now();
     try {
-      const [a, p, s] = await Promise.all([api({ action: 'achat_threads' }), api({ action: 'reports' }), api({ action: 'schedule_reports' })]);
+      const [a, p, s, so] = await Promise.all([api({ action: 'achat_threads' }), api({ action: 'reports' }), api({ action: 'schedule_reports' }), api({ action: 'social_reports' })]);
       if (a.body.ok) todo('msg', a.body.unread);
       if (p.body.ok) todo('posts', p.body.items.length);
       if (s.body.ok) todo('sched', s.body.items.length);
+      // ฟังก์ชันรุ่นเก่าตอบ action ที่ไม่รู้จักเป็นสถานะระบบ (ok แต่ไม่มี items)
+      if (so.body.ok && Array.isArray(so.body.items)) todo('social', so.body.items.filter((x) => !x.hidden).length);
     } catch (e) { todoAt = 0; }
+  }
+  // ---------- รายงานโซเชียลทุกห้อง (โพสต์ คลิป ความเห็น) ----------
+  const CLIP_SRC = { yt: ['YouTube', (v) => 'https://www.youtube.com/watch?v=' + v], tt: ['TikTok', (v) => 'https://www.tiktok.com/@/video/' + v], ig: ['Instagram', (v) => 'https://www.instagram.com/p/' + v + '/'], fb: ['Facebook', (v) => 'https://www.facebook.com/watch/?v=' + v] };
+  const clipLink = (c) => { const [name, url] = CLIP_SRC[c.src || 'yt'] || CLIP_SRC.yt; const a = mk('a', null, 'เปิดใน ' + name); a.href = url(encodeURIComponent(c.yt_id)); a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+  const SR_TYPE = { post: 'โพสต์', clip: 'คลิป', comment: 'ความเห็น' };
+  const SR_WHY = { bullying: 'ล้อเลียน/ไม่สุภาพ', private: 'ข้อมูลส่วนตัว', selfharm: 'ห่วงความปลอดภัยของเพื่อน (ด่วน)', other: 'อื่นๆ' };
+  async function loadSocialReports(card) {
+    let r; try { r = (await api({ action: 'social_reports' })).body; } catch (e) { r = {}; }
+    card.textContent = '';
+    if (!r.ok || !Array.isArray(r.items)) { card.append(mk('h3', null, 'รายงานโซเชียล'), mk('p', 'muted', 'โหลดไม่สำเร็จ ลองกดแท็บนี้อีกครั้ง')); return; }
+    const open = r.items.filter((x) => !x.hidden), done = r.items.filter((x) => x.hidden);
+    todo('social', open.length);
+    card.append(mk('h3', null, `รายงานโซเชียล (${open.length})`));
+    if (!open.length) card.append(mk('p', 'muted', 'ไม่มีรายงานค้าง'));
+    open.forEach((x) => card.append(socialReportRow(x, card)));
+    if (done.length) {
+      const d = mk('details'); d.append(mk('summary', 'muted', `ซ่อนไว้แล้ว (${done.length})`));
+      done.forEach((x) => d.append(socialReportRow(x, card)));
+      card.append(d);
+    }
+  }
+  function socialReportRow(x, card) {
+    const name = SR_TYPE[x.type];
+    const p = mk('div', 'post'), top = mk('div', 'top'); top.style.marginBottom = '0';
+    top.append(mk('span', 'kd', name), mk('b', null, `[${x.class_id}] ${x.nick}: ${x.text || '(ไม่มีข้อความ)'}`));
+    p.append(top);
+    const why = Object.entries(x.reasons).map(([k, n]) => `${SR_WHY[k] || k} ${n}`).join(', ');
+    p.append(mk('div', 'meta', `แจ้ง ${x.reports} ครั้ง: ${why} · ล่าสุด ${fmt(x.last_report)}`));
+    p.append(mk('div', 'meta', `${x.hidden ? 'ซ่อนโดยแอดมิน' : x.auto_hidden ? 'ซ่อนจากฟีดแล้ว (อัตโนมัติ)' : 'นักเรียนยังเห็นอยู่'} · ผู้ส่ง ${x.student_id ? 'เลข ' + x.student_id : '#' + x.poster} · ส่งเมื่อ ${fmt(x.created_at)}`));
+    if (x.photos.length || x.video || x.yt_id) {
+      const media = mk('div'); media.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px';
+      x.photos.forEach((u) => { const a = mk('a'), im = mk('img'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; im.src = u; im.alt = 'รูปในโพสต์'; im.style.cssText = 'width:96px;height:96px;object-fit:cover;border-radius:8px'; a.append(im); media.append(a); });
+      if (x.video) { const a = mk('a', null, 'เปิดวิดีโอ'); a.href = x.video; a.target = '_blank'; a.rel = 'noopener noreferrer'; media.append(a); }
+      if (x.yt_id) media.append(clipLink(x));
+      p.append(media);
+    }
+    const ops = mk('div'); ops.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+    const btn = (t, title, fn) => { const b = mk('button', 'x', t); b.title = title; b.onclick = fn; ops.append(b); };
+    const send = async (body) => {
+      ops.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      let ok = false; try { ok = (await api(body)).body.ok; } catch (e) {}
+      if (!ok) alert('ทำไม่สำเร็จ ลองใหม่อีกครั้ง');
+      await loadSocialReports(card);
+      return ok;
+    };
+    btn('ดูห้อง', 'ดูโซเชียลของห้องนี้', () => openRoom(x.class_id));
+    if (x.type !== 'comment') btn(x.hidden ? 'เลิกซ่อน' : 'ซ่อน', x.hidden ? 'เลิกซ่อน (รายงานยังอยู่)' : 'ซ่อนจากนักเรียน (ไม่ลบ)', () => send({ action: x.type === 'clip' ? 'social_clip_hide' : 'social_hide', id: x.id, hidden: !x.hidden }));
+    btn('ไม่ผิด', 'ล้างรายงานและให้นักเรียนเห็นตามปกติ', () => { if (confirm(`${x.selfharm ? 'มีคนแจ้งว่าห่วงความปลอดภัยของเพื่อน ตรวจให้แน่ใจก่อน\n\n' : ''}ล้างรายงานของ${name}นี้ และให้นักเรียนเห็นอีกครั้ง?`)) send({ action: 'social_dismiss', type: x.type, id: x.id }); });
+    btn('ลบ', 'ลบ' + name + 'นี้', () => { if (confirm(`ลบ${name}นี้? ลบแล้วกู้คืนไม่ได้`)) send({ action: x.type === 'post' ? 'social_delete' : x.type === 'clip' ? 'social_clip_delete' : 'social_comment_delete', id: x.id }); });
+    btn('ระงับ 24 ชม.', 'ระงับผู้ส่ง 24 ชม. (ใช้ร่วมกับแชต)', async () => { if (confirm(`ระงับผู้ส่ง #${x.poster} (${x.nick}) 24 ชั่วโมง?`) && await send({ action: 'chat_ban', class_id: x.class_id, poster: x.poster, hours: 24 })) alert('ระงับแล้ว ปลดได้ที่หน้าผู้ถูกระงับ'); });
+    p.append(ops);
+    return p;
   }
   let roomsSeq = 0, roomSeq = 0;   // เรียกซ้อนกันได้ (กดแท็บซ้ำ/เน็ตช้า) วาดเฉพาะรอบล่าสุด ไม่งั้นการ์ดขึ้นซ้ำ
   async function loadRooms() {
@@ -1098,6 +1152,8 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     try {
       const r = await api({ action: 'rooms' }); if (seq !== roomsSeq || !r.body.ok) return; ROOMS = r.body.rooms.sort(natural);
       const g = $('roomGrid'); g.textContent = '';
+      // การ์ดนี้ขึ้นเสมอแม้ไม่มีรายงาน จะได้รู้ว่าดูที่ไหน · โหลดแยก ไม่ให้การ์ดอื่นรอ
+      const soCard = mk('div', 'card'); soCard.append(mk('h3', null, 'รายงานโซเชียล'), mk('p', 'muted', 'กำลังโหลด…')); g.append(soCard); loadSocialReports(soCard);
       const rp = await api({ action: 'reports' });   // โพสต์ที่ถูกรายงาน
       if (seq !== roomsSeq) return;
       if (rp.body.ok) todo('posts', rp.body.items.length);
@@ -1277,8 +1333,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         const r = row('คลิป', c.title + (c.note ? ' — ' + c.note : ''), c, [
           btn(c.hidden ? 'แสดง' : 'ซ่อน', c.hidden ? 'แสดงกลับ' : 'ซ่อนคลิปนี้ (ไม่ลบ)', async () => { await api({ action: 'social_clip_hide', id: c.id, hidden: !c.hidden }); openRoom(id); }),
           btn('ลบ', 'ลบคลิปนี้', async () => { if (confirm('ลบคลิปนี้?')) { await api({ action: 'social_clip_delete', id: c.id }); openRoom(id); } })]);
-        const SRC = { yt: ['YouTube', (v) => 'https://www.youtube.com/watch?v=' + v], tt: ['TikTok', (v) => 'https://www.tiktok.com/@/video/' + v], ig: ['Instagram', (v) => 'https://www.instagram.com/p/' + v + '/'], fb: ['Facebook', (v) => 'https://www.facebook.com/watch/?v=' + v] }[c.src || 'yt'] || ['YouTube', (v) => 'https://www.youtube.com/watch?v=' + v];
-        const a = mk('a', null, 'เปิดใน ' + SRC[0]); a.href = SRC[1](encodeURIComponent(c.yt_id)); a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a); sc.append(r);
+        r.append(clipLink(c)); sc.append(r);
       });
       sc.append(mk('h3', null, `ความเห็นที่ถูกรายงาน (${s.comments.length})`)); sc.lastChild.style.marginTop = '12px';
       if (!s.comments.length) sc.append(mk('p', 'muted', 'ไม่มี'));
