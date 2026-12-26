@@ -17,7 +17,7 @@
     <script>
       try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
     </script>
-    <script src="game-sandbox.js?v=4"></script>
+    <script src="game-sandbox.js?v=5"></script>
     <script src="mapnet.js?v=3"></script>
     <script src="room.js?v=2"></script>
     <style>
@@ -71,6 +71,10 @@
         #vEdit.nocode .ed-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
       }
       #vEdit.nocode #edCodePane, #vEdit.nocode [data-pane-btn="code"] { display: none; }
+      /* มีแถวปุ่มเพิ่มความสมจริง/ย้อน: ลดความสูงเกมให้ปุ่มไม่ตกจอ */
+      #vEdit.upg #edStage { height: calc(100vh - 360px); height: calc(100dvh - 360px); min-height: 320px; }
+      @media (min-width: 900px) { #vEdit.upg #edStage { height: calc(100vh - 290px); height: calc(100dvh - 290px); } }
+      #vEdit.upg #edStage:fullscreen { height: 100%; }
       .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
       @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
     </style>
@@ -235,6 +239,10 @@
               <button id="edRestart" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เริ่มใหม่</button>
               <button id="edFull" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-600">เต็มจอ</button>
               <span id="edScore" class="text-slate-500 dark:text-slate-400"></span>
+            </div>
+            <div id="edUp" class="mt-2 hidden flex-wrap items-center gap-2 text-sm">
+              <button type="button" id="edUpGo" class="rounded-lg bg-slate-900 px-3 py-2 font-semibold text-white disabled:opacity-50 dark:bg-slate-600">เพิ่มความสมจริง</button>
+              <button type="button" id="edUndo" class="rounded-lg border border-slate-300 px-3 py-2 font-semibold disabled:opacity-50 dark:border-slate-600">ย้อนการแก้ล่าสุด</button>
             </div>
           </div>
         </div>
@@ -478,6 +486,14 @@
           const note = cur.status === 'hidden' || cur.review_note ? (cur.review_note || '') : '';
           $('edNote').textContent = note ? 'หมายเหตุจากการตรวจ: ' + note : '';
           $('edNote').classList.toggle('hidden', !note);
+          paintUp();
+        }
+        // เพิ่มความสมจริง/ย้อน: โชว์เมื่อเซิร์ฟเวอร์ส่งข้อมูลมาเท่านั้น (เกมแผนที่และฟังก์ชันรุ่นเก่าไม่ส่ง)
+        function paintUp() {
+          const screen = !!cur && cur.kind !== 'map', real = screen && !!cur.code && !!cur.realism, undo = screen && !!cur.can_undo, on = real || undo;
+          $('edUp').classList.toggle('hidden', !on); $('edUp').classList.toggle('flex', on); $('vEdit').classList.toggle('upg', on);
+          $('edUpGo').classList.toggle('hidden', !real); $('edUndo').classList.toggle('hidden', !undo);
+          $('edUpGo').disabled = busy; $('edUndo').disabled = busy;
         }
         async function openEdit(id) {
           show('vEdit');
@@ -564,21 +580,55 @@
           const image = pic;
           if (!paste && !image && msg.length < 2) { toast('พิมพ์บอกช่างเกมก่อนนะ'); return; }
           if (paste.length > 60000) { toast('โค้ดยาวเกิน 60,000 ตัวอักษร (ตอนนี้ ' + paste.length.toLocaleString('en-US') + ')'); return; }
-          busy = true; $('chatSend').disabled = true; $('pasteSend').disabled = true; $('chatPick').disabled = true; $('chatPicOff').disabled = true; if (paste) setPane('chat'); $('edPublish').disabled = true;
+          const game = cur;
+          lock(true); if (paste) setPane('chat');
           const said = addBubble('u', paste ? `[วางโค้ด ${paste.split('\n').length} บรรทัด] ${msg}` : msg || 'ทำเกมโดยใช้รูปนี้เป็นแบบอ้างอิง'); $('chatIn').value = '';
           if (image) { const t = el('img', 'mt-2 block max-h-40 rounded-lg'); t.src = image; t.alt = 'รูปที่แนบ'; said.firstChild.appendChild(t); $('chat').scrollTop = $('chat').scrollHeight; }
-          const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา 30–90 วินาที');
+          const r = await ask({ action: 'chat', id: game.id, message: image && msg.length < 2 ? '' : msg, paste: paste || undefined, image: image ? image.slice(image.indexOf(',') + 1) : undefined });
+          if (cur !== game) return;
+          if (!r.ok && !$('chatIn').value) $('chatIn').value = msg;
+          if (r.ok && r.code && pic === image) setPic('');   // ยังไม่ได้เกม (ช่างเกมถามกลับ) = เก็บรูปไว้ส่งรอบหน้า
+          showReply(r);
+        });
+        function lock(on) { busy = on; ['chatSend', 'pasteSend', 'chatPick', 'chatPicOff', 'edPublish'].forEach((id) => { $(id).disabled = on; }); paintUp(); }
+        async function ask(body, time = '30–90 วินาที') {
+          const wait = addBubble('a', 'ช่างเกมกำลังเขียนเกม อาจใช้เวลา ' + time);
           wait.firstChild.classList.add('dots');
-          const r = await api({ action: 'chat', id: cur.id, message: image && msg.length < 2 ? '' : msg, paste: paste || undefined, image: image ? image.slice(image.indexOf(',') + 1) : undefined });
-          wait.remove(); busy = false; $('chatSend').disabled = false; $('pasteSend').disabled = false; $('chatPick').disabled = false; $('chatPicOff').disabled = false; $('edPublish').disabled = false;
-          if (!r.ok) { addBubble('a', errText(r)); if (!$('chatIn').value) $('chatIn').value = msg; if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
+          const r = await api(body);
+          wait.remove(); lock(false);
+          return r;
+        }
+        function showReply(r) {
+          if (!r.ok) { addBubble('a', errText(r)); if (r.quota) $('edQuota').textContent = fmtQuota(r.quota); else loadQuota(); return; }
           addBubble('a', r.reply);
           if (r.note) toast(r.note);
           if (r.quota) $('edQuota').textContent = fmtQuota(r.quota);
           if (r.game_status) cur.status = r.game_status;
-          if (r.code && pic === image) setPic('');   // ยังไม่ได้เกม (ช่างเกมถามกลับ) = เก็บรูปไว้ส่งรอบหน้า
+          if (r.realism !== undefined) cur.realism = r.realism;
+          if (r.can_undo !== undefined) cur.can_undo = r.can_undo;
           if (r.code) { cur.code = r.code; runGame($('edStage'), cur.code, $('edScore'), mapOf(cur)); setPane('game'); }
           paintEdit();
+        }
+        const offShelf = () => (cur.status === 'published' ? '\nเกมจะออกจากหน้าเกมทั้งหมดจนกว่าจะเผยแพร่ใหม่' : '');
+        $('edUpGo').addEventListener('click', async () => {
+          if (busy || !cur) return;
+          if (offShelf() && !confirm('เพิ่มความสมจริงให้เกมนี้' + offShelf() + '\nทำต่อไหม')) return;
+          const game = cur;
+          lock(true); setPane('chat');
+          addBubble('u', 'เพิ่มความสมจริง');
+          const r = await ask({ action: 'chat', id: game.id, realism: true }, '1–2 นาที');
+          if (cur === game) showReply(r);
+        });
+        $('edUndo').addEventListener('click', async () => {
+          if (busy || !cur || !confirm('ย้อนกลับเป็นรุ่นก่อนการแก้ล่าสุด รุ่นที่เล่นอยู่จะหายไป' + offShelf() + '\nย้อนไหม')) return;
+          const game = cur;
+          lock(true);
+          const r = await api({ action: 'undo', id: game.id });
+          lock(false);
+          if (cur !== game) return;
+          if (!r.ok) { toast(errText(r)); return; }
+          addBubble('u', 'ย้อนการแก้ล่าสุด');
+          showReply(r);
         });
         const countCode = () => { const n = $('pasteIn').value.length; $('pasteCount').textContent = n.toLocaleString('en-US') + ' / 60,000'; ['text-rose-700', 'dark:text-rose-400'].forEach((c) => $('pasteCount').classList.toggle(c, n > 60000)); };
         $('pasteIn').addEventListener('input', countCode);

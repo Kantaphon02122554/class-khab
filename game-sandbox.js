@@ -107,7 +107,67 @@
       v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.35)');
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
-    return Object.freeze({ noise: noise, sprite: sprite, glow: glow, rays: rays, water: water, shadow: shadow, ball: ball, air: air, tint: tint });
+    // ควัน: ก้อนนุ่มลอยขึ้นจากจุด (x, y) วนไปเรื่อยๆ ตาม t
+    function smoke(ctx, x, y, t, color, size) {
+      if (!ok(x, y)) return;
+      var img = dot(rgb(color, [205, 205, 212])), s = ok(size) && size > 0 ? size : 14; t = ok(t) ? t : 0;
+      ctx.save(); var base = ctx.globalAlpha;
+      for (var i = 0; i < 9; i++) {
+        var p = (((t * 0.7 + hash(i)) % 1) + 1) % 1, r = s * (0.6 + p * 1.7);
+        ctx.globalAlpha = base * 0.75 * (1 - p);
+        ctx.drawImage(img, x + (hash(i + 30) - 0.5) * s * 3 * p - r, y - p * s * 3.2 - r, r * 2, r * 2);
+      }
+      ctx.restore();
+    }
+    // เงาสะท้อน: กลับหัวภาพที่วาดไว้แล้วเหนือเส้น y ลงไปในพื้นที่ w×h ใต้เส้น (น้ำ พื้นเปียก น้ำแข็ง)
+    var mirror = null;
+    function reflect(ctx, x, y, w, h, t, alpha) {
+      if (!ok(x, y, w, h) || w <= 0 || h <= 0) return;
+      var m = ctx.getTransform(); if (m.b || m.c || m.a <= 0 || m.d <= 0) return;   // ภาพถูกหมุน/กลับด้านอยู่ = ไม่วาด
+      var pw = w * m.a, ph = h * m.d, q = Math.min(1, 2048 / Math.max(pw, ph));   // จอใหญ่มาก: ย่อสำเนาให้พอดีเพดาน ไม่ตัดภาพ
+      var sw = Math.round(pw * q), sh = Math.round(ph * q); if (sw < 1 || sh < 1) return;
+      if (!mirror) mirror = document.createElement('canvas');
+      if (mirror.width !== sw || mirror.height !== sh) { mirror.width = sw; mirror.height = sh; }
+      var g = mirror.getContext('2d'); g.clearRect(0, 0, sw, sh); g.drawImage(ctx.canvas, x * m.a + m.e, (y - h) * m.d + m.f, pw, ph, 0, 0, sw, sh);
+      var a = ok(alpha) ? Math.max(0, Math.min(1, alpha)) : 0.45, n = 12; t = ok(t) ? t : 0;
+      ctx.save(); var base = ctx.globalAlpha; ctx.translate(0, 2 * y); ctx.scale(1, -1);
+      for (var i = 0; i < n; i++) {   // แถบที่ i นับจากผิวน้ำลงไป = แถบเหนือเส้นในระยะเท่ากัน
+        ctx.globalAlpha = base * a * (1 - i / n);
+        ctx.drawImage(mirror, 0, sh - (i + 1) * sh / n, sw, sh / n, x + Math.sin(t * 2.2 + i * 0.9) * (1 + i * 0.3), y - (i + 1) * h / n, w, h / n);
+      }
+      ctx.restore();
+    }
+    // ป้ายนีออน: ข้อความสั้นกลางจุด (x, y) กะพริบนานๆ ครั้ง
+    function neon(ctx, text, x, y, size, color, t) {
+      if (!ok(x, y, size) || size <= 0) return;
+      var s = String(text === undefined || text === null ? '' : text).slice(0, 24); if (!s) return;
+      var c = rgb(color, [255, 79, 163]); t = ok(t) ? t : 0;
+      var on = Math.sin(t * 13) + Math.sin(t * 7.3) < -1.7 ? 0.55 : 1;
+      ctx.save(); ctx.font = 'bold ' + Math.round(size) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      glow(ctx, x, y, Math.max(ctx.measureText(s).width * 0.75, size * 1.5), color || '#ff4fa3', 0.35 * on);
+      var base = ctx.globalAlpha; ctx.strokeStyle = rgba(c, 1);
+      [[0.42, 0.18], [0.24, 0.4], [0.11, 1]].forEach(function (l) { ctx.globalAlpha = base * l[1] * on; ctx.lineWidth = size * l[0]; ctx.strokeText(s, x, y); });
+      ctx.globalAlpha = base * on; ctx.fillStyle = rgba(mix(c, [255, 255, 255], 0.82), 1); ctx.fillText(s, x, y); ctx.restore();
+    }
+    // เส้นความเร็ว: (dx, dy) = ทิศที่เส้นวิ่งไป ค่าเริ่มต้นวิ่งลง
+    function speed(ctx, W, H, t, strength, dx, dy, color) {
+      if (!ok(W, H) || W <= 0 || H <= 0) return;
+      var k = ok(strength) ? Math.max(0, Math.min(1, strength)) : 0.6; if (!k) return;
+      var ux = ok(dx) ? dx : 0, uy = ok(dy) ? dy : 1, l = Math.sqrt(ux * ux + uy * uy);
+      if (!l) { ux = 0; uy = 1; l = 1; }
+      ux /= l; uy /= l; t = ok(t) ? t : 0;
+      var span = Math.abs(ux) * W + Math.abs(uy) * H, cross = Math.abs(uy) * W + Math.abs(ux) * H;
+      ctx.save(); var base = ctx.globalAlpha; ctx.strokeStyle = rgba(rgb(color, [255, 255, 255]), 1); ctx.lineCap = 'round';
+      for (var i = 0; i < 28; i++) {
+        var side = (hash(i + 5) - 0.5) * cross, len = (20 + hash(i + 50) * 70) * (0.5 + k), loop = span + len * 2;
+        var go = ((((t * (500 + hash(i + 70) * 500) * (0.5 + k) + hash(i + 90) * loop) % loop) + loop) % loop) - span / 2 - len;
+        var px = W / 2 + ux * go - uy * side, py = H / 2 + uy * go + ux * side;
+        ctx.globalAlpha = base * k * (0.25 + 0.45 * hash(i + 11)); ctx.lineWidth = 1 + hash(i + 13) * 1.8;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - ux * len, py - uy * len); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    return Object.freeze({ noise: noise, sprite: sprite, glow: glow, rays: rays, water: water, shadow: shadow, ball: ball, air: air, tint: tint, smoke: smoke, reflect: reflect, neon: neon, speed: speed });
   }
 
   // สคริปต์แรกในกรง (ก่อนโค้ดเกม):
