@@ -191,13 +191,24 @@
     'send:function(a){var v=nums(a);if(!v)return;last=v;if(!timer)flush()},emit:function(a){var v=nums(a),t=Date.now();if(t-at>1000){at=t;cnt=0}if(v&&++cnt<=10)p.postMessage({ck:"net",k:"e",v:v},"*")}});' +
     'Object.defineProperty(w,"CK",{value:Object.freeze({net:net,fx:(' + fxLib.toString() + ')(),score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
 
-  function buildDoc(code, extra) {
+  // เบราว์เซอร์ที่แยกโปรเซสให้กรอบเกมอาจรันเกมก่อนบอกขนาดจอ: innerWidth เป็น 0 และอาจไม่มี resize ตามมา → จอค้างเป็นสีพื้น
+  // ระหว่างที่ยังเป็น 0 ให้ตอบขนาดกรอบที่หน้าแม่วัดไว้ แล้วส่ง resize ครั้งเดียวเมื่อขนาดจริงมาถึง (บรรทัดเดียว: studio.js นับบรรทัดก่อนโค้ดผู้ใช้)
+  function firstSize(w, h) {
+    w = w | 0; h = h | 0;
+    if (w <= 0 || h <= 0) return '';
+    return '<script>(function(w,h){try{if(innerWidth>0&&innerHeight>0)return;var real=[];["innerWidth","innerHeight"].forEach(function(k,i){' +
+      'var d=Object.getOwnPropertyDescriptor(window,k),get=d.get.bind(window);real[i]=get;' +
+      'Object.defineProperty(window,k,{configurable:true,enumerable:true,get:function(){return get()||(i?h:w)},set:d.set})});' +
+      'var n=0;(function wait(){if(real[0]()>0&&real[1]()>0)dispatchEvent(new Event("resize"));else if(++n<100)setTimeout(wait,30)})()}catch(e){}})(' + w + ',' + h + ')<\/script>';
+  }
+
+  function buildDoc(code, extra, size) {
     var body = String(code || '').replace(/^\s*<!doctype[^>]*>/i, '');
     return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">' +
       '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}</style>' +
-      BRIDGE + (extra || '') + body;   // extra = สคริปต์ของเราเองเท่านั้น (เช่น CKMap ของเกมในแผนที่)
+      (size ? firstSize(size[0], size[1]) : '') + BRIDGE + (extra || '') + body;   // extra = สคริปต์ของเราเองเท่านั้น (เช่น CKMap ของเกมในแผนที่)
   }
 
   // วางเกมลงใน host (element) คืนฟังก์ชันหยุดเกม · opts.onScore(n), opts.onKilled(reason)
@@ -225,7 +236,7 @@
     }
     f.addEventListener('load', function () { loads++; if (loads > 1) kill('navigate'); });
     window.addEventListener('message', onMsg);
-    f.srcdoc = buildDoc(code, opts.extra);
+    f.srcdoc = buildDoc(code, opts.extra, [host.clientWidth, host.clientHeight]);
     host.appendChild(f);
     return function stop() { kill('stop'); };
   }
