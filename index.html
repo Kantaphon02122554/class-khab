@@ -2555,7 +2555,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
             </div>
 
-            <!-- เลือกกลุ่มภาษา (16 ธ.ค.): นักเรียน ม.4/9, ม.5/9 ที่รายชื่อโรงเรียนไม่ได้ระบุกลุ่ม เลือกเองครั้งเดียว -->
+            <!-- เลือกกลุ่มภาษา (16 ธ.ค.): นักเรียน ม.4/9, ม.5/9, ม.6/9 ที่รายชื่อโรงเรียนไม่ได้ระบุกลุ่ม เลือกเองครั้งเดียว -->
             <div id="lgSheet" class="pf-sheet hidden">
               <div class="pf-panel" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
                 <div class="pf-ph"><b id="lgTitle">เลือกกลุ่มภาษาของเรา</b></div>
@@ -6745,7 +6745,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const walk = x.mode === 'walk' && x.state !== 'done';
           const b = mk('button', 'qz-card'); b.type = 'button';
           const ic = mk('span', 'qz-ic'); const ii = document.createElement('i'); ii.setAttribute('data-lucide', x.state === 'done' ? 'file-check' : walk ? 'footprints' : 'trophy'); ic.append(ii);
-          const t = mk('span', 'qz-ct'); t.append(mk('b', null, x.title), mk('small', null, `${x.teacher} · ${x.n} ข้อ · ${x.per_q_secs} วิ/ข้อ${x.mode === 'walk' ? ' · เดินในแผนที่' : ''}${x.subject ? ' · ' + x.subject : ''}${x.open_until ? ' · ถึง ' + x.open_until : ''}`));
+          const t = mk('span', 'qz-ct'); t.append(mk('b', null, x.title), mk('small', null, `${x.teacher} · ${x.n} ข้อ · ${x.per_q_secs} วิ/ข้อ${x.mode === 'walk' ? ' · เดินในแผนที่' : ''}${x.subject ? ' · ' + x.subject : ''}${x.open_until ? ' · ถึง ' + thDate(x.open_until) : ''}`));
           const end = x.state === 'done' ? qzPen(x.correct + '/' + x.n) : mk('span', 'qz-pill' + (x.state === 'playing' ? ' go' : ''), walk ? (x.state === 'playing' ? 'เล่นต่อในแผนที่' : 'เดินในแผนที่') : x.state === 'playing' ? 'เล่นต่อ' : 'เริ่มเล่น');
           if (x.state === 'done') end.title = x.score + ' คะแนน'; b.append(ic, t, end);
           b.onclick = () => (x.state === 'done' ? qzReview(x.id) : walk ? qzWalk(x.id) : qzStart(x.id)); body.append(b);
@@ -6908,7 +6908,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         if (!r.ok) { qtNote(QZ_ERR[r.error] || 'โหลดไม่สำเร็จ'); return; }
         if (!r.items.length) body.append(mk('p', 'pf-note', 'ยังไม่มีควิซที่คุณสร้าง'));
         for (const x of r.items) {
-          const d = mk('div', 'fo-mine'); d.append(mk('b', null, x.title + (x.closed ? ' (ปิดแล้ว)' : '')), mk('div', 'pf-note', `${x.n} ข้อ · ${x.per_q_secs} วินาที/ข้อ · ${x.mode === 'walk' ? 'เดินในแผนที่' : 'โหมดปกติ'} · ห้อง ${x.classes.join(', ')}${x.open_until ? ' · ถึง ' + x.open_until : ''}`), mk('div', 'pf-note', `เริ่มเล่น ${x.started} คน · เล่นจบ ${x.finished} คน${x.finished ? ' · เฉลี่ย ' + x.avg + ' คะแนน' : ''}`));
+          const d = mk('div', 'fo-mine'); d.append(mk('b', null, x.title + (x.closed ? ' (ปิดแล้ว)' : '')), mk('div', 'pf-note', `${x.n} ข้อ · ${x.per_q_secs} วินาที/ข้อ · ${x.mode === 'walk' ? 'เดินในแผนที่' : 'โหมดปกติ'} · ห้อง ${x.classes.join(', ')}${x.open_until ? ' · ถึง ' + thDate(x.open_until) : ''}`), mk('div', 'pf-note', `เริ่มเล่น ${x.started} คน · เล่นจบ ${x.finished} คน${x.finished ? ' · เฉลี่ย ' + x.avg + ' คะแนน' : ''}`));
           const rb = mk('button', null, 'ดูผล'); rb.style.cssText = 'margin-right:0.75rem;color:#2563eb;font-weight:700'; rb.onclick = () => qtResults(x.id);
           const cb = mk('button', null, x.closed ? 'เปิดอีกครั้ง' : 'ปิดควิซ'); cb.style.cssText = 'color:#dc2626;font-size:0.85rem'; cb.onclick = async () => { await apptCall({ action: 'close', id: x.id, closed: !x.closed }, 'quiz'); qtList(); };
           const db2 = mk('button', null, 'ลบ'); db2.style.cssText = 'margin-left:0.75rem;color:#dc2626;font-size:0.85rem;font-weight:700'; db2.title = 'ลบควิซนี้ถาวร';
@@ -11798,17 +11798,24 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         setTimeout(pushAskMaybe, 2500);
       }
 
-      // ม.4/9, ม.5/9 ที่ยังไม่ได้เลือกกลุ่มภาษา: ตารางแยกเป็น (JAP)/(KOR)/(CHI) จึงให้เลือกก่อน (ฟังก์ชัน pick-group ย้ายห้องให้ครั้งเดียว)
-      const LANG_BASE = /^ม\.[45]\/9$/;
+      // ม.4/9, ม.5/9, ม.6/9 ที่ยังไม่ได้เลือกกลุ่มภาษา: ตารางแยกเป็น (JAP)/(KOR)/(CHI) จึงให้เลือกก่อน (ฟังก์ชัน pick-group ย้ายห้องให้ครั้งเดียว)
+      const LANG_BASE = /^ม\.[456]\/9$/;
+      const lgStudent = () => { try { return JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}; } catch (e) { return {}; } };
       function langGroupCheck() {
-        const need = !teacherMode && LANG_BASE.test(currentGrade || '');
+        // ม.6/9 ห้องเดิมคือกลุ่มจีนอยู่แล้ว: ถามเฉพาะคนที่เข้าด้วยอีเมล (เข้าด้วยรหัสห้องเลือกห้องเองตอนเข้า) และคนที่ตอบว่าจีนแล้วไม่ถามซ้ำ
+        const st = lgStudent();
+        const m6 = currentGrade === 'ม.6/9';
+        const need = !teacherMode && LANG_BASE.test(currentGrade || '') && (!m6 || (!!st.sid && localStorage.getItem('classkhab_lg_chi') !== String(st.id)));
         const el = document.getElementById('lgSheet'); if (!el) return;
         if (need) { document.getElementById('lgRoom').textContent = currentGrade; document.getElementById('lgErr').classList.add('hidden'); el.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
         else el.classList.add('hidden');
       }
       async function pickLangGroup(g) {
         const name = { JAP: 'ญี่ปุ่น', KOR: 'เกาหลี', CHI: 'จีน' }[g];
-        if (!confirm(`ยืนยันว่าเรียนกลุ่มภาษา${name} (${currentGrade}(${g}))? เลือกแล้วเปลี่ยนเองไม่ได้`)) return;
+        const stays = currentGrade === 'ม.6/9' && g === 'CHI';
+        if (!confirm(`ยืนยันว่าเรียนกลุ่มภาษา${name} (${stays ? currentGrade : `${currentGrade}(${g})`})? เลือกแล้วเปลี่ยนเองไม่ได้`)) return;
+        // ม.6/9 กลุ่มจีนอยู่ห้องเดิม ไม่ต้องเรียกเซิร์ฟเวอร์
+        if (stays) { try { localStorage.setItem('classkhab_lg_chi', String(lgStudent().id)); } catch (e) { /* จำไม่ได้ก็ถามใหม่รอบหน้า */ } document.getElementById('lgSheet').classList.add('hidden'); return; }
         const err = document.getElementById('lgErr'); err.classList.add('hidden');
         const btns = document.querySelectorAll('#lgSheet .ct-row'); btns.forEach((b) => { b.disabled = true; });
         let sid; try { sid = (JSON.parse(localStorage.getItem('classkhab_student') || 'null') || {}).sid; } catch (e) { sid = undefined; }

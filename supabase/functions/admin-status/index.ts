@@ -231,6 +231,10 @@ async function monitor() {
     { key: 'ev:areports', label: '🚩 รายงานประกาศใหม่', incremental: false, value: async () => (await db.from('announcement_reports').select('announcement_id', { count: 'exact', head: true })).count ?? 0 },
     { key: 'ev:streports', label: '🚩 รายงานชีท/สรุปใหม่', incremental: false, value: async () => (await db.from('study_reports').select('post_id', { count: 'exact', head: true })).count ?? 0 },
     { key: 'ev:creports', label: '🚩 รายงานข้อความแชตใหม่', incremental: false, value: async () => (await db.from('chat_reports').select('message_id', { count: 'exact', head: true })).count ?? 0 },
+    ...([
+      ['social_reports', 'โพสต์โซเชียล'], ['social_creports', 'คอมเมนต์'], ['social_clip_reports', 'คลิป/เพลง'], ['open_reports', 'แชตรวม'],
+      ['tchat_reports', 'แชตครู'], ['market_reports', 'ร้านนักเรียน'], ['game_reports', 'เกม'], ['ai_reports', 'คำตอบ AI'],
+    ] as const).map(([table, name]) => ({ key: 'ev:' + table, label: `🚩 รายงาน${name}ใหม่`, incremental: false, value: async () => (await db.from(table).select('*', { count: 'exact', head: true })).count ?? 0 })),
   ];
   for (const c of counters) {
     const v = Number(await c.value());
