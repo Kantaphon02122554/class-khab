@@ -7,6 +7,109 @@
 // · ช่องทางที่คุยกับแอปได้: CK.score(n) และ CK.net (เล่นหลายคน) ส่งออกได้แค่ตัวเลข ส่วนที่เข้าไปมีแค่ตัวเลขกับชื่อเล่นในห้อง (ไม่ส่งโทเค็น/เลขประจำตัว)
 (function (g) {
   var CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'";
+  // CK.fx — เอฟเฟกต์สำเร็จรูปสำหรับเกมหน้าจอ: AI เรียกบรรทัดเดียว ไม่ต้องเขียนเอง (ฟังก์ชันนี้ถูกแปลงเป็นข้อความแล้วใส่ในกรง จึงห้ามอ้างอะไรข้างนอก)
+  // พิกัดเป็นพิกเซลเดียวกับที่เกมวาด · ค่าผิด = ไม่วาด ไม่ทำให้เกมพัง · ไม่ใช้ shadowBlur/filter (ช้าบนมือถือ)
+  function fxLib() {
+    var cache = {}, kept = 0;
+    function ok() { for (var i = 0; i < arguments.length; i++) if (typeof arguments[i] !== 'number' || !isFinite(arguments[i])) return false; return true; }
+    function rgb(c, d) {
+      var m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c); if (!m) return d;
+      var h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1], n = parseInt(h, 16);
+      return [n >> 16, (n >> 8) & 255, n & 255];
+    }
+    function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+    function mix(c, to, k) { return c.map(function (v, i) { return Math.round(v + (to[i] - v) * k); }); }
+    function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function noise(x, seed) {
+      if (!ok(x)) return 0.5;
+      var i = Math.floor(x), f = x - i, k = (Number(seed) || 0) * 57; f = f * f * (3 - 2 * f);
+      return hash(i + k) * (1 - f) + hash(i + 1 + k) * f;
+    }
+    function sprite(w, h, draw) {
+      var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.min(2048, Math.ceil(w) || 1)); cv.height = Math.max(1, Math.min(2048, Math.ceil(h) || 1));
+      if (typeof draw === 'function') draw(cv.getContext('2d'), cv.width, cv.height);
+      return cv;
+    }
+    function dot(c) {
+      var k = c.join(); if (cache[k]) return cache[k];
+      var s = sprite(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgba(c, 1)); g.addColorStop(0.35, rgba(c, 0.45)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+      if (kept < 64) { cache[k] = s; kept++; }
+      return s;
+    }
+    function glow(ctx, x, y, r, color, alpha) {
+      if (!ok(x, y, r) || r <= 0) return;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= ok(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+      ctx.drawImage(dot(rgb(color, [255, 214, 140])), x - r, y - r, r * 2, r * 2); ctx.restore();
+    }
+    function rays(ctx, x, y, len, t, color) {
+      if (!ok(x, y, len) || len <= 0) return;
+      var c = rgb(color, [255, 236, 180]); t = ok(t) ? t : 0;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, len); g.addColorStop(0, rgba(c, 0.2)); g.addColorStop(1, rgba(c, 0));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g;
+      for (var i = 0; i < 5; i++) {
+        var a = 1.5708 + (i - 2) * 0.34 + Math.sin(t * 0.35 + i * 2.1) * 0.08, w = 0.05 + 0.04 * hash(i);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a - w) * len, y + Math.sin(a - w) * len); ctx.lineTo(x + Math.cos(a + w) * len, y + Math.sin(a + w) * len); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    function water(ctx, x, y, w, h, t, color) {
+      if (!ok(x, y, w, h) || w <= 0 || h <= 0) return;
+      var c = rgb(color, [46, 125, 170]); t = ok(t) ? t : 0;
+      var g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, rgba(mix(c, [255, 255, 255], 0.28), 1)); g.addColorStop(1, rgba(mix(c, [0, 0, 0], 0.45), 1));
+      ctx.save(); ctx.beginPath(); ctx.moveTo(x, y + h);
+      for (var px = 0; px <= w + 8; px += 8) { var q = Math.min(px, w); ctx.lineTo(x + q, y + Math.sin(q * 0.045 + t * 2) * 3 + Math.sin(q * 0.11 - t * 3) * 1.5); }
+      ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.clip();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (var i = 0; i < 26; i++) {
+        var ly = y + 8 + hash(i) * (h - 10), len = 8 + hash(i + 40) * 26, lx = x + ((hash(i + 80) * (w + 60) + t * (8 + hash(i + 9) * 16)) % (w + 60)) - 30;
+        ctx.globalAlpha = 0.12 + 0.2 * (0.5 + 0.5 * Math.sin(t * 2 + i)); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + len, ly); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function shadow(ctx, x, y, rx, alpha) {
+      if (!ok(x, y, rx) || rx <= 0) return;
+      ctx.save(); ctx.globalAlpha *= ok(alpha) ? Math.max(0, Math.min(1, alpha)) : 0.45; ctx.drawImage(dot([0, 0, 0]), x - rx * 1.25, y - rx * 0.45, rx * 2.5, rx * 0.9); ctx.restore();
+    }
+    function ball(ctx, x, y, r, color) {
+      if (!ok(x, y, r) || r <= 0) return;
+      var c = rgb(color, [226, 110, 80]), g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+      g.addColorStop(0, rgba(mix(c, [255, 255, 255], 0.65), 1)); g.addColorStop(0.35, rgba(c, 1)); g.addColorStop(1, rgba(mix(c, [0, 0, 0], 0.45), 1));
+      ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.restore();
+    }
+    var AIR = { fireflies: [28, '#d2ff78'], snow: [70, '#ffffff'], rain: [90, '#cfe0f5'], leaves: [24, '#c9772e'], bubbles: [30, '#d8f4ff'], lanterns: [14, '#ffb450'], stars: [60, '#fff4cc'] };
+    function air(ctx, kind, W, H, t, color) {
+      var A = Object.prototype.hasOwnProperty.call(AIR, kind) ? AIR[kind] : null; if (!A || !ok(W, H) || W <= 0 || H <= 0) return;
+      var c = rgb(color || A[1], rgb(A[1])); t = ok(t) ? t : 0;
+      var wrap = function (v, m) { return ((v % m) + m) % m; };
+      ctx.save();
+      for (var i = 0; i < A[0]; i++) {
+        var a = hash(i + 1), b = hash(i + 101), d = hash(i + 201), x = a * W, y = b * H;
+        if (kind === 'fireflies') { x = wrap(x + Math.sin(t * (0.3 + d) + i) * 30 + t * 4, W); y += Math.cos(t * (0.4 + a) + i * 2) * 22; glow(ctx, x, y, 7 + d * 6, color || A[1], 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + i))); }
+        else if (kind === 'snow') { y = wrap(y + t * (22 + d * 30), H + 10) - 5; x = wrap(x + Math.sin(t * 0.8 + i) * 14, W); ctx.globalAlpha = 0.5 + d * 0.5; ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.arc(x, y, 1 + d * 2.2, 0, 6.2832); ctx.fill(); }
+        else if (kind === 'rain') { y = wrap(y + t * (420 + d * 160), H + 30) - 15; x = wrap(x - t * 40, W); ctx.globalAlpha = 0.45; ctx.strokeStyle = rgba(c, 1); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 13); ctx.stroke(); }
+        else if (kind === 'leaves') { y = wrap(y + t * (24 + d * 26), H + 20) - 10; x = wrap(x + Math.sin(t * 0.9 + i) * 36 + t * 12, W); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.5 + i) * 1.2); ctx.fillStyle = rgba(mix(c, [255, 214, 90], d), 0.9); ctx.beginPath(); ctx.ellipse(0, 0, 6, 3, 0, 0, 6.2832); ctx.fill(); ctx.restore(); }
+        else if (kind === 'bubbles') { y = wrap(y - t * (18 + d * 34), H + 20) - 10; x = wrap(x + Math.sin(t * 1.3 + i) * 8, W); ctx.globalAlpha = 0.55; ctx.strokeStyle = rgba(c, 1); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + d * 6, 0, 6.2832); ctx.stroke(); }
+        else if (kind === 'lanterns') {
+          y = wrap(y - t * (9 + d * 12), H + 60) - 30; x = wrap(x + Math.sin(t * 0.4 + i) * 16, W);
+          var z = 5 + d * 7; glow(ctx, x, y, z * 3.2, color || A[1], 0.55); ctx.fillStyle = rgba(mix(c, [255, 255, 255], 0.35), 0.95);
+          ctx.beginPath(); ctx.moveTo(x - z * 0.55, y - z * 0.8); ctx.quadraticCurveTo(x, y - z * 1.15, x + z * 0.55, y - z * 0.8); ctx.lineTo(x + z * 0.4, y + z * 0.7); ctx.lineTo(x - z * 0.4, y + z * 0.7); ctx.closePath(); ctx.fill();
+        }
+        else { ctx.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t * (0.5 + d) + i)); ctx.fillStyle = rgba(c, 1); ctx.fillRect(x, y * 0.7, 1 + d * 1.4, 1 + d * 1.4); }
+      }
+      ctx.restore();
+    }
+    function tint(ctx, W, H, top, bottom, alpha) {
+      if (!ok(W, H) || W <= 0 || H <= 0) return;
+      var a = ok(alpha) ? Math.max(0, Math.min(0.6, alpha)) : 0.18, g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, rgba(rgb(top, [255, 160, 90]), a)); g.addColorStop(1, rgba(rgb(bottom, [40, 60, 120]), a));
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.35)');
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+    return Object.freeze({ noise: noise, sprite: sprite, glow: glow, rays: rays, water: water, shadow: shadow, ball: ball, air: air, tint: tint });
+  }
+
   // สคริปต์แรกในกรง (ก่อนโค้ดเกม):
   // 1) ลบ WebRTC — CSP ไม่ครอบคลุม STUN/TURN ส่งข้อมูลออกเงียบๆ ได้
   // 1.5) ปิด contentWindow/contentDocument ของกรอบย่อย + ลบกรอบที่เกมแทรกเข้ามา
@@ -26,7 +129,7 @@
     'function flush(){timer=0;if(last){p.postMessage({ck:"net",k:"s",v:last},"*");last=null;timer=setTimeout(flush,100)}}' +
     'var net=Object.freeze({max:function(){},on:function(n,f){if(typeof f!=="function")return;h[n]=f;if(n==="start")p.postMessage({ck:"netready"},"*")},' +
     'send:function(a){var v=nums(a);if(!v)return;last=v;if(!timer)flush()},emit:function(a){var v=nums(a),t=Date.now();if(t-at>1000){at=t;cnt=0}if(v&&++cnt<=10)p.postMessage({ck:"net",k:"e",v:v},"*")}});' +
-    'Object.defineProperty(w,"CK",{value:Object.freeze({net:net,score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
+    'Object.defineProperty(w,"CK",{value:Object.freeze({net:net,fx:(' + fxLib.toString() + ')(),score:function(n){n=Number(n);if(isFinite(n))p.postMessage({ck:"score",v:Math.max(-1e9,Math.min(1e9,Math.floor(n)))},"*")}}),writable:false,configurable:false})})();<\/script>';
 
   function buildDoc(code, extra) {
     var body = String(code || '').replace(/^\s*<!doctype[^>]*>/i, '');

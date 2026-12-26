@@ -4,25 +4,34 @@
   var KINDS = ['coin', 'star', 'box', 'flag', 'ghost', 'orb', 'gem', 'person'];
   var COLORS = { red: 0xef4444, blue: 0x3b82f6, green: 0x22c55e, yellow: 0xfacc15, purple: 0xa855f7, pink: 0xec4899, orange: 0xf97316, white: 0xf1f5f9 };
   var SB = 'https://apolfnkholadtprbyehh.supabase.co';
-  var MAX_OBJ = 100, DROP_PER_SEC = 600, KILL_PER_SEC = 2000, SEARCH_PER_SEC = 150, TOUCH_M = 2.2;
+  var MAX_OBJ = 100, MAX_FX = 12, DROP_PER_SEC = 600, KILL_PER_SEC = 2000, SEARCH_PER_SEC = 150, TOUCH_M = 2.2;
   // ใช้คำเดียวกับ gamescan (หลอกขอรหัส) + ลิงก์/เบอร์/คำหยาบหลัก
   var BAD = /password|passcode|passwd|รหัสผ่าน|พาสเวิร์ด|พาสเวิด|\botp\b|โอทีพี|รหัส\s*6\s*หลัก|รหัสยืนยัน|รหัสห้อง|รหัสนักเรียน|เลขประจำตัว|ยืนยันตัวตน|รหัส\s*PIN|PIN\s*code|เข้าสู่ระบบ|ล็อกอิน|ล็อคอิน|\blog\s*in\b|\bsign\s*in\b|อีเมล|เบอร์โทร|https?:|www\.|\.com\b|\.me\b|line\s*id|ไอดีไลน์|\d{9,}|ควย|เย็ด|ส้นตีน|ไอ้สัตว์|อีสัตว์|อีดอก|ไอ้ห่า|อีห่า|fuck|bitch/i;
 
   // สคริปต์ในกรง: CKMap ที่โค้ดเกมเรียก (ทุกอย่างกลายเป็น postMessage)
   function bridge(places) {
-    return '<script>(function(){var p=window.parent,h={};function s(o){p.postMessage(o,"*")}' +
+    return '<script>(function(){var p=window.parent,h={};function s(o){p.postMessage(o,"*")}function J(v){try{return JSON.parse(JSON.stringify(v))}catch(e){return null}}' +
       'var M={places:Object.freeze(' + JSON.stringify(places).replace(/</g, '\\u003c') + '),' +
       'on:function(n,f){if(typeof f==="function")h[n]=f},' +
-      'spawn:function(id,kind,place,dx,dz,color){s({ck:"spawn",id:String(id),kind:kind,place:place,dx:+dx||0,dz:+dz||0,color:color})},' +
+      'spawn:function(id,kind,place,dx,dz,color,up){s({ck:"spawn",id:String(id),kind:kind,place:place,dx:+dx||0,dz:+dz||0,color:color,up:+up||0})},' +
       'ask:function(q,c){s({ck:"ask",q:String(q),c:Array.prototype.slice.call(c||[],0,4).map(String)})},' +
       'remove:function(id){s({ck:"remove",id:String(id)})},' +
       'say:function(t){s({ck:"say",t:String(t)})},' +
       'status:function(t){s({ck:"status",t:String(t)})},' +
       'mood:function(n){s({ck:"mood",v:String(n||"")})},' +
+      'effect:function(id,kind,place,dx,dz,color,up){s({ck:"effect",id:String(id),kind:kind,place:place,dx:+dx||0,dz:+dz||0,color:color,up:+up||0})},' +
       'timer:function(sec){s({ck:"timer",v:+sec})},' +
+      'make:function(id,o){var c=J(o);if(c)s({ck:"make",id:String(id),o:c})},' +
+      'set:function(id,o){var c=J(o);if(c)s({ck:"set",id:String(id),o:c})},' +
+      'move:function(id,o,sec,loop){var c=J(o);if(c)s({ck:"move",id:String(id),o:c,sec:+sec||0,loop:!!loop})},' +
+      'follow:function(id,v){s({ck:"follow",id:String(id),v:+v||0})},' +
+      'world:function(o){var c=J(o);if(c)s({ck:"world",o:c})},' +
+      'building:function(place,o,sec){var c=J(o);if(c)s({ck:"building",place:String(place),o:c,sec:+sec||0})},' +
+      'player:function(o){var c=J(o);if(c)s({ck:"player",o:c})},' +
+      'button:function(id,t){s({ck:"button",id:String(id),t:String(t||"")})},' +
       'end:function(t){s({ck:"end",t:String(t||"")})}};' +
       'Object.defineProperty(window,"CKMap",{value:Object.freeze(M),writable:false,configurable:false});' +
-      'window.addEventListener("message",function(e){if(e.source!==p)return;var d=e.data||{},f=h[d.ev];if(f)f(d.a)});' +
+      'window.addEventListener("message",function(e){if(e.source!==p)return;var d=e.data||{},f=h[d.ev];try{if(f)f(d.a)}finally{if(d.ev==="start")s({ck:"started"})}});' +
       'window.addEventListener("load",function(){s({ck:"ready"})})})();<\/script>';
   }
 
@@ -52,7 +61,7 @@
       document.head.appendChild(css);
       var stage = $('stage'), top = mk('div', 'hidden'), tTime = mk('span'), tScore = mk('span'), tStat = mk('span'), say = mk('div', 'hidden'), box = mk('div'), host = mk('div'), qa = mk('div', 'hidden');
       top.id = 'mgTop'; top.append(tTime, tScore, tStat); say.id = 'mgSay'; box.id = 'mgBox'; host.id = 'mgFrame'; qa.id = 'mgAsk'; stage.append(top, say, qa, box, host);
-      var game = DEMO, st = { on: false, objs: {}, n: 0, stop: null, frame: null, tEnd: 0, sec: -1, acc: 0, rate: 0, rateAt: 0, sayT: 0, sayLast: 0, killed: '' };
+      var game = DEMO, st = { on: false, objs: {}, n: 0, fx: {}, fxn: 0, made: 0, stop: null, frame: null, tEnd: 0, sec: -1, acc: 0, rate: 0, rateAt: 0, sayT: 0, sayLast: 0, killed: '' };
 
       function card(title, text, btn, fn) {
         var c = mk('div'); c.appendChild(mk('b', null, title)); if (text) c.appendChild(mk('div', null, text));
@@ -63,7 +72,7 @@
       function clearObjs() { Object.keys(st.objs).forEach(remove); qa.classList.add('hidden'); }
       function remove(k) { var o = st.objs[k]; if (!o) return; m.scene().remove(o.g); o.g.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete st.objs[k]; st.n--; }
       function stopGame() { st.on = false; if (st.stop) { st.stop(); st.stop = null; } st.frame = null; host.replaceChildren(); }
-      function kill(why) { stopGame(); clearObjs(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, 'กลับไปหน้าเกม', back); m.req(); }
+      function kill(why) { stopGame(); clearObjs(); clearFx(); W.reset(); st.killed = why; say.classList.add('hidden'); card('ปิดเกมแล้ว', why, 'กลับไปหน้าเกม', back); m.req(); }
       function back() { location.href = id === 'demo' ? 'modeler.html' : 'games.html' + (game.mine && game.id ? '#edit=' + game.id : ''); }
       function send(ev, a) { if (st.frame && st.frame.contentWindow) st.frame.contentWindow.postMessage({ ev: ev, a: a }, '*'); }
       function text(v, max) { if (typeof v !== 'string') return ''; var t = v.slice(0, 400).normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim(); if (BAD.test(t)) return '(ข้อความถูกกรอง)'; return t.slice(0, max); }
@@ -115,6 +124,76 @@
         row.appendChild(sel); box.firstChild.insertBefore(row, box.firstChild.querySelector('button'));
       }
 
+      // ===== เอฟเฟกต์แสงในเกม (CKMap.effect) — ไม่มีการชน ไม่ใช้แสงจริง (เบาเครื่อง) =====
+      var FXK = { glow: 0xffc878, beam: 0xfde047, sparkle: 0xfacc15, firework: 0, water: 0x38bdf8 }, fxTex = {};
+      function fxRgba(c, a) { return 'rgba(' + ((c >> 16) & 255) + ',' + ((c >> 8) & 255) + ',' + (c & 255) + ',' + a + ')'; }
+      function glowTex(c, kind) {   // ภาพใช้ซ้ำตามสี จึงไม่ทิ้งตอนลบเอฟเฟกต์
+        var k = kind + c; if (fxTex[k]) return fxTex[k];
+        var cv = document.createElement('canvas'), x = cv.getContext('2d'), g2;
+        if (kind === 'beam') { cv.width = 4; cv.height = 128; g2 = x.createLinearGradient(0, 128, 0, 0); g2.addColorStop(0, fxRgba(c, 0.55)); g2.addColorStop(1, fxRgba(c, 0)); }
+        else { cv.width = cv.height = 64; g2 = x.createRadialGradient(32, 32, 0, 32, 32, 32); g2.addColorStop(0, fxRgba(c, 1)); g2.addColorStop(0.35, fxRgba(c, 0.55)); g2.addColorStop(1, fxRgba(c, 0)); }
+        x.fillStyle = g2; x.fillRect(0, 0, cv.width, cv.height);
+        return (fxTex[k] = new T.CanvasTexture(cv));
+      }
+      function sprite(c, size, y) {
+        var s = new T.Sprite(new T.SpriteMaterial({ map: glowTex(c, 'dot'), transparent: true, depthWrite: false })); s.scale.set(size, size, 1); s.position.y = y; return s;
+      }
+      function points(c, n, size) {
+        var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
+        var p = new T.Points(geo, new T.PointsMaterial({ size: size, map: glowTex(c, 'dot'), transparent: true, depthWrite: false })); p.frustumCulled = false; return p;
+      }
+      // ทิศกระจายของประกาย/พลุ: กระจายรอบตัวเท่าๆ กัน
+      function dirs(n) { var a = []; for (var i = 0; i < n; i++) { var y = 1 - (i + 0.5) / n * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996, k = 0.65 + Math.random() * 0.35; a.push([Math.cos(th) * r * k, y * k, Math.sin(th) * r * k]); } return a; }
+      function burst(e, radius, age, life) {
+        var k = Math.min(1, age / life), far = radius * (1 - Math.pow(1 - k, 3)), q = e.pts.geometry.attributes.position;
+        for (var i = 0; i < e.dir.length; i++) q.setXYZ(i, e.dir[i][0] * far, e.dir[i][1] * far - 0.12 * k * k, e.dir[i][2] * far);
+        q.needsUpdate = true; e.pts.material.opacity = 1 - k * k;
+      }
+      function makeFx(kind, col) {
+        var e = { g: new T.Group(), kind: kind, col: col, age: 0 }, c = col || FXK[kind];
+        if (kind === 'glow') { e.s = sprite(c, 0.45, 0.3); e.g.add(e.s); }
+        else if (kind === 'beam') {
+          var b = new T.Mesh(new T.CylinderGeometry(0.02, 0.04, 3, 12, 1, true), new T.MeshBasicMaterial({ map: glowTex(c, 'beam'), transparent: true, depthWrite: false, side: T.DoubleSide })); b.position.y = 1.5;
+          e.s = new T.Mesh(new T.PlaneGeometry(0.4, 0.4), new T.MeshBasicMaterial({ map: glowTex(c, 'dot'), transparent: true, depthWrite: false })); e.s.rotation.x = -Math.PI / 2; e.s.position.y = 0.05; e.g.add(b, e.s);   // วงแสงโคนเสานอนราบกับพื้น
+        } else if (kind === 'sparkle') { e.pts = points(c, 36, 0.06); e.dir = dirs(36); e.pts.position.y = 0.16; e.g.add(e.pts); }
+        else if (kind === 'firework') { e.dir = dirs(70); e.pts = points(0xfacc15, 70, 0.09); e.g.add(e.pts); e.age = 9; e.n = 0; }
+        else {
+          var disc = new T.Mesh(new T.CircleGeometry(0.35, 36), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.6, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.045; e.g.add(disc);
+          e.rings = [0, 1, 2].map(function () { var r = new T.Mesh(new T.RingGeometry(0.9, 1, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = 0.048; e.g.add(r); return r; });
+        }
+        return e;
+      }
+      function dropFx(k) { var e = st.fx[k]; if (!e) return; m.scene().remove(e.g); e.g.traverse(function (x) { if (x.geometry && !x.isSprite) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete st.fx[k]; st.fxn--; }
+      function clearFx() { Object.keys(st.fx).forEach(dropFx); }
+      function effect(d) {
+        if (typeof d.id !== 'string' || d.id.length < 1 || d.id.length > 24 || !Object.prototype.hasOwnProperty.call(FXK, d.kind) || !Object.prototype.hasOwnProperty.call(places, d.place)) return;
+        var k = '$' + d.id, c = places[d.place], col = Object.prototype.hasOwnProperty.call(COLORS, d.color) ? COLORS[d.color] : 0;
+        var x = (c.x + num(d.dx, 100)) * S, z = (c.z + num(d.dz, 100)) * S, e = st.fx[k];
+        if (!e || e.kind !== d.kind || e.col !== col || d.kind === 'sparkle') {
+          if (st.made >= 20) return; st.made++;   // สร้างใหม่ได้จำกัดต่อวินาที (ขยับของเดิมไม่นับ)
+          dropFx(k);
+          if (st.fxn >= MAX_FX) return;
+          e = st.fx[k] = makeFx(d.kind, col); e.g.userData.game = true; m.scene().add(e.g); st.fxn++;
+        }
+        var h = m.floorAt(x, z); e.g.position.set(x, ((h === null ? 0 : h) + num(d.up, 100)) * S, z); m.req();
+      }
+      function stepFx(dt, now) {
+        Object.keys(st.fx).forEach(function (k) {
+          var e = st.fx[k]; e.age += dt;
+          if (e.kind === 'glow' || e.kind === 'beam') { var p = 1 + Math.sin(now / 260) * 0.12, w = e.kind === 'glow' ? 0.45 * p : p; e.s.scale.set(w, w, 1); }
+          else if (e.kind === 'sparkle') { if (e.age > 1.1) dropFx(k); else burst(e, 0.4, e.age, 1.1); }
+          else if (e.kind === 'firework') {
+            if (e.age > 1.5) {   // ลูกใหม่: เปลี่ยนตำแหน่งบนฟ้าและสี
+              e.age = 0; e.n++;
+              var list2 = [0xef4444, 0xfacc15, 0x38bdf8, 0x22c55e, 0xa855f7];
+              e.pts.material.map = glowTex(e.col || list2[e.n % list2.length], 'dot');
+              e.pts.position.set((Math.random() - 0.5) * 0.9, 0.55 + Math.random() * 0.35, (Math.random() - 0.5) * 0.9);
+            }
+            burst(e, 0.65, e.age, 1.5);
+          } else e.rings.forEach(function (r, i) { var u = (now / 1600 + i / 3) % 1, s = 0.03 + u * 0.32; r.scale.set(s, s, 1); r.material.opacity = 0.7 * (1 - u); });
+        });
+      }
+
       // จุดวาง: ถ้าทับตึก/นอกแผนที่ หาที่ว่างที่ใกล้ที่สุด
       function free(x, z) {
         var n = 0; for (var r = 0; r <= 30; r += 3) for (var a = 0; a < 6.28; a += r ? Math.max(0.5, 3 / r) : 7) { if (++n > 80) return null; var px = x + Math.cos(a) * r * S, pz = z + Math.sin(a) * r * S, h = m.floorAt(px, pz); if (h !== null && !(walls && walls.hit(px / S, pz / S))) return [px, pz, h]; }
@@ -142,13 +221,13 @@
         var o = st.objs[k], col = Object.prototype.hasOwnProperty.call(COLORS, d.color) ? COLORS[d.color] : 0;
         var tx = (c.x + num(d.dx, 100)) * S, tz = (c.z + num(d.dz, 100)) * S, p;
         if (o && o.kind === d.kind && o.col === col) {   // ขยับของเดิม: เช็กจุดเดียว ถ้าชนให้อยู่ที่เดิม (ไม่ค้นหา)
-          var h = m.floorAt(tx, tz); if (h === null) return; p = [tx, tz, h];
+          var h = m.floorAt(tx, tz); if (h === null) return; p = [tx, tz, h];   // h เป็นเมตร
         } else {
           if (++st.search > SEARCH_PER_SEC) return;
           p = free(tx, tz); if (!p) return;
         }
-        if (!o || o.kind !== d.kind || o.col !== col) { if (o) remove(k); o = st.objs[k] = { g: shape(d.kind, col), id: d.id, kind: d.kind, col: col, near: false }; m.scene().add(o.g); st.n++; }
-        o.x = p[0]; o.z = p[1]; o.y = p[2] + 0.14; o.g.position.set(o.x, o.y, o.z); m.req();
+        if (!o || o.kind !== d.kind || o.col !== col) { if (o) remove(k); o = st.objs[k] = { g: shape(d.kind, col), id: d.id, kind: d.kind, col: col, near: false }; o.g.userData.game = true; o.g.userData.gid = d.id; m.scene().add(o.g); st.n++; }
+        o.x = p[0]; o.z = p[1]; o.h = p[2] + Math.max(-10, num(d.up, 100)); o.y = o.h * S + 0.14; o.place = d.place; o.g.position.set(o.x, o.y, o.z); m.req();
       }
       // คำถามแบบมีตัวเลือก (เกมความรู้): ทีละข้อ ข้อความกรองเหมือน say
       function ask(d) {
@@ -167,26 +246,36 @@
       }
       function onMsg(d) {
         var now = Date.now();
-        if (now - st.rateAt > 1000) { st.rateAt = now; st.rate = 0; st.search = 0; }
+        if (now - st.rateAt > 1000) { st.rateAt = now; st.rate = 0; st.search = 0; st.made = 0; }
         if (++st.rate > KILL_PER_SEC) { kill('เกมส่งคำสั่งถี่เกินไป'); return; }
-        if (st.rate > DROP_PER_SEC && !(d && (d.ck === 'ready' || d.ck === 'end'))) return;
+        if (st.rate > DROP_PER_SEC && !(d && (d.ck === 'ready' || d.ck === 'started' || d.ck === 'end'))) return;
         if (!st.on || !d || typeof d.ck !== 'string') return;
         if (d.ck === 'ready') { if (!st.started) { st.started = true; send('start', null); } }
+        else if (d.ck === 'started') { st.ready = true; W.begin(); st.at = whereNow(); m.req(); }   // โค้ดใน 'start' ทำงานครบแล้ว · จุดเกิดไม่นับว่า "เดินเข้า"
         else if (d.ck === 'spawn') spawn(d);
-        else if (d.ck === 'remove') { if (typeof d.id === 'string') { remove('$' + d.id.slice(0, 24)); m.req(); } }
+        else if (d.ck === 'remove') { if (typeof d.id === 'string') { remove('$' + d.id.slice(0, 24)); dropFx('$' + d.id.slice(0, 24)); W.remove(d.id.slice(0, 24)); m.req(); } }
+        else if (d.ck === 'make') W.make(d.id, d.o);
+        else if (d.ck === 'set') W.set(d.id, d.o);
+        else if (d.ck === 'move') W.move(d.id, d.o, d.sec, d.loop);
+        else if (d.ck === 'follow') W.follow(d.id, d.v);
+        else if (d.ck === 'world') W.world(d.o);
+        else if (d.ck === 'building') W.building(d.place, d.o, d.sec);
+        else if (d.ck === 'player') W.player(d.o);
+        else if (d.ck === 'button') W.button(d.id, d.t);
+        else if (d.ck === 'effect') effect(d);
         else if (d.ck === 'say') { var t = text(d.t, 80); if (!t || now - st.sayLast < 500) return; st.sayLast = now; say.replaceChildren(mk('small', null, 'ข้อความจากเกม'), mk('div', null, t)); say.classList.remove('hidden'); st.sayT = 4; }
         else if (d.ck === 'ask') ask(d);
         else if (d.ck === 'mood') { if (g.CKMood && typeof d.v === 'string' && g.CKMood.set(d.v)) m.req(); }
         else if (d.ck === 'status') { tStat.textContent = text(d.t, 30); }
         else if (d.ck === 'timer') { var v = num(d.v, 3600); st.tEnd = v > 0 ? now + v * 1000 : 0; st.sec = -1; if (!st.tEnd) tTime.textContent = ''; }
-        else if (d.ck === 'end') { var msg = text(d.t, 80); stopGame(); clearObjs(); say.classList.add('hidden'); card('จบเกม', (msg ? msg + ' · ' : '') + tScore.textContent, 'เล่นอีกครั้ง', start); m.req(); }
+        else if (d.ck === 'end') { var msg = text(d.t, 80); stopGame(); clearObjs(); W.stop(); say.classList.add('hidden'); card('จบเกม', (msg ? msg + ' · ' : '') + tScore.textContent, 'เล่นอีกครั้ง', start); m.req(); }
       }
       function start() {
-        box.classList.add('hidden'); stopGame(); clearObjs();
-        if (g.CKMood) g.CKMood.set('');
-        st.on = true; st.at = null; st.started = false; st.tEnd = 0; st.acc = 0; st.rate = 0; st.search = 0; st.killed = '';
+        box.classList.add('hidden'); stopGame(); clearObjs(); clearFx(); W.reset();
+        if (g.CKMood) { if (g.CKMood.reset) g.CKMood.reset(); else g.CKMood.set(''); }
+        st.on = true; st.at = null; st.started = false; st.ready = false; st.tEnd = 0; st.acc = 0; st.rate = 0; st.search = 0; st.killed = '';
         tTime.textContent = tStat.textContent = ''; tScore.textContent = 'คะแนน 0'; top.classList.remove('hidden');
-        var home = places.marble; walk.x = (home.x - 9) * S; walk.z = home.z * S; walk.h = walk.bh = Math.PI / 2; walk.y = 0;
+        var home = places.marble; walk.x = (home.x - 9) * S; walk.z = home.z * S; walk.h = walk.bh = Math.PI / 2; walk.y = walk.yv = 0; walk.snap = true;
         st.stop = g.CKSandbox.mount(host, game.code, {
           extra: bridge(list), onMessage: onMsg,
           onScore: function (v) { tScore.textContent = 'คะแนน ' + v; },
@@ -194,26 +283,32 @@
         });
         st.frame = host.querySelector('iframe');
       }
+      var W = g.CKWorld.create({ m: m, S: S, walk: walk, places: places, text: text, send: send, free: free, spawned: function () { return st.objs; }, isOn: function () { return st.on; }, starting: function () { return st.on && !st.ready; }, jumped: function () { st.at = whereNow(); } });   // ย้ายด้วยคำสั่งไม่นับว่า "เดินเข้า" สถานที่
+
       g.CKMapGame.step = function (dt) {
         var now = Date.now();
+        W.step(dt);
+        var hold = st.on && !st.ready;   // โค้ดใน 'start' ยังไม่จบ (ยังไม่ย้ายไปจุดเกิด): อย่าเพิ่งนับชน/เข้าสถานที่จากจุดเดิม
         if (walls) walls.walk(walk);
         if (st.sayT > 0) { st.sayT -= dt; if (st.sayT <= 0) say.classList.add('hidden'); }
         Object.keys(st.objs).forEach(function (k) {
           var o = st.objs[k];
           if (custom && o.kind === useKind && (o.kind === 'ghost' || o.kind === 'person')) o.g.rotation.y = Math.atan2(walk.x - o.x, walk.z - o.z);   // หน้าโมเดล (+Z) หันหาผู้เล่น
           else o.g.rotation.y += dt * 1.6; o.g.position.y = o.y + Math.sin(now / 300) * 0.012;
-          var near = Math.hypot(walk.x - o.x, walk.z - o.z) < TOUCH_M * S && Math.abs((walk.y || 0) - (o.y - 0.14)) < 0.25;
+          var near = Math.hypot(walk.x - o.x, walk.z - o.z) < TOUCH_M * S && Math.abs((walk.y || 0) + (walk.lift || 0) - o.h) < 1.2 * (walk.size || 1);
+          if (hold) return;
           if (near && !o.near && st.on) send('touch', o.id);
           o.near = near;
         });
-        if (!st.on) return;
+        stepFx(dt, now);   // เล่นต่อหลังจบเกมได้ (พลุฉลอง) จนกว่าจะเริ่มใหม่
+        if (!st.on || hold) return;
         var at = whereNow(); if (at !== st.at) { st.at = at; if (at) send('enter', at); }
         st.acc += dt;
-        if (st.acc >= 0.1) { send('tick', { dt: st.acc, x: Math.round(walk.x / S * 10) / 10, z: Math.round(walk.z / S * 10) / 10 }); st.acc = 0; }
+        if (st.acc >= 0.1) { send('tick', { dt: st.acc, x: Math.round(walk.x / S * 10) / 10, z: Math.round(walk.z / S * 10) / 10, y: Math.round(((walk.y || 0) + (walk.lift || 0)) * 10) / 10 }); st.acc = 0; }
         if (st.tEnd) { var s = Math.max(0, Math.ceil((st.tEnd - now) / 1000)); if (s !== st.sec) { st.sec = s; tTime.textContent = '⏱ ' + s + ' วิ'; } if (s <= 0) { st.tEnd = 0; send('timeup', null); } }
       };
       g.CKMapGame.debug = function () { return { on: st.on, n: st.n, killed: st.killed, objs: Object.keys(st.objs).map(function (k) { var o = st.objs[k]; return [o.id, o.x, o.z]; }), say: say.textContent, stat: tStat.textContent, score: tScore.textContent, time: tTime.textContent, box: box.classList.contains('hidden') ? '' : box.textContent }; };
-      g.CKMapGame.test = { msg: onMsg, run: function (code) { game = { title: 'test', code: code }; start(); } };
+      g.CKMapGame.test = { world: function () { return W.debug(); }, msg: onMsg, run: function (code) { game = { title: 'test', code: code }; start(); } };
 
       m.enter();
       $('gExit').onclick = back;

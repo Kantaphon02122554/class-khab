@@ -1,4 +1,4 @@
-// บรรยากาศในเกมแผนที่: โค้ดเกมสั่ง CKMap.mood('sunset'|'night'|'ghost'|'rain'|'')
+// บรรยากาศในเกมแผนที่: โค้ดเกมสั่ง CKMap.mood('sunset'|'night'|'ghost'|'rain'|'lantern'|'')
 // map.html เรียก CKMood.apply() หลัง paint() ทุกเฟรม จึงทับแสง ท้องฟ้า และหมอกได้
 (function (g) {
   'use strict';
@@ -7,20 +7,29 @@
     sunset: { dark: false, sky: ['#5b6fb5', '#f0906a', '#ffd9a0'], fog: [0xf2b583, 9, 60], hemi: [0xffd2a8, 0x6b4a55, 0.55], sun: [0xff9a45, 1.15], dir: [-9, 3.2, 3] },
     night:  { dark: true,  sky: ['#050a1c', '#0f1c3d', '#24335c'], fog: [0x182650, 10, 60], hemi: [0x93a8e6, 0x2a3140, 0.8], sun: [0xb6c8ff, 0.55], dir: [4, 9, -3] },
     ghost:  { dark: true,  sky: ['#121a18', '#2a3b36', '#52665c'], fog: [0x4b5f56, 0.8, 9], hemi: [0x9fc7b0, 0x1d2620, 0.55], sun: [0x8fd6b0, 0.22], dir: [3, 8, 4] },
+    lantern: { dark: true, sky: ['#1b1440', '#4a2f6b', '#c9707a'], fog: [0x3a2a55, 10, 60], hemi: [0xc9a8e6, 0x3a2a40, 0.85], sun: [0xffb08a, 0.5], dir: [-8, 3, 4] },
     rain:   { dark: false, sky: ['#4a5563', '#6f7b8a', '#9aa5b1'], fog: [0x8b96a3, 3, 26], hemi: [0xc3d0de, 0x4a5058, 0.62], sun: [0xbfcbd8, 0.2], dir: [2, 10, 2] }
   };
   function tex(w, h, paint) { var c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return new T.CanvasTexture(c); }
   function soft(rgb) { return tex(64, 64, function (x) { var r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + rgb + ',1)'); r.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }); }
   function rnd(a) { return (Math.random() - 0.5) * a; }
+  // โคมลอย 1 ดวง: ตัวโคมกับแสงรอบๆ วาดรวมในภาพเดียว
+  function lanternTex() {
+    return tex(64, 64, function (x) {
+      var r = x.createRadialGradient(32, 34, 4, 32, 34, 30); r.addColorStop(0, 'rgba(255,170,70,.75)'); r.addColorStop(1, 'rgba(255,170,70,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+      var b = x.createLinearGradient(0, 18, 0, 48); b.addColorStop(0, '#ffb347'); b.addColorStop(1, '#fff0c2'); x.fillStyle = b;
+      x.beginPath(); x.moveTo(24, 22); x.quadraticCurveTo(32, 14, 40, 22); x.lineTo(37, 46); x.lineTo(27, 46); x.closePath(); x.fill();
+    });
+  }
 
-  var sky = null, lantern, motes, rain, mists = [], last = 0, t = 0;
+  var sky = null, lantern, motes, rain, mists = [], flyers = [], last = 0, t = 0;
   // ของทั้งหมดของบรรยากาศอยู่ในกลุ่มเดียว เปลี่ยนแบบแล้วลบทิ้งได้หมด
   function clear() {
     if (!group) return;
     group.traverse(function (o) { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     if (group.parent) group.parent.remove(group);
     if (sky) sky.dispose();
-    group = sky = lantern = motes = rain = null; mists = [];
+    group = sky = lantern = motes = rain = null; mists = []; flyers = [];
   }
   function cloud(scene, count, size, color, additive, box, y0, y1) {
     var pos = new Float32Array(count * 3);
@@ -30,7 +39,7 @@
     p.frustumCulled = false; p.userData = { base: pos.slice(), box: box }; scene.add(p); return p;
   }
   function build(world) {
-    var scene = group = new T.Group(); world.add(group);
+    var scene = group = new T.Group(); group.userData.ck = true; world.add(group);
     sky = tex(16, 256, function (x) { var l = x.createLinearGradient(0, 0, 0, 256); M.sky.forEach(function (c, i) { l.addColorStop(i * 0.3, c); }); x.fillStyle = l; x.fillRect(0, 0, 16, 256); });
     if (name === 'sunset') motes = cloud(scene, 180, 0.035, '255,214,150', true, 4, 0.05, 0.9);
     if (name === 'night') {
@@ -54,6 +63,14 @@
         scene.add(s); mists.push(s);
       }
     }
+    if (name === 'lantern') {
+      var lm = new T.SpriteMaterial({ map: lanternTex(), transparent: true, depthWrite: false });
+      for (var q = 0; q < 46; q++) {
+        var f = new T.Sprite(lm), size = 0.13 + Math.random() * 0.1; f.scale.set(size, size, 1);
+        f.userData = { x: rnd(10), z: rnd(10), y: 0.2 + Math.random() * 2.2, v: 0.03 + Math.random() * 0.05, k: Math.random() * 6 };
+        scene.add(f); flyers.push(f);
+      }
+    }
     if (name === 'rain') {
       var n = 900, a = new Float32Array(n * 6);
       for (var j = 0; j < n; j++) { var x = rnd(6), y = Math.random() * 2.5, z = rnd(6); a.set([x, y, z, x + 0.012, y + 0.12, z], j * 6); }
@@ -72,6 +89,12 @@
       this.dark = M ? M.dark : null; this.dirty = true;
       return true;
     },
+    // เริ่มเกมใหม่: ล้างทันทีโดยไม่นับเป็นการสลับ เกมจะสั่งบรรยากาศตอนเริ่มได้เลย
+    reset: function () {
+      changed = 0;
+      if (!name) return;
+      clear(); name = ''; M = null; this.dark = null; this.dirty = true;
+    },
     apply: function (scene, hemi, sun, walk, view) {
       if (!home) home = sun.position.clone().sub(sun.target.position);
       if (!M) { sun.position.copy(sun.target.position).add(home); return; }
@@ -83,7 +106,7 @@
       sun.color.setHex(M.sun[0]); sun.intensity = M.sun[1];
       var far = sun.position.distanceTo(sun.target.position) || 20, d = new T.Vector3(M.dir[0], M.dir[1], M.dir[2]).normalize().multiplyScalar(far);
       sun.position.copy(sun.target.position).add(d);
-      var px = walk.x, py = walk.y || 0, pz = walk.z;
+      var px = walk.x, py = ((walk.y || 0) + (walk.lift || 0)) * 0.1, pz = walk.z;   // walk.y เป็นเมตร ฉากใช้ 1 หน่วย = 10 ม.
       if (lantern) lantern.position.set(px, py + 0.28, pz);
       if (motes) {
         var p = motes.geometry.attributes.position, b = motes.userData.base, box = motes.userData.box;
@@ -95,6 +118,11 @@
       mists.forEach(function (s) {
         var u = s.userData; u.x += u.v * dt; if (u.x > 4.5) u.x -= 9;
         s.position.set(px + u.x, py + u.y + Math.sin(t * 0.7 + u.k) * 0.03, pz + u.z);
+      });
+      flyers.forEach(function (f) {   // โคมลอยขึ้นช้าๆ และวนอยู่รอบผู้เล่น
+        var u = f.userData; u.y += u.v * dt; if (u.y > 2.4) u.y = 0.2;
+        var dx = (((u.x - px) % 10) + 15) % 10 - 5, dz = (((u.z - pz) % 10) + 15) % 10 - 5;
+        f.position.set(px + dx + Math.sin(t * 0.4 + u.k) * 0.05, py + u.y, pz + dz);
       });
       if (rain) {
         var q = rain.geometry.attributes.position;

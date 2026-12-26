@@ -154,7 +154,7 @@
     }
     var walls = solid(function () { return items.map(function (o) { return { x: o.x, z: o.z, r: o.r, s: o.s, boxes: geo(o.m).userData.boxes }; }); });
     function sync(o) {
-      o.mesh.position.set(o.x * S, (host.floor(o.x * S, o.z * S) || 0), o.z * S);
+      o.mesh.position.set(o.x * S, (host.floor(o.x * S, o.z * S) || 0) * S, o.z * S);
       o.mesh.rotation.y = o.r * Math.PI / 180;
       o.mesh.scale.setScalar(o.s * S);
     }
@@ -289,7 +289,7 @@
       if (!d || !Object.prototype.hasOwnProperty.call(models, d.m)) return;
       if (!geos[d.m]) { var p = parts(models[d.m] && models[d.m].parts); if (!p.length) return; geos[d.m] = merge(p); }
       var geo = geos[d.m], o = { x: num(d.x, -250, 250, 0), z: num(d.z, -250, 250, 0), r: num(d.r, -360, 360, 0), s: num(d.s, 0.5, 12, 3), boxes: geo.userData.boxes };
-      var mesh = new T.Mesh(geo, mat); mesh.position.set(o.x * S, m.floorAt(o.x * S, o.z * S) || 0, o.z * S); mesh.rotation.y = o.r * Math.PI / 180; mesh.scale.setScalar(o.s * S);
+      var mesh = new T.Mesh(geo, mat); mesh.position.set(o.x * S, (m.floorAt(o.x * S, o.z * S) || 0) * S, o.z * S); mesh.rotation.y = o.r * Math.PI / 180; mesh.scale.setScalar(o.s * S);
       mesh.castShadow = true; mesh.userData.placed = true; m.scene().add(mesh); objs.push(o);
       var id = 'my' + (++n), size = Math.max(1, geo.userData.radius * o.s * 2);
       places[id] = { x: o.x, z: o.z, r: 0, l: size, w: size };
@@ -314,7 +314,7 @@
         var meshes = [];
         m.scene().traverseVisible(function (o) { if (o.isMesh && !o.userData.placed) meshes.push(o); });
         var hit = down.intersectObjects(meshes, false)[0];
-        return !!hit && hit.point.y > (m.floorAt(x, z) || 0) + 0.25;
+        return !!hit && hit.point.y > (m.floorAt(x, z) || 0) * S + 0.25;
       }
       var ed = editor({
         key: 'ck-scene-school', covered: covered, scene: m.scene(), floor: m.floorAt, sky: 0xbfdbfe,
