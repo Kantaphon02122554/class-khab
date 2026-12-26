@@ -1092,11 +1092,14 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       if (s.body.ok) todo('sched', s.body.items.length);
     } catch (e) { todoAt = 0; }
   }
+  let roomsSeq = 0, roomSeq = 0;   // เรียกซ้อนกันได้ (กดแท็บซ้ำ/เน็ตช้า) วาดเฉพาะรอบล่าสุด ไม่งั้นการ์ดขึ้นซ้ำ
   async function loadRooms() {
+    const seq = ++roomsSeq;
     try {
-      const r = await api({ action: 'rooms' }); if (!r.body.ok) return; ROOMS = r.body.rooms.sort(natural);
+      const r = await api({ action: 'rooms' }); if (seq !== roomsSeq || !r.body.ok) return; ROOMS = r.body.rooms.sort(natural);
       const g = $('roomGrid'); g.textContent = '';
       const rp = await api({ action: 'reports' });   // โพสต์ที่ถูกรายงาน
+      if (seq !== roomsSeq) return;
       if (rp.body.ok) todo('posts', rp.body.items.length);
       if (rp.body.ok && rp.body.items.length) {
         const cf = mk('div', 'card'); cf.append(mk('h3', null, `โพสต์ที่ถูกรายงาน (${rp.body.items.length})`));
@@ -1109,6 +1112,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         g.append(cf);
       }
       const sr = await api({ action: 'schedule_reports' });   // รายงานตารางผิด
+      if (seq !== roomsSeq) return;
       if (sr.body.ok) todo('sched', sr.body.items.length);
       if (sr.body.ok && sr.body.items.length) {
         const cs = mk('div', 'card'); cs.append(mk('h3', null, `รายงานตารางผิด (${sr.body.items.length} คาบ)`));
@@ -1118,12 +1122,14 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
           const open = mk('button', 'x', 'ดู'); open.title = 'ดูตารางห้องนี้'; open.onclick = () => openRoom(g.class_id);
           const ok = mk('button', 'x', 'ปิดรายงาน'); ok.title = 'ปิดรายงาน (แก้แล้ว/ไม่ใช่ข้อผิดพลาด)'; ok.onclick = async () => { await api({ action: 'resolve_reports', ids: g.ids }); loadRooms(); };
           top.append(open, ok); p.append(top);
-          if (g.notes.length) p.append(mk('div', 'muted', g.notes.slice(0, 3).join(' | ')));
+          if (g.notes.length) p.append(mk('div', 'muted', 'นักเรียนแจ้ง: ' + g.notes.slice(0, 3).join(' | ')));
+          if (g.now !== undefined) p.append(mk('div', 'meta', 'ในระบบตอนนี้: ' + (g.now ? [g.now.subject, g.now.teacher, /^\d/.test(g.now.room || '') ? 'ห้อง ' + g.now.room : g.now.room].filter((v) => v && v !== '-').join(' · ') : 'ไม่มีคาบนี้') + ' · แจ้งล่าสุด ' + fmt(g.last)));
           cs.append(p);
         });
         g.append(cs);
       }
       const at = await api({ action: 'achat_threads' });   // กล่องข้อความจากนักเรียนถึงแอดมิน
+      if (seq !== roomsSeq) return;
       if (at.body.ok) todo('msg', at.body.unread);
       if (at.body.ok && at.body.threads.length) {
         const ca = mk('div', 'card'); ca.append(mk('h3', null, `ข้อความถึงแอดมิน (${at.body.unread} ยังไม่อ่าน)`));
@@ -1162,8 +1168,8 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     box.append(hd, list, ta, send); ov.append(box); document.body.append(ov); list.scrollTop = list.scrollHeight;
   }
   async function openRoom(id) {
-    const box = $('roomDetail'); $('roomGrid').classList.add('hidden'); box.classList.remove('hidden'); box.textContent = 'กำลังโหลด…';
-    const r = await api({ action: 'room', class_id: id }); if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
+    const seq = ++roomSeq, box = $('roomDetail'); $('roomGrid').classList.add('hidden'); box.classList.remove('hidden'); box.textContent = 'กำลังโหลด…';
+    const r = await api({ action: 'room', class_id: id }); if (seq !== roomSeq) return; if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ'; return; }
     const d = r.body; box.textContent = '';
     const back = mk('button', 'back', '← กลับไปเลือกห้อง'); back.onclick = () => { box.classList.add('hidden'); $('roomGrid').classList.remove('hidden'); loadRooms(); };
     const head = mk('div', 'hero ok'); head.style.cssText = 'margin-bottom:0;justify-content:space-between;flex-wrap:wrap';
@@ -1192,6 +1198,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     two.append(c2);
     // แชตห้อง (นำร่อง): เปิด/ปิด + ดูข้อความ + ลบ + ระงับเครื่อง
     const chat = await api({ action: 'chat_room', class_id: id });
+    if (seq !== roomSeq) return;
     if (chat.body.ok) {
       const cc = mk('div', 'card'), ch = chat.body;
       const hd = mk('div', 'top'); hd.style.cssText = 'margin-bottom:10px;align-items:center';
@@ -1205,6 +1212,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       const chBans = banList(ch.bans, 'ระงับอยู่:', d.class, () => openRoom(id)); if (chBans) cc.append(chBans);
       // ข้อความแชตห้องอยู่บนเซิร์ฟเวอร์แชทแล้ว (ระงับยังใช้ chat_bans เดิม)
       const cm = await chatAdmin({ action: 'room', room: 'c:' + id });
+      if (seq !== roomSeq) return;
       if (!cm.ok) cc.append(mk('p', 'muted', 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้'));
       else if (!cm.items.length) cc.append(mk('p', 'muted', 'ยังไม่มีข้อความ'));
       for (const m of cm.items || []) {
@@ -1220,6 +1228,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     }
     // โซเชียลของห้อง: เปิด/ปิด, ปิดโพสต์ชั่วคราว (ดูอย่างเดียว), ปิดทั้งระบบ, ดูโพสต์/คลิป/ความเห็น พร้อมรายงาน, ซ่อน, ลบ, ระงับผู้ส่ง
     const so = await api({ action: 'social_room', class_id: id });
+    if (seq !== roomSeq) return;
     if (so.body.ok) {
       const s = so.body, sc = mk('div', 'card'); sc.style.gridColumn = '1 / -1';
       const hd = mk('div', 'top'); hd.style.cssText = 'margin-bottom:10px;align-items:center;flex-wrap:wrap;gap:8px';
@@ -1278,6 +1287,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     }
     // คลังสรุป/ชีทของห้อง: ดู ลบ (รูป/PDF เปิดผ่านลิงก์ชั่วคราว)
     const st = await api({ action: 'study_list', class_id: id });
+    if (seq !== roomSeq) return;
     if (st.body.ok) {
       const cs = mk('div', 'card'); cs.append(mk('h3', null, `คลังสรุป/ชีท (${st.body.items.length})`));
       if (!st.body.items.length) cs.append(mk('p', 'muted', 'ยังไม่มีชีท'));

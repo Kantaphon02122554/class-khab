@@ -973,7 +973,14 @@ Deno.serve(safe(async (req) => {
         g.ids.push(r.id); if (r.note) g.notes.push(r.note); groups.set(k, g);
       }
       const items = [...groups.values()].sort((a, b) => b.ids.length - a.ids.length);
-      return json({ ok: true, items });
+      // แนบคาบที่อยู่ในระบบตอนนี้ แอดมินจะได้เทียบกับที่นักเรียนแจ้งได้เลย
+      const uniq = <T>(a: T[]) => [...new Set(a)];
+      const { data: sch, error: schErr } = items.length
+        ? await db.from('schedule_items').select('class_id, day, period, subject, room, teacher')
+          .in('class_id', uniq(items.map((x) => x.class_id))).in('day', uniq(items.map((x) => x.day))).in('period', uniq(items.map((x) => x.period)))
+        : { data: [] };
+      // อ่านตารางไม่ได้: ไม่ส่ง now เลย (ถ้าส่ง null หน้าแอดมินจะบอกว่า "ไม่มีคาบนี้" ซึ่งไม่จริง)
+      return json({ ok: true, items: schErr ? items : items.map((g) => ({ ...g, now: (sch ?? []).find((s) => s.class_id === g.class_id && s.day === g.day && s.period === g.period) ?? null })) });
     }
     case 'resolve_reports': {    // ปิดรายงาน (ส่ง ids ที่แก้ตารางแล้วหรือไม่ใช่ข้อผิดพลาด)
       const ids = Array.isArray(b.ids) ? b.ids.map(Number).filter(Number.isInteger).slice(0, 200) : [];
