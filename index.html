@@ -685,10 +685,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-opts { position: absolute; left: 0; bottom: calc(100% + 0.75rem); z-index: 4; width: 15rem; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-opts label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--mut); } .tt-opts select { min-height: 2.75rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 0.75rem; background: var(--tt-bg); color: var(--tt-fg); font-size: 1rem; font-weight: 400; }
       .tt-pic { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; font-size: 0.75rem; } .tt-pic img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.75rem; } .tt-pic span { flex: 1; min-width: 0; } .tt-pic button { min-height: 2.5rem; padding: 0 0.5rem; font-weight: 600; color: var(--tt-bad); }
       .tt-row { display: flex; gap: 0.5rem; align-items: flex-end; } .tt-row textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; padding: 0.5rem 1rem; border: 1px solid var(--tt-line); border-radius: 1.25rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1.55; resize: none; } .tt-row button { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid var(--tt-line); border-radius: 50%; } .tt-row button svg { width: 1.25rem; height: 1.25rem; } #ttSend { background: #2563eb; border-color: #2563eb; color: #fff; } .tt-row #ttMic.hidden { display: none; } #ttMic.on { background: var(--tt-soft); border-color: var(--tt-bad); color: var(--tt-bad); } .tt-row button:disabled { opacity: 0.5; }
-      .tt-fine { margin-top: 0.5rem; font-size: 0.75rem; color: var(--mut); }
       .tt-pop { position: absolute; top: 4rem; right: 0.75rem; z-index: 4; width: 16rem; padding: 1rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); } .tt-pop strong { display: block; font-size: 1.125rem; font-weight: 600; } .tt-pop p { font-size: 0.875rem; color: var(--mut); }
       .tt-bar { height: 0.5rem; margin: 0.5rem 0; overflow: hidden; border-radius: 99px; background: var(--tt-line); } .tt-bar i { display: block; height: 100%; background: #2563eb; } .tt-bar i.warn { background: var(--tt-ring-warn); } .tt-bar i.bad { background: var(--tt-bad); }
       .tt-side { display: none; }
+      #ttSheet #ttPlus, #ttSheet #ttBell, #ttSheet .tt-menu-only { display: none; }
       .tt-quotaline { font-size: 0.875rem; color: var(--mut); } .tt-quotaline b { color: var(--tt-fg); font-weight: 600; font-variant-numeric: tabular-nums; } .tt-quotaline b.warn { color: var(--tt-warn); } .tt-quotaline b.bad { color: var(--tt-bad); }
       /* แท็บ AI บนแถบล่าง (ปันขอ 26 ธ.ค.): มือถือ/แท็บเล็ตเป็นหน้าเต็มแบบแท็บอื่น ชั้นอยู่ใต้แถบล่าง (50) แผ่นอื่น (80) ยังทับได้ */
       @media (max-width: 1023px) {
@@ -697,6 +697,37 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         html.ui2.tt-tab #ttSheet .tt-foot { padding-bottom: calc(var(--tt-nav, 5.5rem) + 0.5rem); }
         html.ui2.tt-tab #ttSheet #ttX { display: none; }
         html.ui2.tt-tab:has(.tt-prev) #navV2 { display: none !important; }
+        /* แบบโล่ง (ปันขอ 26 ธ.ค.): แถบบนแถวเดียว ช่องพิมพ์ก้อนเดียว คำสั่งลัดอยู่ในปุ่ม + */
+        html.ui2.tt-tab #ttSheet .tt-tabs, html.ui2.tt-tab #ttSheet #ttPick { display: none; }
+        html.ui2.tt-tab #ttSheet #ttPlus { display: grid; }
+        html.ui2.tt-tab #ttSheet #ttPlus.on { background: var(--tt-soft); color: var(--tt-link); }
+        html.ui2.tt-tab #ttSheet #ttBell:not(.hidden) { display: grid; position: relative; }
+        html.ui2.tt-tab #ttSheet #ttBell[aria-pressed="false"] .lucide-message-circle, html.ui2.tt-tab #ttSheet #ttBell[aria-pressed="true"] .lucide-bell { display: none; }
+        html.ui2.tt-tab #ttSheet #ttBell[aria-pressed="true"] { background: var(--tt-soft); }
+        #ttBellN { position: absolute; top: 0.25rem; right: 0.25rem; min-width: 1rem; height: 1rem; padding: 0 0.25rem; border-radius: 99px; background: #2563eb; color: #fff; font-size: 0.625rem; font-weight: 600; line-height: 1rem; text-align: center; } #ttBellN:empty, #ttBell[aria-pressed="true"] #ttBellN { display: none; }
+        html.ui2.tt-tab #ttSheet .tt-foot { border-top: 0; padding-top: 0.25rem; }
+        html.ui2.tt-tab #ttSheet .tt-row { gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--tt-line); border-radius: 1.75rem; }
+        html.ui2.tt-tab #ttSheet .tt-row:focus-within { border-color: #2563eb; }
+        html.ui2.tt-tab #ttSheet .tt-row button { border-color: transparent; }
+        html.ui2.tt-tab #ttSheet .tt-row #ttSend { border-color: #2563eb; }
+        html.ui2.tt-tab #ttSheet .tt-row textarea { border: 0; padding-inline: 0.25rem; outline: 0; box-shadow: none; scrollbar-width: none; }
+        html.ui2.tt-tab #ttSheet #ttQuick:not(.open) { display: none; }
+        html.ui2.tt-tab #ttSheet #ttQuick.open { position: absolute; left: 0; bottom: calc(100% + 0.5rem); z-index: 4; width: 15rem; max-height: 55vh; flex-direction: column; gap: 0; overflow-y: auto; padding: 0.5rem; background: var(--tt-bg); border: 1px solid var(--tt-line); border-radius: 1.25rem; box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.35); }
+        html.ui2.tt-tab #ttSheet #ttQuick button { flex: none; justify-content: flex-start; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 0.75rem; color: var(--tt-fg); }
+        html.ui2.tt-tab #ttSheet #ttQuick button.on { background: var(--tt-soft); color: var(--tt-link); }
+        html.ui2.tt-tab #ttSheet #ttQuick button[data-who="s"]:not(:has(svg)) { padding-left: 2.5rem; }   /* ข้อที่ไม่มีไอคอนให้ตัวหนังสือตรงแนวกัน */
+        html.ui2.tt-tab #ttSheet #ttQuick .tt-menu-only:not(.hidden) { display: inline-flex; }
+      }
+      @media (max-width: 359px) {
+        html.ui2.tt-tab #ttSheet .tt-foot { padding-inline: 0.5rem; }
+        html.ui2.tt-tab #ttSheet .tt-row { gap: 0; }
+        html.ui2.tt-tab #ttSheet .tt-row button { width: 2.5rem; }
+      }
+      @media (max-width: 767px) {
+        /* จอมือถือ: หน้า AI ใช้พื้นที่ของหัวแอปด้วย (แท็บเล็ตขึ้นไปหัวแอปมีปุ่มของครู จึงคงไว้) */
+        html.ui2.tt-tab #ttSheet { top: 0; }
+        html.ui2.tt-tab #ttSheet .tt-hd { padding-top: calc(0.5rem + env(safe-area-inset-top)); padding-bottom: 0.5rem; border-bottom: 1px solid var(--tt-line); }
+        html.ui2.tt-tab #ttSheet .tt-pop { top: calc(4rem + env(safe-area-inset-top)); }
       }
       /* หน้าความจำ */
       #ttMem .pf-panel { max-width: 30rem; max-height: 92vh; background: var(--tt-bg); color: var(--tt-fg); line-height: 1.55; }
@@ -2272,6 +2303,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                     <svg class="tt-av kb-logo" viewBox="26 26 1228 1228" aria-hidden="true"><use href="#kbLogo"/></svg>
                     <div class="tt-name"><b id="ttTitle"><span data-bot></span> (AI)</b><small id="ttSub">ผู้ช่วยเรื่องเรียน</small></div>
                     <button id="ttQuota" type="button" class="tt-ib tt-quota hidden" aria-controls="ttPop"><svg class="tt-ring" viewBox="0 0 36 36" aria-hidden="true" style="width:2.75rem;height:2.75rem"><circle cx="18" cy="18" r="16"/><circle class="fg" id="ttRing" cx="18" cy="18" r="16" stroke-dasharray="100.5"/></svg><span id="ttPct"></span></button>
+                    <button id="ttBell" type="button" class="tt-ib tt-bell hidden" aria-label="เตือนที่ตั้งไว้" aria-pressed="false"><i data-lucide="bell"></i><i data-lucide="message-circle"></i><span id="ttBellN"></span></button>
                     <button id="ttMemBtn" type="button" class="tt-ib" aria-label="ความจำและแชท"><i data-lucide="bookmark"></i></button>
                     <button id="ttX" type="button" class="tt-ib" onclick="tutorClose()" aria-label="ปิด"><i data-lucide="x"></i></button>
                   </div>
@@ -2286,9 +2318,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                       <div id="ttQuick" class="tt-chips hidden"></div>
                       <div id="ttChips" class="tt-chips hidden"></div>
                       <div id="ttPic" class="tt-pic hidden"><img id="ttPicImg" alt="รูปที่จะส่ง"><span>ถ่ายเฉพาะโจทย์ อย่าให้ติดชื่อ เลขประจำตัว หรือหน้าคน</span><button type="button" onclick="ttPicSet(null)">เอาออก</button></div>
-                      <div class="tt-row"><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttMic" type="button" class="hidden" onclick="ttMic()" aria-label="พูดแทนพิมพ์" aria-pressed="false" title="พูดแทนพิมพ์"><i data-lucide="mic"></i></button><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
+                      <div class="tt-row"><button id="ttPlus" type="button" aria-label="รูปและคำสั่งลัด" aria-controls="ttQuick" aria-expanded="false"><i data-lucide="plus"></i></button><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttMic" type="button" class="hidden" onclick="ttMic()" aria-label="พูดแทนพิมพ์" aria-pressed="false" title="พูดแทนพิมพ์"><i data-lucide="mic"></i></button><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
                     </div>
-                    <p class="tt-fine"><span id="ttLeft"></span><span data-bot></span> เป็น AI อาจตอบผิดได้ ห้ามใส่ชื่อจริง เบอร์ หรือข้อมูลส่วนตัว เรื่องสำคัญให้ถามครู</p>
                   </div>
                   <div id="ttPop" class="tt-pop hidden" role="dialog" aria-label="โควตาวันนี้"><strong id="ttPopPct"></strong><p>ที่ถามได้ของวันนี้ยังเหลือ</p><div class="tt-bar"><i id="ttBar"></i></div><p id="ttReset"></p></div>
                 </div>
@@ -8471,9 +8502,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttEl('ttBar').style.width = ttPct + '%'; ttEl('ttBar').className = level; ttEl('ttReset').textContent = 'เติมใหม่เวลา ' + ttResetAt + ' น.';
       }
       function ttQuotaSet(r) {
-        if (typeof r.pct !== 'number') { if (typeof r.left === 'number') ttEl('ttLeft').textContent = 'วันนี้เหลือ ' + r.left + ' ข้อความ · '; return; }   // เซิร์ฟเวอร์รุ่นเก่ายังนับเป็นข้อความ
+        if (typeof r.pct !== 'number') return;
         ttPct = Math.min(100, Math.max(0, r.pct));
-        if (ttT() && typeof r.left === 'number') ttEl('ttLeft').textContent = 'วันนี้เหลือ ' + r.left + ' ครั้ง (รวมร่างประกาศและควิซ) · ';
         if (r.reset_at) ttResetAt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(r.reset_at));
         ttQuotaDraw(); ttSideDraw();
       }
@@ -8515,12 +8545,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttTab(todo) { if (todo) ttMicStop();
         ttEl('ttLog').classList.toggle('hidden', todo); ttEl('ttTodo').classList.toggle('hidden', !todo);
         ttEl('ttTabChat').setAttribute('aria-selected', String(!todo)); ttEl('ttTabTodo').setAttribute('aria-selected', String(todo));
+        ttEl('ttBell').setAttribute('aria-pressed', String(!!todo)); ttEl('ttBell').setAttribute('aria-label', todo ? 'กลับไปแชต' : 'เตือนที่ตั้งไว้');
       }
       function ttRemDraw() {
         const show = !!ttRem && !ttHw, todo = ttEl('ttTodo'), log = ttEl('ttLog'), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 8;
         ttEl('ttTabs').classList.toggle('hidden', !show); if (!show) ttTab(false);
         if (atEnd) log.scrollTop = log.scrollHeight;   // แท็บโผล่ทีหลังแล้วช่องแชตเตี้ยลง ต้องยังเห็นท้ายสุด
         ttEl('ttCount').textContent = show ? ttRem.reminders.length : '';
+        ttEl('ttBell').classList.toggle('hidden', !show); ttEl('ttBellN').textContent = (show && ttRem.reminders.length) || '';
         todo.replaceChildren(); if (show) todo.append(...ttRemBlocks());
         ttSideDraw(); ttBriefDraw(); refreshIcons();
       }
@@ -8600,12 +8632,13 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttMemClose() { ttEl('ttMem').classList.add('hidden'); }
 
       // ---------- เปิดแชต ----------
+      function ttMenu(on) { ttEl('ttQuick').classList.toggle('open', on); ttEl('ttPlus').setAttribute('aria-expanded', String(on)); }
       function ttShowOpts(on) { ttEl('ttOpts').classList.toggle('hidden', !on); const b = ttEl('ttOptBtn'); if (b) b.setAttribute('aria-expanded', String(on)); }
       // เลือกวิชาหรือการสอบไว้ ต้องเห็นได้โดยไม่ต้องเปิดดู: ปุ่มมีกรอบสี และช่องพิมพ์บอกว่าถามเรื่องอะไร
       function ttPicked() {
         const s = ttEl('ttSubject').value, what = ttHw ? '' : [s === 'ทั่วไป' ? '' : s, ttEl('ttExam').value].filter(Boolean).join(' · ');
-        ttEl('ttOptBtn').classList.toggle('on', !!what);
-        ttEl('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : what ? 'ถามเรื่อง' + what : 'ถามหรือสั่ง ' + BOT_NAME;
+        ttEl('ttOptBtn').classList.toggle('on', !!what); ttEl('ttPlus').classList.toggle('on', !!what);
+        ttEl('ttInput').placeholder = ttHw ? 'ถามเรื่องงานนี้' : what ? 'ถามเรื่อง' + (matchMedia('(max-width: 1023px)').matches ? what.split(' · ')[0] : what) : 'ถามหรือสั่ง ' + BOT_NAME;
       }
       function ttInit() {
         for (const v of TT_SUBJECTS) { const o = mk('option', null, v === 'ทั่วไป' ? 'ทุกวิชา' : v); o.value = v; ttEl('ttSubject').append(o); }
@@ -8618,6 +8651,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         });
         const opt = ttBtn(null, null, () => ttShowOpts(ttEl('ttOpts').classList.contains('hidden')));
         opt.id = 'ttOptBtn'; opt.dataset.who = 's'; opt.setAttribute('aria-controls', 'ttOpts'); opt.append(ttIco('sliders-horizontal'), 'ตัวเลือก'); ttEl('ttQuick').append(opt);
+        const pic = ttBtn('tt-menu-only', null, () => ttEl('ttPick').click());
+        pic.dataset.who = 's'; pic.append(ttIco('image'), 'แนบรูปโจทย์'); ttEl('ttQuick').prepend(pic);
+        ttEl('ttPlus').onclick = () => ttMenu(!ttEl('ttQuick').classList.contains('open'));
+        ttEl('ttQuick').addEventListener('click', (e) => { if (e.target.closest('button')) ttMenu(false); });
+        ttEl('ttBell').onclick = () => ttTab(ttEl('ttTodo').classList.contains('hidden'));
         for (const [who, list] of [['s', TT_QUICK], ['t', TT_QUICK_T]]) for (const [label, fn, say] of list) {
           const b = ttBtn(null, label, fn ? async () => { ttTab(false); ttAdd('u', label); ttAdd('a', await fn()); } : () => (say ? tutorSend(say) : ttType('ช่วยร่างประกาศ: ')));
           b.dataset.who = who; ttEl('ttQuick').append(b);
@@ -8631,9 +8669,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttEl('ttWipe').onclick = (e) => ttTwice(e.currentTarget, 'กดอีกครั้งเพื่อล้างแชท', () => { ttForget(); ttMemClose(); });
         ttEl('ttSheet').addEventListener('pointerdown', (e) => {
           if (!e.target.closest('#ttOpts, #ttOptBtn')) ttShowOpts(false);
+          if (!e.target.closest('#ttQuick, #ttPlus')) ttMenu(false);
           if (!e.target.closest('#ttPop, #ttQuota')) ttEl('ttPop').classList.add('hidden');
         });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ttShowOpts(false); ttEl('ttPop').classList.add('hidden'); ttMemClose(); } });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ttMenu(false); ttShowOpts(false); ttEl('ttPop').classList.add('hidden'); ttMemClose(); } });
       }
       async function tutorOpen(hw) {   // hw = {id, title, mode} จากหน้าการบ้าน · ไม่ใส่ = ถามทั่วไป
         if (ttBusy) { ttShow(!!hw); return; }   // กำลังรอคำตอบเดิมอยู่ กลับไปแชตนั้นก่อน
@@ -8642,8 +8681,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         for (const b of ttEl('ttQuick').children) b.classList.toggle('hidden', (b.dataset.who === 't') !== ttT());
         ttEl('ttPick').classList.toggle('hidden', ttT()); ttEl('ttSub').textContent = ttT() ? 'ผู้ช่วยครู' : 'ผู้ช่วยเรื่องเรียน';
         // เครื่องนี้อาจใช้หลายคน: ล้างของรอบก่อนทุกครั้งก่อนโหลดใหม่
-        ttRem = null; ttBrief = null; ttMemory = null; ttPct = null; ttNoCompact = false; ttEl('ttLeft').textContent = '';
-        ttQuotaDraw(); ttShowOpts(false); ttEl('ttMem').classList.add('hidden');
+        ttRem = null; ttBrief = null; ttMemory = null; ttPct = null; ttNoCompact = false;
+        ttQuotaDraw(); ttShowOpts(false); ttMenu(false); ttEl('ttMem').classList.add('hidden');
         ttEl('ttQuick').classList.toggle('hidden', !!ttHw); ttEl('ttChips').classList.toggle('hidden', !ttHw); ttEl('ttHw').classList.toggle('hidden', !ttHw);
         ttEl('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
         ttMicStop(); ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
