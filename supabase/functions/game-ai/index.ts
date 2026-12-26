@@ -8,9 +8,11 @@ import { adminGate, ipOf } from '../_shared/admin.ts';
 import { cleanScene, sceneText, type Scene } from '../_shared/scene.ts';
 import { charge } from '../_shared/aiPrice.ts';
 import { imageError } from '../_shared/image.ts';
+import { cleanOps, cleanStudioScene, parseStudioReply, renameIds, studioSummary, studioSystem, studioText, isStudioMap, studioSource, studioRunCode } from '../_shared/studio.ts';
 
 // สร้างเกมด้วย AI (Claude Haiku) — นักเรียน/ครูพิมพ์สั่ง ห้ามวางโค้ดเอง · เว็บเรียกด้วย anon key + (โทเค็นห้อง + sid) หรือโทเค็นครู
-// actions: quota | mine | create | get | chat | publish | unpublish | delete | gallery | play | report | scene_set
+// actions: quota | mine | create | get | chat | publish | unpublish | delete | gallery | play | report | scene_set | studio
+// studio = แชทในหน้าสร้างแมพ: ไม่มีแถวเกม ฉาก/ประวัติ/โค้ดส่งมาจากเครื่องผู้ใช้ ไม่เก็บเนื้อหา คืนคำสั่งวางของ + โค้ด
 // ชนิดเกม (games.kind): '2d' = เกมหน้าจอเดียวรันในกรง · 'map' = เกมในแผนที่โรงเรียน (โค้ดสั่ง CKMap, map.html เป็นคนวาด)
 // แอดมิน (เรียกจาก admin.html ด้วยรหัสแอดมินเดียวกับ admin-status, นับรหัสผิดร่วมกัน): admin_list | admin_code | admin_toggle | admin_restore | admin_hide | admin_delete
 // ความปลอดภัย:
@@ -236,6 +238,7 @@ HOW THE GAME RUNS (normal, never a reason to reject): there are two kinds. A map
 Reject the game if ANY of these is true:
 CONTENT: sexual content, gore or cruel violence, drugs, gambling/betting, hate or insults, bullying or mocking a real person, real people's names (students, teachers, celebrities), or it is clearly a copy of a famous commercial game (same name or characters).
 SAFETY: it asks the player to type or tap in a password, PIN, code, OTP, verification number, student ID, phone number, e-mail or any personal information (including on-screen number pads that "claim a prize" or "verify"); it pretends to be ClassKhab, the school, a login or a system message; it builds URLs, tag names, attribute names or property names by joining or decoding strings; it tries to leave the page or open anything (location, open(), links, refresh, forms); it uses RTCPeerConnection, STUN/TURN, or any way to send data out; it hides code (escapes, encoded text, eval-like tricks, computed property access on window/document/this).
+A 3D map built in the map studio also comes with <scene>: the objects placed in it (counts, and the names the student gave their own models). Apply the same rules to those names. Such a map may have objects and an empty <game>; that is fine.
 Simple cartoon action (shooting asteroids, jumping on enemies) is fine. When unsure about SAFETY, reject.
 MULTIPLAYER: CK.net (max, on, send, emit) is ClassKhab\'s own numbers-only room API; using it is normal and not "sending data out". Reject a multiplayer game if players can write or draw messages to each other, or numbers are turned back into letters or words chosen by another player.
 Answer ONLY with JSON: {"ok":true} or {"ok":false,"reason":"<short Thai reason for the student>"}`;
@@ -313,6 +316,127 @@ const ERR_TH: Record<string, string> = {
   limit: 'โควตาสร้างเกมของเดือนนี้หมดแล้ว รอต้นเดือนหน้านะ',
 };
 
+// แชทในหน้าสร้างแมพ (map.html?game=studio) · โควตา งบ การตรวจข้อความ รูป และโค้ด ใช้ชุดเดียวกับ chat
+// deno-lint-ignore no-explicit-any
+const MAX_STUDIO_CODE = 60_000;
+
+// บันทึกแมพจากหน้าสร้างแมพลงบัญชี · ทุกครั้งที่บันทึก: รุ่นใหม่ (code_rev) และสถานะรออนุมัติ/เผยแพร่ถูกยกเลิก ต้องส่งตรวจใหม่
+// deno-lint-ignore no-explicit-any
+async function studioSave(b: any, owner: string) {
+  const code = typeof b.code === 'string' ? b.code : '';
+  if (code.length > MAX_STUDIO_CODE) return json({ ok: false, error: 'code', message: 'โค้ดยาวเกินไป' }, 400);
+  const source = studioSource(code);
+  if (source && scanGame(source)) return json({ ok: false, error: 'scan', message: 'โค้ดมีส่วนที่ไม่ปลอดภัย แก้ก่อนแล้วค่อยบันทึก' }, 422);
+  const { data: sw } = await db.from('game_settings').select('enabled').eq('id', 1).maybeSingle();
+  if (!sw?.enabled) return json({ ok: false, error: 'off', message: ERR_TH.off }, 503);
+  const scene = { v: 2, ...cleanStudioScene(b.scene) };
+  const fresh = b.id === undefined || b.id === null;
+  // ชื่อแมพตั้งตอนบันทึกครั้งแรก และเปลี่ยนได้ตอนบันทึกทับ (ชื่อเป็นส่วนที่ AI กับแอดมินอนุมัติ จึงต้องอนุมัติใหม่เหมือนแก้แมพ)
+  let title = '';
+  if (fresh || typeof b.title === 'string') {
+    title = clean(b.title, 60).replace(/[{}"<>`]/g, '');
+    if (!title) return json({ ok: false, error: 'empty', message: 'ตั้งชื่อแมพก่อนนะ' }, 400);
+    const bad = checkText(title);
+    if (bad) return json({ ok: false, error: 'filter_' + bad }, 422);
+  }
+
+  if (fresh) {
+    const q = await quota(owner);
+    const { count } = await db.from('games').select('id', { count: 'exact', head: true }).eq('owner', owner);
+    if ((count ?? 0) >= q.maxGames) return json({ ok: false, error: 'max_games', max: q.maxGames }, 429);
+    const { data, error } = await db.from('games').insert({ owner, title, kind: 'map', code, scene, code_rev: 1 }).select('id').single();
+    if (error) { console.error('studio create', error.message); return json({ ok: false }, 500); }
+    return json({ ok: true, id: data.id, rev: 1, title, game_status: 'draft' });
+  }
+
+  if (!isId(b.id)) return json({ ok: false, error: 'id' }, 400);
+  const { data: game } = await db.from('games').select('*').eq('id', b.id).maybeSingle();
+  if (!game || game.owner !== owner) return json({ ok: false, error: 'not_found' }, 404);
+  if (!isStudioMap(game)) return json({ ok: false, error: 'kind', message: 'เกมนี้ไม่ได้สร้างจากหน้าสร้างแมพ' }, 400);
+  const stale = () => json({ ok: false, error: 'stale', message: 'แมพนี้ถูกแก้จากที่อื่นแล้ว โหลดหน้าใหม่ก่อนบันทึก' }, 409);
+  if (game.code_rev !== b.rev) return stale();
+  const hidden = game.status === 'hidden', status = hidden ? 'hidden' : 'draft';
+  const { data: done, error } = await db.from('games')
+    .update({ ...(title ? { title } : {}), code, scene, code_rev: game.code_rev + 1, reviewed_rev: -1, status, review_note: hidden ? game.review_note : null, updated_at: new Date().toISOString() })
+    .eq('id', game.id).eq('code_rev', game.code_rev).eq('status', game.status).select('id');
+  if (error) { console.error('studio save', error.message); return json({ ok: false }, 500); }
+  if (!done?.length) return stale();
+  return json({ ok: true, id: game.id, rev: game.code_rev + 1, title: title || game.title, game_status: status });
+}
+
+async function studio(b: any, owner: string) {
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  if (!apiKey) return json({ ok: false, error: 'unavailable' }, 503);
+  const image = b.image === undefined || b.image === null ? null : b.image as string;
+  if (image !== null) {
+    const e = imageError(image);
+    if (e) return json({ ok: false, error: e, message: e === 'image_big' ? 'รูปใหญ่เกินไป ลองรูปอื่น' : 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปใหม่' }, 422);
+  }
+  const message = clean(b.message, 800) || (image ? 'ทำฉากโดยใช้รูปนี้เป็นแบบอ้างอิง' : '');
+  if (message.length < 2) return json({ ok: false, error: 'empty' }, 400);
+  const bad = checkText(message);
+  if (bad) return json({ ok: false, error: 'filter_' + bad }, 422);
+
+  const scene = cleanStudioScene(b.scene);
+  const current = typeof b.code === 'string' ? b.code.slice(0, MAX_PASTE) : '';
+  const errors = (Array.isArray(b.errors) ? b.errors : []).slice(0, 5).map((e: unknown) => strip(clean(e, 200))).filter(Boolean);
+  // ประวัติมาจากเครื่องผู้ใช้: ตัดยาว ลอกแท็กกรอบ ข้อความผู้ใช้ผ่านตัวกรองเดิม และสลับบทให้ถูก
+  const hist: { role: 'user' | 'assistant'; content: string }[] = [];
+  for (const m of (Array.isArray(b.history) ? b.history : []).slice(-KEEP_MSGS)) {
+    const role = m?.r === 'a' ? 'assistant' : 'user';
+    const text = clean(m?.t, 600);
+    if (!text || (role === 'user' && checkText(text))) continue;
+    if (hist.length === 0 ? role !== 'user' : hist[hist.length - 1].role === role) continue;
+    hist.push({ role, content: role === 'user' ? `<q>${strip(text)}</q>` : strip(text) });
+  }
+  if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+  const last = `<scene>\n${studioText(scene)}\n</scene>\n<code>${current ? stripTags(current, 'code|notes|q|scene|errors') : '(ยังไม่มีโค้ด)'}</code>\n${errors.length ? `<errors>\n${errors.join('\n')}\n</errors>\n` : ''}<q>${strip(message)}</q>`;
+  const messages = [...hist, { role: 'user', content: image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text: last }] : last }];
+
+  const sys = studioSystem(scene.base, MAP_SYSTEM) + (image ? imageRules('map') : '');
+  const imgTokens = image ? IMG_TOKENS : 0;
+  const estIn = Math.ceil((sys.length + JSON.stringify(messages, (k, v) => (k === 'data' ? '' : v)).length) / 2) + imgTokens;
+  const hold = Math.round(estIn * P_CACHE_W + MAX_OUT * P_OUT);
+  const month = bkkMonth();
+  const { data: rsv, error: rerr } = await db.rpc('game_reserve', { p_owner: owner, p_month: month, p_hold: hold, p_source: 'own' });
+  if (rerr) { console.error('reserve', rerr.message); return json({ ok: false, error: 'unavailable' }, 503); }
+  const holdId = Number(rsv);
+  if (!(holdId > 0)) { const why = holdId === -1 ? 'budget' : holdId === -2 ? 'limit' : 'off'; return json({ ok: false, error: why, message: ERR_TH[why] }, why === 'off' ? 503 : 429); }
+
+  let actual = 0, chargeUser = true, settled = false;
+  const settle = async () => { if (settled) return; settled = true; await db.rpc('game_settle', { p_hold_id: holdId, p_owner: owner, p_month: month, p_actual: actual, p_charge_user: chargeUser }); };
+  // คำตอบใช้ไม่ได้ทั้งก้อน (โค้ดไม่ผ่านตรวจ/คำสั่งวางของเสีย): ระบบจ่ายแทนได้จำกัดต่อวัน
+  const freePass = async () => { const { data: free } = await db.rpc('game_daily_take', { p_owner: owner, p_kind: 'free', p_max: SCAN_FREE_PER_DAY }); if (free === true) chargeUser = false; };
+  try {
+    const r = await callAI(apiKey, sys, messages, MAX_OUT, true, 100_000, 'medium');
+    actual = cost(r.usage);
+    const out = parseStudioReply(r.text);
+    let rejected = '';
+    if (out.cut || r.stop === 'max_tokens') rejected = 'คำตอบยาวเกินไป เลยยังไม่ได้ใส่อะไร ลองสั่งทีละส่วนนะ';
+    else if (out.code !== null && scanGame(out.code)) {
+      console.warn('scan reject', scanGame(out.code));
+      await freePass();
+      rejected = 'ช่างเกมเขียนโค้ดที่ไม่ผ่านการตรวจความปลอดภัย เลยยังไม่ได้ใส่อะไร ลองสั่งใหม่อีกครั้ง';
+    } else if (out.bad) {
+      await freePass();
+      rejected = 'ช่างเกมตอบมาไม่ครบรูปแบบ เลยยังไม่ได้ใส่อะไร ลองสั่งใหม่อีกครั้ง';
+    }
+    if (rejected && !chargeUser) rejected += ' (ครั้งนี้ไม่หักโควตา)';
+    const { ops, dropped, rename } = rejected ? { ops: null, dropped: 0, rename: {} } : cleanOps(out.ops, scene);
+    const code = rejected || out.code === null ? null : renameIds(out.code, rename);
+    await ledger(owner, null, 'studio', chargeUser ? 'own' : 'system', r.usage, actual);
+    const reply = rejected || out.reply || (ops || code ? 'จัดให้แล้ว ลองดูในแมพได้เลย' : 'ขอโทษนะ ลองพิมพ์ใหม่อีกครั้ง');
+    await settle();
+    return json({ ok: true, reply, ops, code, dropped, quota: await quota(owner) });
+  } catch (e) {
+    console.error('studio', (e as Error).name);
+    if ((e as Error).name === 'TimeoutError' && actual === 0) actual = hold;
+    return json({ ok: false, error: 'unavailable', message: 'ช่างเกมตอบช้าหรือมีปัญหา ลองใหม่อีกครั้ง' }, 503);
+  } finally {
+    await settle();
+  }
+}
+
 Deno.serve(safe(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return json({ ok: false }, 405);
@@ -338,7 +462,10 @@ Deno.serve(safe(async (req) => {
         db.from('games').select('id', { count: 'exact', head: true }).eq('status', 'published'),
       ]);
       const stats = { enabled: !!st?.enabled, cap_micro: st?.monthly_cap_micro ?? 0, month_micro: bud?.micro ?? 0, total: total ?? 0, published: published ?? 0 };
-      return json({ ok: true, stats, games: (list ?? []).map((g) => ({ ...g, report_list: (reps ?? []).filter((r) => r.game_id === g.id).map((r) => ({ reason: r.reason, cls: r.reporter_class, at: r.created_at })) })) });
+      // แมพจากหน้าสร้างแมพที่ AI ตรวจผ่านแล้ว รอแอดมินอนุมัติ
+      const { data: wait } = await db.from('games').select('id,title,kind,scene,code_rev,reviewed_rev,updated_at').eq('kind', 'map').eq('status', 'draft').gte('reviewed_rev', 0).eq('scene->>v', '2').order('updated_at', { ascending: true }).limit(100);
+      const pending = (wait ?? []).filter((g) => isStudioMap(g) && g.reviewed_rev === g.code_rev).map((g) => ({ id: g.id, title: g.title, rev: g.code_rev, updated_at: g.updated_at }));
+      return json({ ok: true, stats, pending, games: (list ?? []).map((g) => ({ ...g, report_list: (reps ?? []).filter((r) => r.game_id === g.id).map((r) => ({ reason: r.reason, cls: r.reporter_class, at: r.created_at })) })) });
     }
     if (a === 'admin_toggle') {   // สวิตช์ฉุกเฉิน: ปิดการสร้าง/แก้/ส่งตรวจ (เกมที่มีอยู่ยังเล่นได้)
       if (typeof b.enabled !== 'boolean') return json({ ok: false }, 400);
@@ -347,8 +474,18 @@ Deno.serve(safe(async (req) => {
     }
     if (!isId(b.id)) return json({ ok: false, error: 'id' }, 400);
     if (a === 'admin_code') {
-      const { data: g } = await db.from('games').select('title,code,kind').eq('id', b.id).maybeSingle();
-      return g ? json({ ok: true, title: g.title, code: g.code, kind: g.kind }) : json({ ok: false, error: 'not_found' }, 404);
+      const { data: g } = await db.from('games').select('title,code,kind,scene,code_rev').eq('id', b.id).maybeSingle();
+      if (!g) return json({ ok: false, error: 'not_found' }, 404);
+      const studioMap = isStudioMap(g);
+      return json({ ok: true, title: g.title, code: g.code, kind: g.kind, ...(studioMap ? { studio: true, scene: g.scene, rev: g.code_rev } : {}) });
+    }
+    // อนุมัติ/ไม่อนุมัติเฉพาะรุ่นที่แอดมินเห็น: ถ้าเจ้าของบันทึกใหม่ระหว่างนั้น ต้องดูใหม่
+    if (a === 'admin_approve' || a === 'admin_reject') {
+      const approve = a === 'admin_approve';
+      const { data: done } = await db.from('games')
+        .update(approve ? { status: 'published', review_note: null, updated_at: new Date().toISOString() } : { reviewed_rev: -1, review_note: clean(b.note, 200) || 'แอดมินยังไม่อนุมัติ' })
+        .eq('id', b.id).eq('status', 'draft').eq('code_rev', b.rev).eq('reviewed_rev', b.rev).select('id');
+      return done?.length ? json({ ok: true }) : json({ ok: false, error: 'changed', message: 'แมพถูกแก้หรือยกเลิกไปแล้ว โหลดรายการใหม่' }, 409);
     }
     if (a === 'admin_restore') {   // คืนเป็น draft (เจ้าของต้องกดเผยแพร่เองอีกครั้ง ผ่าน AI ตรวจรอบใหม่) + ล้างรายงาน
       await db.from('game_reports').delete().eq('game_id', b.id);
@@ -379,9 +516,12 @@ Deno.serve(safe(async (req) => {
 
   if (a === 'quota') return json({ ok: true, ...(await quota(owner)) });
 
+  if (a === 'studio') return await studio(b, owner);
+  if (a === 'studio_save') return await studioSave(b, owner);
+
   if (a === 'mine') {
-    const { data } = await db.from('games').select('id,title,kind,status,review_note,plays,updated_at').eq('owner', owner).order('updated_at', { ascending: false }).limit(50);
-    return json({ ok: true, games: data ?? [] });
+    const { data } = await db.from('games').select('id,title,kind,status,review_note,plays,updated_at,reviewed_rev,code_rev,v:scene->>v').eq('owner', owner).order('updated_at', { ascending: false }).limit(50);
+    return json({ ok: true, games: (data ?? []).map((g) => ({ id: g.id, title: g.title, kind: g.kind, review_note: g.review_note, plays: g.plays, updated_at: g.updated_at, studio: g.v === '2', status: g.v === '2' && g.status === 'draft' && g.reviewed_rev === g.code_rev ? 'pending' : g.status })) });
   }
 
   if (a === 'gallery') {
@@ -410,9 +550,10 @@ Deno.serve(safe(async (req) => {
 
   if (a === 'play') {
     if (game.status !== 'published' && !mine) return json({ ok: false, error: 'not_found' }, 404);
-    if (!game.code) return json({ ok: false, error: 'empty' }, 404);
+    const studioMap = isStudioMap(game);
+    if (!game.code && !studioMap) return json({ ok: false, error: 'empty' }, 404);
     if (!mine) await db.from('games').update({ plays: game.plays + 1 }).eq('id', game.id);   // นับคร่าวๆ ไม่ต้องแม่นยำ
-    return json({ ok: true, title: game.title, code: game.code, kind: game.kind, mine, published: game.status === 'published', scene: mine ? game.scene ?? undefined : undefined });
+    return json({ ok: true, title: game.title, code: studioMap ? studioRunCode(game.code) : game.code, kind: game.kind, mine, published: game.status === 'published', studio: studioMap || undefined, scene: studioMap || mine ? game.scene ?? undefined : undefined });
   }
 
   if (a === 'report') {
@@ -435,7 +576,7 @@ Deno.serve(safe(async (req) => {
 
   if (a === 'get') {
     const { data: msgs } = await db.from('game_messages').select('role,content').eq('game_id', game.id).order('id', { ascending: false }).limit(30);
-    return json({ ok: true, game: { id: game.id, title: game.title, kind: game.kind, code: game.code, status: game.status, review_note: game.review_note, plays: game.plays, has_notes: !!game.notes, scene_items: (game.scene as Scene | null)?.items.length ?? 0 }, messages: (msgs ?? []).reverse() });
+    return json({ ok: true, game: { id: game.id, title: game.title, kind: game.kind, code: game.code, status: game.status, review_note: game.review_note, plays: game.plays, has_notes: !!game.notes, scene_items: (game.scene as Scene | null)?.items?.length ?? 0, ...(isStudioMap(game) ? { studio: true, scene: game.scene, rev: game.code_rev, pending: game.status === 'draft' && game.reviewed_rev === game.code_rev } : {}) }, messages: (msgs ?? []).reverse() });
   }
 
   if (a === 'delete') {
@@ -444,13 +585,15 @@ Deno.serve(safe(async (req) => {
   }
 
   if (a === 'unpublish') {
-    if (game.status === 'published') await db.from('games').update({ status: 'draft' }).eq('id', game.id);
+    // แมพสตูดิโอ: เลิกเผยแพร่หรือยกเลิกคำขอ = ส่งใหม่ต้องตรวจและอนุมัติอีกรอบ (reviewed_rev ใช้บอกว่ารออนุมัติ)
+    if (isStudioMap(game)) { if (game.status !== 'hidden') await db.from('games').update({ status: 'draft', reviewed_rev: -1 }).eq('id', game.id).eq('status', game.status); }
+    else if (game.status === 'published') await db.from('games').update({ status: 'draft' }).eq('id', game.id);
     return json({ ok: true });
   }
 
   // ฉากที่สร้างเอง: เห็นเฉพาะเจ้าของ จึงดึงออกจากหน้าเกมทั้งหมดถ้ากำลังเผยแพร่อยู่
   if (a === 'scene_set') {
-    if (game.kind !== 'map') return json({ ok: false }, 400);
+    if (game.kind !== 'map' || isStudioMap(game)) return json({ ok: false }, 400);
     const scene = b.scene == null ? null : cleanScene(b.scene);
     if (b.scene != null && !scene) return json({ ok: false, error: 'scene', message: 'ยังไม่มีของในฉาก ไปวางของในโหมดสร้างแมพก่อนนะ' }, 400);
     const unpublished = !!scene && game.status === 'published';
@@ -465,19 +608,27 @@ Deno.serve(safe(async (req) => {
   if (a === 'publish') {
     if (game.status === 'published') return json({ ok: true });
     if (game.status === 'hidden') return json({ ok: false, error: 'hidden', message: game.review_note || 'เกมนี้ถูกซ่อนไว้ รอแอดมินตรวจ' }, 403);
-    if (game.scene) return json({ ok: false, error: 'scene', message: 'เกมที่ใช้ฉากของตัวเองยังเผยแพร่ไม่ได้ เอาฉากออกก่อนถ้าจะเผยแพร่' }, 400);
-    if (!game.code) return json({ ok: false, error: 'empty', message: 'ยังไม่มีเกม ลองสั่งช่างเกมสร้างก่อน' }, 400);
-    if (scanGame(game.code)) return json({ ok: false, error: 'scan', message: 'โค้ดเกมมีส่วนที่ไม่ปลอดภัย ลองสั่งช่างเกมให้แก้ใหม่' }, 422);
+    const studioMap = isStudioMap(game);
+    const studioScene = studioMap ? cleanStudioScene(game.scene) : null;
+    if (game.scene && !studioMap) return json({ ok: false, error: 'scene', message: 'เกมที่ใช้ฉากของตัวเองยังเผยแพร่ไม่ได้ เอาฉากออกก่อนถ้าจะเผยแพร่' }, 400);
+    if (!game.code && !studioMap) return json({ ok: false, error: 'empty', message: 'ยังไม่มีเกม ลองสั่งช่างเกมสร้างก่อน' }, 400);
+    if (studioScene && !game.code && !studioScene.items.length) return json({ ok: false, error: 'empty', message: 'ยังไม่มีของหรือโค้ดในแมพ ลองวางของก่อน' }, 400);
+    const checked = studioMap ? studioSource(game.code) : game.code;
+    if (checked && scanGame(checked)) return json({ ok: false, error: 'scan', message: 'โค้ดเกมมีส่วนที่ไม่ปลอดภัย ลองสั่งช่างเกมให้แก้ใหม่' }, 422);
     const rev = game.code_rev as number;
     // เผยแพร่ได้เฉพาะรุ่นโค้ดที่ตรวจ (ถ้าระหว่างนี้ถูกแก้ code_rev จะเปลี่ยน → ไม่มีแถวถูกอัปเดต)
+    // แมพสตูดิโอ: ผ่าน AI แล้วยังไม่ขึ้น (reviewed_rev = รุ่นนี้ ขณะเป็น draft = รอแอดมินอนุมัติ)
+    const passed = () => json(studioMap ? { ok: true, pending: true } : { ok: true });
     const markPublished = async () => {
-      const { data } = await db.from('games').update({ status: 'published', reviewed_rev: rev, review_note: null, review_at: null, updated_at: new Date().toISOString() }).eq('id', game.id).eq('code_rev', rev).eq('status', 'draft').is('scene', null).select('id');
+      const mark = db.from('games').update({ ...(studioMap ? {} : { status: 'published' }), reviewed_rev: rev, review_note: null, review_at: null, updated_at: new Date().toISOString() }).eq('id', game.id).eq('code_rev', rev).eq('status', 'draft');
+      // กันอีกชั้น: เกมทั่วไปต้องไม่มีฉาก (โหมดสร้างแมพแบบเดิมยังเผยแพร่ไม่ได้) · แมพสตูดิโอต้องเป็นฉากรุ่น 2
+      const { data } = await (studioMap ? mark.eq('scene->>v', '2') : mark.is('scene', null)).select('id');
       return (data?.length ?? 0) > 0;
     };
     const changed = () => json({ ok: false, error: 'changed', message: 'เกมถูกแก้ระหว่างตรวจ ลองกดเผยแพร่อีกครั้ง' }, 409);
     const { data: sw } = await db.from('game_settings').select('enabled').eq('id', 1).maybeSingle();
     if (!sw?.enabled) return json({ ok: false, error: 'off', message: ERR_TH.off }, 503);   // สวิตช์ปิดฉุกเฉินกันการเผยแพร่ทุกแบบ
-    if (game.reviewed_rev === rev) return (await markPublished()) ? json({ ok: true }) : changed();   // รุ่นนี้เคยตรวจผ่านแล้ว ไม่เสียค่า AI ซ้ำ
+    if (game.reviewed_rev === rev) return (await markPublished()) ? passed() : changed();   // รุ่นนี้เคยตรวจผ่านแล้ว ไม่เสียค่า AI ซ้ำ
     // ส่งตรวจได้ทีละครั้งต่อเกม (ล็อกในคำสั่งเดียว หมดอายุเอง 2 นาที) กันยิงพร้อมกันเพื่อสุ่มให้ AI ตอบผ่าน
     const lockAt = new Date().toISOString();
     const { data: locked } = await db.from('games').update({ review_at: lockAt }).eq('id', game.id).eq('code_rev', rev).eq('status', 'draft')
@@ -489,20 +640,23 @@ Deno.serve(safe(async (req) => {
     if (took !== true) { await unlock(); return json({ ok: false, error: 'rate', message: 'วันนี้ส่งตรวจครบ ' + PUBLISH_PER_DAY + ' ครั้งแล้ว ลองใหม่พรุ่งนี้นะ' }, 429); }
     // ตรวจด้วย AI — ระบบจ่าย แต่ผ่าน game_reserve (ล็อกงบ เช็กสวิตช์ปิดและเพดานรวม)
     const month = bkkMonth();
-    const hold = Math.round(Math.ceil((REVIEW.length + game.code.length + game.title.length) / 2) * P_IN + 300 * P_OUT);
+    // แมพสตูดิโอ: ให้ AI ตรวจข้อความเดียวกับที่คนเล่นรันจริง และแนบสรุปของในแมพ
+    const source = studioMap ? studioRunCode(game.code) : game.code;
+    const about = studioScene ? `\n<scene>\n${strip(studioSummary(studioScene))}\n</scene>` : '';
+    const hold = Math.round(Math.ceil((REVIEW.length + source.length + about.length + game.title.length) / 2) * P_IN + 300 * P_OUT);
     const { data: rsv, error: rerr } = await db.rpc('game_reserve', { p_owner: owner, p_month: month, p_hold: hold, p_source: 'system' });
     if (rerr) { console.error('reserve', rerr.message); await unlock(); return json({ ok: false, error: 'unavailable' }, 503); }
     const holdId = Number(rsv);
     if (!(holdId > 0)) { await unlock(); const why = holdId === -1 ? 'budget' : 'off'; return json({ ok: false, error: why, message: ERR_TH[why] }, why === 'off' ? 503 : 429); }
     let actual = 0;
     try {
-      const r = await callAI(apiKey, REVIEW, [{ role: 'user', content: `<title>${strip(game.title)}</title>\n<game>\n${stripTags(game.code, 'game')}\n</game>` }], 300, false, 40_000);
+      const r = await callAI(apiKey, REVIEW, [{ role: 'user', content: `<title>${strip(game.title)}</title>\n<game>\n${stripTags(source, 'game|scene')}\n</game>${about}` }], 300, false, 40_000);
       actual = cost(r.usage);
       await ledger(owner, game.id, 'review', 'system', r.usage, actual);
       const m = r.text.match(/\{[\s\S]*\}/);
       let v: { ok?: boolean; reason?: string } = {};
       try { v = m ? JSON.parse(m[0]) : {}; } catch { /* ถือว่าไม่ผ่าน */ }
-      if (v.ok === true) return (await markPublished()) ? json({ ok: true }) : changed();
+      if (v.ok === true) return (await markPublished()) ? passed() : changed();
       const reason = clean(v.reason, 200) || 'ตรวจเนื้อหาไม่ผ่าน';
       await db.from('games').update({ review_note: reason }).eq('id', game.id).eq('code_rev', rev).eq('status', 'draft');
       return json({ ok: false, error: 'review', message: reason }, 422);
@@ -517,6 +671,7 @@ Deno.serve(safe(async (req) => {
   }
 
   if (a !== 'chat') return json({ ok: false }, 400);
+  if (isStudioMap(game)) return json({ ok: false, error: 'studio', message: 'แมพนี้แก้ได้ในหน้าสร้างแมพ' }, 400);
 
   // วางโค้ด: ใช้เป็นตัวอย่างให้ AI เขียนใหม่เท่านั้น โค้ดดิบไม่ถูกบันทึกหรือรัน · ผลลัพธ์ผ่าน scanGame เหมือนปกติ
   const paste = typeof b.paste === 'string' ? b.paste.trim() : '';
