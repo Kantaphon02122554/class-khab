@@ -76,6 +76,17 @@
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .chips a { text-decoration:none; color:var(--ink); font-size:.8125rem; font-weight:600; border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
   .link { display:inline-block; margin-top:20px; font-size:.8125rem; color:var(--mut); }
+  .fig { display:block; width:100%; max-width:360px; height:auto; margin:12px auto 0; }
+  .fig text { font-family:'Anuphan',sans-serif; font-size:13px; fill:var(--ink); }
+  .scroll { overflow-x:auto; }
+  .dots { display:flex; gap:4px; margin-top:12px; }
+  .dots a { flex:1; height:6px; border-radius:6px; background:var(--soft); }
+  .dots a.on { background:var(--ink); } .dots a.done { background:var(--mut); }
+  .idea { margin-top:8px; }
+  .box ol { padding-left:20px; } .box ol li { margin:6px 0; font-size:.9375rem; }
+  .ans { margin-top:8px; font-weight:600; color:var(--ink); }
+  .box.care { background:var(--soft); border-color:transparent; font-size:.9375rem; }
+  summary { cursor:pointer; padding:10px 0; font-weight:600; color:var(--ink); font-size:.875rem; }
   :root { --bg:#fff; --soft:#f1f5f9; --okbg:#f0fdf4; --nobg:#fef2f2; }
   html.dark { --bg:#0b1220; --soft:#17223b; --okbg:#0f2a1c; --nobg:#321418; }
   html.dark .warn { background:#2a2110; border-color:#5c4a14; color:#fcd34d; }
@@ -109,7 +120,7 @@
     <h2>เรียนทีละหัวข้อ</h2>
     <p class="sub">มีบทเรียนและแบบฝึกทุกหัวข้อ · ข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว</p>
     <div class="grid three" id="topics"></div>
-    <a class="link" href="#r-all">สำหรับครูตรวจ: ดูข้อสอบพร้อมเฉลยทั้งหมด</a>
+    <a class="link" href="#r-all">สำหรับครูตรวจ: ดูบทเรียนและเฉลยทั้งหมด</a>
   </section>
 
   <section id="view" hidden></section>
@@ -216,7 +227,7 @@
     ['count', 'การนับ', 5, 6], ['prob', 'ความน่าจะเป็น', 2, 6], ['stat', 'สถิติ', 8, 15]
   ];
   document.getElementById('topics').innerHTML = topics.map(([key, name, n, m]) =>
-    `<button class="card" data-go="t-${key}">${ART[key]}<span class="t"><b>${name}</b><small>ข้อสอบปี 68 ออก ${n} ข้อ</small><small class="soon">บทเรียน + ฝึก ${m} ข้อ</small></span></button>`).join('');
+    `<button class="card" data-go="t-${key}">${ART[key]}<span class="t"><b>${name}</b><small>ข้อสอบปี 68 ออก ${n} ข้อ</small><small class="soon">สอนทีละขั้น + ฝึก ${m} ข้อ</small></span></button>`).join('');
 
   const $ = id => document.getElementById(id);
   const view = $('view');
@@ -233,7 +244,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
   let DATA = null, loading = null;
-  const load = () => loading || (loading = fetch('tcas-math2.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = () => loading || (loading = fetch('tcas-math2.json?v=2').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => DATA = d).catch(e => { loading = null; throw e; }));
   const topicData = key => DATA.topics.find(t => t.key === key);
 
@@ -257,8 +268,8 @@
       + `<path d="M${X(med)} 22v32" stroke="var(--ink)" stroke-width="3"/></svg>`;
   }
   function figure(q) {
-    let out = '';
-    if (q.table) out += `<table class="data">${q.table.map((r, i) => `<tr>${r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`;
+    let out = q.fig || '';   // fig คือ SVG ที่สร้างเองจาก lessons_math2.py
+    if (q.table) out += `<div class="scroll"><table class="data">${q.table.map((r, i) => `<tr>${r.map(c => i ? `<td>${math(c)}</td>` : `<th>${math(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
     if (q.boxes) {
       const all = q.boxes.flatMap(b => b[1]), lo = Math.floor(Math.min(...all) / 10) * 10 - 10, hi = Math.ceil(Math.max(...all) / 10) * 10 + 10;
       out += q.boxes.map(([label, v]) => boxPlot(label, v, Math.max(0, lo), hi)).join('');
@@ -281,11 +292,23 @@
   }
   const solution = (q, mine) => `<div class="sol"><b>เฉลย:</b> ${answerText(q)}<br>${math(q.solution)}${q.wrong && mine && q.wrong[mine] ? `<br><span class="no">ที่เลือกผิดเพราะ:</span> ${math(q.wrong[mine])}` : ''}</div>`;
 
-  function lessonPage(key) {
-    const t = topicData(key);
+  // หนึ่งตอน: แนวคิด → ขั้นตอน → ตัวอย่างทีละบรรทัด → จุดพลาด → ลองเอง
+  function lessonBody(l, open) {
+    const list = a => `<ol>${a.map(x => `<li>${math(x)}</li>`).join('')}</ol>`;
+    return `<p class="idea">${math(l.idea)}</p>${figure(l)}`
+      + `<div class="box"><h3>ทำเป็นขั้นตอน</h3>${list(l.steps)}</div>`
+      + `<div class="box"><h3>ตัวอย่าง</h3><p>${math(l.ex.q)}</p>${list(l.ex.lines)}<p class="ans">ตอบ ${math(l.ex.ans)}</p></div>`
+      + (l.more.length ? `<div class="box"><h3>โจทย์แบบอื่นที่เจอบ่อย</h3><ul>${l.more.map(x => `<li>${math(x)}</li>`).join('')}</ul></div>` : '')
+      + `<div class="box care"><b>จุดที่มักพลาด:</b> ${math(l.mistake)}</div>`
+      + `<div class="box"><h3>ลองทำเอง</h3><p>${math(l.try.q)}</p><details${open ? ' open' : ''}><summary>ดูเฉลย</summary><p>${math(l.try.sol)}</p></details></div>`;
+  }
+  function lessonPage(key, sec) {
+    const t = topicData(key), n = t.lesson.length, i = Math.min(n, Math.max(1, parseInt(sec) || 1)), l = t.lesson[i - 1];
     return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>${t.name}</h1>${warn}`
-      + t.lesson.map(l => `<div class="box"><h3>${math(l.title)}</h3><ul>${l.points.map(p => `<li>${math(p)}</li>`).join('')}</ul><p class="eg"><b>ตัวอย่าง:</b> ${math(l.example)}</p></div>`).join('')
-      + `<a class="btn" href="#q-${key}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a><a class="btn line" href="#r-${key}">ดูโจทย์พร้อมเฉลย</a>`;
+      + `<div class="dots">${t.lesson.map((x, k) => `<a href="#t-${key}-${k + 1}" class="${k + 1 === i ? 'on' : k + 1 < i ? 'done' : ''}" aria-label="ตอน ${k + 1} ${esc(x.title)}"></a>`).join('')}</div>`
+      + `<div class="meta"><span>ตอน ${i} จาก ${n}</span><span>รหัส ${key}-L${i}</span></div><h2 style="margin-top:4px">${math(l.title)}</h2>${lessonBody(l)}`
+      + `<div class="two">${i > 1 ? `<a class="btn line" href="#t-${key}-${i - 1}">ตอนก่อน</a>` : `<a class="btn line" href="#r-${key}">ดูเฉลยแบบฝึก</a>`}`
+      + (i < n ? `<a class="btn" href="#t-${key}-${i + 1}">ตอนต่อไป</a></div>` : `<a class="btn" href="#q-${key}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a></div>`);
   }
 
   let P = null;   // สถานะแบบฝึก
@@ -317,13 +340,18 @@
     'ตัวบ่งปริมาณ สัจนิรันดร์ ประพจน์ที่สมมูลกัน และสมการเลขยกกำลัง อยู่ในขอบเขตคณิตประยุกต์ 2 หรือไม่ มีหัวข้อไหนขาด'
   ];
   const reasons = q => q.wrong && Object.keys(q.wrong).length ? `<p class="sub" style="margin-top:8px">ตัวเลือกอื่น: ${Object.entries(q.wrong).map(([n, t]) => `(${n}) ${math(t)}`).join(' ')}</p>` : '';
+  // หน้าครู: บทเรียนของหัวข้อ อยู่เหนือโจทย์ของหัวข้อนั้น
+  const lessonsFor = name => {
+    const t = DATA.topics.find(x => x.name === name);
+    return t ? `<h2>บทเรียน: ${t.name}</h2>` + t.lesson.map((l, i) => `<div class="meta"><span>${math(l.title)}</span><span>รหัส ${t.key}-L${i + 1}</span></div>${lessonBody(l, true)}`).join('') : '';
+  };
   function reviewPage(key) {
     const list = key === 'all'
       ? [...DATA.topics.map(t => [t.name, t.questions]), ['สอบจำลอง', DATA.mock]]
       : [[topicData(key).name, topicData(key).questions]];
-    return backTo(key === 'all' ? 'math2' : `t-${key}`, 'กลับ') + `<h1>โจทย์พร้อมเฉลย</h1>${warn}`
+    return backTo(key === 'all' ? 'math2' : `t-${key}`, 'กลับ') + `<h1>${key === 'all' ? 'บทเรียนและเฉลย' : 'โจทย์พร้อมเฉลย'}</h1>${warn}`
       + (key === 'all' ? `<div class="box"><h3>ขอให้ครูยืนยัน</h3><ul>${ASK.map(a => `<li>${a}</li>`).join('')}</ul></div>` : '')
-      + list.map(([name, qs]) => `<h2>${name} (${qs.length} ข้อ)</h2>` + qs.map((q, i) =>
+      + list.map(([name, qs]) => (key === 'all' ? lessonsFor(name) : '') + `<h2>${name} (${qs.length} ข้อ)</h2>` + qs.map((q, i) =>
         `<div class="box">${question(q, null, 'show', `ข้อ ${i + 1} · ${esc(q.level)}`)}${solution(q)}${reasons(q)}</div>`).join('')).join('');
   }
 
@@ -394,7 +422,7 @@
   }
   let shown = '';
   function render() {
-    const hash = location.hash.slice(1), [kind, key] = hash.split('-');
+    const hash = location.hash.slice(1), [kind, key, sec] = hash.split('-');
     const moved = hash !== shown; shown = hash;
     clearInterval(clockTimer);
     if (moved) { scrollTo(0, 0); sure = false; }
@@ -409,7 +437,7 @@
     if (hash === 'math2') { summary(); return show('math2'); }
     const known = DATA.topics.some(t => t.key === key);
     let html;
-    if (kind === 't' && known) html = lessonPage(key);
+    if (kind === 't' && known) html = lessonPage(key, sec);
     else if (kind === 'q' && known) { if (moved || !P) P = { key, i: 0, right: 0, mine: null, done: false }; html = practicePage(); }
     else if (kind === 'r' && (known || key === 'all')) html = reviewPage(key);
     else if (kind === 'exam') html = examPage();
