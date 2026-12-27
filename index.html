@@ -403,6 +403,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .fr-h { margin-top: 1rem; font-size: 0.8rem; font-weight: 600; color: var(--mut); } html.dark .fr-h { color: #94a3b8; }
       .fr-note { margin-top: 0.9rem; font-size: 0.75rem; color: var(--mut); line-height: 1.5; } html.dark .fr-note { color: #94a3b8; }
       /* ของหายได้คืน */
+      /* ปฏิทินทั้งปี */
+      #yrSheet .pf-panel { max-width: 46rem; min-height: 80vh; } #yrSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
+      .yr-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 0.5rem; } .yr-nav button { width: 2.75rem; height: 2.75rem; border-radius: 12px; background: #f1f5f9; font-size: 1.25rem; font-weight: 600; } .yr-nav button:disabled { opacity: 0.35; } html.dark .yr-nav button { background: rgba(255, 255, 255, 0.1); }
+      .yr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.9rem; margin-bottom: 0.75rem; font-size: 0.75rem; color: var(--mut); } .yr-key i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.3rem; border-radius: 99px; vertical-align: -1px; }
+      .yr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; align-items: start; } @media (min-width: 640px) { .yr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .yr-m { border: 1px solid rgba(100, 116, 139, 0.25); border-radius: 14px; overflow: hidden; } .yr-m > b { display: block; padding: 0.3rem; text-align: center; font-size: 0.85rem; font-weight: 600; background: #dc2626; color: #fff; }
+      .yr-d { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; padding: 0.3rem 0.2rem; text-align: center; font-size: 0.7rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .yr-d small { font-size: 0.65rem; color: var(--mut); } .yr-d span { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 1.75rem; aspect-ratio: 1; margin: 0 auto; border-radius: 99px; }
+      .yr-d .we { color: #dc2626; } html.dark .yr-d .we { color: #f87171; }
+      .yr-d .hol, html.dark .yr-d .hol, .yr-key .hol { background: #dc2626; color: #fff; font-weight: 600; } .yr-d .sub, html.dark .yr-d .sub, .yr-key .sub { background: #fdba74; color: #7c2d12; font-weight: 600; }
+      .yr-d .ev, .yr-key .ev { box-shadow: inset 0 0 0 2px #2563eb; } .yr-d .now { outline: 2px solid #0f172a; } html.dark .yr-d .now { outline-color: #f1f5f9; }
+      .yr-l { padding: 0 0.5rem 0.5rem; font-size: 0.7rem; line-height: 1.4; } .yr-l li { display: flex; gap: 0.35rem; padding-top: 0.2rem; border-top: 1px solid rgba(100, 116, 139, 0.15); } .yr-l em { flex: none; min-width: 2.4em; font-style: normal; font-weight: 600; } .yr-l span { min-width: 0; overflow-wrap: anywhere; }
+      .yr-l .hol { color: #b91c1c; } .yr-l .sub { color: #c2410c; } .yr-l .ev { color: #1d4ed8; } html.dark .yr-l .hol { color: #fca5a5; } html.dark .yr-l .sub { color: #fdba74; } html.dark .yr-l .ev { color: #93c5fd; }
       #libSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #libSheet .ap-row a { font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
       #lfSheet .pf-panel { max-width: 34rem; min-height: 70vh; } #lfSheet .pf-ph button { width: 2.75rem; height: 2.75rem; }
       .lf-item { display: flex; gap: 0.85rem; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.75rem; margin-top: 0.7rem; overflow-wrap: anywhere; } html.dark .lf-item { border-color: #243152; }
@@ -1736,7 +1749,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
 
             <!-- ปฏิทินโรงเรียน -->
             <div id="eventsSection" class="hidden">
-              <div class="pb-3 mb-4 border-b border-slate-100"><h3 class="font-semibold text-slate-800 text-base">ปฏิทินโรงเรียน</h3></div>
+              <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100"><h3 class="font-semibold text-slate-800 text-base">ปฏิทินโรงเรียน</h3><button type="button" onclick="yrOpen()" class="flex-none text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg hover:opacity-80">ดูทั้งปี</button></div>
               <div id="eventsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
             </div>
 
@@ -4090,6 +4103,63 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           }
           box.classList.remove('hidden');
         } catch (e) { /* ไม่แสดงส่วนนี้ */ }
+      }
+
+      // --- ปฏิทินทั้งปี (ปุ่ม "ดูทั้งปี" ในหมวดปฏิทินโรงเรียน) ---
+      let yrShown = 0;
+      function yrOpen() {
+        const today = bkkToday();
+        document.getElementById('yrSheet').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        yrLoad(Number(today.slice(0, 4)) + (today.slice(5, 7) === '12' ? 1 : 0));   // เดือน ธ.ค. เปิดที่ปีหน้าเลย
+      }
+      function yrClose() { document.getElementById('yrSheet').classList.add('hidden'); }
+      async function yrLoad(y) {
+        yrShown = y;
+        const g = (id) => document.getElementById(id), now = Number(bkkToday().slice(0, 4)), body = g('yrBody');
+        g('yrTitle').textContent = 'พ.ศ. ' + (y + 543);
+        g('yrPrev').disabled = y < now; g('yrNext').disabled = y > now;   // ดูได้ปีก่อน ปีนี้ ปีหน้า
+        body.replaceChildren(mk('p', 'pf-note', 'กำลังโหลด…'));
+        const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, from = y + '-01-01', to = y + '-12-31';
+        const get = (q) => fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: h }).then((r) => (r.ok ? r.json() : Promise.reject(new Error('rest ' + r.status))));
+        const got = await offFirst('year:' + y, '', Promise.all([
+          get(`holidays?select=date,note&date=gte.${from}&date=lte.${to}&order=date.asc&limit=400`),
+          get(`events?select=date,end_date,title&date=lte.${to}&or=(date.gte.${from},end_date.gte.${from})&order=date.asc&limit=200`),
+        ]).then(([ho, ev]) => { const r = { ok: true, ho, ev }; offPut('year:' + y, '', r); return r; }, () => ({ ok: false, error: 'net' })));
+        if (yrShown !== y) return;   // กดเปลี่ยนปีไปแล้วระหว่างรอ
+        if (!got.ok) { body.replaceChildren(mk('p', 'pf-note', 'โหลดปฏิทินไม่สำเร็จ ลองใหม่อีกครั้ง')); return; }
+        yrDraw(y, got.ho, got.ev);
+      }
+      function yrDraw(y, ho, ev) {
+        const marks = {}, add = (d, t, k) => (marks[d] || (marks[d] = [])).push({ t, k });
+        for (const x of ho) { const t = x.note || 'วันหยุด'; add(x.date, t, t.startsWith('ชดเชย') ? 'sub' : 'hol'); }
+        for (const e of ev) {
+          const last = Math.min(dayNum(e.end_date || e.date), dayNum(y + '-12-31'));
+          for (let n = Math.max(dayNum(e.date), dayNum(y + '-01-01')); n <= last; n++) add(new Date(n * 86400000).toISOString().slice(0, 10), e.title, 'ev');
+        }
+        const today = bkkToday(), grid = mk('div', 'yr-grid'), two = (n) => String(n).padStart(2, '0');
+        for (let m = 0; m < 12; m++) {
+          const card = mk('div', 'yr-m'), days = mk('div', 'yr-d'), list = mk('ul', 'yr-l'), runs = [];
+          const first = new Date(Date.UTC(y, m, 1)), lead = (first.getUTCDay() + 6) % 7, count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+          ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].forEach((w, i) => days.append(mk('small', i > 4 ? 'we' : '', w)));
+          for (let i = 0; i < lead; i++) days.append(mk('span'));
+          for (let d = 1; d <= count; d++) {
+            const key = `${y}-${two(m + 1)}-${two(d)}`, items = marks[key] || [], off = items.find((x) => x.k !== 'ev');
+            const cell = mk('span', [(lead + d - 1) % 7 > 4 ? 'we' : '', off ? off.k : '', items.some((x) => x.k === 'ev') ? 'ev' : '', key === today ? 'now' : ''].filter(Boolean).join(' '), String(d));
+            if (items.length) cell.title = items.map((x) => x.t).join(' · ');
+            days.append(cell);
+            for (const x of items) {   // ชื่อเดียวกันติดกันหลายวัน รวมเป็นบรรทัดเดียว
+              const run = runs.find((r) => r.t === x.t && r.k === x.k && r.to === d - 1);
+              if (run) run.to = d; else runs.push({ t: x.t, k: x.k, from: d, to: d });
+            }
+          }
+          for (const r of runs) { const li = mk('li'); li.append(mk('em', r.k, r.from === r.to ? String(r.from) : `${r.from}–${r.to}`), mk('span', '', r.t)); list.append(li); }
+          card.append(mk('b', '', first.toLocaleDateString('th-TH', { month: 'long', timeZone: 'UTC' })), days);
+          if (runs.length) card.append(list);
+          grid.append(card);
+        }
+        // ไม่มีข้อมูลวันหยุดต้องบอก ไม่งั้นดูเหมือนปีนั้นไม่มีวันหยุด
+        document.getElementById('yrBody').replaceChildren(...(ho.length ? [] : [mk('p', 'pf-note mb-2 text-center', 'ยังไม่มีข้อมูลวันหยุดของปีนี้')]), grid);
       }
 
       // --- ประกาศ / การบ้านของห้อง ---
@@ -12135,6 +12205,16 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         setTimeout(function () { document.documentElement.classList.add('ck-ready'); }, 6000);
       })();
     </script>
+<!-- ปฏิทินโรงเรียนทั้งปี -->
+<div id="yrSheet" class="pf-sheet hidden" onclick="if(event.target===this)yrClose()">
+  <div class="pf-panel" role="dialog" aria-label="ปฏิทินโรงเรียนทั้งปี">
+    <div class="pf-ph"><b>ปฏิทินโรงเรียน</b><button type="button" onclick="yrClose()" aria-label="ปิด"><i data-lucide="x"></i></button></div>
+    <div class="yr-nav"><button type="button" id="yrPrev" onclick="yrLoad(yrShown - 1)" aria-label="ปีก่อน">‹</button><b id="yrTitle" aria-live="polite"></b><button type="button" id="yrNext" onclick="yrLoad(yrShown + 1)" aria-label="ปีถัดไป">›</button></div>
+    <div class="yr-key"><span><i class="hol"></i>วันหยุด</span><span><i class="sub"></i>หยุดชดเชย</span><span><i class="ev"></i>กิจกรรม/สอบ</span></div>
+    <div id="yrBody"></div>
+  </div>
+</div>
+
 <!-- คลังชีทกลางตามวิชา: ครู/รุ่นพี่ส่งลิงก์ แอดมินตรวจก่อนขึ้น -->
 <div id="libSheet" class="pf-sheet hidden" onclick="if(event.target===this)libClose()">
   <div class="pf-panel" role="dialog" aria-label="คลังชีทกลาง">
