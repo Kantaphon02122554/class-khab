@@ -270,7 +270,7 @@
     .then(d => DATA = d).catch(e => { loading = null; throw e; }));
   const topicData = key => DATA.topics.find(t => t.key === key);
 
-  const NUM_HINT = 'พิมพ์ผลลัพธ์เป็นตัวเลข เช่น 12 หรือ 1/3';
+  const NUM_HINT = 'พิมพ์ผลลัพธ์เป็นตัวเลข เช่น 12 หรือ 0.5';
   const num = v => {
     const m = String(v ?? '').replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50).replace(/−/g, '-')
       .replace(/^\s*[a-zA-Z]\s*=/, '').replace(/[\u0E00-\u0E7F][\u0E00-\u0E7F.\s]*$/, '').replace(/[,\s]/g, '').match(/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
