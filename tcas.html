@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ติว TCAS · ClassKhab</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<script>try { if (localStorage.getItem('classkhab_theme') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#0b1220'; } } catch (e) {}</script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0f172a; --body:#334155; --mut:#64748b; --line:#e2e8f0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Anuphan',sans-serif; background:#fff; color:var(--body); line-height:1.5; }
+  main { max-width:42rem; margin:0 auto; padding:16px 16px 48px; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-align:left; }
+  button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  h1 { font-size:1.5rem; font-weight:600; color:var(--ink); }
+  h2 { font-size:1rem; font-weight:600; color:var(--ink); margin:24px 0 12px; }
+  .sub { font-size:.875rem; color:var(--mut); }
+  h2 + .sub { margin:-8px 0 12px; font-size:.8125rem; }
+  .back { text-decoration:none; display:inline-flex; align-items:center; gap:4px; min-height:40px; font-size:.875rem; font-weight:500; color:var(--mut); }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  @media (min-width:640px) { .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .card { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; transition:border-color .15s; }
+  .card:hover { border-color:#94a3b8; }
+  .art { display:block; width:100%; height:auto; aspect-ratio:15/8; }
+  .art text { font-family:'Anuphan',sans-serif; font-weight:700; }
+  .card .t { padding:10px 12px 12px; display:flex; flex-direction:column; gap:2px; flex:1; }
+  .card b { font-size:.9375rem; font-weight:600; color:var(--ink); line-height:1.35; }
+  .card small { font-size:.75rem; color:var(--mut); }
+  .card small.soon { font-weight:600; color:var(--body); margin-top:2px; }
+  .off { cursor:default; } .off:hover { border-color:var(--line); }
+  .off .art { filter:saturate(.7); opacity:.85; }
+  .off b { color:var(--mut); }
+  .exam { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; margin-top:16px; padding:16px; border-radius:12px; background:#0f172a; color:#fff; }
+  .exam b { display:block; font-size:1.0625rem; font-weight:600; }
+  .exam span { font-size:.8125rem; color:#cbd5e1; }
+  .exam em { flex:none; font-style:normal; font-size:.875rem; font-weight:600; background:#fff; color:#0f172a; border-radius:10px; padding:8px 14px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#0f172a; color:#fff; font-size:.8125rem; padding:10px 16px; border-radius:10px; width:max-content; max-width:calc(100% - 32px); text-align:center; display:none; }
+  [hidden] { display:none !important; }
+  html.dark { --ink:#f1f5f9; --body:#cbd5e1; --mut:#94a3b8; --line:#243152; color-scheme:dark; }
+  html.dark body { background:#0b1220; }
+  html.dark .card { background:#111a2e; }
+  html.dark .exam, html.dark #toast { background:#1e293b; }
+</style>
+</head>
+<body>
+<main>
+  <section id="courses">
+    <a class="back" href="./"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>ClassKhab</a>
+    <h1>ติว TCAS</h1>
+    <p class="sub">เรียน ฝึก สอบจำลอง แล้วดูว่าต้องทบทวนตรงไหน</p>
+    <h2>เลือกวิชา</h2>
+    <div class="grid" id="subjects"></div>
+  </section>
+
+  <section id="math2" hidden>
+    <button class="back" data-go="courses"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>ทุกวิชา</button>
+    <h1>คณิตประยุกต์ 2</h1>
+
+    <button class="exam" data-msg="ชุดสอบจำลองกำลังทำอยู่ เร็ว ๆ นี้">
+      <div><b>สอบจำลอง</b><span>30 ข้อ · 90 นาที · เต็ม 100</span></div>
+      <em>เร็ว ๆ นี้</em>
+    </button>
+
+    <h2>เรียนทีละหัวข้อ</h2>
+    <p class="sub">บทเรียนกำลังทำอยู่ · จำนวนข้อนับจากข้อสอบจริงปี 68 ปีเดียว</p>
+    <div class="grid three" id="topics"></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+  // ปกคอร์สวาดด้วย SVG ล้วน: พื้นสีประจำเรื่อง + เส้นกระดาษกราฟจาง ๆ เป็นลายร่วมทุกปก
+  const GRID = [24,48,72,96,120,144,168,192,216].map(x => `M${x} 0V128`).join('') + [16,40,64,88,112].map(y => `M0 ${y}H240`).join('');
+  const cover = (bg, body) => `<svg class="art" viewBox="0 0 240 128" aria-hidden="true"><rect width="240" height="128" fill="${bg}"/><path d="${GRID}" stroke="#fff" stroke-opacity=".09" fill="none"/>${body}</svg>`;
+  const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * .2}" fill="#000" opacity=".22"/>`;
+  const poly = (pts, fill) => `<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${fill}"/>`;
+  const txt = (x, y, size, fill, s) => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle">${s}</text>`;
+  // ลูกบาศก์ไอโซเมตริก: (x,y) = มุมบนสุด
+  function cube(x, y, s, [top, left, right]) {
+    const w = s * .866, h = s * .5;
+    return poly([[x, y], [x + w, y + h], [x, y + 2 * h], [x - w, y + h]], top)
+      + poly([[x - w, y + h], [x, y + 2 * h], [x, y + 2 * h + s], [x - w, y + h + s]], left)
+      + poly([[x, y + 2 * h], [x + w, y + h], [x + w, y + h + s], [x, y + 2 * h + s]], right);
+  }
+  function die(x, y, s, faces) {
+    const w = s * .866, h = s * .5, ink = '#4c1d95';
+    const pip = (px, py, rx, ry) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${ink}"/>`;
+    const at = {
+      t: (u, v) => [x + u * w - v * w, y + u * h + v * h],
+      l: (u, v) => [x - w + u * w, y + h + u * h + v * s],
+      r: (u, v) => [x + u * w, y + 2 * h - u * h + v * s]
+    };
+    const spots = { 1: [[.5, .5]], 2: [[.28, .28], [.72, .72]], 3: [[.25, .25], [.5, .5], [.75, .75]], 4: [[.28, .28], [.72, .28], [.28, .72], [.72, .72]], 5: [[.25, .25], [.75, .25], [.5, .5], [.25, .75], [.75, .75]] };
+    return cube(x, y, s, ['#fff', '#ddd6fe', '#c4b5fd'])
+      + ['t', 'l', 'r'].map((f, i) => spots[faces[i]].map(([u, v]) => pip(...at[f](u, v), s * .085, f === 't' ? s * .055 : s * .085)).join('')).join('');
+  }
+  function coins(cx, n) {
+    let out = shadow(cx, 110, 28);
+    for (let i = 0; i < n; i++) {
+      const y = 104 - i * 9;
+      out += `<path d="M${cx - 22} ${y - 6}v6a22 7 0 0044 0v-6z" fill="#f59e0b"/><ellipse cx="${cx}" cy="${y - 6}" rx="22" ry="7" fill="#fde68a" stroke="#fbbf24" stroke-width="1.5"/>`;
+    }
+    return out + txt(cx, 104 - (n - 1) * 9 - 2.5, 10, '#92400e', '฿');
+  }
+  const shirt = (x, y, fill) => `<path transform="translate(${x} ${y})" d="M-17-9L-7-16Q0-9 7-16L17-9L12 0L8-3V15H-8V-3L-12 0Z" fill="${fill}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const pants = (x, y, fill) => `<path transform="translate(${x} ${y})" d="M-11-15H11L14 16H4L0-3L-4 16H-14Z" fill="${fill}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const bar = (x, h, front, top, side) => `<rect x="${x}" y="${108 - h}" width="22" height="${h}" fill="${front}"/>` + poly([[x, 108 - h], [x + 8, 100 - h], [x + 30, 100 - h], [x + 22, 108 - h]], top) + poly([[x + 22, 108 - h], [x + 30, 100 - h], [x + 30, 100], [x + 22, 108]], side);
+
+  const ART = {
+    set: cover('#4338ca', shadow(120, 112, 70)
+      + '<circle cx="96" cy="62" r="40" fill="#a5b4fc"/><circle cx="144" cy="62" r="40" fill="#f9a8d4"/><path d="M120 30a40 40 0 010 64a40 40 0 010-64z" fill="#fff"/>'
+      + '<circle cx="76" cy="48" r="7" fill="#312e81"/><rect x="66" y="66" width="13" height="13" rx="2" fill="#4f46e5"/><path d="M90 76l8 14H82z" fill="#fff"/>'
+      + '<circle cx="164" cy="74" r="7" fill="#831843"/><rect x="156" y="40" width="13" height="13" rx="2" fill="#be185d"/>'
+      + '<path d="M120 49l4.2 8.6 9.4 1.3-6.8 6.6 1.6 9.4-8.4-4.4-8.4 4.4 1.6-9.4-6.8-6.6 9.4-1.3z" fill="#f59e0b"/>'),
+    logic: cover('#0f766e',
+      '<path d="M62 44h22v12h18M62 86h22V72h18M138 64h30" fill="none" stroke="#99f6e4" stroke-width="4" stroke-linejoin="round"/>'
+      + '<rect x="20" y="33" width="44" height="22" rx="11" fill="#2dd4bf"/><circle cx="53" cy="44" r="8.5" fill="#fff"/><rect x="20" y="75" width="44" height="22" rx="11" fill="#2dd4bf"/><circle cx="53" cy="86" r="8.5" fill="#fff"/>'
+      + '<path d="M100 42h18a22 22 0 010 44h-18z" fill="#fff"/>' + txt(117, 72, 22, '#0f766e', '∧')
+      + '<g stroke="#fde68a" stroke-width="4" stroke-linecap="round"><path d="M190 16v-7M218 31l6-5M162 31l-6-5M224 58h8"/></g><circle cx="190" cy="54" r="27" fill="#fbbf24"/><path d="M180 55l10 10 10-10" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="179" y="78" width="22" height="16" rx="4" fill="#e2e8f0"/><path d="M179 84h22M179 89h22" stroke="#94a3b8" stroke-width="2"/>'),
+    pow: cover('#a21caf', shadow(52, 108, 18) + shadow(104, 108, 28) + shadow(176, 108, 44)
+      + cube(52, 76, 16, ['#fae8ff', '#e879f9', '#f0abfc']) + cube(104, 52, 28, ['#fae8ff', '#e879f9', '#f0abfc']) + cube(176, 20, 44, ['#fef3c7', '#f59e0b', '#fbbf24'])
+      + txt(52, 46, 32, '#fff', '√x')),
+    fn: cover('#1d4ed8',
+      '<path d="M44 106C74 6 166 6 196 106Z" fill="#fff" opacity=".16"/><path d="M24 106h190M44 120V14" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M209 101l7 5-7 5M39 21l5-8 5 8" stroke="#bfdbfe" stroke-width="3" fill="none"/>'
+      + '<path d="M44 106C74 6 166 6 196 106" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/><path d="M120 31v75" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>'
+      + '<circle cx="120" cy="31" r="8" fill="#fff" stroke="#f97316" stroke-width="4"/><rect x="172" y="24" width="48" height="24" rx="12" fill="#fff"/>' + txt(196, 41, 15, '#1d4ed8', 'f(x)')),
+    seq: cover('#047857', shadow(128, 110, 92)
+      + [16, 30, 44, 58, 72].map((h, i) => bar(40 + i * 32, h, i === 4 ? '#fde047' : '#d1fae5', i === 4 ? '#fef9c3' : '#ecfdf5', i === 4 ? '#eab308' : '#6ee7b7') + txt(51 + i * 32, 104, 11, '#065f46', (i + 1) * 2)).join('')
+      + '<path d="M38 70L164 14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="1 10"/><path d="M160 6l16 2-7 14z" fill="#fff"/>'),
+    money: cover('#b45309', coins(62, 2) + coins(120, 4) + coins(178, 7)
+      + '<path d="M28 62C68 56 108 40 146 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M138 12l18 3-10 15z" fill="#fff"/>'),
+    count: cover('#be123c',
+      '<g stroke="#fecdd3" stroke-width="2" opacity=".75">' + [70, 130, 190].map(a => [100, 160].map(b => `<path d="M${a} 52L${b} 76"/>`).join('')).join('') + '</g>'
+      + shirt(70, 36, '#fbbf24') + shirt(130, 36, '#38bdf8') + shirt(190, 36, '#4ade80') + pants(100, 96, '#1e293b') + pants(160, 96, '#f472b6')
+      + txt(32, 104, 17, '#fff', '3×2')),
+    prob: cover('#6d28d9', shadow(84, 104, 38) + shadow(166, 110, 32) + die(82, 20, 40, [5, 3, 1]) + die(166, 40, 34, [1, 4, 5])),
+    stat: cover('#0369a1',
+      [14, 28, 52, 74, 52, 28, 14].map((h, i) => `<rect x="${42 + i * 23}" y="${106 - h}" width="19" height="${h}" rx="3" fill="${i === 3 ? '#fde047' : '#bae6fd'}"/>`).join('')
+      + '<path d="M28 102C76 98 82 22 120 22s44 76 92 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="22" r="6" fill="#fff"/><path d="M24 108h192" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>')
+  };
+  ART.math2 = cover('#2563eb', shadow(70, 110, 46) + shadow(170, 110, 42)
+    + bar(30, 30, '#bfdbfe', '#dbeafe', '#60a5fa') + bar(62, 50, '#bfdbfe', '#dbeafe', '#60a5fa') + bar(94, 72, '#fde047', '#fef9c3', '#eab308')
+    + die(172, 42, 34, [1, 4, 5])
+    + '<path d="M30 58C62 54 84 14 124 16s48 22 82 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="124" cy="16" r="6" fill="#fff"/>');
+  ART.math1 = cover('#c2410c', shadow(94, 110, 62) + shadow(184, 108, 30)
+    + poly([[34, 106], [96, 18], [154, 106]], '#fed7aa') + poly([[96, 18], [154, 106], [96, 106]], '#fdba74')
+    + '<path d="M96 18v88" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="4 5"/><path d="M96 94h12v12" fill="none" stroke="#c2410c" stroke-width="2.5"/>'
+    + cube(184, 44, 32, ['#fff', '#fde68a', '#fcd34d']));
+  ART.eng = cover('#0f766e',
+    '<path d="M36 20h94a12 12 0 0112 12v38a12 12 0 01-12 12H74l-22 18 4-18H36a12 12 0 01-12-12V32a12 12 0 0112-12z" fill="#fff"/>' + txt(83, 64, 34, '#0f766e', 'Aa')
+    + '<path d="M152 50h52a12 12 0 0112 12v28a12 12 0 01-12 12h-4l4 16-22-16h-30a12 12 0 01-12-12V62a12 12 0 0112-12z" fill="#fbbf24"/>' + txt(178, 84, 20, '#fff', 'Hi!'));
+  ART.thai = cover('#9f1239', shadow(120, 112, 84)
+    + '<path d="M26 30Q74 16 120 34Q166 16 214 30V100Q166 88 120 106Q74 88 26 100Z" fill="#fff"/><path d="M120 34v72" stroke="#fecdd3" stroke-width="3"/>'
+    + txt(73, 76, 38, '#9f1239', 'ก') + txt(168, 76, 38, '#9f1239', 'ข'));
+
+  const subjects = [
+    ['คณิตประยุกต์ 2', '9 หัวข้อ', ART.math2, true],
+    ['คณิตประยุกต์ 1', 'เร็ว ๆ นี้', ART.math1],
+    ['ภาษาอังกฤษ', 'เร็ว ๆ นี้', ART.eng],
+    ['ภาษาไทย', 'เร็ว ๆ นี้', ART.thai]
+  ];
+  document.getElementById('subjects').innerHTML = subjects.map(([name, note, art, open]) =>
+    `<button class="card${open ? '' : ' off'}" ${open ? 'data-go="math2"' : 'disabled'}>${art}<span class="t"><b>${name}</b><small>${note}</small></span></button>`).join('');
+
+  const topics = [
+    ['เซต', 2, ART.set], ['ตรรกศาสตร์', 2, ART.logic], ['เลขยกกำลังและราก', 2, ART.pow],
+    ['ฟังก์ชัน', 4, ART.fn], ['ลำดับและอนุกรม', 3, ART.seq], ['ดอกเบี้ยและมูลค่าเงิน', 2, ART.money],
+    ['การนับ', 5, ART.count], ['ความน่าจะเป็น', 2, ART.prob], ['สถิติ', 8, ART.stat]
+  ];
+  document.getElementById('topics').innerHTML = topics.map(([name, n, art]) =>
+    `<button class="card" data-msg="บทเรียน${name}กำลังทำอยู่ เร็ว ๆ นี้">${art}<span class="t"><b>${name}</b><small>ข้อสอบปี 68 ออก ${n} ข้อ</small><small class="soon">เร็ว ๆ นี้</small></span></button>`).join('');
+
+  let timer;
+  function show(id) {
+    for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
+    scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go],[data-msg]');
+    if (!b) return;
+    if (b.dataset.go) { location.hash = b.dataset.go; return; }
+    const t = document.getElementById('toast');
+    t.textContent = b.dataset.msg; t.style.display = 'block';
+    clearTimeout(timer); timer = setTimeout(() => t.style.display = 'none', 1800);
+  });
+  const route = () => show(location.hash === '#math2' ? 'math2' : 'courses');
+  addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
