@@ -2774,6 +2774,10 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                 <p class="text-[11px] text-slate-500">โพสต์ได้ทุกคนในห้อง ขอให้ใช้เรื่องเรียนเท่านั้น ห้ามใส่ข้อมูลส่วนตัว (จำกัด 6 โพสต์ต่อชั่วโมง)</p>
               </form>
               <div id="annList" class="space-y-2"><p class="text-sm text-slate-500">กำลังโหลด…</p></div>
+              <div id="calSub" class="hidden mt-2">
+                <button type="button" id="calSubBtn" onclick="calSubToggle()" aria-expanded="false" class="w-full text-left text-sm font-semibold text-slate-800 border border-slate-200 rounded-2xl px-4 py-3 hover:opacity-80"><i data-lucide="calendar-plus" class="ic"></i> สมัครรับปฏิทินการบ้านของห้อง</button>
+                <div id="calSubBox" class="hidden border border-slate-200 rounded-2xl px-4 py-3 mt-2"></div>
+              </div>
             </div>
 
             <!-- คลังสรุป/ชีทรายห้อง (ขึ้นเมื่อห้องนี้เปิดแชท) -->
@@ -4551,7 +4555,38 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const s = getDone(); on ? s.add(id) : s.delete(id);
         try { localStorage.setItem('classkhab_done', JSON.stringify([...s].slice(-200))); } catch (e) { /* ไม่เก็บ */ }
       }
+      // สมัครรับปฏิทิน: ลิงก์ที่แอปปฏิทินดึงงานและสอบของห้องเองเป็นระยะ (ฟังก์ชัน cal-feed) · เฉพาะนักเรียนที่เข้าห้องแล้ว
+      let calSubFor = null;
+      function calSubShow() {
+        const token = teacherMode ? null : getToken();
+        document.getElementById('calSub').classList.toggle('hidden', !token);
+        if (token !== calSubFor) { calSubFor = token; document.getElementById('calSubBox').classList.add('hidden'); document.getElementById('calSubBtn').setAttribute('aria-expanded', 'false'); }
+      }
+      async function calSubToggle() {
+        const box = document.getElementById('calSubBox'), btn = document.getElementById('calSubBtn');
+        const open = box.classList.contains('hidden');
+        box.classList.toggle('hidden', !open); btn.setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        const note = (t) => mk('p', 'text-sm text-slate-600', t);
+        box.replaceChildren(note('กำลังเตรียมลิงก์…'));
+        const token = getToken();
+        let r = null;
+        try { r = await (await fetch(`${SUPABASE_URL}/functions/v1/cal-feed`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ token }) })).json(); } catch (e) { /* แจ้งด้านล่าง */ }
+        if (token !== getToken()) return;
+        if (!r || !r.ok || !r.key) { box.replaceChildren(note('ขอลิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง')); return; }
+        const url = `${SUPABASE_URL}/functions/v1/cal-feed/${r.key}.ics`, webcal = url.replace(/^https?:/, 'webcal:');
+        const row = mk('div', 'cal-row'), ios = mk('a', 'cal-btn', 'iPhone / iPad'), g = mk('a', 'cal-btn', 'Google ปฏิทิน'), copy = mk('button', 'cal-btn', 'คัดลอกลิงก์');
+        ios.href = webcal;
+        g.href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(webcal); g.target = '_blank'; g.rel = 'noopener noreferrer';
+        copy.type = 'button';
+        // คัดลอกไม่ได้ (บางเบราว์เซอร์ในแอป) ให้โชว์ลิงก์ให้กดค้างคัดลอกเอง
+        copy.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { copy.textContent = 'คัดลอกแล้ว'; }, () => { if (!box.querySelector('input')) { const i = mk('input', 'w-full mt-2 text-xs border border-slate-200 rounded-xl px-3 py-2 text-slate-800'); i.readOnly = true; i.value = url; i.onfocus = () => i.select(); box.append(i); } });
+        row.append(ios, g, copy);
+        box.replaceChildren(note('เพิ่มครั้งเดียว มีงานหรือสอบใหม่ ปฏิทินจะอัปเดตเอง (อาจช้าได้ถึง 1 วัน งานด่วนให้ดูในแอป)'), row,
+          mk('p', 'text-[11px] text-slate-500 mt-2', 'Google: เพิ่มจากคอมพิวเตอร์ง่ายที่สุด · ใครมีลิงก์นี้จะเห็นชื่องานของห้อง อย่าส่งต่อให้คนนอกห้อง'));
+      }
       async function loadAnnouncements() {
+        calSubShow();
         examSrc.ann = []; window._annItems = []; window._annOk = false;
         document.getElementById('annGrade').textContent = currentGrade || '';
         const list = document.getElementById('annList'), need = document.getElementById('annNeedLogin'), btn = document.getElementById('annNewBtn');
