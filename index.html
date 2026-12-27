@@ -651,6 +651,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-name { flex: 1; min-width: 0; } .tt-name b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.25; } .tt-name small { display: block; font-size: 0.75rem; color: var(--mut); }
       .tt-ib { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; display: grid; place-items: center; } .tt-ib:hover { background: var(--tt-soft); } .tt-ib svg { width: 1.25rem; height: 1.25rem; }
       .tt-quota { position: relative; } .tt-quota .tt-ring { width: 2.75rem; height: 2.75rem; transform: rotate(-90deg); } .tt-ring circle { fill: none; stroke-width: 3; stroke: var(--tt-line); } .tt-ring .fg { stroke: #2563eb; stroke-linecap: round; transition: stroke-dashoffset 0.3s; } .tt-quota.warn .fg { stroke: var(--tt-ring-warn); } .tt-quota.bad .fg { stroke: var(--tt-bad); }
+      .tt-quota.free, .tt-quota.free .tt-ring { width: 3.25rem !important; height: 3.25rem !important; } .tt-quota.free #ttPct { font-size: 0.6875rem; }
       #ttPct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
       .tt-tabs { display: flex; gap: 0.25rem; padding: 0 1rem; border-bottom: 1px solid var(--tt-line); } .tt-tabs button { min-height: 2.75rem; padding: 0 0.75rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 0.875rem; font-weight: 600; color: var(--mut); } .tt-tabs button[aria-selected="true"] { color: var(--tt-fg); border-bottom-color: #2563eb; }
       #ttCount { display: inline-block; min-width: 1.25rem; margin-left: 0.25rem; padding: 0 0.25rem; border-radius: 99px; background: var(--tt-soft); color: var(--tt-fg); font-size: 0.75rem; text-align: center; }
@@ -2337,7 +2338,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                       <div class="tt-row"><button id="ttPlus" type="button" aria-label="รูปและคำสั่งลัด" aria-controls="ttQuick" aria-expanded="false"><i data-lucide="plus"></i></button><button id="ttPick" type="button" onclick="ttPickImage()" aria-label="แนบรูปโจทย์"><i data-lucide="image"></i></button><textarea id="ttInput" rows="1" maxlength="600" aria-label="พิมพ์ข้อความ"></textarea><button id="ttMic" type="button" class="hidden" onclick="ttMic()" aria-label="พูดแทนพิมพ์" aria-pressed="false" title="พูดแทนพิมพ์"><i data-lucide="mic"></i></button><button id="ttSend" type="button" onclick="tutorSend()" aria-label="ส่ง"><i data-lucide="arrow-up"></i></button></div>
                     </div>
                   </div>
-                  <div id="ttPop" class="tt-pop hidden" role="dialog" aria-label="โควตาวันนี้"><strong id="ttPopPct"></strong><p>ที่ถามได้ของวันนี้ยังเหลือ</p><div class="tt-bar"><i id="ttBar"></i></div><p id="ttReset"></p></div>
+                  <div id="ttPop" class="tt-pop hidden" role="dialog" aria-label="โควตาวันนี้"><strong id="ttPopPct"></strong><p id="ttPopLead">ที่ถามได้ของวันนี้ยังเหลือ</p><div class="tt-bar"><i id="ttBar"></i></div><p id="ttReset"></p></div>
                 </div>
                 <aside id="ttSide" class="tt-side"></aside>
               </div>
@@ -8187,7 +8188,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         messages: ['ข้อความ', () => setView('msg')], social: ['โซเชียล', () => setView('social')], contact: ['ติดต่อแอดมิน', () => openContact()], help: ['วิธีใช้', () => { location.href = 'help.html'; }, true],
       };
       let ttHist = [], ttBusy = false, ttHw = null, ttPic = null, ttSeq = 0;
-      let ttRecap = '', ttRem = null, ttMemory = null, ttPct = null, ttResetAt = '00:00', ttCompacting = null, ttNoCompact = false, ttMemWait = false;
+      let ttRecap = '', ttRem = null, ttMemory = null, ttPct = null, ttResetAt = '00:00', ttFree = null, ttCompacting = null, ttNoCompact = false, ttMemWait = false;
       const ttNodes = new Map();   // ข้อความในประวัติ → กล่องบนจอ (ใช้วางเส้น "ย่อแชทก่อนหน้าแล้ว")
       const ttEl = (id) => document.getElementById(id);
       const ttIco = (name) => { const i = mk('i'); i.dataset.lucide = name; return i; };
@@ -8653,14 +8654,19 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         btn.classList.toggle('hidden', ttPct === null);
         if (ttPct === null) { ttEl('ttPop').classList.add('hidden'); return; }
         const level = ttPct <= 10 ? 'bad' : ttPct <= 30 ? 'warn' : '';
-        btn.className = 'tt-ib tt-quota ' + level; btn.setAttribute('aria-label', 'โควตาวันนี้ เหลือ ' + ttPct + '%');
+        btn.className = 'tt-ib tt-quota ' + (ttFree ? 'free' : level); btn.setAttribute('aria-label', 'โควตาวันนี้ ' + (ttFree ? 'ไม่จำกัด' : 'เหลือ ' + ttPct + '%'));
         ttEl('ttRing').style.strokeDashoffset = 100.5 * (1 - ttPct / 100);
-        ttEl('ttPct').textContent = ttPct + '%'; ttEl('ttPopPct').textContent = ttPct + '%';
-        ttEl('ttBar').style.width = ttPct + '%'; ttEl('ttBar').className = level; ttEl('ttReset').textContent = 'เติมใหม่เวลา ' + ttResetAt + ' น.';
+        ttEl('ttPct').textContent = ttEl('ttPopPct').textContent = ttFree ? 'ไม่จำกัด' : ttPct + '%';
+        ttEl('ttPopLead').textContent = ttFree ? 'ถาม ' + BOT_NAME + ' ได้ไม่จำกัดโควตาถึง ' + ttFreeEnd() : 'ที่ถามได้ของวันนี้ยังเหลือ';
+        ttEl('ttBar').parentElement.classList.toggle('hidden', !!ttFree);
+        ttEl('ttBar').style.width = ttPct + '%'; ttEl('ttBar').className = level; ttEl('ttReset').textContent = ttFree ? 'หลังจากนั้นกลับเป็นโควตาต่อวันตามปกติ' : 'เติมใหม่เวลา ' + ttResetAt + ' น.';
       }
+      // free_until จากเซิร์ฟเวอร์ (YYYY-MM-DD) คือวันที่โควตากลับเป็นปกติตอน 0:00 น. เช่น "4 ม.ค. เวลา 0:00 น."
+      function ttFreeEnd() { return new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(ttFree + 'T12:00:00+07:00')).replace(' ', '\u00a0') + ' เวลา\u00a00:00\u00a0น.'; }
       function ttQuotaSet(r) {
         if (typeof r.pct !== 'number') return;
         ttPct = Math.min(100, Math.max(0, r.pct));
+        ttFree = /^\d{4}-\d{2}-\d{2}$/.test(r.free_until) ? r.free_until : null;
         if (r.reset_at) ttResetAt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(r.reset_at));
         ttQuotaDraw(); ttSideDraw();
       }
@@ -8695,7 +8701,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         }
         if (ttPct !== null) {
           const p = mk('p', 'tt-quotaline'), b = mk('b', ttPct <= 10 ? 'bad' : ttPct <= 30 ? 'warn' : '', 'เหลือ ' + ttPct + '%');
-          p.append('โควตาวันนี้ ', b, ' · เติมใหม่ ' + ttResetAt + ' น.'); side.append(p);
+          if (ttFree) b.textContent = 'ไม่จำกัด';
+          p.append('โควตาวันนี้ ', b, ttFree ? ' · ถึง ' + ttFreeEnd() : ' · เติมใหม่ ' + ttResetAt + ' น.'); side.append(p);
         }
         side.append(ttBtn('tt-act', ttT() ? 'ล้างแชท' : 'สิ่งที่ ' + BOT_NAME + ' จำไว้', ttMemOpen));
       }
@@ -8838,7 +8845,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         for (const b of ttEl('ttQuick').children) b.classList.toggle('hidden', (b.dataset.who === 't') !== ttT());
         ttEl('ttPick').classList.toggle('hidden', ttT()); ttEl('ttSub').textContent = ttT() ? 'ผู้ช่วยครู' : 'ผู้ช่วยเรื่องเรียน';
         // เครื่องนี้อาจใช้หลายคน: ล้างของรอบก่อนทุกครั้งก่อนโหลดใหม่
-        ttRem = null; ttBrief = null; ttMemory = null; ttPct = null; ttNoCompact = false;
+        ttRem = null; ttBrief = null; ttMemory = null; ttPct = null; ttFree = null; ttNoCompact = false;
         ttQuotaDraw(); ttShowOpts(false); ttMenu(false); ttEl('ttMem').classList.add('hidden');
         ttEl('ttQuick').classList.toggle('hidden', !!ttHw); ttEl('ttChips').classList.toggle('hidden', !ttHw); ttEl('ttHw').classList.toggle('hidden', !ttHw);
         ttEl('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));

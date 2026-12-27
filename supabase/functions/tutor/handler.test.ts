@@ -244,19 +244,21 @@ test('โควตา: ครบแล้วหรือปิดสวิตช
   rows.announcements = undefined;
 }));
 
-test('ช่วงแจกโควตา: 27 ธ.ค. ถึงสิ้นวัน 4 ม.ค. ไม่จำกัดต่อคน นอกช่วงเป็น 4 หมื่นกับ 300', async () => {
+test('ช่วงแจกโควตา: 27 ธ.ค. จนถึง 0:00 น. วันที่ 4 ม.ค. ไม่จำกัดต่อคน นอกช่วงเป็น 4 หมื่นกับ 300', async () => {
   for (const [iso, cap, daily, pct] of [
     ['2026-12-26T23:59:00+07:00', 40_000, 300, 0], ['2026-12-27T00:01:00+07:00', 1_000_000_000, 1_000, 100],
-    ['2027-01-04T23:59:00+07:00', 1_000_000_000, 1_000, 100], ['2027-01-05T00:01:00+07:00', 40_000, 300, 0],
+    ['2027-01-03T23:59:00+07:00', 1_000_000_000, 1_000, 100], ['2027-01-04T00:01:00+07:00', 40_000, 300, 0],
   ] as const) {
     await at(iso, async () => {
       ready();
       rows.tutor_usage = { tokens: 45_000 };
       replies = [say('ตอบ')];
-      assert.equal((await post(await student())).ok, true);
+      const asked = await post(await student());
+      assert.equal(asked.ok, true); assert.equal(asked.free_until, cap === 40_000 ? undefined : '2027-01-04');   // ตอบคำถามแล้วป้าย "ไม่จำกัด" ต้องไม่หาย
       const hold = args.find((x) => x.name === 'tutor_hold')!.a;
       assert.equal(hold.p_cap, cap); assert.equal(hold.p_daily, daily);
-      assert.equal((await post(await student({ action: 'quota' }))).pct, pct);
+      const q = await post(await student({ action: 'quota' }));
+      assert.equal(q.pct, pct); assert.equal(q.free_until, cap === 40_000 ? undefined : '2027-01-04');
       rows.tutor_usage = undefined;
     });
   }
