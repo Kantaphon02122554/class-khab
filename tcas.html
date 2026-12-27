@@ -93,6 +93,12 @@
   .padbar button { min-height:40px; min-width:44px; padding:0 10px; font-size:.875rem; font-weight:600; text-align:center; border-radius:8px; }
   .padbar button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
   #pad canvas { flex:1 1 0; min-height:0; width:100%; touch-action:none; color:var(--ink); cursor:crosshair; }
+  .use { display:inline-block; margin-left:4px; padding:0 8px; border-radius:999px; background:var(--soft); font-size:.75rem; font-weight:600; color:var(--mut); white-space:nowrap; }
+  .tryrow { display:flex; gap:8px; margin-top:8px; }
+  .tryrow .num { flex:1; min-width:0; margin-top:0; }
+  .tryrow .btn { width:auto; flex:none; margin-top:0; }
+  .tryres { margin-top:8px; }
+  .tryres:empty { display:none; }
   body.haspad main { padding-bottom:96px; }
   body.drawing main { padding-bottom:calc(48vh + 32px); }
   #toast { z-index:4; }
@@ -247,7 +253,8 @@
   const $ = id => document.getElementById(id);
   const view = $('view');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const math = s => esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+  // เว้นวรรคแบบไม่ตัดบรรทัด: เครื่องหมายอยู่กับตัวถัดไป ตัวเชื่อมตรรกศาสตร์อยู่กับทั้งสองข้าง
+  const math = s => esc(s).replace(/ (→|↔|∧|∨) /g, '\u00a0$1\u00a0').replace(/ (=|\+|−|×|÷|≡|≤|≥|&lt;|&gt;) /g, ' $1\u00a0').replace(/~\(/g, '~\u2060(').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
   const nameOf = key => topics.find(t => t[0] === key)[1];
   const backTo = (go, label) => `<button class="back" data-go="${go}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${label}</button>`;
   const warn = '<p class="warn">ยังไม่ผ่านครูตรวจ</p>';
@@ -259,12 +266,14 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
   let DATA = null, loading = null;
-  const load = () => loading || (loading = fetch('tcas-math2.json?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = () => loading || (loading = fetch('tcas-math2.json?v=4').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => DATA = d).catch(e => { loading = null; throw e; }));
   const topicData = key => DATA.topics.find(t => t.key === key);
 
+  const NUM_HINT = 'พิมพ์ผลลัพธ์เป็นตัวเลข เช่น 12 หรือ 1/3';
   const num = v => {
-    const m = String(v ?? '').replace(/[,\s]/g, '').match(/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
+    const m = String(v ?? '').replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50).replace(/−/g, '-')
+      .replace(/^\s*[a-zA-Z]\s*=/, '').replace(/[\u0E00-\u0E7F][\u0E00-\u0E7F.\s]*$/, '').replace(/[,\s]/g, '').match(/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
     return m ? (m[2] ? m[1] / m[2] : +m[1]) : null;
   };
   const answered = (q, v) => q.choices ? v >= 1 : num(v) !== null;
@@ -301,11 +310,42 @@
         return `<button class="opt${cls}" data-pick="${n}" ${mode === 'show' ? 'disabled' : ''}><i>${mark}</i><span>${math(c)}</span></button>`;
       }).join('');
     } else if (mode === 'ask') {
-      out += `<input class="num" id="numIn" inputmode="decimal" autocomplete="off" placeholder="พิมพ์คำตอบเป็นตัวเลข" aria-label="คำตอบ" value="${esc(mine ?? '')}">`;
+      out += `<input class="num" id="numIn" inputmode="decimal" autocomplete="off" placeholder="พิมพ์คำตอบเป็นตัวเลข" aria-label="คำตอบ" value="${esc(mine ?? '')}"><p class="tryres no" id="numHint" role="status"></p>`;
     }
     return out;
   }
   const solution = (q, mine) => `<div class="sol"><b>เฉลย:</b> ${answerText(q)}<br>${math(q.solution)}${q.wrong && mine && q.wrong[mine] ? `<br><span class="no">ที่เลือกผิดเพราะ:</span> ${math(q.wrong[mine])}` : ''}</div>`;
+
+  // ป้ายบอกว่าบรรทัดนี้ของตัวอย่างใช้ข้อไหนใน "ทำเป็นขั้นตอน"
+  const used = u => u && u.length ? ` <small class="use">ใช้ขั้นที่ ${u.join(', ')}</small>` : '';
+  // ลองทำเอง: หน้าเรียนพิมพ์หรือเลือกคำตอบแล้วตรวจ หน้าครูเห็นตัวเลือกและเฉลยเลย
+  function tryBox(t, open) {
+    let out = `<div class="box tryb"><h3>ลองทำเอง</h3><p>${math(t.q)}</p>`;
+    if (open) out += t.choices ? `<p class="sub">ตัวเลือก: ${t.choices.map((c, i) => i + 1 === t.answer ? `<b>${math(c)} ✓</b>` : math(c)).join(' · ')}</p>` : '';
+    else out += (t.choices ? t.choices.map((c, i) => `<button class="opt" data-try="${i + 1}"><i>${i + 1}</i><span>${math(c)}</span></button>`).join('')
+      : `<div class="tryrow"><input class="num" data-tryin inputmode="${Number.isInteger(t.a * 100) ? 'decimal' : 'text'}" autocomplete="off" placeholder="${Number.isInteger(t.a * 100) ? 'พิมพ์คำตอบ' : 'เศษส่วน หรือทศนิยม 3 ตำแหน่ง'}" aria-label="คำตอบของลองทำเอง"><button class="btn" data-act="trycheck">ตรวจ</button></div>`)
+      + '<p class="tryres" role="status"></p>';
+    return out + `<details${open ? ' open' : ''}><summary>ดูเฉลย</summary><p>${math(t.sol)}</p></details></div>`;
+  }
+  // รับ 12,360 · 12360 บาท · x = 9 · เศษส่วน · ทศนิยมปัด 3 ตำแหน่งของเศษส่วนที่ไม่ลงตัว (คืน null ถ้าอ่านเป็นตัวเลขไม่ได้)
+  function tryRight(t, raw) {
+    let v = num(String(raw).replace(/%/g, ''));
+    if (v === null) return null;
+    if (String(raw).includes('%') && t.a < 1) v /= 100;
+    return Math.abs(v - t.a) < (Number.isInteger(t.a * 100) ? 1e-6 : 0.001);
+  }
+  function checkTry(b) {
+    const box = b.closest('.tryb'), res = box.querySelector('.tryres');
+    let ok;
+    if (b.dataset.try) {
+      ok = +b.dataset.try === curTry.answer;
+      b.classList.add(ok ? 'right' : 'wrong'); b.querySelector('i').textContent = ok ? '✓' : '✗'; b.disabled = true;
+      if (ok) box.querySelectorAll('[data-try]').forEach(x => x.disabled = true);
+    } else ok = tryRight(curTry, box.querySelector('[data-tryin]').value);
+    res.className = 'tryres ' + (ok ? 'ok' : 'no');
+    res.textContent = ok === null ? NUM_HINT : ok ? 'ถูกต้อง' : 'ยังไม่ใช่ ลองใหม่ หรือกด “ดูเฉลย”';
+    if (ok) box.querySelector('details').open = true;
+  }
 
   // หนึ่งตอน: แนวคิด → ขั้นตอน → ตัวอย่างทีละบรรทัด → จุดพลาด → ลองเอง
   function lessonBody(l, open) {
@@ -313,23 +353,25 @@
     return `<p class="idea">${math(l.idea)}</p>${l.fig_last ? '' : figure(l)}`
       + `<div class="box"><h3>ทำเป็นขั้นตอน</h3>${list(l.steps)}</div>`
       // หน้าเรียนกดเปิดทีละขั้น (ให้ลองคิดก่อน) หน้าครูเห็นครบ
-      + `<div class="box walk"><h3>ตัวอย่าง</h3><p>${math(l.ex.q)}</p><ol>${l.ex.lines.map(x => `<li${open ? '' : ' hidden'}>${math(x)}</li>`).join('')}</ol><p class="ans"${open ? '' : ' hidden'}>ตอบ ${math(l.ex.ans)}</p>`
+      + `<div class="box walk"><h3>ตัวอย่าง</h3><p>${math(l.ex.q)}</p><ol>${l.ex.lines.map((x, i) => `<li${open ? '' : ' hidden'}>${math(x)}${used(l.ex.use?.[i])}</li>`).join('')}</ol><p class="ans"${open ? '' : ' hidden'}>ตอบ ${math(l.ex.ans)}</p>`
       + (l.fig_last ? `<div class="late"${open ? '' : ' hidden'}>${figure(l)}</div>` : '')
       + (open ? '' : '<div class="two"><button class="btn" data-act="step">ดูขั้นแรก</button><button class="btn line" data-act="allsteps">ดูทั้งหมด</button></div>') + '</div>'
       + (l.more.length ? `<div class="box"><h3>โจทย์แบบอื่นที่เจอบ่อย</h3><ul>${l.more.map(x => `<li>${math(x)}</li>`).join('')}</ul></div>` : '')
       + `<div class="box care"><b>จุดที่มักพลาด:</b> ${math(l.mistake)}</div>`
-      + `<div class="box"><h3>ลองทำเอง</h3><p>${math(l.try.q)}</p><details${open ? ' open' : ''}><summary>ดูเฉลย</summary><p>${math(l.try.sol)}</p></details></div>`;
+      + tryBox(l.try, open);
   }
   function lessonPage(key, sec) {
     const t = topicData(key), n = t.lesson.length, i = Math.min(n, Math.max(1, parseInt(sec) || 1)), l = t.lesson[i - 1];
     noteId = `${key}-L${i}`;
+    curTry = l.try;
     return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>${t.name}</h1>${warn}`
       + `<div class="dots">${t.lesson.map((x, k) => `<a href="#t-${key}-${k + 1}" class="${k + 1 === i ? 'on' : k + 1 < i ? 'done' : ''}" aria-label="ตอน ${k + 1} ${esc(x.title)}"></a>`).join('')}</div>`
       + `<div class="meta"><span>ตอน ${i} จาก ${n}</span><span>รหัส ${key}-L${i}</span></div><h2 style="margin-top:4px">${math(l.title)}</h2>${lessonBody(l)}`
-      + `<div class="two">${i > 1 ? `<a class="btn line" href="#t-${key}-${i - 1}">ตอนก่อน</a>` : `<a class="btn line" href="#r-${key}">ดูเฉลยแบบฝึก</a>`}`
+      + `<div class="two">${i > 1 ? `<a class="btn line" href="#t-${key}-${i - 1}">ตอนก่อน</a>` : `<a class="btn line" href="#math2">หน้าวิชา</a>`}`
       + (i < n ? `<a class="btn" href="#t-${key}-${i + 1}">ตอนต่อไป</a></div>` : `<a class="btn" href="#q-${key}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a></div>`);
   }
 
+  let curTry = null;   // โจทย์ลองทำเองของตอนที่เปิดอยู่
   let P = null;   // สถานะแบบฝึก: key = หัวข้อ, ไม่มี key = ทบทวนข้อที่เคยผิด
   const wrongCount = () => Object.values(store.practice).filter(v => v === false).length;
   // จำรายการข้อไว้ตอนเริ่ม: ข้อที่ตอบถูกแล้วจะหลุดในรอบหน้า ไม่ใช่กลางรอบ
@@ -344,7 +386,9 @@
     if (P.i >= n) {
       const again = P.key ? 'ทำอีกรอบ' : wrongCount() ? `ทำข้อที่ยังผิดอีกรอบ (${wrongCount()} ข้อ)` : '';
       return back + `<h1>${title}</h1><p class="score">${P.right}/${n}</p><p class="sub">${P.key ? 'ทำแบบฝึกครบแล้ว' : 'ข้อที่ตอบถูกหลุดจากรายการแล้ว'}</p>`
-        + (again ? `<button class="btn" data-act="again">${again}</button>` : '') + `<a class="btn line" href="#math2">${P.key ? 'เลือกหัวข้ออื่น' : 'กลับหน้าวิชา'}</a>`;
+        + (again ? `<button class="btn" data-act="again">${again}</button>` : '')
+        + (P.key && P.right < n ? '<a class="btn line" href="#w">ทบทวนข้อที่เคยผิด</a>' : '')
+        + (P.key ? `<a class="btn line" href="#r-${P.key}">ดูเฉลยแบบฝึก</a>` : '') + `<a class="btn line" href="#math2">${P.key ? 'เลือกหัวข้ออื่น' : 'กลับหน้าวิชา'}</a>`;
     }
     const q = P.list[P.i], k = q.topic || q.id.split('-')[0];
     noteId = q.id;
@@ -584,6 +628,7 @@
       else { box.querySelectorAll('.ans, .late').forEach(x => x.hidden = false); box.querySelector('.two').hidden = true; }
       return;
     }
+    if (d.try || d.act === 'trycheck') return checkTry(b);
     if (d.act === 'start') return startExam();
     if (d.act !== 'restart') sureReset = false;
     if (d.act === 'restart' && inExam) {
@@ -599,7 +644,7 @@
     if (d.act === 'next') { P.i++; P.mine = null; P.done = false; scrollTo(0, 0); return render(); }
     if (d.act === 'check') {
       const v = $('numIn').value;
-      return num(v) === null ? toast('พิมพ์คำตอบเป็นตัวเลขก่อน') : grade(v);
+      return num(v) === null ? ($('numHint').textContent = NUM_HINT) : grade(v);
     }
     if (inExam) clearTimeout(advance);
     if (d.n !== undefined && inExam) { store.run.i = +d.n; sure = false; save(); return render(); }
@@ -615,6 +660,7 @@
     }
   });
   view.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('[data-tryin]') && !e.isComposing) { e.preventDefault(); return checkTry(e.target.closest('.tryb').querySelector('[data-act="trycheck"]')); }
     if (e.key !== 'Enter' || e.target.id !== 'numIn' || e.isComposing) return;
     e.preventDefault();
     if (location.hash !== '#exam') return view.querySelector('[data-act="check"]')?.click();
@@ -626,12 +672,14 @@
     if (e.target.id !== 'numIn' || location.hash !== '#exam' || !store.run) return;
     const i = store.run.i || 0, q = DATA.mock[i];
     store.run.ans[q.id] = e.target.value; sure = sureReset = false; save();
+    // มีเครื่องหมายคำนวณค้างอยู่: บอกว่ายังไม่นับ
+    $('numHint').textContent = num(e.target.value) === null && /[×x*+^()=]/.test(e.target.value) ? 'ยังไม่นับ ' + NUM_HINT : '';
     view.querySelector('[data-act="restart"]').textContent = 'เริ่มทำใหม่';
     view.querySelector(`.nums button[data-n="${i}"]`).classList.toggle('done', answered(q, e.target.value));
     view.querySelector('[data-act="submit"]').textContent = `ส่งคำตอบ (ตอบแล้ว ${DATA.mock.filter(x => answered(x, store.run.ans[x.id])).length}/30)`;
   });
   // แตะช่องพิมพ์คำตอบ: พับกระดาษทด ไม่ให้บังโจทย์ร่วมกับแป้นพิมพ์
-  view.addEventListener('focusin', e => { if (e.target.id === 'numIn' && padOn) { padOn = false; setPad(padId); } });
+  view.addEventListener('focusin', e => { if ((e.target.id === 'numIn' || e.target.matches('[data-tryin]')) && padOn) { padOn = false; setPad(padId); } });
   addEventListener('hashchange', render); render();
 </script>
 </body>
