@@ -39,6 +39,46 @@
   .exam em { flex:none; font-style:normal; font-size:.875rem; font-weight:600; background:#fff; color:#0f172a; border-radius:10px; padding:8px 14px; }
   #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#0f172a; color:#fff; font-size:.8125rem; padding:10px 16px; border-radius:10px; width:max-content; max-width:calc(100% - 32px); text-align:center; display:none; }
   [hidden] { display:none !important; }
+  .warn { margin-top:12px; padding:10px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:.8125rem; }
+  .box { border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:12px; }
+  .box h3 { font-size:.9375rem; font-weight:600; color:var(--ink); margin-bottom:6px; }
+  .box ul { padding-left:18px; } .box li { margin:2px 0; font-size:.9375rem; }
+  .eg { margin-top:8px; font-size:.875rem; padding:8px 10px; border-radius:8px; background:var(--soft); }
+  .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; padding:10px 16px; margin-top:12px; border-radius:10px; font-size:.9375rem; font-weight:600; background:var(--ink); color:var(--bg); text-align:center; text-decoration:none; }
+  .btn.line { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .meta { display:flex; justify-content:space-between; gap:8px; font-size:.75rem; color:var(--mut); margin-top:16px; }
+  .stem { font-size:1rem; color:var(--ink); margin-top:6px; }
+  .opt { display:flex; gap:10px; width:100%; min-height:44px; align-items:center; margin-top:8px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:.9375rem; }
+  .opt i { flex:none; font-style:normal; font-size:.8125rem; color:var(--mut); min-width:14px; }
+  .opt.on { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+  .opt.right { border-color:#16a34a; background:var(--okbg); } .opt.wrong { border-color:#dc2626; background:var(--nobg); }
+  .opt:disabled { cursor:default; }
+  .num { width:100%; min-height:44px; margin-top:12px; padding:10px 12px; font:inherit; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:10px; }
+  .sol { margin-top:12px; font-size:.875rem; padding:12px; border-radius:10px; background:var(--soft); }
+  .ok { color:#16a34a; font-weight:600; } .no { color:#dc2626; font-weight:600; }
+  table.data { border-collapse:collapse; margin-top:10px; max-width:100%; font-size:.875rem; }
+  table.data td, table.data th { border:1px solid var(--line); padding:4px 10px; text-align:left; white-space:pre; }
+  .plot { display:block; width:100%; max-width:420px; height:auto; margin-top:8px; }
+  .plot text { font-family:'Anuphan',sans-serif; font-size:11px; fill:var(--mut); }
+  .top { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; background:var(--bg); border-bottom:1px solid var(--line); }
+  .top .back { min-height:40px; }
+  #clock { font-weight:700; font-size:1.0625rem; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .nums { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; margin-top:12px; }
+  .nums button { min-height:32px; border:1px solid var(--line); border-radius:8px; font-size:.75rem; text-align:center; }
+  .nums button.done { background:var(--soft); font-weight:700; color:var(--ink); }
+  .nums button.on { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+  .score { font-size:2.75rem; font-weight:700; color:var(--ink); line-height:1.1; margin-top:8px; }
+  .row { display:flex; justify-content:space-between; gap:8px; font-size:.875rem; margin-top:10px; }
+  .meter { height:6px; border-radius:6px; background:var(--soft); overflow:hidden; margin-top:4px; }
+  .meter span { display:block; height:100%; background:var(--ink); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chips a { text-decoration:none; color:var(--ink); font-size:.8125rem; font-weight:600; border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
+  .link { display:inline-block; margin-top:20px; font-size:.8125rem; color:var(--mut); }
+  :root { --bg:#fff; --soft:#f1f5f9; --okbg:#f0fdf4; --nobg:#fef2f2; }
+  html.dark { --bg:#0b1220; --soft:#17223b; --okbg:#0f2a1c; --nobg:#321418; }
+  html.dark .warn { background:#2a2110; border-color:#5c4a14; color:#fcd34d; }
   html.dark { --ink:#f1f5f9; --body:#cbd5e1; --mut:#94a3b8; --line:#243152; color-scheme:dark; }
   html.dark body { background:#0b1220; }
   html.dark .card { background:#111a2e; }
@@ -58,16 +98,21 @@
   <section id="math2" hidden>
     <button class="back" data-go="courses"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>ทุกวิชา</button>
     <h1>คณิตประยุกต์ 2</h1>
+    <p class="warn">เนื้อหาและข้อสอบชุดนี้ร่างโดย AI <b>ยังไม่ผ่านครูตรวจ</b> ถ้าเจอข้อผิด ให้จดรหัสข้อแล้วแจ้งทีมพัฒนา</p>
+    <div id="summary"></div>
 
-    <button class="exam" data-msg="ชุดสอบจำลองกำลังทำอยู่ เร็ว ๆ นี้">
+    <button class="exam" data-go="exam">
       <div><b>สอบจำลอง</b><span>30 ข้อ · 90 นาที · เต็ม 100</span></div>
-      <em>เร็ว ๆ นี้</em>
+      <em id="examGo">เริ่ม</em>
     </button>
 
     <h2>เรียนทีละหัวข้อ</h2>
-    <p class="sub">บทเรียนกำลังทำอยู่ · จำนวนข้อนับจากข้อสอบจริงปี 68 ปีเดียว</p>
+    <p class="sub">มีบทเรียนและแบบฝึกทุกหัวข้อ · ข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว</p>
     <div class="grid three" id="topics"></div>
+    <a class="link" href="#r-all">สำหรับครูตรวจ: ดูข้อสอบพร้อมเฉลยทั้งหมด</a>
   </section>
+
+  <section id="view" hidden></section>
 </main>
 <div id="toast" role="status"></div>
 
@@ -166,28 +211,249 @@
     `<button class="card${open ? '' : ' off'}" ${open ? 'data-go="math2"' : 'disabled'}>${art}<span class="t"><b>${name}</b><small>${note}</small></span></button>`).join('');
 
   const topics = [
-    ['เซต', 2, ART.set], ['ตรรกศาสตร์', 2, ART.logic], ['เลขยกกำลังและราก', 2, ART.pow],
-    ['ฟังก์ชัน', 4, ART.fn], ['ลำดับและอนุกรม', 3, ART.seq], ['ดอกเบี้ยและมูลค่าเงิน', 2, ART.money],
-    ['การนับ', 5, ART.count], ['ความน่าจะเป็น', 2, ART.prob], ['สถิติ', 8, ART.stat]
+    ['set', 'เซต', 2, 6], ['logic', 'ตรรกศาสตร์', 2, 6], ['pow', 'เลขยกกำลังและราก', 2, 6],
+    ['fn', 'ฟังก์ชัน', 4, 6], ['seq', 'ลำดับและอนุกรม', 3, 6], ['money', 'ดอกเบี้ยและมูลค่าเงิน', 2, 6],
+    ['count', 'การนับ', 5, 6], ['prob', 'ความน่าจะเป็น', 2, 6], ['stat', 'สถิติ', 8, 15]
   ];
-  document.getElementById('topics').innerHTML = topics.map(([name, n, art]) =>
-    `<button class="card" data-msg="บทเรียน${name}กำลังทำอยู่ เร็ว ๆ นี้">${art}<span class="t"><b>${name}</b><small>ข้อสอบปี 68 ออก ${n} ข้อ</small><small class="soon">เร็ว ๆ นี้</small></span></button>`).join('');
+  document.getElementById('topics').innerHTML = topics.map(([key, name, n, m]) =>
+    `<button class="card" data-go="t-${key}">${ART[key]}<span class="t"><b>${name}</b><small>ข้อสอบปี 68 ออก ${n} ข้อ</small><small class="soon">บทเรียน + ฝึก ${m} ข้อ</small></span></button>`).join('');
+
+  const $ = id => document.getElementById(id);
+  const view = $('view');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const math = s => esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+  const nameOf = key => topics.find(t => t[0] === key)[1];
+  const backTo = (go, label) => `<button class="back" data-go="${go}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${label}</button>`;
+  const warn = '<p class="warn">ยังไม่ผ่านครูตรวจ</p>';
+
+  // ผลเรียนเก็บในเครื่องนี้เท่านั้น ไม่ส่งขึ้นเซิร์ฟเวอร์
+  const KEY = 'ck_tcas_math2';
+  let store = { practice: {}, mocks: [], run: null };
+  try { Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+  let DATA = null, loading = null;
+  const load = () => loading || (loading = fetch('tcas-math2.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => DATA = d).catch(e => { loading = null; throw e; }));
+  const topicData = key => DATA.topics.find(t => t.key === key);
+
+  const num = v => {
+    const m = String(v ?? '').replace(/[,\s]/g, '').match(/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
+    return m ? (m[2] ? m[1] / m[2] : +m[1]) : null;
+  };
+  const answered = (q, v) => q.choices ? v >= 1 : num(v) !== null;
+  const isRight = (q, v) => q.choices ? +v === q.answer : num(v) !== null && Math.abs(num(v) - q.answer) < 1e-6;
+  const answerText = q => q.choices ? `ตัวเลือก ${q.answer}: ${math(q.choices[q.answer - 1])}` : esc(q.answer);
+
+  function boxPlot(label, [min, q1, med, q3, max], lo, hi) {
+    const X = v => 16 + (v - lo) / (hi - lo) * 368;
+    let g = '';
+    for (let v = lo; v <= hi; v += 5) g += `<path d="M${X(v)} 62v${v % 10 ? 3 : 6}" stroke="var(--mut)"/>` + (v % 10 ? '' : `<text x="${X(v)}" y="80" text-anchor="middle">${v}</text>`);
+    return `<svg class="plot" viewBox="0 0 400 86" role="img" aria-label="${esc(label)}: ต่ำสุด ${min} ควอร์ไทล์ที่หนึ่ง ${q1} มัธยฐาน ${med} ควอร์ไทล์ที่สาม ${q3} สูงสุด ${max}">`
+      + `<text x="16" y="12" style="fill:var(--ink);font-weight:600">${esc(label)}</text>`
+      + `<path d="M16 62H384" stroke="var(--mut)"/>${g}`
+      + `<path d="M${X(min)} 38H${X(q1)}M${X(q3)} 38H${X(max)}M${X(min)} 28v20M${X(max)} 28v20" stroke="var(--ink)" stroke-width="2"/>`
+      + `<rect x="${X(q1)}" y="22" width="${X(q3) - X(q1)}" height="32" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>`
+      + `<path d="M${X(med)} 22v32" stroke="var(--ink)" stroke-width="3"/></svg>`;
+  }
+  function figure(q) {
+    let out = '';
+    if (q.table) out += `<table class="data">${q.table.map((r, i) => `<tr>${r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`;
+    if (q.boxes) {
+      const all = q.boxes.flatMap(b => b[1]), lo = Math.floor(Math.min(...all) / 10) * 10 - 10, hi = Math.ceil(Math.max(...all) / 10) * 10 + 10;
+      out += q.boxes.map(([label, v]) => boxPlot(label, v, Math.max(0, lo), hi)).join('');
+    }
+    return out;
+  }
+  // mode: 'ask' รอตอบ · 'show' เฉลยแล้ว
+  function question(q, mine, mode, head) {
+    let out = `<div class="meta"><span>${head}</span><span>รหัสข้อ ${q.id}</span></div><p class="stem">${math(q.stem)}</p>${figure(q)}`;
+    if (q.choices) {
+      out += q.choices.map((c, i) => {
+        const n = i + 1, cls = mode === 'show' ? (n === q.answer ? ' right' : n === +mine ? ' wrong' : '') : (n === +mine ? ' on' : '');
+        const mark = mode === 'show' && n === q.answer ? '✓' : mode === 'show' && n === +mine ? '✗' : n;
+        return `<button class="opt${cls}" data-pick="${n}" ${mode === 'show' ? 'disabled' : ''}><i>${mark}</i><span>${math(c)}</span></button>`;
+      }).join('');
+    } else if (mode === 'ask') {
+      out += `<input class="num" id="numIn" inputmode="decimal" autocomplete="off" placeholder="พิมพ์คำตอบเป็นตัวเลข" aria-label="คำตอบ" value="${esc(mine ?? '')}">`;
+    }
+    return out;
+  }
+  const solution = (q, mine) => `<div class="sol"><b>เฉลย:</b> ${answerText(q)}<br>${math(q.solution)}${q.wrong && mine && q.wrong[mine] ? `<br><span class="no">ที่เลือกผิดเพราะ:</span> ${math(q.wrong[mine])}` : ''}</div>`;
+
+  function lessonPage(key) {
+    const t = topicData(key);
+    return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>${t.name}</h1>${warn}`
+      + t.lesson.map(l => `<div class="box"><h3>${math(l.title)}</h3><ul>${l.points.map(p => `<li>${math(p)}</li>`).join('')}</ul><p class="eg"><b>ตัวอย่าง:</b> ${math(l.example)}</p></div>`).join('')
+      + `<a class="btn" href="#q-${key}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a><a class="btn line" href="#r-${key}">ดูโจทย์พร้อมเฉลย</a>`;
+  }
+
+  let P = null;   // สถานะแบบฝึก
+  function practicePage() {
+    const t = topicData(P.key), n = t.questions.length;
+    if (P.i >= n) {
+      return backTo(`t-${P.key}`, 'บทเรียน') + `<h1>${t.name}</h1><p class="score">${P.right}/${n}</p><p class="sub">ทำแบบฝึกครบแล้ว</p>`
+        + `<button class="btn" data-act="again">ทำอีกรอบ</button><a class="btn line" href="#math2">เลือกหัวข้ออื่น</a>`;
+    }
+    const q = t.questions[P.i];
+    let out = backTo(`t-${P.key}`, 'บทเรียน') + question(q, P.mine, P.done ? 'show' : 'ask', `ข้อ ${P.i + 1} จาก ${n} · ${esc(q.level)}`);
+    if (!P.done) return out + (q.choices ? '' : '<button class="btn" data-act="check">ตรวจคำตอบ</button>');
+    return out + `<p class="${isRight(q, P.mine) ? 'ok' : 'no'}" style="margin-top:12px">${isRight(q, P.mine) ? 'ถูกต้อง' : 'ยังไม่ถูก'}</p>` + solution(q, P.mine)
+      + `<button class="btn" data-act="next">${P.i + 1 < n ? 'ข้อต่อไป' : 'ดูผล'}</button>`;
+  }
+  function grade(v) {
+    const q = topicData(P.key).questions[P.i];
+    P.mine = v; P.done = true;
+    const ok = isRight(q, v);
+    if (ok) P.right++;
+    store.practice[q.id] = ok; save(); render();
+  }
+
+  const ASK = [
+    'ตำแหน่งควอร์ไทล์และเปอร์เซ็นไทล์ใช้ k(n+1)/4 และ k(n+1)/100 แล้วเทียบระหว่างข้อมูลที่ติดกัน ใช้ได้หรือไม่',
+    'โจทย์ส่วนเบี่ยงเบนมาตรฐานระบุเสมอว่าเป็นประชากร (หารด้วย N) หรือตัวอย่าง (หารด้วย n−1) ใช้ได้หรือไม่',
+    'แผนภาพกล่องที่มีค่านอกเกณฑ์ (เกิน 1.5×IQR) ให้หนวดหยุดก่อนค่านอกเกณฑ์ ใช้ได้หรือไม่',
+    'สถิติไม่ได้ใส่ค่ามาตรฐาน (z) การแจกแจงปกติ ตัวแปรสุ่ม และสหสัมพันธ์หรือการถดถอย เหมาะหรือไม่',
+    'ตัวบ่งปริมาณ สัจนิรันดร์ ประพจน์ที่สมมูลกัน และสมการเลขยกกำลัง อยู่ในขอบเขตคณิตประยุกต์ 2 หรือไม่ มีหัวข้อไหนขาด'
+  ];
+  const reasons = q => q.wrong && Object.keys(q.wrong).length ? `<p class="sub" style="margin-top:8px">ตัวเลือกอื่น: ${Object.entries(q.wrong).map(([n, t]) => `(${n}) ${math(t)}`).join(' ')}</p>` : '';
+  function reviewPage(key) {
+    const list = key === 'all'
+      ? [...DATA.topics.map(t => [t.name, t.questions]), ['สอบจำลอง', DATA.mock]]
+      : [[topicData(key).name, topicData(key).questions]];
+    return backTo(key === 'all' ? 'math2' : `t-${key}`, 'กลับ') + `<h1>โจทย์พร้อมเฉลย</h1>${warn}`
+      + (key === 'all' ? `<div class="box"><h3>ขอให้ครูยืนยัน</h3><ul>${ASK.map(a => `<li>${a}</li>`).join('')}</ul></div>` : '')
+      + list.map(([name, qs]) => `<h2>${name} (${qs.length} ข้อ)</h2>` + qs.map((q, i) =>
+        `<div class="box">${question(q, null, 'show', `ข้อ ${i + 1} · ${esc(q.level)}`)}${solution(q)}${reasons(q)}</div>`).join('')).join('');
+  }
+
+  const points = q => q.choices ? 3 : 5;
+  function finishExam() {
+    const run = store.run;
+    if (!run) return;
+    let score = 0; const by = {};
+    for (const q of DATA.mock) {
+      const b = by[q.topic] || (by[q.topic] = [0, 0]); b[1]++;
+      if (isRight(q, run.ans[q.id])) { b[0]++; score += points(q); }
+    }
+    store.mocks = [...store.mocks, { date: Date.now(), score, by, ans: run.ans }].slice(-5);
+    store.run = null; save();
+  }
+  let clockTimer = 0, sure = false;
+  const left = () => Math.max(0, Math.round((store.run.end - Date.now()) / 1000));
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function examPage() {
+    if (!store.run) {
+      const last = store.mocks[store.mocks.length - 1];
+      return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>สอบจำลอง</h1>${warn}<div class="box"><ul><li>30 ข้อ เวลา 90 นาที เต็ม 100 คะแนน</li><li>ปรนัย 25 ข้อ ข้อละ 3 คะแนน</li><li>เติมตัวเลข 5 ข้อ ข้อละ 5 คะแนน</li><li>กดเริ่มแล้วเวลาจะเดินต่อแม้ปิดหน้า หมดเวลาแล้วส่งให้เอง</li><li>คะแนนเก็บไว้ในเครื่องนี้เท่านั้น</li></ul></div>`
+        + `<button class="btn" data-act="start">เริ่มจับเวลา</button>` + (last ? `<a class="btn line" href="#result">ดูผลครั้งล่าสุด (${last.score} คะแนน)</a>` : '');
+    }
+    const run = store.run, i = run.i || 0, q = DATA.mock[i];
+    const done = DATA.mock.filter(x => answered(x, run.ans[x.id])).length;
+    return `<div class="top">${backTo('math2', 'ออก (เวลายังเดิน)')}<span id="clock">${mmss(left())}</span></div>`
+      + `<div class="nums">${DATA.mock.map((x, n) => `<button data-n="${n}" class="${answered(x, run.ans[x.id]) ? 'done' : ''}${n === i ? ' on' : ''}" aria-label="ข้อ ${n + 1}">${n + 1}</button>`).join('')}</div>`
+      + question(q, run.ans[q.id], 'ask', `ข้อ ${i + 1} จาก 30 · ${points(q)} คะแนน`)
+      + `<div class="two"><button class="btn line" data-n="${i - 1}" ${i ? '' : 'disabled'}>ก่อนหน้า</button><button class="btn line" data-n="${i + 1}" ${i < 29 ? '' : 'disabled'}>ถัดไป</button></div>`
+      + `<button class="btn" data-act="submit">${sure ? `กดอีกครั้งเพื่อส่ง (ยังไม่ตอบ ${30 - done} ข้อ)` : `ส่งคำตอบ (ตอบแล้ว ${done}/30)`}</button>`;
+  }
+  function resultPage() {
+    const r = store.mocks[store.mocks.length - 1];
+    if (!r) return backTo('math2', 'คณิตประยุกต์ 2') + '<h1>ยังไม่มีผลสอบ</h1>';
+    const rows = Object.entries(r.by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
+    const weak = rows.filter(([, [ok, n]]) => ok / n < .6);
+    return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>ผลสอบจำลอง</h1><p class="score">${r.score}<span class="sub"> / 100</span></p>`
+      + (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="#t-${k}">${nameOf(k)}</a>`).join('')}</div>` : '')
+      + `<h2>แยกตามหัวข้อ</h2>` + rows.map(([k, [ok, n]]) => `<div class="row"><span>${nameOf(k)}</span><span>${ok}/${n}</span></div><div class="meter"><span style="width:${ok / n * 100}%"></span></div>`).join('')
+      + `<a class="btn" href="#exam">สอบอีกครั้ง</a><h2>เฉลยรายข้อ</h2>`
+      + DATA.mock.map((q, i) => {
+        const v = r.ans[q.id], has = answered(q, v), ok = isRight(q, v);
+        return `<div class="box">${question(q, v, 'show', `ข้อ ${i + 1} · <span class="${ok ? 'ok' : 'no'}">${ok ? 'ถูก' : has ? 'ผิด' : 'ไม่ได้ตอบ'}</span>`)}${!q.choices && has ? `<p class="sub">คำตอบของคุณ: ${esc(v)}</p>` : ''}${solution(q, v)}</div>`;
+      }).join('');
+  }
+
+  // สรุปบนหน้าวิชา: มีข้อมูลจริงเมื่อไรค่อยขึ้น
+  function summary() {
+    $('examGo').textContent = store.run ? 'ทำต่อ' : 'เริ่ม';
+    const last = store.mocks[store.mocks.length - 1], stat = {};
+    const add = (k, ok, n) => { const s = stat[k] || (stat[k] = [0, 0]); s[0] += ok; s[1] += n; };
+    for (const [id, ok] of Object.entries(store.practice)) { const k = id.split('-')[0]; if (topics.some(t => t[0] === k)) add(k, ok ? 1 : 0, 1); }
+    if (last) for (const [k, [ok, n]] of Object.entries(last.by)) add(k, ok, n);
+    const weak = Object.entries(stat).filter(([, [ok, n]]) => ok / n < .6).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 3);
+    $('summary').innerHTML = (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="#t-${k}">${nameOf(k)}</a>`).join('')}</div>` : '')
+      + (last ? `<a class="link" href="#result">ผลสอบจำลองล่าสุด ${last.score}/100</a>` : '');
+  }
 
   let timer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(timer); timer = setTimeout(() => t.style.display = 'none', 2200);
+  }
   function show(id) {
     for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
-    scrollTo(0, 0);
   }
+  let shown = '';
+  function render() {
+    const hash = location.hash.slice(1), [kind, key] = hash.split('-');
+    const moved = hash !== shown; shown = hash;
+    clearInterval(clockTimer);
+    if (moved) { scrollTo(0, 0); sure = false; }
+    const need = hash && (hash !== 'math2' || store.run || store.mocks.length);
+    if (need && !DATA) {
+      show('view'); view.innerHTML = backTo('math2', 'คณิตประยุกต์ 2') + '<p class="sub">กำลังโหลด…</p>';
+      load().then(render).catch(() => { view.innerHTML = backTo('math2', 'คณิตประยุกต์ 2') + '<p class="sub">โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่</p><button class="btn" data-act="retry">ลองใหม่</button>'; if (hash === 'math2') show('math2'); });
+      return;
+    }
+    if (store.run && DATA && Date.now() >= store.run.end) { finishExam(); toast('หมดเวลา ส่งคำตอบให้แล้ว'); if (hash === 'exam') { location.hash = 'result'; return; } }
+    if (!hash) return show('courses');
+    if (hash === 'math2') { summary(); return show('math2'); }
+    const known = DATA.topics.some(t => t.key === key);
+    let html;
+    if (kind === 't' && known) html = lessonPage(key);
+    else if (kind === 'q' && known) { if (moved || !P) P = { key, i: 0, right: 0, mine: null, done: false }; html = practicePage(); }
+    else if (kind === 'r' && (known || key === 'all')) html = reviewPage(key);
+    else if (kind === 'exam') html = examPage();
+    else if (kind === 'result') html = resultPage();
+    else { location.hash = 'math2'; return; }
+    view.innerHTML = html; show('view');
+    if (kind === 'exam' && store.run) clockTimer = setInterval(() => {
+      if (left() <= 0) return render();
+      $('clock').textContent = mmss(left());
+    }, 1000);
+  }
+
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-go],[data-msg]');
-    if (!b) return;
-    if (b.dataset.go) { location.hash = b.dataset.go; return; }
-    const t = document.getElementById('toast');
-    t.textContent = b.dataset.msg; t.style.display = 'block';
-    clearTimeout(timer); timer = setTimeout(() => t.style.display = 'none', 1800);
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset, inExam = location.hash === '#exam' && store.run;
+    if (d.go) { location.hash = d.go === 'courses' ? '' : d.go; return; }
+    if (d.act === 'retry') return render();
+    if (d.act === 'start') { store.run = { end: Date.now() + 90 * 60e3, ans: {}, i: 0 }; save(); scrollTo(0, 0); return render(); }
+    if (d.act === 'submit') {
+      if (!sure) { sure = true; return render(); }
+      finishExam(); location.hash = 'result'; return;
+    }
+    if (d.act === 'again') { P = null; return render(); }
+    if (d.act === 'next') { P.i++; P.mine = null; P.done = false; scrollTo(0, 0); return render(); }
+    if (d.act === 'check') {
+      const v = $('numIn').value;
+      return num(v) === null ? toast('พิมพ์คำตอบเป็นตัวเลขก่อน') : grade(v);
+    }
+    if (d.n !== undefined && inExam) { store.run.i = +d.n; sure = false; save(); return render(); }
+    if (d.pick) {
+      if (inExam) { store.run.ans[DATA.mock[store.run.i || 0].id] = +d.pick; sure = false; save(); return render(); }
+      if (P && !P.done) grade(+d.pick);
+    }
   });
-  const route = () => show(location.hash === '#math2' ? 'math2' : 'courses');
-  addEventListener('hashchange', route); route();
+  // พิมพ์คำตอบตัวเลข: เก็บทันทีโดยไม่วาดหน้าใหม่ (แป้นพิมพ์จะได้ไม่หุบ)
+  view.addEventListener('input', e => {
+    if (e.target.id !== 'numIn' || location.hash !== '#exam' || !store.run) return;
+    const i = store.run.i || 0, q = DATA.mock[i];
+    store.run.ans[q.id] = e.target.value; sure = false; save();
+    view.querySelector(`.nums button[data-n="${i}"]`).classList.toggle('done', answered(q, e.target.value));
+    view.querySelector('[data-act="submit"]').textContent = `ส่งคำตอบ (ตอบแล้ว ${DATA.mock.filter(x => answered(x, store.run.ans[x.id])).length}/30)`;
+  });
+  addEventListener('hashchange', render); render();
 </script>
 </body>
 </html>
