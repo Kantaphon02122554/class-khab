@@ -58,12 +58,20 @@ Deno.serve(async (req) => {
   const me = sid ? await anon(`${classId}|s:${sid}`) : dev ? await anon(`${classId}|${dev}`) : null;
 
   if (b.action === 'list') {
+    // โพสต์ 30 วันล่าสุด + การบ้าน/สอบที่ยังไม่ถึงกำหนด (โพสต์ล่วงหน้านานแค่ไหนก็ต้องยังเห็น)
+    // แยกสองคำค้น เพื่อไม่ให้เพดาน 40 โพสต์ใหม่สุดตัดงานที่ค้างส่งทิ้ง
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-    const { data, error } = await db.from('announcements')
-      .select('id, kind, title, body, due_date, created_at, poster, teacher_name, subject, start_at, due_at, submit_method, grading, max_score')
-      .eq('class_id', classId).gte('created_at', since).order('created_at', { ascending: false }).limit(40);
-    if (error) { console.error(error); return json({ ok: false }, 500); }
-    const ids = (data ?? []).map((a) => a.id);
+    const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+    const cols = 'id, kind, title, body, due_date, created_at, poster, teacher_name, subject, start_at, due_at, submit_method, grading, max_score';
+    const [recent, upcoming] = await Promise.all([
+      db.from('announcements').select(cols).eq('class_id', classId).gte('created_at', since).order('created_at', { ascending: false }).limit(40),
+      db.from('announcements').select(cols).eq('class_id', classId).in('kind', ['homework', 'exam']).gte('due_date', today).order('due_date').limit(40),
+    ]);
+    const failed = recent.error ?? upcoming.error;
+    if (failed) { console.error(failed); return json({ ok: false }, 500); }
+    const data = [...new Map([...(recent.data ?? []), ...(upcoming.data ?? [])].map((a) => [a.id, a])).values()]
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    const ids = data.map((a) => a.id);
     const { data: reps } = ids.length
       ? await db.from('announcement_reports').select('announcement_id, reporter').in('announcement_id', ids)
       : { data: [] };
@@ -75,7 +83,7 @@ Deno.serve(async (req) => {
     // ถูกรายงานครบ REPORT_HIDE คนจะซ่อนจากทุกคนจนกว่าแอดมินตรวจ
     // การบ้านจากครูที่ตั้งเวลาเริ่มแจ้งไว้ล่วงหน้า ยังไม่แสดงจนถึงเวลา
     const nowIso = new Date().toISOString();
-    const items = (data ?? []).filter((a) => (count.get(a.id) ?? 0) < REPORT_HIDE && (!a.start_at || a.start_at <= nowIso)).map(({ poster, ...a }) => ({
+    const items = data.filter((a) => (count.get(a.id) ?? 0) < REPORT_HIDE && (!a.start_at || a.start_at <= nowIso)).map(({ poster, ...a }) => ({
       ...a, own: !!me && poster === me, reported: mine.has(a.id), teacher: !!a.teacher_name,
     }));
     return json({ ok: true, items });
