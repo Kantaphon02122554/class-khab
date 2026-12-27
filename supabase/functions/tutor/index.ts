@@ -143,11 +143,12 @@ async function homework(id: number, classId: string): Promise<{ hw: Homework; mo
   return { hw: { title: a.title, body: a.body, subject: a.subject }, mode: a.ai_mode };
 }
 
-// วันแจกโควตา (คริสต์มาส เวลาไทย): ไม่จำกัดต่อคน และเพดานรวมทั้งโรงเรียนเป็นอย่างน้อย 1,000 คำถาม
-// พ้นวันแล้วกลับเป็นปกติเอง · งบต่อเดือน (overBudget) ยังคุมอยู่เสมอ
-const FREE_DAY = '2026-12-25';
-const capOn = (day: string) => day === FREE_DAY ? 1_000_000_000 : STUDENT_TOKENS;   // p_cap เป็น integer ของ Postgres ห้ามใช้ Infinity
-const dailyOn = (day: string) => day === FREE_DAY ? Math.max(1_000, DAILY_CAP) : DAILY_CAP;
+// ช่วงแจกโควตา (เวลาไทย นับรวมวันแรกและวันสุดท้าย): ไม่จำกัดต่อคน และเพดานรวมทั้งโรงเรียนเป็นอย่างน้อย 1,000 คำถามต่อวัน
+// พ้นช่วงแล้วกลับเป็นปกติเอง · งบต่อเดือน (overBudget) ยังคุมอยู่เสมอ
+const FREE_FROM = '2026-12-27', FREE_TO = '2027-01-04';
+const freeOn = (day: string) => day >= FREE_FROM && day <= FREE_TO;
+const capOn = (day: string) => freeOn(day) ? 1_000_000_000 : STUDENT_TOKENS;   // p_cap เป็น integer ของ Postgres ห้ามใช้ Infinity
+const dailyOn = (day: string) => freeOn(day) ? Math.max(1_000, DAILY_CAP) : DAILY_CAP;
 
 // โควตาที่เหลือ: เปอร์เซ็นต์ของวันกับเวลารีเซ็ต · left/per เป็นจำนวนคำถามโดยประมาณ สำหรับหน้าเว็บรุ่นเดิม
 async function studentQuota(sid: string) {
