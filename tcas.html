@@ -256,7 +256,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
   let DATA = null, loading = null;
-  const load = () => loading || (loading = fetch('tcas-math2.json?v=4').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = () => loading || (loading = fetch('tcas-math2.json?v=5').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => DATA = d).catch(e => { loading = null; throw e; }));
   const topicData = key => DATA.topics.find(t => t.key === key);
 
@@ -315,7 +315,8 @@
     else out += (t.choices ? t.choices.map((c, i) => `<button class="opt" data-try="${i + 1}"><i>${i + 1}</i><span>${math(c)}</span></button>`).join('')
       : `<div class="tryrow"><input class="num" data-tryin inputmode="${Number.isInteger(t.a * 100) ? 'decimal' : 'text'}" autocomplete="off" placeholder="${Number.isInteger(t.a * 100) ? 'พิมพ์คำตอบ' : 'เศษส่วน หรือทศนิยม 3 ตำแหน่ง'}" aria-label="คำตอบของลองทำเอง"><button class="btn" data-act="trycheck">ตรวจ</button></div>`)
       + '<p class="tryres" role="status"></p>';
-    return out + `<details${open ? ' open' : ''}><summary>ดูเฉลย</summary><p>${math(t.sol)}</p></details></div>`;
+    const fold = (cls, title, body) => `<details class="${cls}"${open ? ' open' : ''}><summary>${title}</summary><p>${math(body)}</p></details>`;
+    return out + (t.hint ? fold('hint', 'ดูคำใบ้', t.hint) : '') + fold('ans-sol', 'ดูเฉลย', t.sol) + '</div>';
   }
   // รับ 12,360 · 12360 บาท · x = 9 · เศษส่วน · ทศนิยมปัด 3 ตำแหน่งของเศษส่วนที่ไม่ลงตัว (คืน null ถ้าอ่านเป็นตัวเลขไม่ได้)
   function tryRight(t, raw) {
@@ -333,8 +334,8 @@
       if (ok) box.querySelectorAll('[data-try]').forEach(x => x.disabled = true);
     } else ok = tryRight(curTry, box.querySelector('[data-tryin]').value);
     res.className = 'tryres ' + (ok ? 'ok' : 'no');
-    res.textContent = ok === null ? NUM_HINT : ok ? 'ถูกต้อง' : 'ยังไม่ใช่ ลองใหม่ หรือกด “ดูเฉลย”';
-    if (ok) box.querySelector('details').open = true;
+    res.textContent = ok === null ? NUM_HINT : ok ? 'ถูกต้อง' : 'ยังไม่ใช่ กด “ดูคำใบ้” แล้วลองใหม่';
+    if (ok) box.querySelector('details.ans-sol').open = true;
   }
 
   // หนึ่งตอน: แนวคิด → ขั้นตอน → ตัวอย่างทีละบรรทัด → จุดพลาด → ลองเอง
@@ -383,7 +384,8 @@
     const q = P.list[P.i], k = q.topic || q.id.split('-')[0];
     noteId = q.id;
     let out = back + question(q, P.mine, P.done ? 'show' : 'ask', `ข้อ ${P.i + 1} จาก ${n} · ${P.key ? esc(q.level) : nameOf(k)}`);
-    if (!P.done) return out + (q.choices ? '' : '<button class="btn" data-act="check">ตรวจคำตอบ</button>');
+    if (!P.done) return out + (q.choices ? '' : '<button class="btn" data-act="check">ตรวจคำตอบ</button>')
+      + (q.hint ? `<details class="hint"><summary>ดูคำใบ้</summary><p>${math(q.hint)}</p></details>` : '');
     const ok = isRight(q, P.mine);
     return out + `<p class="${ok ? 'ok' : 'no'}" style="margin-top:12px">${ok ? 'ถูกต้อง' : 'ยังไม่ถูก'}</p>` + solution(q, P.mine)
       + (!ok && !P.key ? `<a class="btn line" href="#t-${k}">อ่านบทเรียน ${nameOf(k)}</a>` : '')
@@ -417,7 +419,7 @@
     return backTo(key === 'all' ? 'math2' : `t-${key}`, 'กลับ') + `<h1>${key === 'all' ? 'บทเรียนและเฉลย' : 'โจทย์พร้อมเฉลย'}</h1>${warn}`
       + (key === 'all' ? `<div class="box"><h3>ขอให้ครูยืนยัน</h3><ul>${ASK.map(a => `<li>${a}</li>`).join('')}</ul></div>` : '')
       + list.map(([name, qs]) => (key === 'all' ? lessonsFor(name) : '') + `<h2>${name} (${qs.length} ข้อ)</h2>` + qs.map((q, i) =>
-        `<div class="box">${question(q, null, 'show', `ข้อ ${i + 1} · ${esc(q.level)}`)}${solution(q)}${reasons(q)}</div>`).join('')).join('');
+        `<div class="box">${question(q, null, 'show', `ข้อ ${i + 1} · ${esc(q.level)}`)}${q.hint ? `<p class="sub" style="margin-top:8px">คำใบ้: ${math(q.hint)}</p>` : ''}${solution(q)}${reasons(q)}</div>`).join('')).join('');
   }
 
   const points = q => q.choices ? 3 : 5;
