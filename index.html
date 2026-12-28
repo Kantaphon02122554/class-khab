@@ -12128,7 +12128,9 @@ footer{border-top:1px solid var(--line);padding-top:24px;font-size:12px;color:va
         const tw = teacherMode ? 'สอน' : 'เรียน';   // ครูเห็นคำว่า "สอน" นักเรียนเห็น "เรียน"
         document.getElementById('schedTitle').textContent = 'ตาราง' + tw + 'สัปดาห์นี้';
         document.getElementById('curBadgeText').textContent = 'กำลัง' + tw;
-        const m46 = !teacherMode && /^ม\.[456]\//.test(currentGrade || ''), tc = document.getElementById('tcasCard');
+        // การ์ดติว TCAS ในหน้าตาราง ปิดไว้ก่อน (เปลี่ยนเป็น true เพื่อเปิดกลับ) — เมนู "ในโรงเรียน" ยังเข้าได้ตามเดิม
+        const TCAS_CARD_ON = false;
+        const m46 = TCAS_CARD_ON && !teacherMode && /^ม\.[456]\//.test(currentGrade || ''), tc = document.getElementById('tcasCard');
         tc.classList.toggle('hidden', !m46); tc.classList.toggle('flex', m46);
         const now = new Date();
         document.getElementById('navTimeText').textContent = `เวลา: ${now.toLocaleTimeString('th-TH')}`;
