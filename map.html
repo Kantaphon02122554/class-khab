@@ -745,9 +745,22 @@ function frame() {
   cam.left = -W; cam.right = W; cam.top = H; cam.bottom = -H; cam.far = d + 400; cam.updateProjectionMatrix();
   cam.position.set(tx + d * Math.cos(pitch) * Math.sin(yaw), d * Math.sin(pitch), tz + d * Math.cos(pitch) * Math.cos(yaw)); cam.lookAt(tx, 0, tz);
 }
+// เงา: ดวงอาทิตย์กับตึกอยู่นิ่ง จึงคำนวณแผนที่เงาใหม่เฉพาะตอนของที่ทอดเงาเปลี่ยน (โมเดลโหลดเสร็จ ซ่อน/โชว์ชิ้นส่วน ของในเกมขยับ) ไม่ใช่ทุกเฟรม
+var shSig = null, shMap = null;
+function shadowCheck() {
+  if (!loopOn) scene.updateMatrixWorld();   // วาดครั้งเดียว (มุมสูง) ต้องรู้ตำแหน่งล่าสุดก่อน
+  var sm = renderer.shadowMap, p = sun.position, h = Math.round((p.x + p.y * 3 + p.z * 7) * 100) | 0;
+  scene.traverseVisible(function (o) {
+    if (!o.isMesh || !o.castShadow || (o.material && o.material.visible === false)) return;
+    var m = o.matrixWorld.elements, a = o.geometry.attributes.position;
+    h = (h * 31 + o.id + o.geometry.id + (a ? a.version : 0) + (o.instanceMatrix ? o.instanceMatrix.version + o.count : 0) + Math.round((m[0] + m[2] * 2 + m[5] * 3 + m[10] * 5 + m[12] * 7 + m[13] * 11 + m[14] * 13) * 1000)) | 0;
+  });
+  sm.autoUpdate = false;
+  if (h !== shSig || sm !== shMap) { shSig = h; shMap = sm; sm.needsUpdate = true; }   // sm ใหม่ = เบราว์เซอร์เพิ่งคืนการ์ดจอให้
+}
 function draw() {
   if (!gl) return;
-  frame(); paint(); var ac = activeCam(); renderer.render(scene, ac);
+  frame(); paint(); var ac = activeCam(); shadowCheck(); renderer.render(scene, ac);
   var w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3(), ground = view !== 'map';
   labels.forEach(function (L) {
     v.set(L.c.x * S, L.y, L.c.z * S);
@@ -825,7 +838,7 @@ function initGround() {
   plantTrees();
   // ตัวละคร (สูงราว 1.9 ม. ใหญ่กว่าคนจริงนิดหน่อยให้เห็นชัด): ลำตัว + หน้าอวตาร (หันหากล้องเสมอ) + ลูกศรบอกทิศหน้า + เงา
   var d = avaData(), body = new THREE.Group();
-  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.1, 16), new THREE.MeshLambertMaterial({ color: d.c })); torso.position.y = 0.05; torso.castShadow = true; body.add(torso);
+  var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.1, 16), new THREE.MeshLambertMaterial({ color: d.c })); torso.position.y = 0.05; body.add(torso);   // ตัวเราใช้เงากลมที่เท้า (เงาจริงจะค้างอยู่กับที่ หรือบังคับให้คำนวณทุกเฟรม)
   var head = new THREE.Sprite(new THREE.SpriteMaterial({ map: avatarTexture(d) })); head.scale.set(0.1, 0.1, 1); head.position.y = 0.145; body.add(head);
   var nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 3), new THREE.MeshBasicMaterial({ color: 0x2563eb })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.01, 0.075); body.add(nose); body.userData.nose = nose;
   var sh = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; body.add(sh);
@@ -846,6 +859,7 @@ function loadStudent(body, old) {
   var look = CKStudent.read();
   CKStudent.load(renderer.outputEncoding, look.body).then(function (base) {
     var fig = base.make(look, 0.18); body.add(fig.object); walk.noBob = !!fig.noBob;
+    fig.object.traverse(function (n) { if (n.isMesh) n.castShadow = false; });
     old.forEach(function (o) { o.visible = false; });
     var phase = 0, amp = 0, t = 0, px = walk.x, pz = walk.z;
     walk.anim = function (dt) {
