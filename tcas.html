@@ -26,6 +26,7 @@
   .card:hover { border-color:#94a3b8; }
   .art { display:block; width:100%; height:auto; aspect-ratio:15/8; }
   .art text { font-family:'Anuphan',sans-serif; font-weight:700; }
+  img.art { object-fit:cover; }
   .card .t { padding:10px 12px 12px; display:flex; flex-direction:column; gap:2px; flex:1; }
   .card b { font-size:.9375rem; font-weight:600; color:var(--ink); line-height:1.35; }
   .card small { font-size:.75rem; color:var(--mut); }
@@ -218,20 +219,9 @@
       [14, 28, 52, 74, 52, 28, 14].map((h, i) => `<rect x="${42 + i * 23}" y="${106 - h}" width="19" height="${h}" rx="3" fill="${i === 3 ? '#fde047' : '#bae6fd'}"/>`).join('')
       + '<path d="M28 102C76 98 82 22 120 22s44 76 92 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="22" r="6" fill="#fff"/><path d="M24 108h192" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>')
   };
-  ART.math2 = cover('#2563eb', shadow(70, 110, 46) + shadow(170, 110, 42)
-    + bar(30, 30, '#bfdbfe', '#dbeafe', '#60a5fa') + bar(62, 50, '#bfdbfe', '#dbeafe', '#60a5fa') + bar(94, 72, '#fde047', '#fef9c3', '#eab308')
-    + die(172, 42, 34, [1, 4, 5])
-    + '<path d="M30 58C62 54 84 14 124 16s48 22 82 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="124" cy="16" r="6" fill="#fff"/>');
-  ART.math1 = cover('#c2410c', shadow(94, 110, 62) + shadow(184, 108, 30)
-    + poly([[34, 106], [96, 18], [154, 106]], '#fed7aa') + poly([[96, 18], [154, 106], [96, 106]], '#fdba74')
-    + '<path d="M96 18v88" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="4 5"/><path d="M96 94h12v12" fill="none" stroke="#c2410c" stroke-width="2.5"/>'
-    + cube(184, 44, 32, ['#fff', '#fde68a', '#fcd34d']));
-  ART.eng = cover('#0f766e',
-    '<path d="M36 20h94a12 12 0 0112 12v38a12 12 0 01-12 12H74l-22 18 4-18H36a12 12 0 01-12-12V32a12 12 0 0112-12z" fill="#fff"/>' + txt(83, 64, 34, '#0f766e', 'Aa')
-    + '<path d="M152 50h52a12 12 0 0112 12v28a12 12 0 01-12 12h-4l4 16-22-16h-30a12 12 0 01-12-12V62a12 12 0 0112-12z" fill="#fbbf24"/>' + txt(178, 84, 20, '#fff', 'Hi!'));
-  ART.thai = cover('#9f1239', shadow(120, 112, 84)
-    + '<path d="M26 30Q74 16 120 34Q166 16 214 30V100Q166 88 120 106Q74 88 26 100Z" fill="#fff"/><path d="M120 34v72" stroke="#fecdd3" stroke-width="3"/>'
-    + txt(73, 76, 38, '#9f1239', 'ก') + txt(168, 76, 38, '#9f1239', 'ข'));
+  // ปกวิชาเป็นภาพ (สร้างด้วย AI ไม่มีตัวหนังสือในภาพ) ส่วนปกหัวข้อยังวาดด้วย SVG
+  const photo = k => `<img class="art" src="tcas-cover-${k}.jpg" alt="" width="720" height="384">`;
+  for (const k of ['math2', 'math1', 'eng', 'thai']) ART[k] = photo(k);
 
   const subjects = [
     ['คณิตประยุกต์ 2', '9 หัวข้อ', ART.math2, true],
