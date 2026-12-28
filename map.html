@@ -179,6 +179,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script>/* หน้าสร้างแมพแบบสตูดิโอ (studio.html) */ if (/[?&]game=studio\b/.test(location.search)) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"><\/script><script src="studio.js?v=2"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
+<script>if (/[?&]ava=2\b/.test(location.search)) document.write('<script src="student2.js?v=1"><\/script>');</script>
 <script src="mapnet.js"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
@@ -844,7 +845,7 @@ function initGround() {
 function loadStudent(body, old) {
   var look = CKStudent.read();
   CKStudent.load(renderer.outputEncoding, look.body).then(function (base) {
-    var fig = base.make(look, 0.18); body.add(fig.object);
+    var fig = base.make(look, 0.18); body.add(fig.object); walk.noBob = !!fig.noBob;
     old.forEach(function (o) { o.visible = false; });
     var phase = 0, amp = 0, t = 0, px = walk.x, pz = walk.z;
     walk.anim = function (dt) {
@@ -1596,7 +1597,7 @@ function stepWalk(dt) {
   var gy = (walk.yv + (walk.lift || 0)) * S, ks = walk.size || 1, cd = walk.camd || walk.dist * ks, inB = walk.y > 2.5 || !!walk.inn;   // ชั้นบน/ในโถงบันไดอาคาร 4 แคบ → ใช้มุมมองตาตัวเองอัตโนมัติ
   var nr = inB ? 0.006 : 0.02; if (pcam.near !== nr) { pcam.near = nr; pcam.updateProjectionMatrix(); }   // ในทางเดินแคบ ลดระยะตัดภาพใกล้
   var eyeM = walk.eye || inB; if (eyeM !== walk.eyeLast) { walk.snap = true; walk.eyeLast = eyeM; }
-  var b = walk.body; b.position.set(walk.x, gy + (mvn && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.bh;
+  var b = walk.body; b.position.set(walk.x, gy + (mvn && !RM && !walk.noBob ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.bh;
   var fx = Math.sin(walk.h), fz = Math.cos(walk.h);
   if (eyeM) {
     b.visible = false; var fo = inB ? 0 : 0.03; pcam.position.set(walk.x + fx * fo, gy + 0.16 * ks, walk.z + fz * fo); pcam.lookAt(walk.x + fx * 5, gy + 0.16 * ks, walk.z + fz * 5);
@@ -2102,7 +2103,7 @@ function qzStep(dt) {
     walk.x = Math.max(A.x0, Math.min(A.x1, walk.x + mx / m * sp)); walk.z = Math.max(A.z0, Math.min(A.z1, walk.z + mz / m * sp));
     walk.h = Math.atan2(mx, mz); walk.bob += dt * 11;
   }
-  var b = walk.body; b.visible = true; b.position.set(walk.x, 0.02 + (m > 0.05 && !RM ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
+  var b = walk.body; b.visible = true; b.position.set(walk.x, 0.02 + (m > 0.05 && !RM && !walk.noBob ? Math.abs(Math.sin(walk.bob)) * 0.02 : 0), walk.z); b.rotation.y = walk.h;
   var asp = pcam.aspect || 1, k = asp < 1 ? (1 - asp) : 0, fx = A.x + (walk.x - A.x) * 0.3;
   pcam.position.set(fx, 1.15 + k * 0.9, A.z - 2.95 - k * 2.2); pcam.lookAt(fx, 0.3, A.z + 0.75);
   if (QZ.phase === 'q') {
