@@ -525,6 +525,7 @@ async function handle_(c, d) {
       return ok(pushQ.prefs(u.uid));
     }
     case 'ping': return ok();
+    case 'map_say': { const r = await mapSay(u, d); return r.error ? no(r.error, r) : ok(r); }
     default: return no('bad');
   }
 }
@@ -593,6 +594,53 @@ async function mutualList(u) {
     out.push({ h, nick: p.nick || 'เพื่อน' });
   }
   return out;
+}
+
+// ---------- ลูกโป่งข้อความในแผนที่ 3 มิติ ----------
+// ไม่เก็บลงฐานข้อมูล ไม่พุช · server.mjs (ฝั่งเกม) เป็นคนบอกว่าใครอยู่ห้องเดียวกันผ่าน setMap
+// เพื่อน = ติดตามกันสองฝั่ง กรองคำแบบแชทส่วนตัว · ทุกคน = กรองคำ + AI ตรวจแบบโอเพ่นแชท (ปิดโอเพ่นแชท = ปิดด้วย)
+const MAP_LEN = 80, MAP_DAY = 40, MAP_DAY_ALL = 300;   // ส่งแบบ "ทุกคน" ต่อคน/ทั้งโรงเรียนต่อวัน กันงบ AI หมด
+const MAP_GAP = Number(process.env.CHAT_MAP_GAP_MS ?? 2500);
+let map = null;
+export function setMap(m) { map = m; }
+// แบบ "ทุกคน" ยังปิดอยู่ จนกว่าจะตั้ง CHAT_MAP_ALL=1 บนเครื่อง (รอตัดสินใจเรื่องเก็บข้อความและกติกา)
+export const mapAll = process.env.CHAT_MAP_ALL === '1';
+const mapLast = new Map(), mapBusy = new Set();
+async function mapSay(u, d) {
+  const all = d.scope === 'all';
+  if (!map) return { error: 'off' };
+  if (!map.in(u.uid)) return { error: 'not_in_map' };
+  if (all && !mapAll) return { error: 'all_closed' };
+  if (mapBusy.has(u.uid) || Date.now() - (mapLast.get(u.uid) || 0) < MAP_GAP) return { error: 'slow' };
+  mapBusy.add(u.uid);
+  mapLast.set(u.uid, Date.now());   // นับทุกครั้งที่ลองส่ง กันกดรัวด้วยข้อความที่ถูกกรอง
+  try {
+    await fresh(u);
+    if (u.gone) return { error: 'room' };
+    if (!all && u.teacher) return { error: 'teacher_friends' };
+    const a = all ? (u.oe ? { kind: 'open', ban: 'open' } : null) : { kind: 'dm', ban: 'class' };
+    if (!a) return { error: 'all_closed' };
+    const until = banned(u, a);
+    if (until) return { error: 'banned', until };
+    const text = clean(typeof d.body === 'string' ? d.body.replace(/\s+/g, ' ') : '', MAP_LEN);
+    if (!text) return { error: 'filter_empty' };
+    if (takeYouTube(text).id) return { error: 'filter_link' };
+    if (all) {
+      const back = aiTake(u.uid, 'map', MAP_DAY);
+      if (!back) return { error: 'map_day' };
+      if (!aiTake('*', 'mapall', MAP_DAY_ALL)) { back(); return { error: 'map_full' }; }
+    }
+    const v = await vetText(u, a, text, false);
+    if (v.error) return v;
+    let friends = [];
+    if (!u.teacher) {
+      const r = await cached('ml:' + u.uid, 60000, () => bridge('mutuals', { uid: u.uid }));
+      if (r.ok) friends = (r.people || []).map((p) => p.uid);
+      else if (!all) return { error: 'net' };
+    }
+    const n = map.deliver(u.uid, friends, all, v.body);
+    return n === null ? { error: 'not_in_map' } : { n, body: v.body };
+  } finally { mapBusy.delete(u.uid); }
 }
 
 // ---------- WebSocket /chat ----------
