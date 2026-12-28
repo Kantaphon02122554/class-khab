@@ -9806,6 +9806,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       function soNfLoad(force) {
         if (soNfP) return soNfP;
+        if (!soNick) { if (!document.getElementById('soNf').classList.contains('hidden')) soNfPaint(false); return Promise.resolve(); }   // ยังไม่ตั้งชื่อเล่น = เซิร์ฟเวอร์ไม่ให้ (409) ไม่ต้องถาม
         if (!force && Date.now() - soNfAt < 60000) return Promise.resolve();
         return (soNfP = (async () => {
           const r = await soCall({ action: 'notifs' }); soNfP = null;
@@ -9847,7 +9848,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           if (it.type === 'follow' && it.back) li.appendChild(mk('span', 'so-fwt', 'ติดตามแล้ว'));
           ul.appendChild(li);
         });
-        if (!soNfItems.length) { empty.textContent = failed ? 'โหลดการแจ้งเตือนไม่ได้' : soNfAt ? 'ยังไม่มีการแจ้งเตือน เมื่อมีคนติดตาม กดใจ หรือแสดงความเห็นในโพสต์ของคุณ จะขึ้นที่นี่' : 'กำลังโหลด…'; empty.classList.remove('hidden'); } else empty.classList.add('hidden');
+        if (!soNfItems.length) { empty.textContent = !soNick ? 'ตั้งชื่อเล่นในหน้าโซเชียลก่อน แล้วการแจ้งเตือนจะขึ้นที่นี่' : failed ? 'โหลดการแจ้งเตือนไม่ได้' : soNfAt ?'ยังไม่มีการแจ้งเตือน เมื่อมีคนติดตาม กดใจ หรือแสดงความเห็นในโพสต์ของคุณ จะขึ้นที่นี่' : 'กำลังโหลด…'; empty.classList.remove('hidden'); } else empty.classList.add('hidden');
       }
       async function soNfGo(it, who) {   // แตะแจ้งเตือน: ผู้ติดตาม → เปิดโปรไฟล์เขา (กดติดตามกลับได้) · ใจ/ความเห็น → ไปที่โพสต์นั้น
         soNfClose();

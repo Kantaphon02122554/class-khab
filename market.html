@@ -171,6 +171,7 @@
     const cards = r.shops.map((s) => {
       const qty = new Map();
       const total = el('b'), buy = el('div', { className: 'hidden' });
+      const lim = el('p', { className: 'err', textContent: 'สั่งได้ไม่เกิน 5 ชนิดต่อครั้ง' }); lim.setAttribute('role', 'alert');
       const update = () => {
         let sum = 0; for (const it of s.items) sum += (qty.get(it.id) || 0) * it.price;
         total.textContent = 'รวม ' + baht(sum); buy.classList.toggle('hidden', !sum);
@@ -184,7 +185,7 @@
       const canBuy = s.open !== false;   // ร้านปิดอยู่ (สวิตช์ปิดหรือนอกวันเวลา) = ดูได้ สั่งไม่ได้
       const rows = s.items.map((it) => {
         const n = el('span', { textContent: '0' });
-        const set = (d) => { const q = Math.max(0, Math.min(20, (qty.get(it.id) || 0) + d)); if (q && !qty.get(it.id) && [...qty.values()].filter(Boolean).length >= 5) return; qty.set(it.id, q); n.textContent = q; update(); };
+        const set = (d) => { const q = Math.max(0, Math.min(20, (qty.get(it.id) || 0) + d)); lim.remove(); if (q && !qty.get(it.id) && [...qty.values()].filter(Boolean).length >= 5) { n.closest('.item').after(lim); return; } qty.set(it.id, q); n.textContent = q; update(); };
         return el('div', { className: 'item' }, img(it.photo), el('div', { className: 'body' },
           el('b', { textContent: it.title }), it.detail ? el('p', { className: 'mu', textContent: it.detail }) : null, el('div', { textContent: baht(it.price) }),
           it.sold_out ? el('span', { className: 'tag cancelled', textContent: 'หมด' }) : s.mine || !canBuy ? null : el('div', { className: 'step' },

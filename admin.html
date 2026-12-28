@@ -1224,7 +1224,13 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     const ta = mk('textarea'); ta.maxLength = 500; ta.placeholder = 'พิมพ์ตอบ… (ส่งถึงเครื่องนี้เครื่องเดียว)';
     ta.style.cssText = 'width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line);color:var(--t1);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;resize:vertical';
     const send = mk('button', 'pri', 'ส่งตอบ');
-    send.onclick = async () => { const body = ta.value.trim(); if (!body) return; send.disabled = true; await api({ action: 'achat_reply', class_id: cls, thread, body }); ov.remove(); openThread(cls, thread, nick); };
+    send.onclick = async () => {
+      const body = ta.value.trim(); if (!body) return; send.disabled = true;
+      let r = null;
+      try { r = await api({ action: 'achat_reply', class_id: cls, thread, body }); } catch (e) { if (e.message === 'auth') { ov.remove(); return; } }
+      if (!r || !r.body.ok) { send.disabled = false; alert('ส่งไม่สำเร็จ ข้อความยังอยู่ ลองกดส่งอีกครั้ง'); return; }   // ห้ามปิดหน้าต่างตอนส่งไม่ได้ ข้อความที่พิมพ์จะหาย
+      ov.remove(); openThread(cls, thread, nick);
+    };
     box.append(hd, list, ta, send); ov.append(box); document.body.append(ov); list.scrollTop = list.scrollHeight;
   }
   async function openRoom(id) {
