@@ -179,8 +179,8 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script>/* หน้าสร้างแมพแบบสตูดิโอ (studio.html) */ if (/[?&]game=studio\b/.test(location.search)) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"><\/script><script src="studio.js?v=2"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
-<script>if (/[?&]ava=2\b/.test(location.search)) document.write('<script src="student2.js?v=1"><\/script>');</script>
-<script src="mapnet.js"></script>
+<script>/* เลือกตัวละครใน play.html แล้ว = ใช้ตัวนั้นในแผนที่ (?ava=0 ปิด) */ (function () { var s = location.search, saved = null; try { saved = localStorage.getItem('classkhab_look3a'); } catch (e) { /* ไม่มี localStorage */ } if (/[?&]ava=2\b/.test(s) || (saved && !/[?&](ava|game|quiz)=/.test(s))) document.write('<script src="student2.js?v=3"><\/script>'); })();</script>
+<script src="mapnet.js?v=4"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
@@ -2289,7 +2289,9 @@ if (window.CKMapGame && gl) window.CKMapGame.init({ anonKey: SUPABASE_ANON_KEY, 
   floorAt: function (x, z) { return blocked(x, z) ? null : (B1P || 0); },
   enter: function () { var keep = saved === 'ls' ? 'list' : '3d'; setMode(true); try { localStorage.setItem('classkhab_map_mode', keep); } catch (e) { /* ไม่เป็นไร */ } ['where', 'views', 'list', 'out'].forEach(function (id) { $(id).classList.add('hidden'); }); setView('walk'); ['tgt', 'gWhere', 'legend'].forEach(function (id) { $(id).classList.add('hidden'); }); walk.beacon.visible = false; } });
 // เล่นออนไลน์ (เห็นเพื่อนเดิน) · ไม่เปิดในโหมดควิซและโหมดเกม
-if (window.CKMapNet && gl && !QZ_ID && !/[?&]game=/.test(location.search)) try { window.CKMapNet.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, req: req, scene: function () { return scene; }, view: function () { return view; }, avatarTexture: avatarTexture }); } catch (e) { /* ออนไลน์เสีย แผนที่ยังใช้ได้ */ }
+if (window.CKMapNet && gl && !QZ_ID && !/[?&]game=/.test(location.search)) try { window.CKMapNet.init({ anonKey: SUPABASE_ANON_KEY, S: S, walk: walk, req: req, scene: function () { return scene; }, view: function () { return view; }, avatarTexture: avatarTexture, encoding: function () { return renderer.outputEncoding; } }); } catch (e) { /* ออนไลน์เสีย แผนที่ยังใช้ได้ */ }
+// มาจากหน้า play.html (&walk=1) เข้าโหมดเดินเลย
+if (gl && !QZ_ID && /[?&]walk=1\b/.test(location.search) && !/[?&]game=/.test(location.search)) { setMode(true); try { localStorage.setItem('classkhab_map_mode', saved === 'ls' ? 'list' : '3d'); } catch (e) { /* ไม่เป็นไร */ } setView('walk'); }
 window.__map = { select: select, showBuilding: showBuilding, showRoom: showRoom, resolveRoom: resolveRoom, nextClass: nextClass, setView: setView, blocked: function (x, z) { return blocked(x, z); }, state: function () { return { sel: sel, zoom: zoom, yaw: yaw, pitch: pitch, pan: [panX, panZ], gl: !!gl, view: view, walk: { x: walk.x, z: walk.z, h: walk.h, txt: walk.txt }, tour: tour.i }; } };
 if (QZ_ID) { QZ.savedMode = saved === 'ls' ? 'list' : '3d'; window.__map.quiz = function () { return { phase: QZ.phase, zone: QZ.zone, q: QZ.q ? QZ.q.i : null, score: QZ.score, x: walk.x, z: walk.z, A: QZ.A ? { x: QZ.A.x, z: QZ.A.z, zones: QZ.A.zones.map(function (Z) { return { x: Z.x, z: Z.z, s: Z.s, v: Z.g.visible }; }) } : null }; }; qzInit(); }
 })();

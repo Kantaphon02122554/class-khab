@@ -410,6 +410,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <p class="sub">ข้อความ/รูปที่ถูกรายงานจากแชทห้อง แชทส่วนตัว แชทกลุ่ม โอเพ่นแชท และห้องครู · ข้อความที่ถูกรายงานจะไม่ถูกลบจากเครื่องจนกว่าแอดมินกด "ลบ" หรือ "ปิดเรื่อง" (แม้ผู้ส่งกดลบไปแล้ว)</p>
         <div id="chatsrvBox" class="muted">กำลังโหลด…</div>
       </details>
+      <details class="fold" id="sec-mapchat"><summary>แชทในแผนที่<span class="bd" id="bd-mapchat"></span></summary>
+        <p class="sub">ข้อความที่ส่งในแผนที่ 3 มิติ ทั้งแบบเพื่อนและทุกคน เก็บไว้ 30 วันแล้วลบเอง · กดระงับ = ส่งในแผนที่และโอเพ่นแชทไม่ได้</p>
+        <div id="mapchatBox" class="muted">กำลังโหลด…</div>
+      </details>
       <details class="fold" id="sec-open"><summary>โอเพ่นแชท<span class="bd" id="bd-open"></span></summary>
         <p class="sub">ต้องล็อกอินอีเมลโรงเรียน ทุกข้อความผ่าน Haiku ตรวจ ผิดกติกา 3 ครั้งใน 30 นาทีระงับ 24 ชม. ซ้ำเพิ่มเป็นสองเท่า สูงสุด 7 วัน</p>
         <div id="openBox" class="muted">กำลังโหลด…</div>
@@ -864,7 +868,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     appointments: ['sec-appt'], substitutes: ['sec-sub'], quizzes: ['sec-quiz'],
     logins: ['sec-logins'], login_gaps: ['sec-gaps'], ndlp: ['sec-ndlp'], push: ['sec-push'], cut_accounts: ['sec-cut'],
     status: ['sec-status'], storage: ['sec-storage'], ai_reports: ['sec-aireports'], ai_switch: ['sec-tutor'],
-    food: ['sec-food'], market: ['sec-market'], games: ['sec-games'], open_chat: ['sec-open'], chat_reports: ['sec-chatsrv'], videos: ['sec-video'], library: ['sec-lib'],
+    food: ['sec-food'], market: ['sec-market'], games: ['sec-games'], open_chat: ['sec-open'], chat_reports: ['sec-chatsrv', 'sec-mapchat'], videos: ['sec-video'], library: ['sec-lib'],
   };
   const aiGoTo = (key) => { const at = AI_SECTIONS[key] && AI_SECTIONS[key][0]; if (!at) return; if (VIEWS[at]) tab(at); else jumpTo(at); };
   async function tutorAdmin(body) {
@@ -1773,6 +1777,35 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     }
   }
 
+  // ---- แชทในแผนที่: ดูข้อความล่าสุด ลบ และระงับ (ใช้รายการระงับเดียวกับโอเพ่นแชท) ----
+  async function loadMapChat() {
+    const box = $('mapchatBox'); if (!box) return;
+    const r = await chatAdmin({ action: 'room', room: 'm', limit: 200 });
+    if (!r.ok) { box.textContent = 'โหลดข้อความจากเซิร์ฟเวอร์แชทไม่ได้ (' + (r.error || '?') + ')'; return; }
+    box.textContent = ''; setBd('mapchat', r.items.length ? r.items.length + ' ข้อความล่าสุด' : 'ยังไม่มีข้อความ');
+    const act = async (uid, hours) => { const x = await api({ action: 'open_ban', student_id: uid, hours }); alert(x.body && x.body.ok ? (hours ? 'ระงับแล้ว มีผลภายใน 2 นาที' : 'ปลดระงับโอเพ่นแชทแล้ว ถ้าถูกระงับแชทห้องด้วย ต้องปลดที่หน้าห้อง') : 'ทำรายการไม่สำเร็จ'); loadOpen(); };
+    const add = (items) => {
+      for (const m of items) {
+        box.append(chatMsgRow({ ...m, body: (m.room === 'mf' ? '[เพื่อน] ' : '[ทุกคน] ') + (m.body || '') }, loadMapChat, (row) => {
+          const b1 = mk('button', null, 'ระงับ 24 ชม.'); b1.onclick = () => act(m.uid, 24);
+          const b2 = mk('button', null, 'ปลดระงับโอเพ่นแชท'); b2.onclick = () => act(m.uid, 0);
+          row.append(b1, b2);
+        }));
+      }
+      if (items.length < 200) return;
+      const more = mk('button', null, 'โหลดเก่ากว่านี้');
+      more.onclick = async () => {
+        more.disabled = true;
+        const x = await chatAdmin({ action: 'room', room: 'm', limit: 200, before: items[items.length - 1].id });
+        if (!x.ok) { more.disabled = false; alert('โหลดไม่สำเร็จ'); return; }
+        more.remove(); add(x.items);
+      };
+      box.append(more);
+    };
+    add(r.items);
+    if (!r.items.length) box.append(mk('div', 'muted', 'ยังไม่มีข้อความ'));
+  }
+
   // ---- พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (บันทึกวันละครั้งตอนตี 3 พร้อมงานลบไฟล์หมดอายุ) ----
   // เส้นทั้งหมดใช้แกน y เดียว (GB) ป้ายแกนบอก % ของดิสก์คู่กัน เพราะ % = GB ÷ ขนาดดิสก์ (สเกลเดียวกัน)
   const ST_SERIES = [
@@ -1868,7 +1901,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
 
   // ---- โอเพ่นแชท + รูปโปรไฟล์ ----
   async function loadOpen() {
-    loadChatSrv();
+    loadChatSrv(); loadMapChat();
     const box = $('openBox'); if (!box) return;
     try {
       const r = await api({ action: 'open_room' }); if (!r.body.ok) { box.textContent = 'โหลดไม่สำเร็จ'; throw new Error('skip'); }   // ไม่ return: กล่องอื่นด้านล่างต้องโหลดต่อ

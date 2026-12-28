@@ -32,26 +32,37 @@
 
       var css = document.createElement('style');
       css.textContent = '#netPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:31;background:rgba(15,23,42,.82);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;border:0;font-family:inherit;cursor:pointer;min-height:32px}' +
-        '#netEmo{position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;display:flex;flex-direction:column;gap:6px}#netEmo button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer}#netEmo button:disabled{opacity:.45}' +
-        '#netSayBtn{position:absolute;right:64px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;height:44px;padding:0 18px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;font:600 15px Anuphan,sans-serif;cursor:pointer}' +
-        '#netSay{position:absolute;left:8px;right:8px;margin:0 auto;max-width:460px;top:calc(104px + env(safe-area-inset-top));z-index:32;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:16px;padding:10px;font-family:Anuphan,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.18)}' +
+        '#netDock,#netEmo,#netLog{position:absolute;left:calc(12px + env(safe-area-inset-left));z-index:31}' +
+        '#netDock{top:calc(100px + env(safe-area-inset-top));display:flex;gap:8px}' +
+        '#netDock button,#netEmo button{height:44px;min-width:44px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;cursor:pointer;font:600 15px Anuphan,sans-serif}' +
+        '#netDock button{padding:0 16px;box-shadow:0 2px 8px rgba(15,23,42,.14)}#netEmoBtn{width:44px;padding:0!important;font-size:20px!important}#netEmoBtn[aria-expanded="true"]{outline:2px solid #2563eb}' +
+        '#netEmo{top:calc(152px + env(safe-area-inset-top));display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(15,23,42,.18);z-index:33}#netEmo button{font-size:20px;background:none}#netEmo button:disabled{opacity:.45}' +
+        '#netLog{top:calc(152px + env(safe-area-inset-top));z-index:30;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(76%,340px);pointer-events:none}#netLog.low{top:calc(264px + env(safe-area-inset-top))}' +
+        '#netLog div{background:rgba(15,23,42,.72);color:#fff;border-radius:10px;padding:3px 9px;font:500 13px/1.5 Anuphan,sans-serif;overflow-wrap:anywhere}#netLog b{margin-right:6px;color:#93c5fd}#netLog .fr b{color:#86efac}' +
+        '@media (max-height:520px){#netLog div:nth-last-child(n+4){display:none}}' +
+        '#netRules{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);font-family:Anuphan,sans-serif}' +
+        '#netRules>div{background:#fff;color:#0f172a;border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:100%;overflow:auto}#netRules h2{margin:0 0 8px;font-size:17px}#netRules ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6}' +
+        '#netRules button{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font:600 15px Anuphan,sans-serif;cursor:pointer}#netRules button.ok{background:#2563eb;border-color:#2563eb;color:#fff}' +
+        '#netSay{position:absolute;left:8px;right:8px;margin:0 auto;max-width:460px;top:calc(100px + env(safe-area-inset-top));z-index:32;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:16px;padding:10px;font-family:Anuphan,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.18)}' +
         '#netSay .nsR{display:flex;gap:8px;align-items:center}#netSay button{font-family:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;padding:0 14px;font-size:14px}' +
         '#netSay button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff}#netSay .nsX{margin-left:auto;padding:0;width:44px}' +
         '#netSay input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #cbd5e1;padding:0 12px;font:16px Anuphan,sans-serif;background:#fff;color:#0f172a}' +
         '#netSay .nsGo{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}#netSay button:disabled{opacity:.5}#netSay p{margin:6px 2px 0;font-size:12px;color:#64748b}#netSay p.er{color:#b91c1c}' +
         'html.dark #netSay{background:#0f172a;color:#e2e8f0;border-color:#1e293b}html.dark #netSay button,html.dark #netSay input{background:#1e293b;color:#e2e8f0;border-color:#334155}' +
         'html.dark #netSay button[aria-pressed="true"],html.dark #netSay .nsGo{background:#2563eb;border-color:#2563eb;color:#fff}html.dark #netSay p{color:#94a3b8}html.dark #netSay p.er{color:#fca5a5}' +
-        '#netSay.hidden,#netSayBtn.hidden,#netSay .hidden{display:none}' +
-        '#netPill.hidden,#netEmo.hidden{display:none}';
+        'html.dark #netDock button,html.dark #netEmo{background:rgba(30,41,59,.95);color:#e2e8f0}html.dark #netRules>div{background:#0f172a;color:#e2e8f0}html.dark #netRules button{background:#1e293b;color:#e2e8f0;border-color:#334155}html.dark #netRules button.ok{background:#2563eb;border-color:#2563eb;color:#fff}' +
+        '#netPill.hidden,#netDock.hidden,#netDock .hidden,#netEmo.hidden,#netLog.hidden,#netRules.hidden,#netSay.hidden,#netSay .hidden{display:none}';
       document.head.appendChild(css);
       var pill = document.createElement('button'); pill.type = 'button'; pill.id = 'netPill'; pill.className = 'hidden'; pill.textContent = 'เล่นออนไลน์';
       var bar = document.createElement('div'); bar.id = 'netEmo'; bar.className = 'hidden';
+      var emoOpen = false;
       EMO.forEach(function (e, i) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', 'ส่งอีโมต ' + e);
         b.onclick = function () {
           b.blur();   // ไม่ให้กด Enter แล้วส่งอีโมตซ้ำ (Enter ใช้เปิดแชท)
           if (!ws || ws.readyState !== 1) return;
-          ws.send(JSON.stringify({ t: 'e', i: i })); pop(walk.body, i, mine);
+          emoOpen = false;
+          ws.send(JSON.stringify({ t: 'e', i: i })); pop(walk.body, i, mine); sync();
           Array.prototype.forEach.call(bar.children, function (x) { x.disabled = true; });
           setTimeout(function () { Array.prototype.forEach.call(bar.children, function (x) { x.disabled = false; }); }, 1600);
         };
@@ -63,6 +74,18 @@
       // ---------- ช่องพิมพ์ ----------
       var el = function (tag, props, kids) { var e = document.createElement(tag); Object.assign(e, props || {}); (kids || []).forEach(function (k) { e.appendChild(k); }); return e; };
       var sayBtn = el('button', { type: 'button', id: 'netSayBtn', className: 'hidden', textContent: 'แชท' });
+      var lookBtn = el('button', { type: 'button', id: 'netLook', textContent: 'ตัวละคร' });
+      lookBtn.onclick = function () { location.href = 'play.html'; };
+      var emoBtn = el('button', { type: 'button', id: 'netEmoBtn', textContent: '😄' }); emoBtn.setAttribute('aria-label', 'อีโมต'); emoBtn.setAttribute('aria-expanded', 'false');
+      var dock = el('div', { id: 'netDock', className: 'hidden' }, [lookBtn, sayBtn, emoBtn]), log = el('div', { id: 'netLog', className: 'hidden' });
+      log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'ข้อความในแผนที่');
+      emoBtn.onclick = function () { emoBtn.blur(); emoOpen = !emoOpen; sync(); };
+      function addLine(who, text, friend) {
+        var row = el('div', { className: friend ? 'fr' : '' }, [el('b', { textContent: who }), el('span', { textContent: text })]);
+        log.appendChild(row);
+        while (log.children.length > 5) log.removeChild(log.firstChild);
+        setTimeout(function () { if (row.parentNode) row.parentNode.removeChild(row); }, 30000);
+      }
       var bFr = el('button', { type: 'button', textContent: 'เพื่อน' }), bAll = el('button', { type: 'button', textContent: 'ทุกคน' });
       var bX = el('button', { type: 'button', className: 'nsX', textContent: '✕' }); bX.setAttribute('aria-label', 'ปิดช่องแชท');
       var input = el('input', { type: 'text', maxLength: 80, placeholder: 'พิมพ์ข้อความ…', autocomplete: 'off' }); input.setAttribute('enterkeyhint', 'send'); input.setAttribute('aria-label', 'ข้อความ');
@@ -70,10 +93,21 @@
       var info = el('p'); info.setAttribute('aria-live', 'polite');
       var only = el('b', { textContent: 'คุยกับเพื่อน' }), rowMode = el('div', { className: 'nsR' }, [only, bFr, bAll, bX]), rowIn = el('div', { className: 'nsR' }, [input, go]); rowIn.style.marginTop = '8px';
       var panel = el('div', { id: 'netSay', className: 'hidden' }, [rowMode, rowIn, info]);
-      $('stage').append(sayBtn, panel);
+      // กติกา: ต้องกดยอมรับก่อนเล่นออนไลน์ครั้งแรก (เซิร์ฟเวอร์แชทรับข้อความเฉพาะหน้าที่ส่งรุ่นกติกามาด้วย)
+      var RULES = 1, accepted = false;
+      try { accepted = localStorage.getItem('classkhab_map_rules') === String(RULES); } catch (e) { /* ถามใหม่ทุกครั้ง */ }
+      var rOk = el('button', { type: 'button', className: 'ok', textContent: 'ยอมรับและเล่นออนไลน์' }), rNo = el('button', { type: 'button', textContent: 'ยังก่อน' });
+      var rules = el('div', { id: 'netRules', className: 'hidden' }, [el('div', {}, [
+        el('h2', { textContent: 'กติกาก่อนเล่นออนไลน์' }),
+        el('ul', {}, ['พูดสุภาพ ไม่ล้อเลียน ไม่กลั่นแกล้งกัน', 'ห้ามบอกชื่อจริง เบอร์โทร ไอดีไลน์ หรือที่อยู่ และห้ามส่งลิงก์', 'แอดมินอ่านข้อความแชทในแผนที่ได้ ทั้งที่ส่งหาเพื่อนและส่งหาทุกคน เก็บไว้ 30 วัน', 'ทำผิดกติกาอาจถูกระงับแชท'].map(function (t) { return el('li', { textContent: t }); })),
+        rOk, rNo])]);
+      rules.setAttribute('role', 'dialog'); rules.setAttribute('aria-label', 'กติกาก่อนเล่นออนไลน์');
+      rNo.onclick = function () { rules.classList.add('hidden'); };
+      rOk.onclick = function () { accepted = true; try { localStorage.setItem('classkhab_map_rules', String(RULES)); } catch (e) { /* ไม่เป็นไร */ } rules.classList.add('hidden'); start(); };
+      $('stage').append(dock, log, panel, rules);
       // แตะในแผงแชทต้องไม่ไปเลื่อน/หมุนแผนที่
-      ['pointerdown', 'touchstart', 'wheel', 'click', 'dblclick'].forEach(function (t) { panel.addEventListener(t, function (e) { e.stopPropagation(); }); });
-      function hint(text, bad) { info.textContent = text || (mode === 'all' ? 'เห็นได้เฉพาะเพื่อน และคนที่เปิดโหมด "ทุกคน" · ข้อความถูกตรวจ พิมพ์สุภาพ' : 'คุยกับเพื่อนที่ติดตามกันทั้งสองฝั่ง และไม่เห็นข้อความของคนอื่น'); info.className = bad ? 'er' : ''; }
+      ['pointerdown', 'touchstart', 'wheel', 'click', 'dblclick', 'keydown'].forEach(function (t) { [panel, dock, bar, rules].forEach(function (box) { box.addEventListener(t, function (e) { e.stopPropagation(); }); }); });
+      function hint(text, bad) { info.textContent = text || (mode === 'all' ? 'ส่งถึงเพื่อนและทุกคนในโรงเรียนที่เปิดโหมด "ทุกคน" · ข้อความถูกตรวจ และแอดมินอ่านได้' : 'คุยกับเพื่อนที่ติดตามกันทั้งสองฝั่ง · แอดมินอ่านข้อความได้'); info.className = bad ? 'er' : ''; }
       function paintMode() {
         only.classList.toggle('hidden', allOn); bFr.classList.toggle('hidden', teacher || !allOn); bAll.classList.toggle('hidden', teacher || !allOn);
         bFr.setAttribute('aria-pressed', String(mode === 'friends')); bAll.setAttribute('aria-pressed', String(mode === 'all'));
@@ -87,7 +121,7 @@
       function openSay() {
         if (!chatOn || m.view() !== 'walk') return;
         walk.key.f = walk.key.t = walk.key.s = 0;
-        panel.classList.remove('hidden'); sayBtn.classList.add('hidden'); paintMode(); input.focus();
+        emoOpen = false; panel.classList.remove('hidden'); paintMode(); sync(); input.focus();
       }
       function closeSay() { if (panel.classList.contains('hidden')) return; panel.classList.add('hidden'); input.blur(); sync(); }
       var sending = false;
@@ -95,17 +129,18 @@
         var text = input.value.replace(/\s+/g, ' ').trim();
         if (!text || sending) return;
         sending = true; go.disabled = true; hint('กำลังส่ง…');
-        chatReq({ t: 'map_say', scope: mode, body: text }).then(function (r) {
+        chatReq({ t: 'map_say', scope: mode, body: text, rules: RULES }).then(function (r) {
           sending = false; go.disabled = false;
           if (!r.ok) { hint(sayError(r), true); return; }
           if (walk.body) bubble(walk.body, r.body || text, mode !== 'all', mine);
+          addLine('ฉัน', r.body || text, mode !== 'all');
           input.value = ''; m.req();
-          if (r.n === 0) hint(mode === 'all' ? 'ส่งแล้ว แต่ตอนนี้ยังไม่มีเพื่อนหรือคนที่เปิดโหมด "ทุกคน" อยู่ด้วย' : 'ส่งแล้ว ตอนนี้ยังไม่มีเพื่อนอยู่ด้วย');
+          if (r.n === 0) hint(mode === 'all' ? 'ส่งแล้ว แต่ตอนนี้ยังไม่มีใครเปิดรับ' : 'ส่งแล้ว ตอนนี้ยังไม่มีเพื่อนออนไลน์');
           else closeSay();
         });
       }
       sayBtn.onclick = openSay; bX.onclick = closeSay; go.onclick = say;
-      bFr.onclick = function () { setMode('friends'); }; bAll.onclick = function () { setMode('all'); };
+      bFr.onclick = function () { setMode('friends'); input.focus(); }; bAll.onclick = function () { setMode('all'); input.focus(); };
       // ปุ่มที่พิมพ์ในช่องต้องไม่ทำให้ตัวละครเดิน
       input.addEventListener('keydown', function (e) {
         e.stopPropagation();
@@ -123,7 +158,7 @@
         ai_bullying: 'ข้อความนี้ถูกมองว่าล้อเลียนหรือไม่สุภาพ', ai_sexual: 'ข้อความนี้ไม่เหมาะสม', ai_private: 'ห้ามใส่ข้อมูลส่วนตัว (ชื่อจริง เบอร์ ไอดี ที่อยู่)', ai_other: 'ข้อความนี้ใช้ไม่ได้',
         care: 'ยังส่งไม่ได้ แต่เราห่วงคุณ ถ้าไม่สบายใจ โทรสายด่วนสุขภาพจิต 1323 ได้ตลอด 24 ชั่วโมง หรือคุยกับครูที่ไว้ใจ', review_unavailable: 'ระบบตรวจยังใช้ไม่ได้ชั่วคราว ลองใหม่ภายหลัง',
         banned: 'คุณถูกระงับการใช้แชทชั่วคราว', map_day: 'วันนี้ส่งแบบ "ทุกคน" ครบแล้ว ส่งหาเพื่อนได้ต่อ', map_full: 'วันนี้แชท "ทุกคน" เต็มแล้ว ส่งหาเพื่อนได้ต่อ', all_closed: 'แชท "ทุกคน" ปิดอยู่ตอนนี้',
-        teacher_friends: 'บัญชีครูส่งได้แบบ "ทุกคน"', not_in_map: 'ต้องออนไลน์ในแผนที่ก่อน', login: 'ล็อกอินด้วยอีเมลโรงเรียนก่อน', auth: 'ต้องเข้าสู่ระบบใหม่อีกครั้ง'
+        teacher_friends: 'บัญชีครูส่งได้แบบ "ทุกคน"', not_in_map: 'ต้องออนไลน์ในแผนที่ก่อน', rules: 'รีเฟรชหน้า แล้วกดเล่นออนไลน์เพื่ออ่านกติกาก่อน', login: 'ล็อกอินด้วยอีเมลโรงเรียนก่อน', auth: 'ต้องเข้าสู่ระบบใหม่อีกครั้ง'
       };
       function sayError(r) {
         if (r.error === 'banned' && r.auto) return 'ผิดกติกาซ้ำ ระบบระงับการใช้แชทของคุณ ' + (Number(r.hours) || 24) + ' ชั่วโมง';
@@ -237,18 +272,80 @@
         if (holder.say && performance.now() > holder.sayUntil) { drop(holder.say); holder.say = null; if (holder.emo) holder.emo.position.y = emoY(holder); m.req(); }
       }
 
-      // ตัวเพื่อน: สีประจำตัว + ตัวอักษรแรกของชื่อ + ป้ายชื่อ (ไม่ส่งรูปของใคร)
+      // ---- ตัวละครของแต่ละคน: ส่งเป็นเลขลำดับของตัวเลือกใน student2.js ----
+      // ยังไม่เลือกตัวละคร = ไม่ส่ง คนอื่นเห็นเป็นกรวยแบบเดิม (ไม่เดาว่าเป็นชายหรือหญิง)
+      var PARTS = ['body', 'hair', 'color', 'face'], NEAR = 8, kits = {}, building = false, clockN = 0, libP = null;
+      function myLook() {
+        var C = g.CKStudent; if (!C || !C.OPTIONS) return null;
+        try { if (!/[?&]ava=2\b/.test(location.search) && !localStorage.getItem('classkhab_look3a')) return null; } catch (e) { return null; }
+        var me = C.read();
+        return PARTS.map(function (k) { return Math.max(0, C.OPTIONS[k].indexOf(me[k])); });
+      }
+      function lib() {   // คนที่ยังไม่เลือกตัวละคร โหลดตัววาดตอนมีเพื่อนที่เลือกแล้วเท่านั้น
+        if (g.CKStudent) return g.CKStudent.OPTIONS ? Promise.resolve(g.CKStudent) : Promise.reject(new Error('old'));   // ?ava=1 = ตัวรุ่นเก่า
+        return libP || (libP = new Promise(function (ok, no) { var s = el('script', { src: 'student2.js?v=3' }); s.onload = function () { ok(g.CKStudent); }; s.onerror = function () { libP = null; s.remove(); no(new Error('load')); }; document.head.appendChild(s); }));
+      }
+      function freeKit(key) {   // ลาย/รูปทรงใช้ร่วมกันทุกคนที่แต่งเหมือนกัน คืนหน่วยความจำเมื่อไม่มีใครใช้และเก็บเกินโควตา
+        var k = kits[key]; delete kits[key];
+        if (!k || !k.mesh) return;
+        k.mesh.geometry.dispose(); if (k.mesh.material.map) k.mesh.material.map.dispose(); k.mesh.material.dispose();
+      }
+      function trimKits() {
+        var idle = Object.keys(kits).filter(function (key) { return !kits[key].users && kits[key].done; }).sort(function (a, b) { return kits[a].at - kits[b].at; });
+        while (Object.keys(kits).length > NEAR + 2 && idle.length) freeKit(idle.shift());
+      }
+      function undress(o) {
+        if (!o.fig) return;
+        o.body.remove(o.fig.object); o.fig.object.traverse(function (n) { if (n.isSkinnedMesh) n.skeleton.dispose(); });
+        if (kits[o.key]) { kits[o.key].users--; kits[o.key].at = ++clockN; }
+        o.fig = null; o.torso.visible = o.head.visible = true;
+      }
+      function putOn(id, o) {
+        var key = o.a.join('.'), look = {};
+        building = true;
+        lib().then(function (C) {
+          PARTS.forEach(function (k, i) { look[k] = C.OPTIONS[k][o.a[i]]; });
+          var kit = kits[key] || (kits[key] = { users: 0, at: ++clockN, mesh: null, p: C.loadLook(m.encoding(), look, 512) });
+          return kit.p.then(function (base) {
+            kit.done = true;
+            if (peers[id] !== o || !o.near || o.fig || kits[key] !== kit) return;
+            var fig = base.make(look, 0.18);
+            fig.object.traverse(function (n) { if (n.isMesh) { n.castShadow = false; kit.mesh = kit.mesh || n; } });
+            kit.users++; o.key = key; o.fig = fig; o.amp = 0; o.phase = 0; o.t = Math.random() * 9; o.px = o.x; o.pz = o.z;
+            o.body.add(fig.object); o.torso.visible = o.head.visible = false; fig.pose(0, 0, o.t); trimKits(); m.req();
+          });
+        }).catch(function () { if (kits[key] && !kits[key].users) delete kits[key]; o.fail = true; })   // โหลดไม่ได้ คงเป็นกรวย
+          .then(function () { building = false; });
+      }
+      // เต็มตัวเฉพาะคนใกล้ที่สุด NEAR คน (คนที่มีตัวอยู่แล้วได้แต้มต่อ จะได้ไม่สลับไปมา) · สร้างทีละคน
+      function dressNear() {
+        var list = Object.keys(peers).filter(function (id) { var o = peers[id]; return o.a && o.on && !o.fail; }).map(function (id) {
+          var o = peers[id]; return { id: id, o: o, d: Math.hypot(o.x * S - walk.x, o.z * S - walk.z) * (o.fig ? 0.8 : 1) };
+        }).sort(function (a, b) { return a.d - b.d; });
+        Object.keys(peers).forEach(function (id) { if (!peers[id].on) undress(peers[id]); });
+        list.forEach(function (e, i) { e.o.near = i < NEAR; if (!e.o.near) undress(e.o); });
+        if (building) return;
+        for (var i = 0; i < list.length && i < NEAR; i++) if (!list[i].o.fig) { putOn(list[i].id, list[i].o); return; }
+      }
+      function stride(o, dt) {   // ท่าเดินคิดจากระยะที่ขยับจริง แบบเดียวกับตัวเราใน map.html
+        var d = Math.hypot(o.x - o.px, o.z - o.pz) * S; o.px = o.x; o.pz = o.z; if (d > 0.2) d = 0;
+        o.amp += (Math.min(1, (dt ? d / dt : 0) / 0.4) - o.amp) * (1 - Math.exp(-10 * dt));
+        o.phase += d / o.fig.step * Math.PI * 2; o.t += dt; o.fig.pose(o.phase, o.amp, o.t);
+      }
+
+      // ตัวเพื่อน: โมเดลตามที่เขาเลือก ถ้าไม่ได้เลือก/อยู่ไกล = สีประจำตัว + ตัวอักษรแรกของชื่อ · มีป้ายชื่อเสมอ (ไม่ส่งรูปของใคร)
       function makeBody(p) {
         var body = new T.Group();
         var torso = new T.Mesh(new T.CylinderGeometry(0.026, 0.036, 0.1, 12), new T.MeshLambertMaterial({ color: p.c })); torso.position.y = 0.05; body.add(torso);
         var head = new T.Sprite(new T.SpriteMaterial({ map: m.avatarTexture({ c: p.c, b: '', o: '', t: Array.from(p.n)[0] || '' }) })); head.scale.set(0.1, 0.1, 1); head.position.y = 0.145; body.add(head);
         var tag = textSprite(p.n, '600 34px Anuphan, sans-serif', 320, 56, 'rgba(15,23,42,.75)', 0.26, 0.046); tag.position.y = 0.222; body.add(tag);
         body.visible = false; m.scene().add(body);
-        return { body: body, torso: torso, head: head, tag: tag, x: 0, z: 0, y: 0, h: 0, tx: 0, tz: 0, ty: 0, th: 0, mv: 0, bob: 0, on: false, emo: null, emoT: 0 };
+        return { n: String(p.n), a: Array.isArray(p.a) && p.a.length === 4 ? p.a : null, fig: null, body: body, torso: torso, head: head, tag: tag, x: 0, z: 0, y: 0, h: 0, tx: 0, tz: 0, ty: 0, th: 0, mv: 0, bob: 0, on: false, emo: null, emoT: 0 };
       }
       function add(p) { remove(p.id); var o = makeBody(p); peers[p.id] = o; if (p.s) target(p.s); }
       function remove(id) {
         var o = peers[id]; if (!o) return;
+        undress(o);
         if (o.emo) drop(o.emo);
         if (o.say) drop(o.say);
         drop(o.head); drop(o.tag); o.torso.geometry.dispose(); o.torso.material.dispose(); m.scene().remove(o.body); delete peers[id];
@@ -263,13 +360,14 @@
       // หยุด = ปิดการเชื่อมต่อและคืนปุ่ม · text คือข้อความบนปุ่มหลังหยุด
       function stop(text) {
         want = false; gen++; clearTimeout(timer); var s = ws; ws = null; if (s) s.close(1000);
-        clear(); chatClose(); chatOn = false; if (mine.say) { drop(mine.say); mine.say = null; } note = text || ''; status(note || 'เล่นออนไลน์'); m.req(); sync();
+        clear(); chatClose(); chatOn = false; emoOpen = false; log.textContent = ''; if (mine.say) { drop(mine.say); mine.say = null; } note = text || ''; status(note || 'เล่นออนไลน์'); m.req(); sync();
       }
       function again(n) {
         if (++tries > 5) { stop('ต่อไม่ได้ แตะเพื่อลองใหม่'); return; }
         status(n || 'ออฟไลน์ กำลังลองใหม่…'); timer = setTimeout(connect, Math.min(30000, 2000 * tries * tries) + Math.random() * 1500);
       }
-      pill.onclick = function () { pill.blur(); if (want) stop(); else { want = true; tries = 0; note = ''; connect(); } };
+      function start() { want = true; tries = 0; note = ''; connect(); }
+      pill.onclick = function () { pill.blur(); if (want) stop(); else if (!accepted) rules.classList.remove('hidden'); else start(); };
 
       function connect() {
         var my = ++gen;
@@ -279,12 +377,16 @@
           if (!t) { stop('ล็อกอินด้วยอีเมลโรงเรียนก่อน'); return; }
           var sock = new WebSocket(url);
           ws = sock;
-          sock.onopen = function () { pickMode(); sock.send(JSON.stringify({ t: 'join', ticket: t, cm: mode })); };
+          sock.onopen = function () { pickMode(); var mineLook = myLook(); sock.send(JSON.stringify({ t: 'join', ticket: t, cm: mode, a: mineLook || undefined })); };
           sock.onmessage = function (ev) {
             if (my !== gen) return;
             var d; try { d = JSON.parse(ev.data); } catch (e) { return; }
             if (d.t === 'welcome') { clear(); tries = 0; sent = ''; shown = false; allOn = !!d.all; chatOn = !!d.chat && (!teacher || allOn); pickMode(); if (mode === 'all') sock.send(JSON.stringify({ t: 'cm', v: mode })); d.p.forEach(add); sync(); }
-            else if (d.t === 'b') { var f = peers[d.id]; if (f && f.on) { bubble(f.body, String(d.m).slice(0, 80), d.f, f); m.req(); } }
+            else if (d.t === 'b') {   // คนพูดอาจอยู่คนละห้องออนไลน์: ไม่มีตัวในจอ ก็ยังขึ้นในรายการข้อความ
+              var f = peers[d.id], said = String(d.m).slice(0, 80);
+              addLine(String(d.n || (f && f.n) || 'เพื่อน').slice(0, 20), said, !!d.f);
+              if (f && f.on) { bubble(f.body, said, d.f, f); m.req(); }
+            }
             else if (d.t === 'join') add(d.p);
             else if (d.t === 'leave') remove(d.id);
             else if (d.t === 'hide') { if (peers[d.id]) { peers[d.id].on = false; peers[d.id].body.visible = false; } }
@@ -303,10 +405,18 @@
       // ปุ่ม/จำนวนคน/แจ้งว่าออกจากมุมเดิน — ใช้ตัวจับเวลาเพราะ map.html หยุดวนภาพตอนดูมุมบน
       function sync() {
         var walking = m.view() === 'walk', on = !!ws && ws.readyState === 1;
-        pill.classList.toggle('hidden', !walking); bar.classList.toggle('hidden', !walking || !on);
+        pill.classList.toggle('hidden', !walking);
         if (on) status('ออนไลน์ ' + (Object.keys(peers).length + 1) + ' คน · ออก');
+        if (on && walking) dressNear();
         if (!walking || !on || !chatOn) panel.classList.add('hidden');
-        sayBtn.classList.toggle('hidden', !walking || !on || !chatOn || !panel.classList.contains('hidden'));
+        if (!walking) rules.classList.add('hidden');
+        var typing = !panel.classList.contains('hidden');
+        dock.classList.toggle('hidden', !walking || typing);
+        sayBtn.classList.toggle('hidden', !on || !chatOn);
+        emoBtn.classList.toggle('hidden', !on);
+        bar.classList.toggle('hidden', !walking || !on || typing || !emoOpen);
+        emoBtn.setAttribute('aria-expanded', String(emoOpen));
+        log.classList.toggle('hidden', !walking || !on); log.classList.toggle('low', typing);
         if (on && !walking && shown) { ws.send('{"t":"v0"}'); shown = false; sent = ''; }
       }
       setInterval(sync, 300);
@@ -321,7 +431,8 @@
           if (far) { o.x = o.tx; o.z = o.tz; o.y = o.ty; o.h = o.th; }
           else { o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k; o.y += (o.ty - o.y) * k; o.h += Math.atan2(Math.sin(o.th - o.h), Math.cos(o.th - o.h)) * k; }
           if (o.mv) o.bob += dt * 11;
-          o.body.position.set(o.x * S, o.y * S + (o.mv ? Math.abs(Math.sin(o.bob)) * 0.02 : 0), o.z * S); o.body.rotation.y = o.h;
+          o.body.position.set(o.x * S, o.y * S + (o.mv && !o.fig ? Math.abs(Math.sin(o.bob)) * 0.02 : 0), o.z * S); o.body.rotation.y = o.h;
+          if (o.fig && walking) stride(o, dt);
           expire(o, dt);
         });
         expire(mine, dt);

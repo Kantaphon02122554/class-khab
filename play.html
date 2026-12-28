@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>เข้าเล่นในโรงเรียน · ClassKhab</title>
+<script>
+  try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f7f6;--surface:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#5b6b82;--acc:#2563eb;--bad:#b91c1c}
+html.dark{--bg:#0b1220;--surface:#111a2e;--line:#243152;--text:#e5ecf6;--muted:#93a1ba;--acc:#60a5fa;--bad:#fca5a5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Anuphan',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 0}
+header h1{font-size:20px;font-weight:600}
+a.back{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap;padding:8px 0}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:150px;touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);text-align:center;padding:16px;pointer-events:none}
+aside{background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;height:52%;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{flex:1;font:inherit;font-size:15px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:12px 4px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--text);font-weight:600;border-bottom-color:var(--acc)}
+.panel{flex:1;min-height:0;overflow-y:auto;padding:14px 16px}
+.panel[hidden]{display:none}
+h2{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{font:inherit;font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chips button.sw{width:40px;padding:0;border-radius:50%}
+.chips button.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--acc)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field{display:flex;gap:8px}
+.field input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.btn{font:inherit;font-size:14px;font-weight:500;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.btn.solid{background:var(--text);color:var(--surface);border-color:var(--text)}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.say{font-size:14px;margin-top:8px;min-height:20px}
+.say.bad{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);padding:4px 0 12px}
+.note a{color:var(--acc)}
+ul{list-style:none;margin-bottom:16px}
+li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+li .av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600}
+li .who{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .who small{display:block;font-size:12px;color:var(--muted)}
+footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+#play{width:100%;font-size:16px;font-weight:600;min-height:48px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (min-width:860px){
+  main{flex-direction:row}
+  aside{height:auto;width:380px;border-top:0;border-left:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>เข้าเล่นในโรงเรียน</h1>
+  <a class="back" href="index.html">กลับแอป</a>
+</header>
+<main>
+  <div id="stage"><div id="msg">กำลังโหลดตัวละคร…</div></div>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="name">ชื่อ</button>
+      <button type="button" role="tab" data-tab="look">ตัวละคร</button>
+      <button type="button" role="tab" data-tab="friends">เพื่อน</button>
+    </div>
+    <section class="panel" id="p-name" role="tabpanel">
+      <div id="nameTeacher" class="note" hidden>ครูใช้ชื่อจากบัญชีครูตอนเดินในแผนที่</div>
+      <div id="nameBox">
+      <label for="name">ชื่อที่เพื่อนเห็นตอนเดิน</label>
+      <div class="field">
+        <input id="name" maxlength="16" autocomplete="off" placeholder="ชื่อเล่น">
+        <button class="btn" id="saveName" type="button">บันทึก</button>
+      </div>
+      <div class="say" id="nameSay" aria-live="polite"></div>
+      <p class="hint">2–16 ตัว ใช้ชื่อเดียวกับโปรไฟล์ในแอป ชื่อที่มีคำไม่สุภาพจะแสดงเป็น “เพื่อน”</p>
+      </div>
+    </section>
+    <section class="panel" id="p-look" role="tabpanel" hidden>
+      <h2>ตัวละคร</h2><div class="chips" id="c-body"></div>
+      <h2>ทรงผม</h2><div class="chips" id="c-hair"></div>
+      <h2>สีผม</h2><div class="chips" id="c-color"></div>
+      <h2>สีหน้า</h2><div class="chips" id="c-face"></div>
+    </section>
+    <section class="panel" id="p-friends" role="tabpanel" hidden>
+      <div class="note" id="fState">กำลังโหลด…</div>
+      <div id="fNick" hidden>
+        <button class="btn solid" id="useNick" type="button"></button>
+        <p class="hint">เพื่อนจะค้นหาคุณด้วยชื่อนี้ และเป็นชื่อในโซเชียลของแอปด้วย ตั้งแล้วเปลี่ยนเองไม่ได้</p>
+        <div class="say" id="nickSay" aria-live="polite"></div>
+      </div>
+      <div id="fMain" hidden>
+        <form class="field" id="find">
+          <input id="q" maxlength="30" autocomplete="off" aria-label="ค้นหาเพื่อนจากชื่อเล่น" placeholder="ค้นหาจากชื่อเล่น">
+          <button class="btn" type="submit">ค้นหา</button>
+        </form>
+        <div class="say" id="fSay" aria-live="polite"></div>
+        <ul id="found"></ul>
+        <h2 id="hBack" hidden>เพิ่มคุณเป็นเพื่อน</h2><ul id="back"></ul>
+        <h2 id="hMine" hidden>เพื่อนที่คุณเพิ่ม</h2><ul id="mine"></ul>
+      </div>
+    </section>
+    <footer><button class="btn solid" id="play" type="button">เข้าเล่น</button></footer>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="student2.js?v=3"></script>
+<script>
+(function () {
+  var SB = 'https://apolfnkholadtprbyehh.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
+  var COLORS = ['#0f172a', '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed'];
+  var $ = function (id) { return document.getElementById(id); };
+  var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var write = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  var token = null; try { token = localStorage.getItem('classkhab_token'); } catch (e) { token = null; }
+  var sid = (read('classkhab_student') || {}).sid || '';
+  var teacher = !!(read('classkhab_teacher') || {}).token;
+  var signedIn = !teacher && !!token && !!sid;
+  var profile = function () { return read('classkhab_profile') || {}; };
+
+  function call(fn, body) {
+    var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, 12000);
+    body.token = token; body.sid = sid;
+    return fetch(SB + '/functions/v1/' + fn, { method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) j.error = 'auth'; return j; }); })
+      .catch(function () { return { ok: false, error: 'net' }; })
+      .then(function (j) { clearTimeout(timer); return j; });
+  }
+  function say(id, text, bad) { $(id).textContent = text || ''; $(id).className = 'say' + (bad ? ' bad' : ''); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ===== แท็บ =====
+  var tabs = [].slice.call(document.querySelectorAll('[data-tab]')), current = '';
+  function show(name) {
+    current = name;
+    tabs.forEach(function (b) { var on = b.getAttribute('data-tab') === name; b.setAttribute('aria-selected', on); $('p-' + b.getAttribute('data-tab')).hidden = !on; });
+    if (name !== 'look') zoom = 0;
+    if (name === 'friends') friends();
+  }
+  tabs.forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-tab')); }; });
+
+  // ===== ชื่อ (ใช้โปรไฟล์เดิมของแอป + ซิงก์แบบเดียวกับ index.html) =====
+  var acct = 'S' + String(sid).slice(-16), pulled = null;
+  function syncGet() { var s = read('classkhab_pf_sync') || {}; return s.acct === acct ? s : { acct: acct }; }
+  function syncSet(patch) { var s = syncGet(); for (var k in patch) s[k] = patch[k]; s.acct = acct; write('classkhab_pf_sync', s); }
+  function pull() {   // ดึงชื่อ/คำอธิบาย/สีจากเซิร์ฟเวอร์ก่อน จะได้ไม่เอาของเก่าในเครื่องไปทับ
+    if (!pulled) pulled = call('avatar', { action: 'mine' }).then(function (r) {
+      if (!r.ok) { pulled = null; return false; }
+      var s = syncGet(), p = profile();
+      if (r.prefs && !s.pdirty && (!s.pst || r.prefs.at > s.pst)) {
+        p.name = r.prefs.name || ''; p.bio = r.prefs.bio || ''; p.color = r.prefs.color || p.color || '';
+        write('classkhab_profile', p); syncSet({ pst: r.prefs.at });
+      }
+      return true;
+    });
+    return pulled;
+  }
+  function badName(n) {
+    if (n.length < 2 || n.length > 16) return 'ชื่อต้องยาว 2–16 ตัวอักษร';
+    if (!/^[\u0E00-\u0E7Fa-zA-Z0-9 ]+$/.test(n)) return 'ใช้ได้แค่ตัวอักษรไทย อังกฤษ ตัวเลข และเว้นวรรค';
+    if (/(admin|แอดมิน|ผู้ดูแล|ครู|อาจารย์|โรงเรียน|ระบบ|classkhab)/i.test(n.replace(/\s+/g, ''))) return 'ชื่อนี้สงวนไว้ ใช้ชื่ออื่น';
+    return '';
+  }
+  var typed = false;
+  $('name').oninput = function () { typed = true; say('nameSay', ''); };
+  function typedName() { return $('name').value.replace(/\s+/g, ' ').trim(); }
+  function saveName() {
+    var n = typedName(), bad = badName(n);
+    if (bad) { say('nameSay', bad, true); return Promise.resolve(false); }
+    var store = function () { var p = profile(); p.name = n; return write('classkhab_profile', p); };
+    if (!store()) { say('nameSay', 'บันทึกไม่ได้ในเครื่องนี้', true); return Promise.resolve(false); }
+    typed = false; nickButton();
+    if (!signedIn) { say('nameSay', 'บันทึกในเครื่องนี้แล้ว'); return Promise.resolve(true); }
+    say('nameSay', 'กำลังบันทึก…');
+    return pull().then(function (ok) {
+      if (!ok) { say('nameSay', 'บันทึกในเครื่องแล้ว แต่ยังซิงก์ไม่ได้ ลองใหม่เมื่อมีเน็ต', true); return true; }
+      store(); $('name').value = n; syncSet({ pdirty: true });   // pull อาจเขียนชื่อเก่าจากเซิร์ฟเวอร์ทับ เขียนชื่อใหม่ซ้ำ
+      var p = profile();
+      return call('avatar', { action: 'set_prefs', name: n, bio: p.bio || '', color: p.color || '' }).then(function (r) {
+        if (r.ok && r.at) { syncSet({ pst: r.at, pdirty: false }); say('nameSay', 'บันทึกแล้ว'); }
+        else say('nameSay', 'บันทึกในเครื่องแล้ว จะซิงก์ตอนเปิดแอปครั้งหน้า', true);
+        return true;
+      });
+    });
+  }
+  $('saveName').onclick = saveName;
+  $('name').onkeydown = function (e) { if (e.key === 'Enter') saveName(); };
+
+  // ===== เพื่อน (ระบบติดตามของโซเชียลเดิม) =====
+  var F = { loaded: false, busy: false, nick: null };
+  var WHY = {
+    auth: 'หมดเวลาเข้าสู่ระบบ เข้าแอปแล้วล็อกอินใหม่', net: 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง', closed: 'โซเชียลของห้องนี้ยังไม่เปิด จึงยังแอดเพื่อนไม่ได้',
+    banned: 'บัญชีนี้ถูกพักการใช้โซเชียลชั่วคราว', need_email_login: 'ล็อกอินด้วยอีเมลโรงเรียนในแอปก่อน', slow: 'กดเร็วไป รอสักครู่', nick_taken: 'ชื่อนี้มีคนใช้แล้ว เปลี่ยนชื่อในแท็บชื่อ'
+  };
+  var why = function (r) { return WHY[r.error] || (r.enabled === false ? WHY.closed : 'ทำรายการไม่สำเร็จ ลองใหม่'); };
+  function state(text, link) {
+    var s = $('fState'); s.hidden = !text; s.textContent = text || '';
+    if (text && link) { s.appendChild(document.createTextNode(' ')); var a = el('a', '', 'เปิดแอป'); a.href = 'index.html'; s.appendChild(a); }
+  }
+  function nickButton() {
+    var n = profile().name || '', bad = badName(n);
+    $('useNick').textContent = bad ? 'ตั้งชื่อในแท็บชื่อก่อน' : 'ใช้ชื่อ “' + n + '” แอดเพื่อน';
+  }
+  function friends() {
+    if (F.loaded || F.busy) return;
+    if (teacher) { state('บัญชีครูแอดเพื่อนได้ในหน้าโซเชียลของแอป', true); return; }
+    if (!signedIn) { state('ล็อกอินด้วยอีเมลโรงเรียนในแอปก่อน จึงจะแอดเพื่อนได้', true); return; }
+    F.busy = true; state('กำลังโหลด…');
+    // ส่ง nick ว่าง = ถามว่ามีชื่อในโซเชียลหรือยัง (ว่างแล้วเซิร์ฟเวอร์ไม่สร้างอะไร)
+    call('social', { action: 'nick' }).then(function (r) {
+      F.busy = false;
+      if (r.ok && r.nick) { F.nick = r.nick; F.loaded = true; ready(); }
+      else if (/^nick_/.test(r.error || '')) { F.loaded = true; state('เลือกชื่อก่อนเริ่มแอดเพื่อน'); $('fNick').hidden = false; nickButton(); }
+      else state(why(r), r.error === 'auth' || r.error === 'need_email_login');
+    });
+  }
+  $('useNick').onclick = function () {
+    var n = profile().name || '';
+    if (badName(n)) { show('name'); $('name').focus(); return; }
+    var b = $('useNick'); b.disabled = true;
+    call('social', { action: 'nick', nick: n }).then(function (r) {
+      b.disabled = false;
+      if (r.ok && r.nick) { F.nick = r.nick; $('fNick').hidden = true; ready(); }
+      else say('nickSay', r.error === 'nick_word' ? 'ชื่อนี้มีคำที่ไม่อนุญาต' : why(r), true);
+    });
+  };
+  function ready() {
+    state(F.nick !== (profile().name || '') ? 'เพื่อนค้นหาคุณด้วยชื่อ “' + F.nick + '”' : '');
+    $('fMain').hidden = false; lists();
+  }
+  var myColor = function () { return Math.max(0, COLORS.indexOf(profile().color)); };
+  // u เปลี่ยนทุกคำตอบ (เข้ารหัสใหม่) จึงเทียบคนข้ามรายการด้วยโพสต์ล่าสุด หรือชื่อ+สี สำหรับคนที่ยังไม่เคยโพสต์
+  var keyOf = function (it) { return it.pid != null ? 'p' + it.pid : ['n', it.nick, it.av, !!it.teacher, it.bio || ''].join('|'); };
+  function person(it, mutual) {
+    var li = el('li'), name = String(it.nick || 'เพื่อน');
+    var av = el('span', 'av', Array.from(name)[0]); av.style.background = COLORS[(Number(it.av) || 0) % 6]; li.appendChild(av);
+    var who = el('span', 'who', name), sub = [it.teacher ? 'ครู' : '', mutual && it.is_following ? 'เป็นเพื่อนกัน' : ''].filter(Boolean).join(' · ');
+    if (sub) who.appendChild(el('small', '', sub));
+    li.appendChild(who);
+    if (it.pid != null || it.u) {
+      var b = el('button', 'btn' + (it.is_following ? '' : ' solid'), it.is_following ? 'เพิ่มแล้ว' : 'เพิ่มเพื่อน');
+      b.type = 'button'; b.setAttribute('aria-pressed', !!it.is_following); b.setAttribute('aria-label', (it.is_following ? 'เลิกเป็นเพื่อนกับ ' : 'เพิ่มเพื่อน ') + name);
+      b.onclick = function () {
+        b.disabled = true;
+        var body = { action: it.is_following ? 'unfollow' : 'follow', av: myColor() };
+        if (it.pid != null) body.id = it.pid; else body.u = it.u;
+        call('social', body).then(function (r) {
+          b.disabled = false;
+          if (!r.ok) { say('fSay', why(r), true); return; }
+          say('fSay', ''); it.is_following = !!r.is_following;
+          [].slice.call($('found').children).forEach(function (row) { if (row !== li && row.dataset.key === keyOf(it)) { var x = row.person; x.is_following = it.is_following; row.replaceWith(person(x, false)); } });
+          li.replaceWith(person(it, mutual));   // เปลี่ยนปุ่มทันที กดซ้ำจะได้ไม่ย้อนผลเดิม
+          lists();
+        });
+      };
+      li.appendChild(b);
+    }
+    li.dataset.key = keyOf(it); li.person = it;
+    return li;
+  }
+  function every(action, page, got) {   // เซิร์ฟเวอร์ส่งหน้าละ 30 คน เก็บสูงสุด 5 หน้า
+    return call('social', { action: action, page: page }).then(function (r) {
+      if (!r.ok) return r;
+      got = got.concat(r.items);
+      return r.more && page < 4 ? every(action, page + 1, got) : { ok: true, items: got };
+    });
+  }
+  var listRun = 0;
+  function lists() {
+    var run = ++listRun;
+    Promise.all([every('list_following', 0, []), every('list_followers', 0, [])]).then(function (r) {
+      if (run !== listRun) return;
+      if (!r[0].ok || !r[1].ok) { say('fSay', why(r[0].ok ? r[1] : r[0]), true); return; }
+      var fans = {}; r[1].items.forEach(function (x) { fans[keyOf(x)] = true; });
+      var mine = r[0].items, back = r[1].items.filter(function (x) { return !x.is_following; });
+      $('mine').replaceChildren.apply($('mine'), mine.map(function (x) { x.is_following = true; return person(x, !!fans[keyOf(x)]); }));
+      $('back').replaceChildren.apply($('back'), back.map(function (x) { return person(x, false); }));
+      $('hMine').hidden = !mine.length; $('hBack').hidden = !back.length;
+    });
+  }
+  var findRun = 0;
+  $('find').onsubmit = function (e) {
+    e.preventDefault();
+    var q = $('q').value.trim(), run = ++findRun; $('found').replaceChildren(); if (!q) { say('fSay', ''); return; }
+    say('fSay', 'กำลังค้นหา…');
+    call('social', { action: 'people', q: q }).then(function (r) {
+      if (run !== findRun) return;
+      if (!r.ok || r.enabled === false) { say('fSay', why(r), true); return; }
+      var items = r.items.filter(function (x) { return !x.me; });
+      say('fSay', items.length ? '' : 'ไม่พบชื่อนี้');
+      items.forEach(function (x) { $('found').appendChild(person(x, false)); });
+    });
+  };
+
+  // ===== ตัวละคร =====
+  var C = window.CKStudent, stage = $('stage'), look = C.read(), renderer, scene, camera, fig = null, loadRun = 0, turn = 0, turned = 0, zoom = 0, near = 0, clock;
+  var TEXT = { body: { boy: 'ผู้ชาย', girl: 'ผู้หญิง' }, hair: { messy: 'ยุ่ง ๆ', side: 'แสกข้าง', wavy: 'ลอน' }, face: { base: 'ปกติ', calm: 'นิ่ง', happy: 'ยิ้ม', laugh: 'หัวเราะ', wink: 'ขยิบตา', wow: 'ว้าว', cool: 'เท่' },
+    color: { '#2b2830': 'ดำ', '#6b4430': 'น้ำตาล', '#d8b377': 'ทอง', '#ea93ae': 'ชมพู', '#c3c9d4': 'เงิน', '#5b8fd6': 'ฟ้า' } };
+  function chips(key) {
+    var box = $('c-' + key); box.replaceChildren();
+    C.OPTIONS[key].forEach(function (v) {
+      var b = el('button', key === 'color' ? 'sw' : '', key === 'color' ? '' : TEXT[key][v]); b.type = 'button';
+      if (key === 'color') { b.style.background = v; b.setAttribute('aria-label', 'สีผม' + TEXT.color[v]); }
+      b.setAttribute('aria-pressed', look[key] === v);
+      b.onclick = function () {
+        look[key] = v; C.save(look); zoom = key === 'body' ? 0 : 1; turn = 0;
+        [].slice.call(box.children).forEach(function (x, i) { x.setAttribute('aria-pressed', C.OPTIONS[key][i] === v); });
+        dress();
+      };
+      box.appendChild(b);
+    });
+  }
+  function drop(f) {   // คืนหน่วยความจำการ์ดจอทุกครั้งที่เปลี่ยนชุด ไม่งั้นมือถือเต็ม
+    scene.remove(f.object);
+    f.object.traverse(function (m) { if (!m.isMesh) return; m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); if (m.skeleton) m.skeleton.dispose(); });
+  }
+  function dress() {
+    if (!renderer) return;
+    var run = ++loadRun;
+    C.loadLook(renderer.outputEncoding, look).then(function (base) {
+      if (run !== loadRun) return;
+      var next = base.make(look, 1.75); if (fig) drop(fig); fig = next; scene.add(fig.object); $('msg').style.display = 'none';
+    }).catch(function (e) { console.error(e); if (run === loadRun) { $('msg').style.display = 'flex'; $('msg').textContent = 'โหลดตัวละครไม่สำเร็จ แตะตัวเลือกอีกครั้ง'; } });
+  }
+  function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!renderer || !w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function frame() {
+    if (document.hidden) return;
+    var dt = Math.min(clock.getDelta(), 0.1), still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, k = still ? 1 : 1 - Math.exp(-8 * dt);
+    near += (zoom - near) * k; turned += (turn - turned) * k;
+    var half = Math.tan(camera.fov * Math.PI / 360), full = Math.max(2 / (2 * half), 0.9 / (2 * half * camera.aspect)), head = Math.max(0.8 / (2 * half), 0.7 / (2 * half * camera.aspect));
+    var y = 0.875 + (1.5 - 0.875) * near;
+    camera.position.set(0, y + 0.04, full + (head - full) * near); camera.lookAt(0, y, 0);
+    if (fig) { fig.object.rotation.y = turned; fig.pose(0, 0, still ? 0 : clock.elapsedTime); }
+    renderer.render(scene, camera);
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); stage.appendChild(renderer.domElement);
+    scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50); clock = new THREE.Clock();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bec8, 0.75));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.45); sun.position.set(1.5, 3, 4); scene.add(sun);
+    var down = null;
+    stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, t: turn }; try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ไม่เป็นไร */ } });
+    stage.addEventListener('pointermove', function (e) { if (down) turn = down.t + (e.clientX - down.x) / 60; });
+    stage.addEventListener('pointerup', function () { down = null; }); stage.addEventListener('pointercancel', function () { down = null; });
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+    resize(); renderer.setAnimationLoop(frame);
+  } catch (e) { console.error(e); renderer = null; $('msg').textContent = 'เครื่องนี้แสดงตัวละคร 3 มิติไม่ได้'; }
+
+  ['body', 'hair', 'color', 'face'].forEach(chips);
+  dress();   // ยังไม่บันทึกจนกว่าจะเลือกเองหรือกดเข้าเล่น ไม่งั้นแค่เปิดดูก็กลายเป็นตัวตั้งต้น
+
+  $('play').onclick = function () {
+    C.save(look);
+    var go = function () { location.href = 'map.html?ava=2&walk=1'; };
+    var n = typedName(), b = $('play');
+    if (teacher || !typed || !n || n === (profile().name || '')) { go(); return; }
+    b.disabled = true; b.textContent = 'กำลังบันทึก…';
+    saveName().then(function (ok) { if (ok) go(); else { b.disabled = false; b.textContent = 'เข้าเล่น'; show('name'); } });
+  };
+
+  if (teacher) { $('nameBox').hidden = true; $('nameTeacher').hidden = false; }
+  $('name').value = profile().name || '';
+  show($('name').value || teacher ? 'look' : 'name');
+  if (signedIn) pull().then(function () { if (!typed) $('name').value = profile().name || ''; });
+})();
+</script>
+</body>
+</html>

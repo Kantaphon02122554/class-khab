@@ -597,18 +597,28 @@ async function mutualList(u) {
 }
 
 // ---------- ลูกโป่งข้อความในแผนที่ 3 มิติ ----------
-// ไม่เก็บลงฐานข้อมูล ไม่พุช · server.mjs (ฝั่งเกม) เป็นคนบอกว่าใครอยู่ห้องเดียวกันผ่าน setMap
-// เพื่อน = ติดตามกันสองฝั่ง กรองคำแบบแชทส่วนตัว · ทุกคน = กรองคำ + AI ตรวจแบบโอเพ่นแชท (ปิดโอเพ่นแชท = ปิดด้วย)
-const MAP_LEN = 80, MAP_DAY = 40, MAP_DAY_ALL = 300;   // ส่งแบบ "ทุกคน" ต่อคน/ทั้งโรงเรียนต่อวัน กันงบ AI หมด
+// server.mjs (ฝั่งเกม) เป็นคนส่งต่อให้คนที่ออนไลน์ผ่าน setMap · ไม่พุช ไม่มีทางให้นักเรียนเปิดอ่านย้อนหลัง
+// เพื่อน = ติดตามกันสองฝั่ง กรองคำแบบแชทส่วนตัว · ทุกคน = ทั้งโรงเรียนที่เปิดรับ กรองคำ + AI ตรวจแบบโอเพ่นแชท
+// ข้อความที่ส่งผ่านเก็บในตาราง messages (ห้อง ma = ทุกคน, mf = เพื่อน) ให้แอดมินดูอย่างเดียว ครบกำหนดแล้วลบ
+const MAP_LEN = 80, MAP_DAY = 40;   // ส่งแบบ "ทุกคน" ต่อคนต่อวัน
+const MAP_DAY_ALL = Number(process.env.CHAT_MAP_DAY_ALL || 300);   // ทั้งโรงเรียนต่อวัน กันงบ AI หมด
+const MAP_KEEP = Number(process.env.CHAT_MAP_KEEP_DAYS || 30) * DAY;
+const MAP_RULES = 1;   // รุ่นของกติกาที่หน้าแผนที่ให้กดยอมรับ
 const MAP_GAP = Number(process.env.CHAT_MAP_GAP_MS ?? 2500);
 let map = null;
 export function setMap(m) { map = m; }
-// แบบ "ทุกคน" ยังปิดอยู่ จนกว่าจะตั้ง CHAT_MAP_ALL=1 บนเครื่อง (รอตัดสินใจเรื่องเก็บข้อความและกติกา)
+// แบบ "ทุกคน" เปิดเมื่อตั้ง CHAT_MAP_ALL=1 (deploy.sh ตั้งให้) เอาออกแล้วรีสตาร์ต = ปิด
 export const mapAll = process.env.CHAT_MAP_ALL === '1';
+export function purgeMapChat(now = Date.now()) {
+  return db.prepare("DELETE FROM messages WHERE room_id IN ('ma', 'mf') AND created_at < ?").run(now - MAP_KEEP).changes;
+}
+purgeMapChat();
+setInterval(() => { try { purgeMapChat(); } catch (e) { console.error('map purge', e.message); } }, 3600000).unref();
 const mapLast = new Map(), mapBusy = new Set();
 async function mapSay(u, d) {
   const all = d.scope === 'all';
   if (!map) return { error: 'off' };
+  if (d.rules !== MAP_RULES) return { error: 'rules' };
   if (!map.in(u.uid)) return { error: 'not_in_map' };
   if (all && !mapAll) return { error: 'all_closed' };
   if (mapBusy.has(u.uid) || Date.now() - (mapLast.get(u.uid) || 0) < MAP_GAP) return { error: 'slow' };
@@ -618,10 +628,11 @@ async function mapSay(u, d) {
     await fresh(u);
     if (u.gone) return { error: 'room' };
     if (!all && u.teacher) return { error: 'teacher_friends' };
-    const a = all ? (u.oe ? { kind: 'open', ban: 'open' } : null) : { kind: 'dm', ban: 'class' };
-    if (!a) return { error: 'all_closed' };
-    const until = banned(u, a);
+    if (all && !u.oe) return { error: 'all_closed' };
+    // แอดมินระงับจากแชทห้องหรือโอเพ่นแชทอย่างใดอย่างหนึ่ง = ส่งในแผนที่ไม่ได้ทั้งสองแบบ
+    const until = Math.max(banned(u, { ban: 'class' }), banned(u, { ban: 'open' }));
     if (until) return { error: 'banned', until };
+    const a = all ? { kind: 'open', ban: 'open' } : { kind: 'dm', ban: 'class' };
     const text = clean(typeof d.body === 'string' ? d.body.replace(/\s+/g, ' ') : '', MAP_LEN);
     if (!text) return { error: 'filter_empty' };
     if (takeYouTube(text).id) return { error: 'filter_link' };
@@ -638,8 +649,10 @@ async function mapSay(u, d) {
       if (r.ok) friends = (r.people || []).map((p) => p.uid);
       else if (!all) return { error: 'net' };
     }
-    const n = map.deliver(u.uid, friends, all, v.body);
-    return n === null ? { error: 'not_in_map' } : { n, body: v.body };
+    const sent = map.deliver(u.uid, friends, all, v.body);
+    if (!sent) return { error: 'not_in_map' };
+    Q.insert.run(all ? 'ma' : 'mf', u.uid, sent.name, u.teacher ? 1 : 0, v.body, null, null, Date.now());
+    return { n: sent.n, body: v.body };
   } finally { mapBusy.delete(u.uid); }
 }
 
@@ -802,7 +815,7 @@ export async function http(req, res) {
 }
 
 // ---------- แอดมิน (ตั๋วแอดมินจาก chat-gate ที่ตรวจรหัสแอดมินแล้ว อายุ 30 นาที) ----------
-const KIND_OF = (id) => id === 'o' ? 'open' : id === 't' ? 'teach' : id.startsWith('c:') ? 'class' : id.startsWith('d:') ? 'dm' : 'group';
+const KIND_OF = (id) => id === 'ma' || id === 'mf' ? 'map' : id === 'o' ? 'open' : id === 't' ? 'teach' : id.startsWith('c:') ? 'class' : id.startsWith('d:') ? 'dm' : 'group';
 function adminRow(r, reps) {
   const md = db.prepare('SELECT * FROM media WHERE message_id = ?').get(r.id);
   return {
@@ -824,8 +837,12 @@ async function admin(req, res) {
     }
     case 'room': {   // ข้อความล่าสุดของห้อง (รวมที่ผู้ส่งลบแต่ยังรอปิดเรื่อง)
       const id = String(d.room || '');
-      if (!/^(o|t|c:[^\s]{1,20}|[dg]:[A-Za-z0-9_-]{6,30})$/.test(id)) return jsonOut(res, 400, { ok: false });
-      const rows = db.prepare('SELECT * FROM messages WHERE room_id = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(id, Math.min(200, Number(d.limit) || 80));
+      if (!/^(m|o|t|c:[^\s]{1,20}|[dg]:[A-Za-z0-9_-]{6,30})$/.test(id)) return jsonOut(res, 400, { ok: false });
+      const max = Math.min(200, Number(d.limit) || 80), before = Number.isInteger(d.before) && d.before > 0 ? d.before : Number.MAX_SAFE_INTEGER;
+      // m = แชทในแผนที่ทั้งสองแบบ เรียงตามเลขข้อความ ส่ง before มาเพื่อดูย้อนหลังต่อได้จนครบช่วงที่เก็บ
+      const rows = id === 'm'
+        ? db.prepare("SELECT * FROM messages WHERE room_id IN ('ma', 'mf') AND id < ? ORDER BY id DESC LIMIT ?").all(before, max)
+        : db.prepare('SELECT * FROM messages WHERE room_id = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(id, max);
       const reps = new Map();
       if (rows.length) for (const r of inList('SELECT message_id, count(*) n FROM reports WHERE closed_at IS NULL AND message_id IN (?) GROUP BY message_id', rows.map((x) => x.id))) reps.set(r.message_id, r.n);
       return jsonOut(res, 200, { ok: true, items: rows.map((r) => adminRow(r, reps.get(r.id) || 0)) });

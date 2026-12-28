@@ -1,4 +1,4 @@
-// ตัวละครรุ่น 2 (แยกชิ้น: ชุด/ทรงผม/สีผม/หน้า) · เปิดด้วย map.html?ava=2 เท่านั้น · ฟังก์ชันหน้าตาเดียวกับ student.js · โมเดลอยู่ models/ava/
+// ตัวละครรุ่น 2 (แยกชิ้น: ชุด/ทรงผม/สีผม/หน้า) · ใช้เมื่อเลือกตัวละครแล้ว (play.html) หรือ map.html?ava=2 · รายการตัวเลือกด้านล่างเพิ่มต่อท้ายได้อย่างเดียว (ส่งให้เพื่อนเป็นเลขลำดับ) · ฟังก์ชันหน้าตาเดียวกับ student.js · โมเดลอยู่ models/ava/
 // เลือกผ่านลิงก์ได้: &body=boy|girl &hair=messy|side|wavy &color=2b2830|6b4430|d8b377|ea93ae|c3c9d4|5b8fd6 &face=base|calm|happy|laugh|wink|wow|cool
 (function () {
   var q = new URLSearchParams(location.search), KEY = 'classkhab_look3a', SK = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js';
@@ -13,7 +13,7 @@
   }
   var DIR = 'models/ava/', TONE = 0.78, GLOW = 0.16;   // แสงแผนที่แรงกว่าหน้าทดสอบ ลดที่ตัวละคร ไม่แตะไฟของแผนที่
   var cache = {};
-  function once(k, f) { return cache[k] || (cache[k] = f()); }
+  function once(k, f) { return cache[k] || (cache[k] = f().catch(function (e) { delete cache[k]; throw e; })); }   // โหลดพลาดแล้วลองใหม่ได้
   function glb(n) { return once(n, function () { return new Promise(function (ok, no) { new THREE.GLTFLoader().load(DIR + n + '.glb', function (g) { ok(g.scene); }, undefined, no); }); }); }
   function img(n) { return once(n, function () { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = DIR + n; }); }); }
   function script(u) { return once(u, function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }); }
@@ -48,12 +48,12 @@
     G.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); G.setIndex(new THREE.BufferAttribute(I, 1)); return G;
   }
   var AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
-  function load(encoding, look0) {
+  function load(encoding, look0, size) {   // size = ความละเอียดลาย (ตัวเพื่อนใช้เล็กลง ประหยัดความจำการ์ดจอ)
     var look = typeof look0 === 'object' ? clean(look0) : read(), b = BODY[look.body];
     return Promise.all([glb(b.glb), glb('head'), glb('hair-' + look.hair), img('face-' + look.face + '.jpg'), window.THREE.SkeletonUtils ? 0 : script(SK)]).then(function (r) {
       var src = r[0], hm = mesh(r[1]), rm = mesh(r[2]), bm = mesh(src), rest = {}; [src, r[1], r[2]].forEach(function (o) { o.updateMatrixWorld(true); });
       src.traverse(function (o) { if (o.isBone) rest[o.name] = o.getWorldQuaternion(new THREE.Quaternion()); });
-      var H = 1024, cv = document.createElement('canvas'); cv.width = H * 2; cv.height = H; var g = cv.getContext('2d', { willReadFrequently: true });
+      var H = size || 1024, cv = document.createElement('canvas'); cv.width = H * 2; cv.height = H; var g = cv.getContext('2d', { willReadFrequently: true });
       g.drawImage(pic(bm), 0, 0, H, H); g.drawImage(r[3], H, 0, H, H / 2); paintHair(g, pic(rm), look.color, H, H / 2, H, H / 2);
       return finish(); function finish() {
       var geo = merge(bm, hm, rm, b), tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.encoding = encoding; tex.anisotropy = 4;
@@ -78,5 +78,6 @@
       return { make: make }; }
     });
   }
-  window.CKStudent = { load: function (e) { return load(e); }, loadLook: load, read: read, clean: clean };
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(clean(o))); return true; } catch (e) { return false; } }
+  window.CKStudent = { load: function (e) { return load(e); }, loadLook: load, read: read, clean: clean, save: save, OPTIONS: { body: ['boy', 'girl'], hair: HAIR, color: COLOR, face: FACE } };
 })();

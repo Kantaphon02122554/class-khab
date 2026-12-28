@@ -48,7 +48,9 @@ const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >
 const send = (ws, msg) => { if (ws.readyState === 1 && ws.bufferedAmount < 65536) ws.send(msg); };
 const others = (me, msg) => { for (const p of me.room) if (p !== me) send(p.ws, msg); };
 const row = (p) => [p.id, p.x, p.z, p.y, p.h, p.m];
-const card = (p) => ({ id: p.id, n: p.n, c: p.c, s: p.seen ? row(p) : null });
+const card = (p) => ({ id: p.id, n: p.n, c: p.c, s: p.seen ? row(p) : null, ...(p.a ? { a: p.a } : {}) });
+// ตัวละครที่เลือก: ตัวเลขลำดับ 4 ตัว (ชุด ทรงผม สีผม หน้า) · ไม่ส่งต่อข้อความอิสระใดๆ
+const look = (a) => (Array.isArray(a) && a.length === 4 && a.every((v) => Number.isInteger(v) && v >= 0 && v < 32) ? [...a] : null);
 
 function leave(p) {
   if (!p.room) return;
@@ -58,14 +60,14 @@ function leave(p) {
   p.room = null;
 }
 
-function join(ws, who, all) {
+function join(ws, who, all, a) {
   const old = byUser.get(who.u);
   if (old) { const o = old.ws; leave(old); o.close(4001, 'replaced'); }
   if (total >= TOTAL_MAX) { ws.close(4002, 'full'); return null; }
   let room = rooms.find((r) => r.size < ROOM_MAX);
   if (!room) { room = new Set(); rooms.push(room); }
   let h = 0; for (const ch of who.u) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  const me = { ws, room, id: nextId++, u: who.u, n: who.n, c: COLORS[h % COLORS.length], x: 0, z: 0, y: 0, h: 0, m: 0, seen: false, dirty: false, at: Date.now(), allow: 0, emoteAt: 0, all };
+  const me = { ws, room, id: nextId++, u: who.u, n: who.n, c: COLORS[h % COLORS.length], x: 0, z: 0, y: 0, h: 0, m: 0, seen: false, dirty: false, at: Date.now(), allow: 0, emoteAt: 0, all, a };
   send(ws, JSON.stringify({ t: 'welcome', id: me.id, c: me.c, p: [...room].map(card), chat: chat?.setMap ? 1 : 0, all: chat?.mapAll ? 1 : 0 }));
   room.add(me); total++; byUser.set(me.u, me);
   others(me, JSON.stringify({ t: 'join', p: card(me) }));
@@ -76,15 +78,15 @@ function join(ws, who, all) {
 const gameId = (uid) => createHmac('sha256', SECRET).update('u:' + uid).digest('base64url').slice(0, 22);
 chat?.setMap?.({
   in: (uid) => !!byUser.get(gameId(uid))?.room,
-  // ส่งให้คนในห้องเดียวกัน: เพื่อนของคนพูดได้เห็นเสมอ คนอื่นเห็นเมื่อคนพูดส่งแบบ "ทุกคน" และคนรับเปิดแบบ "ทุกคน"
-  // คืนจำนวนคนที่ได้รับ · null = คนพูดไม่ได้อยู่ในแผนที่แล้ว
+  // ส่งให้คนที่ออนไลน์ในแผนที่ทุกห้อง: เพื่อนของคนพูดได้เห็นเสมอ คนอื่นเห็นเมื่อคนพูดส่งแบบ "ทุกคน" และคนรับเปิดแบบ "ทุกคน"
+  // ชื่อแนบไปด้วย เพราะคนต่างห้องไม่มีตัวคนพูดในจอ · คืน {จำนวนคนรับ, ชื่อ} · null = คนพูดไม่ได้อยู่ในแผนที่แล้ว
   deliver(uid, friends, all, body) {
     const me = byUser.get(gameId(uid));
     if (!me?.room) return null;
-    const mine = new Set(friends.map(gameId)), msg = JSON.stringify({ t: 'b', id: me.id, m: body, f: all ? 0 : 1 });
+    const mine = new Set(friends.map(gameId)), msg = JSON.stringify({ t: 'b', id: me.id, n: me.n, m: body, f: all ? 0 : 1 });
     let n = 0;
-    for (const p of me.room) if (p !== me && (mine.has(p.u) || (all && p.all))) { send(p.ws, msg); n++; }
-    return n;
+    for (const room of rooms) for (const p of room) if (p !== me && (mine.has(p.u) || (all && p.all))) { send(p.ws, msg); n++; }
+    return { n, name: me.n };
   },
 });
 
@@ -156,7 +158,7 @@ wss.on('connection', (ws, req) => {
       settle();
       if (d.app === 'chess') { safe(ws, () => { if (chess.enter(ws, who, d)) player = who; else ws.close(4005, 'no room'); }); return; }
       if (d.app === 'room') { safe(ws, () => { seat = games.enter(ws, who, d); if (!seat) ws.close(4005, 'no room'); }); return; }
-      me = join(ws, who, d.cm === 'all');
+      me = join(ws, who, d.cm === 'all', look(d.a));
       return;
     }
     if (!me.room) return;

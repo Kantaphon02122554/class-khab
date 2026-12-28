@@ -84,6 +84,7 @@ User=classkhab
 Group=classkhab
 ReadWritePaths=$DATA
 Environment=CHAT_DATA=$DATA
+Environment=CHAT_MAP_ALL=1
 EOF
 
 # Caddy: รูปแชทเสิร์ฟตรงจากดิสก์ ไม่มีรายการไฟล์ ชื่อไฟล์สุ่มเดาไม่ได้
