@@ -36,10 +36,7 @@
       @media (prefers-reduced-motion: reduce) { html::after { animation: ckGone 0s linear 8s forwards; } }
     </style>
     <!-- เริ่มต่อเชื่อมต่อเว็บภายนอกล่วงหน้า -->
-    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
     <link rel="preconnect" href="https://unpkg.com" crossorigin />
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Sarabun & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -53,17 +50,6 @@
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
     <script src="chatws.js?v=12" defer></script>
 
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Sarabun', 'Inter', 'sans-serif'],
-            },
-          },
-        },
-      };
-    </script>
     <script>
       // ตั้งโหมดมืดก่อนวาดหน้า กันกะพริบ (จำค่าที่เลือกไว้ ไม่งั้นตามการตั้งค่าของเครื่อง)
       try {
@@ -247,6 +233,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       #shareBtn, #reportModeBtn { min-height: 2.5rem; }
       :root { --mut: #64748b; } html.dark { --mut: #94a3b8; }   /* ตัวหนังสือรอง: เข้มพอให้อ่านออก (4.5:1 ขึ้นไป) ทั้งสองธีม */
       :root { --d-fast: .12s; --d-med: .22s; --d-slow: .3s; --e-out: cubic-bezier(.22, 1, .36, 1); --e-spring: cubic-bezier(.3, 1.1, .5, 1); }
+      /* กดแล้วปุ่มยุบนิดเดียว (ใช้ scale แยกจาก transform เดิม ตำแหน่งปุ่มจึงไม่ขยับ) และหน้าซ้อนสองอันที่เคยโผล่ทันทีให้จางเข้า */
+      @media (prefers-reduced-motion: no-preference) { :where(button:not(:disabled)):active { scale: .98; } #lfZoom:not(.hidden), .tt-prev:not(.hidden) { animation: pfFade .2s ease-out; } }
       #navInd { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 16px; background: #f1f5f9; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15, 23, 42, 0.12); pointer-events: none; z-index: 0; opacity: 0; transition: transform var(--d-slow) var(--e-spring), opacity .2s; will-change: transform; }
       html.dark #navInd { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
       html.navind #navInd { opacity: 1; }
@@ -1404,6 +1392,8 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       #soList.so-grid .ig-k .ig-dots { display: none; }
       @media (min-width: 640px) { #soWall > :is(.so-srch, #soHot, #soSInfo, #soStories, #soStub, #soReelBar, #soEmpty, #soNote, #soNickBox, .so-rules), #soList:not(.so-grid) { max-width: 30rem; margin-left: auto; margin-right: auto; } }
     </style>
+      <!-- สไตล์ Tailwind ที่สร้างไว้แล้ว (เดิมคอมไพล์ในเครื่องผู้ใช้ทุกครั้ง) · ต้องอยู่ท้าย head · เพิ่มคลาสใหม่แล้วรัน node tools/build-css.mjs -->
+    <link href="tailwind-index.css?v=54649dae" rel="stylesheet" />
   </head>
   <body class="h-full text-slate-800 antialiased bg-slate-50 flex flex-col">
 
@@ -2098,7 +2088,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
               </div>
               <div class="so-wrap" id="soClosed">
                 <div class="so-video">
-                  <video src="social-preview.mp4" autoplay loop muted playsinline preload="metadata" onloadeddata="if(matchMedia('(prefers-reduced-motion: reduce)').matches)this.pause()" aria-label="ตัวอย่างหน้าโซเชียลที่กำลังจะมา"></video>
+                  <video data-src="social-preview.mp4" autoplay loop muted playsinline preload="none" onloadeddata="if(matchMedia('(prefers-reduced-motion: reduce)').matches)this.pause()" aria-label="ตัวอย่างหน้าโซเชียลที่กำลังจะมา"></video>
                 </div>
                 <p class="so-p">พื้นที่โพสต์และดูความเคลื่อนไหวของเพื่อนในโรงเรียน<br>กำลังเตรียมให้ปลอดภัยก่อนเปิดใช้</p>
               </div>
@@ -9325,7 +9315,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const m = document.getElementById(id); if (!m) return; m.textContent = text || ''; m.className = 'so-msg' + (kind ? ' ' + kind : '') + (text ? '' : ' hidden');
       }
       const soMsg = (t, k) => soSay('soMsg', t, k), soNote = (t, k) => soSay('soNote', t, k);
-      function soShow(wall) { document.getElementById('soWall').classList.toggle('hidden', !wall); document.getElementById('soClosed').classList.toggle('hidden', wall); }
+      function soShow(wall) { document.getElementById('soWall').classList.toggle('hidden', !wall); document.getElementById('soClosed').classList.toggle('hidden', wall); if (!wall) { const v = document.querySelector('#soClosed video'); if (v && !v.getAttribute('src')) v.src = v.dataset.src; } }
       function soAgo(iso) {
         const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
         if (s < 60) return 'เมื่อกี้'; if (s < 3600) return Math.floor(s / 60) + ' นาทีที่แล้ว'; if (s < 86400) return Math.floor(s / 3600) + ' ชม.ที่แล้ว'; return Math.floor(s / 86400) + ' วันที่แล้ว';
