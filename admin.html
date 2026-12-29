@@ -262,6 +262,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-rooms" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></symbol>
   <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M9.5 9.5h5v5h-5z"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
@@ -293,6 +294,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       <button id="tabFood" onclick="tab('food')"><svg class="i"><use href="#i-bag"/></svg>อาหาร<span class="n hidden" id="foodCount"></span></button>
       <button id="tabUsers" onclick="tab('users')"><svg class="i"><use href="#i-chart"/></svg>ผู้ใช้</button>
       <button id="tabBans" onclick="tab('bans')"><svg class="i"><use href="#i-ban"/></svg>ผู้ถูกระงับ<span class="n hidden" id="bansCount"></span></button>
+      <button id="tabAi" onclick="tab('ai')"><svg class="i"><use href="#i-ai"/></svg>AI</button>
       <button id="tabSystem" onclick="tab('system')"><svg class="i"><use href="#i-pulse"/></svg>ระบบ</button>
     </nav>
     <div class="side-foot">
@@ -478,7 +480,20 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       <div class="card"><h2>โอเพ่นแชท</h2><div id="bansOpen"><p class="muted">กำลังโหลด…</p></div></div>
     </section>
 
-    <section id="viewSystem" data-view="system" class="stack hidden">
+    <section id="viewAi" data-view="ai" class="stack hidden">
+      <div class="card" id="sec-aibudget"><h2>งบ AI</h2>
+        <div class="row"><span>ใช้ไปของงบเดือนนี้</span><b id="aiB">—</b></div>
+        <p class="sub" id="aiBNote"></p>
+        <p class="sub">งบของ AI Passport แยกต่างหาก ดูในช่อง AI Passport</p>
+      </div>
+      <details class="fold" id="sec-passport"><summary>AI Passport (คีย์ของนักเรียน)<span class="bd" id="bd-passport"></span></summary>
+        <p class="sub">นักเรียนทุกคนที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
+        <div id="passBox" class="muted">กำลังโหลด…</div>
+      </details>
+      <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI)<span class="bd" id="bd-tutor"></span></summary>
+        <p class="sub">นักเรียนมีโควตาต่อคนต่อวันคิดเป็นโทเค็น ทั้งระบบรวมไม่เกิน 300 คำถาม/วัน งบ AI แยกตามบทบาท ไม่เก็บบทสนทนา</p>
+        <div id="tutorBox" class="muted">กำลังโหลด…</div>
+      </details>
       <div class="card" id="sec-ai"><h2>ถาม <span data-bot></span> เรื่องระบบ</h2>
         <p class="sub"><span data-bot></span> เป็น AI อาจตอบผิดได้ · อ่านได้เฉพาะตัวเลขรวมของระบบ แก้อะไรไม่ได้ · ถามต่อจากคำตอบเดิมได้ · ถามได้ 10 ครั้งต่อวัน</p>
         <div id="aiThread"></div>
@@ -490,6 +505,9 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <button type="button" id="aiNew" class="hidden" onclick="aiReset()">เริ่มคุยใหม่</button>
       </div>
       <details class="fold" id="sec-aireports"><summary>คำตอบ AI ที่ถูกรายงาน</summary><div id="aiReps" style="padding:0 20px 16px"></div></details>
+    </section>
+
+    <section id="viewSystem" data-view="system" class="stack hidden">
       <div class="cols">
         <div class="card" id="sec-status"><h2>เช็กสดทุกส่วน</h2><div id="checks"></div></div>
         <div class="card"><h2>ตัวส่งแจ้งเตือน (ทุกนาที)</h2>
@@ -501,8 +519,6 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
           <div class="row"><span>ประมวลผลห้อง×คาบ 24 ชม.</span><b id="n24">—</b></div>
           <div class="row"><span>ส่งถึงเครื่องจริง 24 ชม.</span><b id="nDev">—</b></div>
           <p class="sub" id="nDevNote"></p>
-          <div class="row"><span>งบ AI เดือนนี้</span><b id="aiB">—</b></div>
-          <p class="sub" id="aiBNote"></p>
           <p class="sub" style="margin-top:12px">ส่งแจ้งเตือน 7 วันล่าสุด (ห้อง×คาบต่อวัน)</p>
           <div class="bars" id="bars"></div>
         </div>
@@ -516,14 +532,6 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       <div class="card" id="sec-storage"><h2>พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (play.classkhab.com)</h2>
         <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
-      <details class="fold" id="sec-passport"><summary>AI Passport (คีย์ของนักเรียน)<span class="bd" id="bd-passport"></span></summary>
-        <p class="sub">นักเรียนทุกคนที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
-        <div id="passBox" class="muted">กำลังโหลด…</div>
-      </details>
-      <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI)<span class="bd" id="bd-tutor"></span></summary>
-        <p class="sub">นักเรียนมีโควตาต่อคนต่อวันคิดเป็นโทเค็น ทั้งระบบรวมไม่เกิน 300 คำถาม/วัน งบ AI แยกตามบทบาท ไม่เก็บบทสนทนา</p>
-        <div id="tutorBox" class="muted">กำลังโหลด…</div>
-      </details>
     </section>
 
     <div class="foot-mobile">
@@ -1056,7 +1064,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
   const DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'], KIND = { announce: 'ประกาศ', homework: 'การบ้าน', exam: 'สอบ/ทดสอบ' };
   let ROOMS = [];
 
-  const VIEWS = { overview: 'ภาพรวม', rooms: 'ห้องและข้อความ', school: 'โรงเรียน', community: 'ชุมชน', food: 'อาหาร', users: 'ผู้ใช้', bans: 'ผู้ถูกระงับ', system: 'ระบบ' };
+  const VIEWS = { overview: 'ภาพรวม', rooms: 'ห้องและข้อความ', school: 'โรงเรียน', community: 'ชุมชน', food: 'อาหาร', users: 'ผู้ใช้', bans: 'ผู้ถูกระงับ', ai: 'AI', system: 'ระบบ' };
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   function tab(name) {
     for (const k in VIEWS) {
