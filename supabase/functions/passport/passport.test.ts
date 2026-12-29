@@ -46,7 +46,8 @@ globalThis.fetch = (async (u: string, o?: { body: string }) => {
 }) as typeof fetch;
 
 const call = await load(new URL('./index.ts', import.meta.url));
-const { signToken } = await import('../_shared/token.ts');
+const { signToken, refreshCuts } = await import('../_shared/token.ts');
+tables.teachers = [{ code_id: 'AB12', name: 'ทดสอบ ใจดี' }];
 tables.students = [{ student_id: '11111', class_id: 'ม.3/1' }, { student_id: '22222', class_id: 'ม.3/1' }];
 tables.passport_settings = [{ id: 1, enabled: false, daily_tokens: 10_000, cap_thb: 50, usd_thb: 33 }];
 tables.passport_block = []; tables.passport_keys = []; tables.passport_usage = []; tables.token_cuts = [];
@@ -143,5 +144,31 @@ const two = { token: me.token, sid: await signToken('S:22222') };
 ok((await call({ action: 'status', ...two })).ok, 'cut list cached');
 tables.token_cuts.push({ account: 'S:22222', ver: 1 });
 ok((await call({ action: 'create', ...two })).status === 401, 'a just-cut account cannot make a key');
+
+// ---------- ครู ----------
+for (const k of Object.keys(hits)) delete hits[k];
+tables.token_cuts.length = 0; await refreshCuts();
+const teacher = { ttoken: await signToken('T:AB12') };
+ok((await call({ action: 'status', ttoken: await signToken('S:11111') })).status === 401, 'a student token is not a teacher');
+ok((await call({ action: 'status', ttoken: await signToken('ม.3/1') })).status === 401, 'a room token is not a teacher');
+ok((await call({ action: 'status', ttoken: await signToken('T:ZZ99') })).status === 401, 'a teacher no longer listed');
+ok((await call({ action: 'status', ...teacher })).ok, 'teacher signs in');
+const tkey = await call({ action: 'create', ...teacher });
+ok(/^ck_[0-9a-f]{40}$/.test(tkey.key) && tables.passport_keys.at(-1)!.student_id === 'T:AB12', 'teacher key issued');
+r = await api(tkey.key, { question: 'รหัสครูของเราคือ AB12 ช่วยออกแบบใบงาน' });
+ok(r.ok && !JSON.stringify(sent!.messages).includes('AB12') && sent!.system.includes('และครู'), 'teacher asks, own code hidden from the AI');
+ok((await call({ action: 'report', answer: 'คำตอบแปลก' }, { 'x-classkhab-key': tkey.key })).ok && tables.ai_reports.at(-1)!.role === 'teacher', 'teacher report');
+let list = await admin('admin_get');
+const row = () => list.people.find((p: { student_id: string }) => p.student_id === 'T:AB12');
+ok(row().teacher === 'ทดสอบ ใจดี' && row().class_id === null && list.people.find((p: { student_id: string }) => p.student_id === '11111').teacher === null, 'admin sees the teacher name');
+list = await admin('admin_block', { student_id: 'T:AB12' });
+ok(row().blocked && (await api(tkey.key)).status === 401 && (await call({ action: 'create', ...teacher })).error === 'blocked', 'admin blocks a teacher');
+list = await admin('admin_block', { student_id: 'T:AB12', on: false });
+ok(!row().blocked, 'admin unblocks a teacher');
+for (const k of Object.keys(hits)) delete hits[k];
+const tkey2 = await call({ action: 'create', ...teacher });
+tables.token_cuts.push({ account: 'T:AB12', ver: 1 }); await refreshCuts();
+ok((await api(tkey2.key)).status === 401, 'cutting the teacher account kills the key');
+ok((await call({ action: 'create', ...teacher })).status === 401, 'a cut teacher cannot make a key');
 
 console.log(`passport: ${n}/${n} PASS`);

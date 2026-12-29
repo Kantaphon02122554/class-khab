@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { refreshCuts, verifyToken } from '../_shared/token.ts';
+import { refreshCuts, verifyTeacherToken, verifyToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
 import { hasBlockedWord } from '../_shared/chatfilter.ts';
 import { microUsd, PRICE, type Usage } from '../_shared/aiPrice.ts';
@@ -9,9 +9,10 @@ import { arabic, redact } from '../tutor/prompt.ts';
 
 // ClassKhab AI Passport (29 ธ.ค. 2569) · verify_jwt ปิด: เรียกจากโปรแกรมของนักเรียนด้วยคีย์ของ ClassKhab
 //  โปรแกรม: header x-classkhab-key (หรือ Authorization: Bearer ck_…) body {question, history?:[{r:'u'|'a', t}]}
-//  หน้าเว็บ {token, sid}: status · create · revoke
+//  หน้าเว็บ นักเรียน {token, sid} · ครู {ttoken}: status · create · revoke
 //  แอดมิน {password}: admin_get · admin_set · admin_block · admin_revoke
-// นักเรียนทุกคนที่ล็อกอินบัญชีตัวเองออกคีย์ได้ เว้นคนที่แอดมินบล็อกไว้
+// นักเรียนและครูที่ล็อกอินบัญชีตัวเองออกคีย์ได้ เว้นคนที่แอดมินบล็อกไว้
+// บัญชีในตาราง (คอลัมน์ student_id): นักเรียน = เลขประจำตัว · ครู = 'T:'+รหัสครู
 //  {action:'report'} ใช้ได้ทั้งคีย์และหน้าเว็บ
 // โมเดล คำสั่งระบบ และความยาวคำตอบกำหนดที่นี่เท่านั้น ไม่ส่งคำขอของผู้ใช้ต่อไปตรงๆ
 // ห้ามพิมพ์คำถาม คำตอบ คีย์ หรือเลขประจำตัวลง log
@@ -23,7 +24,7 @@ const MODEL = 'claude-haiku-5-5';
 const MAX_TOKENS = 600;
 const Q_MAX = 1500, TOTAL_MAX = 3000, HISTORY_MAX = 6, BODY_MAX = 30_000;
 const PER_MINUTE = 6, ALL_PER_MINUTE = 100;   // ต่อคีย์ / ทั้งระบบ กันสคริปต์ยิงรัว
-const SYSTEM = `คุณคือผู้ช่วย AI ของ ClassKhab ให้บริการผ่าน "AI Passport" แก่นักเรียนมัธยมของไทย ผู้ใช้ทุกคนอายุต่ำกว่า 18 ปีได้
+const SYSTEM = `คุณคือผู้ช่วย AI ของ ClassKhab ให้บริการผ่าน "AI Passport" แก่นักเรียนและครูโรงเรียนมัธยมของไทย ผู้ใช้ทุกคนอายุต่ำกว่า 18 ปีได้
 - คุณเป็นโปรแกรม AI ไม่ใช่คน ถ้าถูกถามให้บอกตรงๆ
 - ตอบภาษาไทย เว้นแต่ผู้ถามใช้ภาษาอื่น กระชับ ได้ใจความ ช่วยเรื่องเรียนและการเขียนโปรแกรมได้
 - ไม่สร้างเนื้อหาทางเพศ ความรุนแรงโหดร้าย ยาเสพติด อาวุธ การพนัน การแฮ็ก หรือการกลั่นแกล้งคนอื่น ไม่สวมบทเป็นคนรักหรือคนจริง
@@ -54,16 +55,20 @@ const settings = async () => (await one(db.from('passport_settings').select('ena
   ?? { enabled: false, daily_tokens: 0, cap_thb: 0, usd_thb: 33 };
 const blocked = async (sid: string) => !!(await one(db.from('passport_block').select('student_id').eq('student_id', sid).maybeSingle(), 'block'));
 const usedToday = async (sid: string) => Number((await one(db.from('passport_usage').select('tokens').eq('day', bkkDay()).eq('student_id', sid).maybeSingle(), 'usage'))?.tokens ?? 0);
-const cutVer = async (sid: string) => Number((await one(db.from('token_cuts').select('ver').eq('account', 'S:' + sid).maybeSingle(), 'cuts'))?.ver ?? 0);
+const isT = (a: string) => a.startsWith('T:');
+const cutVer = async (sid: string) => Number((await one(db.from('token_cuts').select('ver').eq('account', isT(sid) ? sid : 'S:' + sid).maybeSingle(), 'cuts'))?.ver ?? 0);
+// บัญชียังอยู่ในรายชื่อไหม (ครูดูตาราง teachers นักเรียนดูตาราง students)
+const exists = async (a: string) => !!(await one(isT(a)
+  ? db.from('teachers').select('code_id').eq('code_id', a.slice(2)).maybeSingle()
+  : db.from('students').select('student_id').eq('student_id', a).maybeSingle(), 'account'));
 
-// คีย์ → นักเรียน · null = ใช้ไม่ได้ (ไม่มี ถูกยกเลิก บัญชีถูกตัด หรือไม่อยู่ในรายชื่อนักเรียนแล้ว)
+// คีย์ → เจ้าของ · null = ใช้ไม่ได้ (ไม่มี ถูกยกเลิก บัญชีถูกตัด หรือไม่อยู่ในรายชื่อแล้ว)
 async function keyOwner(key: string): Promise<{ sid: string; keyId: number } | null> {
   if (!/^ck_[0-9a-f]{40}$/.test(key)) return null;
   const k = await one(db.from('passport_keys').select('id, student_id, ver, revoked_at').eq('key_hash', await hashKey(key)).maybeSingle(), 'key');
   if (!k || k.revoked_at) return null;
   if (await cutVer(k.student_id) > k.ver) return null;
-  const s = await one(db.from('students').select('student_id').eq('student_id', k.student_id).maybeSingle(), 'student');
-  return s ? { sid: k.student_id, keyId: k.id } : null;
+  return await exists(k.student_id) ? { sid: k.student_id, keyId: k.id } : null;
 }
 
 async function knownIds(texts: string[]): Promise<Set<string> | undefined> {
@@ -88,7 +93,7 @@ async function ask(b: any, sid: string, keyId: number): Promise<Response> {
   // ไม่ใช้ตัวกรองแชต (มันกันลิงก์และเลขยาว โค้ดธรรมดาจะส่งไม่ได้) · กันคำหยาบ/คำอันตราย ส่วนอีเมล เบอร์ เลขประจำตัว ถูกซ่อนด้านล่าง
   if ([question, ...history.filter((h: { role: string }) => h.role === 'user').map((h: { content: string }) => h.content)].some(hasBlockedWord)) return fail('filter', 422);
   const known = await knownIds([question, ...history.map((h: { content: string }) => h.content)]);
-  const hide = (t: string) => redact(t, { ids: true, sid, known });
+  const hide = (t: string) => redact(t, { ids: true, sid: isT(sid) ? sid.slice(2) : sid, known });
   const messages = [...history.map((h: { role: string; content: string }) => ({ role: h.role, content: hide(h.content) })), { role: 'user', content: hide(question) }];
   while (messages[0].role !== 'user') messages.shift();
 
@@ -135,12 +140,12 @@ async function report(b: any, sid: string): Promise<Response> {
   const answer = clean(b.answer, 1500);
   if (!answer) return fail('empty', 400);
   if (!(await reserve(db, 'pprep:' + sid, 5, 86400)).ok) return fail('rate', 429);
-  await one(db.from('ai_reports').insert({ role: 'student', question: '', answer: redact(answer, { ids: true }).slice(0, 1500), reason: redact(clean(b.reason, 180) || 'AI Passport', { ids: true }).slice(0, 200) }), 'report');
+  await one(db.from('ai_reports').insert({ role: isT(sid) ? 'teacher' : 'student', question: '', answer: redact(answer, { ids: true }).slice(0, 1500), reason: redact(clean(b.reason, 180) || 'AI Passport', { ids: true }).slice(0, 200) }), 'report');
   return json({ ok: true });
 }
 
 // deno-lint-ignore no-explicit-any
-async function student(b: any, sid: string): Promise<Response> {
+async function account(b: any, sid: string): Promise<Response> {
   const s = await settings();
   const info = async () => {
     const k = await one(db.from('passport_keys').select('prefix, ver, created_at, last_used_at').eq('student_id', sid).is('revoked_at', null).maybeSingle(), 'key');
@@ -178,7 +183,7 @@ async function admin(b: any, ip: string): Promise<Response> {
   } else if (b.action === 'admin_block') {
     if (b.on === false) await one(db.from('passport_block').delete().eq('student_id', sid), 'block');
     else {
-      if (!await one(db.from('students').select('student_id').eq('student_id', sid).maybeSingle(), 'student')) return json({ ok: false, error: 'no_student' }, 404);
+      if (!await exists(sid)) return json({ ok: false, error: 'no_student' }, 404);
       await one(db.from('passport_block').upsert({ student_id: sid }, { onConflict: 'student_id', ignoreDuplicates: true }), 'block');
       await one(db.from('passport_keys').update({ revoked_at: new Date().toISOString() }).eq('student_id', sid).is('revoked_at', null), 'revoke');
     }
@@ -207,14 +212,19 @@ async function admin(b: any, ip: string): Promise<Response> {
     .map((id) => ({ student_id: id, blocked: banned.has(id), key: keyOf.get(id) ?? null, today: Number(usedBy.get(id)?.day_tokens ?? 0), month: Number(usedBy.get(id)?.tokens ?? 0) }))
     .sort((a, b) => Number(b.blocked) - Number(a.blocked) || b.month - a.month || a.student_id.localeCompare(b.student_id));
   const shown = all.slice(0, Math.max(100, banned.size));
-  const students = shown.length ? await one(db.from('students').select('student_id, class_id').in('student_id', shown.map((p) => p.student_id)), 'students') : [];
+  const sids = shown.map((p) => p.student_id).filter((a) => !isT(a)), tids = shown.map((p) => p.student_id).filter(isT).map((a) => a.slice(2));
+  const students = sids.length ? await one(db.from('students').select('student_id, class_id').in('student_id', sids), 'students') : [];
+  const teachers = tids.length ? await one(db.from('teachers').select('code_id, name').in('code_id', tids), 'teachers') : [];
   return json({
     ok: true, settings: s,
     keys: keys.length, blocked: banned.size, total_people: all.length,
     granted_today: keys.length * s.daily_tokens,   // โควตาที่แจกต่อวัน = จำนวนคีย์ที่ใช้อยู่ × โควตาต่อคน
     today: { tokens: t.tokens, calls: t.calls, thb: thb(t.micro) },
     month: { tokens: m.tokens, calls: m.calls, thb: thb(m.micro) },
-    people: shown.map((p) => ({ ...p, class_id: students.find((x: { student_id: string }) => x.student_id === p.student_id)?.class_id ?? null })),
+    people: shown.map((p) => ({
+      ...p, class_id: students.find((x: { student_id: string }) => x.student_id === p.student_id)?.class_id ?? null,
+      teacher: isT(p.student_id) ? String(teachers.find((x: { code_id: string }) => 'T:' + x.code_id === p.student_id)?.name ?? '') : null,
+    })),
   });
 }
 
@@ -242,8 +252,14 @@ Deno.serve(safe(async (req) => {
     return b.action === 'report' ? report(b, who.sid) : ask(b, who.sid, who.keyId);
   }
   if (b.action === 'create') await refreshCuts();   // บัญชีที่เพิ่งถูกตัดต้องออกคีย์ใหม่ไม่ได้ ไม่รอรอบจำ 5 นาที
-  const classId = await verifyToken(b.token);
-  const sid = classId ? await studentOf(db, b.sid, classId) : null;
+  let sid: string | null;
+  if (b.ttoken !== undefined) {
+    const tid = await verifyTeacherToken(b.ttoken);
+    sid = tid && await exists('T:' + tid) ? 'T:' + tid : null;
+  } else {
+    const classId = await verifyToken(b.token);
+    sid = classId ? await studentOf(db, b.sid, classId) : null;
+  }
   if (!sid) return json({ ok: false, error: 'auth' }, 401);
-  return student(b, sid);
+  return account(b, sid);
 }));
