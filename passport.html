@@ -104,7 +104,9 @@ ul { padding-left: 20px; }
   const $ = (id) => document.getElementById(id);
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const me = () => { let sid; try { sid = JSON.parse(read('classkhab_student') || 'null')?.sid; } catch (e) { sid = undefined; } return { token: read('classkhab_token'), sid }; };
+  const obj = (k) => { try { return JSON.parse(read(k) || 'null') || {}; } catch (e) { return {}; } };
+  // ครูที่ล็อกอินอยู่ส่งโทเค็นครู · นักเรียนส่งโทเค็นห้อง + sid
+  const me = () => { const t = obj('classkhab_teacher').token; return t ? { ttoken: t } : { token: read('classkhab_token'), sid: obj('classkhab_student').sid }; };
   let newKey = '', lastAnswer = '';
 
   $('exJs').textContent = `const res = await fetch('${URL_}', {
@@ -131,9 +133,9 @@ print(json.load(urllib.request.urlopen(req))['answer'])`;
 
   async function load() {
     const id = me();
-    if (!id.token || !id.sid) { $('state').textContent = 'เข้าสู่ระบบด้วยบัญชีนักเรียนใน ClassKhab ก่อน แล้วกลับมาหน้านี้'; return; }
+    if (!id.ttoken && (!id.token || !id.sid)) { $('state').textContent = 'เข้าสู่ระบบด้วยบัญชีของตัวเองใน ClassKhab ก่อน (นักเรียนหรือครู) แล้วกลับมาหน้านี้'; return; }
     const r = await app('status');
-    if (!r.ok) { $('state').textContent = r.status === 401 ? 'เข้าสู่ระบบด้วยบัญชีนักเรียนใน ClassKhab ใหม่อีกครั้ง' : 'ยังเปิดใช้ไม่ได้ ลองใหม่ภายหลัง'; return; }
+    if (!r.ok) { $('state').textContent = r.status === 401 ? 'เข้าสู่ระบบ ClassKhab ใหม่อีกครั้ง' : 'ยังเปิดใช้ไม่ได้ ลองใหม่ภายหลัง'; return; }
     const open = r.enabled && !r.blocked;
     $('state').textContent = !r.enabled ? 'ตอนนี้ปิดให้บริการอยู่' : r.blocked ? 'บัญชีนี้ถูกระงับการใช้ AI Passport ถ้าคิดว่าผิดพลาดให้ติดต่อแอดมิน' : '';
     show('boxState', !open); show('boxKey', open || !!r.key); show('boxTry', open);

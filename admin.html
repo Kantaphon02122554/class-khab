@@ -486,8 +486,8 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <p class="sub" id="aiBNote"></p>
         <p class="sub">งบของ AI Passport แยกต่างหาก ดูในช่อง AI Passport</p>
       </div>
-      <details class="fold" id="sec-passport"><summary>AI Passport (คีย์ของนักเรียน)<span class="bd" id="bd-passport"></span></summary>
-        <p class="sub">นักเรียนทุกคนที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
+      <details class="fold" id="sec-passport"><summary>AI Passport (คีย์ของนักเรียนและครู)<span class="bd" id="bd-passport"></span></summary>
+        <p class="sub">นักเรียนและครูที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
         <div id="passBox" class="muted">กำลังโหลด…</div>
       </details>
       <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI)<span class="bd" id="bd-tutor"></span></summary>
@@ -2152,7 +2152,7 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       .forEach(([label, v]) => { const d = mk('div', null, label); d.prepend(mk('b', null, v)); stats.append(d); });
     box.append(stats);
     const onoff = mk('button', s.enabled ? null : 'pri', s.enabled ? 'ปิดบริการ' : 'เปิดบริการ'); onoff.type = 'button';
-    onoff.onclick = () => { if (confirm(s.enabled ? 'ปิด AI Passport ตอนนี้?' : 'เปิด AI Passport ให้นักเรียนทุกคนในโรงเรียนใช้?')) loadPass({ action: 'admin_set', enabled: !s.enabled }); };
+    onoff.onclick = () => { if (confirm(s.enabled ? 'ปิด AI Passport ตอนนี้?' : 'เปิด AI Passport ให้นักเรียนและครูทุกคนใช้?')) loadPass({ action: 'admin_set', enabled: !s.enabled }); };
     const form = mk('form'); form.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0';
     const field = (label, value, width) => { const l = mk('label', 'sub', label), i = mk('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = value; i.style.cssText = 'display:block;width:' + width; l.append(i); form.append(l); return i; };
     const daily = field('โทเค็นต่อคนต่อวัน', s.daily_tokens, '120px'), cap = field('เพดานต่อเดือน (บาท)', s.cap_thb, '120px'), rate = field('บาทต่อดอลลาร์', s.usd_thb, '90px');
@@ -2167,13 +2167,15 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     if (!r.people.length) box.append(mk('p', 'muted', 'ยังไม่มีใครออกคีย์'));
     else if (r.total_people > r.people.length) box.append(mk('p', 'muted', 'แสดง ' + n(r.people.length) + ' คนที่ใช้มากสุด จากทั้งหมด ' + n(r.total_people) + ' คน'));
     for (const p of r.people) {
-      const row = mk('div', 'row'), who = mk('span', null, p.student_id + ' · ' + (p.class_id || 'ไม่พบห้อง'));
+      // ครู: โชว์ชื่อ (รหัสครูใช้เป็นค่าสั่งงานเท่านั้น)
+      const t = typeof p.teacher === 'string', label = t ? (p.teacher.startsWith('ครู') ? p.teacher : 'ครู ' + p.teacher).trim() : p.student_id;
+      const row = mk('div', 'row'), who = mk('span', null, t ? label : label + ' · ' + (p.class_id || 'ไม่พบห้อง'));
       who.append(mk('small', 'muted', ' · ' + (p.blocked ? 'ถูกบล็อก' : p.key ? 'คีย์ ' + p.key + '…' : 'ไม่มีคีย์') + ' · วันนี้ ' + n(p.today) + ' · เดือนนี้ ' + n(p.month)));
       const acts = mk('span', 'chips');
       const off = mk('button', null, 'ยกเลิกคีย์'); off.type = 'button'; off.disabled = !p.key;
-      off.onclick = () => { if (confirm('ยกเลิกคีย์ของ ' + p.student_id + '?')) loadPass({ action: 'admin_revoke', student_id: p.student_id }); };
+      off.onclick = () => { if (confirm('ยกเลิกคีย์ของ ' + label + '?')) loadPass({ action: 'admin_revoke', student_id: p.student_id }); };
       const out = mk('button', null, p.blocked ? 'ปลดบล็อก' : 'บล็อก'); out.type = 'button';
-      out.onclick = () => { if (confirm(p.blocked ? 'ปลดบล็อก ' + p.student_id + '?' : 'บล็อก ' + p.student_id + '? คีย์จะถูกยกเลิกด้วย')) loadPass({ action: 'admin_block', student_id: p.student_id, on: !p.blocked }); };
+      out.onclick = () => { if (confirm(p.blocked ? 'ปลดบล็อก ' + label + '?' : 'บล็อก ' + label + '? คีย์จะถูกยกเลิกด้วย')) loadPass({ action: 'admin_block', student_id: p.student_id, on: !p.blocked }); };
       acts.append(off, out); row.append(who, acts); box.append(row);
     }
     return true;
