@@ -51,7 +51,9 @@
         'html.dark #netSay{background:#0f172a;color:#e2e8f0;border-color:#1e293b}html.dark #netSay button,html.dark #netSay input{background:#1e293b;color:#e2e8f0;border-color:#334155}' +
         'html.dark #netSay button[aria-pressed="true"],html.dark #netSay .nsGo{background:#2563eb;border-color:#2563eb;color:#fff}html.dark #netSay p{color:#94a3b8}html.dark #netSay p.er{color:#fca5a5}' +
         'html.dark #netDock button,html.dark #netEmo{background:rgba(30,41,59,.95);color:#e2e8f0}html.dark #netRules>div{background:#0f172a;color:#e2e8f0}html.dark #netRules button{background:#1e293b;color:#e2e8f0;border-color:#334155}html.dark #netRules button.ok{background:#2563eb;border-color:#2563eb;color:#fff}' +
-        '#netPill.hidden,#netDock.hidden,#netDock .hidden,#netEmo.hidden,#netLog.hidden,#netRules.hidden,#netSay.hidden,#netSay .hidden{display:none}';
+        '#netPill.hidden,#netDock.hidden,#netDock .hidden,#netEmo.hidden,#netLog.hidden,#netRules.hidden,#netSay.hidden,#netSay .hidden{display:none}' +
+        // มือถือแนวตั้ง: ปุ่มออนไลน์อยู่ในช่องระหว่างปุ่มกลับกับแผนที่ย่อ (ข้อความยาวขึ้นสองบรรทัด) ไม่ให้ทับป้ายบอกทาง (#tgt)
+        '@media (min-width:360px) and (max-width:600px){body.game #netPill{top:calc(18px + env(safe-area-inset-top));left:calc(50% - 18px);max-width:calc(100% - 210px);white-space:normal;line-height:1.3}}';
       document.head.appendChild(css);
       var pill = document.createElement('button'); pill.type = 'button'; pill.id = 'netPill'; pill.className = 'hidden'; pill.textContent = 'เล่นออนไลน์';
       var bar = document.createElement('div'); bar.id = 'netEmo'; bar.className = 'hidden';

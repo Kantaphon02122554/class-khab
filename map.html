@@ -180,7 +180,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
 <script>/* เลือกตัวละครใน play.html แล้ว = ใช้ตัวนั้นในแผนที่ (?ava=0 ปิด) */ (function () { var s = location.search, saved = null; try { saved = localStorage.getItem('classkhab_look3a'); } catch (e) { /* ไม่มี localStorage */ } if (/[?&]ava=2\b/.test(s) || (saved && !/[?&](ava|game|quiz)=/.test(s))) document.write('<script src="student2.js?v=3"><\/script>'); })();</script>
-<script src="mapnet.js?v=4"></script>
+<script src="mapnet.js?v=5"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
@@ -1920,21 +1920,29 @@ function showRoom(code, placeId) {   // ตารางการใช้ห้�
 }
 
 // ===== ปุ่ม "คาบถัดไปของฉันอยู่ที่ไหน" =====
+function teacherSchedule() {   // ครูใช้ตารางสอนของตัวเองที่หน้าหลักเก็บไว้ตอนล็อกอิน (day เป็นเลข 1–5)
+  try {
+    var t = JSON.parse(localStorage.getItem('classkhab_teacher') || 'null');
+    if (!t || !t.name) return null;
+    return (t.schedule || []).map(function (s) { return { day: DAY_TH[s.day], period: s.period, subject: s.subject, room: s.room || '-', cls: s.class }; });
+  } catch (e) { return null; }
+}
 $('where').onclick = function () {
-  var btn = this, cls = myClass(), now = bkkNow();
+  var btn = this, mine = teacherSchedule(), cls = myClass(), now = bkkNow();
   function say(title, text, extra) { var c = el('div', 'card acc'); c.appendChild(el('b', null, title)); if (text) c.appendChild(el('div', 'muted', text)); if (extra) c.appendChild(extra); out.replaceChildren(c); }
-  if (!cls) { var a = el('a', null, 'ไปหน้าตาราง'); a.href = 'index.html'; a.style.color = 'var(--acc)'; say('ยังไม่ได้เลือกห้อง', 'เลือกห้องในหน้าตารางก่อน แล้วกลับมาที่นี่', a); return; }
+  if (!mine && !cls) { var a = el('a', null, 'ไปหน้าตาราง'); a.href = 'index.html'; a.style.color = 'var(--acc)'; say('ยังไม่ได้เลือกห้อง', 'เลือกห้องในหน้าตารางก่อน แล้วกลับมาที่นี่', a); return; }
   if (now.dow > 5) { select(null); say('วันนี้ไม่มีเรียน', 'ลองกดอาคารบนแผนที่เพื่อดูห้องและตารางแต่ละวัน'); return; }
   btn.disabled = true; say('กำลังหาคาบถัดไป…', '');
-  mySchedule(cls).then(function (sched) {
+  (mine ? Promise.resolve(mine) : mySchedule(cls)).then(function (sched) {
     btn.disabled = false;
     var n = nextClass(sched, now);
     if (!n) { select(null); say('วันนี้ไม่มีคาบแล้ว', ''); return; }
     var it = n.item, loc = resolveRoom(it.room), head = (n.running ? 'ตอนนี้ · ' : 'คาบถัดไป · ') + 'คาบ ' + it.period + ' (' + n.start + '–' + n.end + ')';
-    if (!it.room || it.room === '-') { select(null); say(head, it.subject + ' · คาบนี้ไม่ได้ระบุสถานที่'); return; }
-    if (!loc) { select(null); say(head, it.subject + ' · ห้อง ' + it.room + ' · ยังไม่มีตำแหน่งของห้องนี้ในแผนที่'); return; }
+    var what = it.subject + (it.cls ? ' · ชั้น ' + it.cls : '');
+    if (!it.room || it.room === '-') { select(null); say(head, what + ' · คาบนี้ไม่ได้ระบุสถานที่'); return; }
+    if (!loc) { select(null); say(head, what + ' · ห้อง ' + it.room + ' · ยังไม่มีตำแหน่งของห้องนี้ในแผนที่'); return; }
     if (loc.t === 'b') select(['b' + loc.id], loc.level); else select(placeKeys(loc.id));
-    var c = el('div', 'card acc'); c.appendChild(el('b', null, head)); c.appendChild(el('div', null, it.subject)); c.appendChild(el('div', null, 'ห้อง ' + it.room + ' · ' + whereText(loc)));
+    var c = el('div', 'card acc'); c.appendChild(el('b', null, head)); c.appendChild(el('div', null, what)); c.appendChild(el('div', null, 'ห้อง ' + it.room + ' · ' + whereText(loc)));
     out.replaceChildren(c);
   }).catch(function () { btn.disabled = false; say('โหลดตารางไม่ได้', 'ลองใหม่อีกครั้ง'); });
 };
