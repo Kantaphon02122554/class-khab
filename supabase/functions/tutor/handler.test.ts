@@ -597,9 +597,10 @@ test('แอดมิน: คีย์ปุ่มตรงกับหน้า
   const { ADMIN_SECTIONS } = await import('./adminChat.ts');
   const html = (await import('node:fs')).readFileSync(new URL('../../../admin.html', import.meta.url), 'utf8');
   const map = html.slice(html.indexOf('const AI_SECTIONS = {'), html.indexOf('const aiGoTo'));
-  const pairs = [...map.matchAll(/(\w+): \['([\w-]+)'\]/g)].map((m) => [m[1], m[2]]);
+  // ปุ่มหนึ่งชี้ได้หลายส่วน (chat_reports มี 2 ส่วน)
+  const pairs = [...map.matchAll(/(\w+): \[([^\]]+)\]/g)].map((m) => [m[1], [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1])] as [string, string[]]);
   assert.deepEqual(pairs.map((p) => p[0]).sort(), Object.keys(ADMIN_SECTIONS).sort());
-  for (const [key, at] of pairs) assert.ok(at.startsWith('sec-') ? html.includes(`id="${at}"`) : html.includes(`data-view="${at}"`), key + ' → ' + at);
+  for (const [key, list] of pairs) for (const at of list) assert.ok(at.startsWith('sec-') ? html.includes(`id="${at}"`) : html.includes(`data-view="${at}"`), key + ' → ' + at);
 });
 
 test('แชทครู: ตั้งเตือนเป็นของครูคนนี้เอง ลงตารางครูเท่านั้น ชื่อห้องไม่ถึง AI และชวนเปิดแจ้งเตือน', async () => {
