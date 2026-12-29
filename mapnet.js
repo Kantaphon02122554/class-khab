@@ -43,15 +43,15 @@
         '#netRules{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);font-family:Anuphan,sans-serif}' +
         '#netRules>div{background:#fff;color:#0f172a;border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:100%;overflow:auto}#netRules h2{margin:0 0 8px;font-size:17px}#netRules ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.6}' +
         '#netRules button{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font:600 15px Anuphan,sans-serif;cursor:pointer}#netRules button.ok{background:#2563eb;border-color:#2563eb;color:#fff}' +
-        '#netSay{position:absolute;left:8px;right:8px;margin:0 auto;max-width:460px;top:calc(100px + env(safe-area-inset-top));z-index:32;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:16px;padding:10px;font-family:Anuphan,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.18)}' +
-        '#netSay .nsR{display:flex;gap:8px;align-items:center}#netSay button{font-family:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;padding:0 14px;font-size:14px}' +
-        '#netSay button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff}#netSay .nsX{margin-left:auto;padding:0;width:44px}' +
+        '#netSay,#netFr{position:absolute;left:8px;right:8px;margin:0 auto;max-width:460px;top:calc(100px + env(safe-area-inset-top));z-index:32;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:16px;padding:10px;font-family:Anuphan,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.18)}' +
+        '#netSay .nsR,#netFr .nsR{display:flex;gap:8px;align-items:center}#netFr b{font-size:16px;overflow-wrap:anywhere}#netFr .nsGo{width:100%;margin-top:8px}#netSay button,#netFr button{font-family:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;padding:0 14px;font-size:14px}' +
+        '#netSay button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb;color:#fff}#netSay .nsX,#netFr .nsX{margin-left:auto;padding:0;width:44px;flex:none}' +
         '#netSay input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #cbd5e1;padding:0 12px;font:16px Anuphan,sans-serif;background:#fff;color:#0f172a}' +
-        '#netSay .nsGo{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}#netSay button:disabled{opacity:.5}#netSay p{margin:6px 2px 0;font-size:12px;color:#64748b}#netSay p.er{color:#b91c1c}' +
-        'html.dark #netSay{background:#0f172a;color:#e2e8f0;border-color:#1e293b}html.dark #netSay button,html.dark #netSay input{background:#1e293b;color:#e2e8f0;border-color:#334155}' +
-        'html.dark #netSay button[aria-pressed="true"],html.dark #netSay .nsGo{background:#2563eb;border-color:#2563eb;color:#fff}html.dark #netSay p{color:#94a3b8}html.dark #netSay p.er{color:#fca5a5}' +
+        '#netSay .nsGo,#netFr .nsGo{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}#netSay button:disabled,#netFr button:disabled{opacity:.5}#netSay p,#netFr p{margin:6px 2px 0;font-size:12px;color:#64748b}#netSay p.er,#netFr p.er{color:#b91c1c}' +
+        'html.dark #netSay,html.dark #netFr{background:#0f172a;color:#e2e8f0;border-color:#1e293b}html.dark #netFr button,html.dark #netSay button,html.dark #netSay input{background:#1e293b;color:#e2e8f0;border-color:#334155}' +
+        'html.dark #netSay button[aria-pressed="true"],html.dark #netSay .nsGo,html.dark #netFr .nsGo{background:#2563eb;border-color:#2563eb;color:#fff}html.dark #netSay p,html.dark #netFr p{color:#94a3b8}html.dark #netSay p.er,html.dark #netFr p.er{color:#fca5a5}' +
         'html.dark #netDock button,html.dark #netEmo{background:rgba(30,41,59,.95);color:#e2e8f0}html.dark #netRules>div{background:#0f172a;color:#e2e8f0}html.dark #netRules button{background:#1e293b;color:#e2e8f0;border-color:#334155}html.dark #netRules button.ok{background:#2563eb;border-color:#2563eb;color:#fff}' +
-        '#netPill.hidden,#netDock.hidden,#netDock .hidden,#netEmo.hidden,#netLog.hidden,#netRules.hidden,#netSay.hidden,#netSay .hidden{display:none}' +
+        '#netPill.hidden,#netDock.hidden,#netDock .hidden,#netEmo.hidden,#netLog.hidden,#netRules.hidden,#netSay.hidden,#netSay .hidden,#netFr.hidden,#netFr .hidden{display:none}' +
         // มือถือแนวตั้ง: ปุ่มออนไลน์อยู่ในช่องระหว่างปุ่มกลับกับแผนที่ย่อ (ข้อความยาวขึ้นสองบรรทัด) ไม่ให้ทับป้ายบอกทาง (#tgt)
         '@media (min-width:360px) and (max-width:600px){body.game #netPill{top:calc(18px + env(safe-area-inset-top));left:calc(50% - 18px);max-width:calc(100% - 210px);white-space:normal;line-height:1.3}}';
       document.head.appendChild(css);
@@ -109,6 +109,104 @@
       $('stage').append(dock, log, panel, rules);
       // แตะในแผงแชทต้องไม่ไปเลื่อน/หมุนแผนที่
       ['pointerdown', 'touchstart', 'wheel', 'click', 'dblclick', 'keydown'].forEach(function (t) { [panel, dock, bar, rules].forEach(function (box) { box.addEventListener(t, function (e) { e.stopPropagation(); }); }); });
+      // ---------- แตะตัวละครเพื่อแอดเพื่อน ----------
+      // รหัสคนขอจากเซิร์ฟเวอร์เกมทีละคนตอนแตะ (Supabase เข้ารหัสมา) แล้ว social เป็นคนเปิดรหัสและบันทึก
+      var canAdd = false, fr = null;
+      var fName = el('b'), fNick = el('p'), fNote = el('p'), fGo = el('button', { type: 'button', className: 'nsGo' });
+      var fX = el('button', { type: 'button', className: 'nsX', textContent: '✕' }); fX.setAttribute('aria-label', 'ปิด'); fNote.setAttribute('aria-live', 'polite');
+      var frBox = el('div', { id: 'netFr', className: 'hidden' }, [el('div', { className: 'nsR' }, [fName, fX]), fNick, fNote, fGo]);
+      frBox.setAttribute('role', 'dialog'); frBox.setAttribute('aria-label', 'เพิ่มเพื่อน');
+      $('stage').append(frBox);
+      ['pointerdown', 'touchstart', 'wheel', 'click', 'dblclick', 'keydown'].forEach(function (t) { frBox.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      fX.onclick = closeFr;
+      window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFr(); });
+      var FR_ERR = {
+        nick_needed: 'ตั้งชื่อในโซเชียลก่อน จึงจะแอดเพื่อนได้', gone: 'คนนี้ยังเพิ่มจากแผนที่ไม่ได้ (อาจยังไม่ได้ตั้งชื่อในโซเชียล)',
+        closed: 'โซเชียลของห้องคุณยังไม่เปิด', banned: 'คุณถูกระงับการใช้โซเชียลชั่วคราว', slow: 'กดเร็วไป รอสักครู่',
+        auth: 'ล็อกอินในแอปใหม่ก่อน', need_email_login: 'ล็อกอินด้วยอีเมลโรงเรียนในแอปก่อน'
+      };
+      function closeFr() { if (!fr) return; clearTimeout(fr.wait); fr = null; frBox.classList.add('hidden'); sync(); }
+      function frSay(text, bad, label, act) {
+        fNote.textContent = text || ''; fNote.className = (bad ? 'er' : '') + (text ? '' : ' hidden');
+        fGo.textContent = label || ''; fGo.className = 'nsGo' + (label ? '' : ' hidden'); fGo.disabled = !act; fGo.onclick = act || null;
+      }
+      function social(action, code) {
+        var st = read('classkhab_student'), tok = null;
+        try { tok = localStorage.getItem('classkhab_token'); } catch (e) { tok = null; }
+        if (!tok || !st || !st.sid) return Promise.resolve({ ok: false, error: 'auth' });
+        // av = สีประจำตัว ลำดับเดียวกับ COLORS ใน play.html (ใช้เฉพาะตอนเรายังไม่มีโปรไฟล์โซเชียล)
+        var av = Math.max(0, ['#0f172a', '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed'].indexOf((read('classkhab_profile') || {}).color));
+        var body = { action: action, token: tok, sid: st.sid, m: code, av: av };
+        if (dev.social) return dev.social(body);
+        return fetch(SB + '/functions/v1/social', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: m.anonKey, Authorization: 'Bearer ' + m.anonKey }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'net' }; });
+      }
+      function frShow(c, r) {
+        if (r.nick) { fNick.textContent = 'ชื่อในโซเชียล: ' + r.nick; fNick.className = ''; }
+        if (!r.ok || r.enabled === false) {
+          var why = r.enabled === false ? 'closed' : r.error, noNick = why === 'nick_needed';
+          frSay(FR_ERR[why] || 'ไม่สำเร็จ แตะตัวละครใหม่อีกครั้ง', true, noNick ? 'ตั้งชื่อ' : '', noNick ? function () { location.href = 'play.html'; } : null);
+          return;
+        }
+        if (r.is_following) { frSay('ถ้าอีกคนเพิ่มคุณด้วย จะคุยแบบเพื่อนได้', false, 'เพิ่มแล้ว'); return; }
+        frSay('', false, 'เพิ่มเพื่อน', function () { fGo.disabled = true; social('follow', c.code).then(function (x) { if (fr === c) frShow(c, x); }); });
+      }
+      function openFr(id) {
+        closeSay(); emoOpen = false;
+        if (fr) clearTimeout(fr.wait);
+        var c = fr = { id: id, code: null, wait: 0 };
+        fName.textContent = peers[id].n; fNick.textContent = ''; fNick.className = 'hidden';
+        frBox.classList.remove('hidden');
+        if (teacher) frSay('บัญชีครูแอดเพื่อนได้ในหน้าโซเชียลของแอป');
+        else {
+          frSay('กำลังโหลด…');
+          ws.send(JSON.stringify({ t: 'f', id: id }));
+          c.wait = setTimeout(function () { if (fr === c && !c.code) frSay('โหลดไม่สำเร็จ แตะตัวละครใหม่อีกครั้ง', true); }, 6000);
+        }
+        sync();
+      }
+      function gotFr(d) {
+        var c = fr; if (!c || c.id !== d.id || c.code || teacher) return;
+        clearTimeout(c.wait);
+        if (!d.f) { frSay('คนนี้เพิ่มจากแผนที่ไม่ได้ (บัญชีครู หรือต้องเปิดแผนที่ใหม่)'); return; }
+        c.code = d.f;
+        social('follow_status', c.code).then(function (r) { if (fr === c) frShow(c, r); });
+      }
+      // เห็นตัวจริงบนจอไหม: ยิงเส้นจากกล้องไปกลางตัวและหัว มีของทึบบังทั้งสองจุด = แตะไม่ติด
+      // (ไม่นับตัวเราและตัวเพื่อนคนอื่น · ทำเฉพาะตอนจุดแตะโดนตัวละคร ไม่ได้ทำทุกเฟรม)
+      var ray = null;
+      function seen(cam, o) {
+        var solid = [], skip = Object.keys(peers).map(function (k) { return peers[k].body; });
+        skip.push(walk.body);
+        (function add(x) {
+          if (!x.visible || skip.indexOf(x) >= 0) return;
+          if (x.isMesh && !x.isSkinnedMesh) { var mt = [].concat(x.material)[0]; if (mt && !(mt.transparent && mt.opacity < 0.6)) solid.push(x); }
+          x.children.forEach(add);
+        })(m.scene());
+        ray = ray || new T.Raycaster();
+        return [0.11, 0.19].some(function (up) {
+          var dir = new T.Vector3(o.body.position.x, o.body.position.y + up, o.body.position.z).sub(cam.position);
+          ray.far = dir.length() - 0.06; ray.set(cam.position, dir.normalize());
+          return !ray.intersectObjects(solid, false).length;
+        });
+      }
+      // map.html เรียกตอนแตะในมุมเดิน · x,y = จุดบนจอ
+      function tap(x, y, w, h, cam) {
+        if (!canAdd || !ws || ws.readyState !== 1 || m.view() !== 'walk') return false;
+        var v = new T.Vector3(), hits = [];
+        var at = function (p, up) { v.set(p.x, p.y + up, p.z).project(cam); return v.z > -1 && v.z < 1 ? [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h] : null; };
+        Object.keys(peers).forEach(function (id) {
+          var o = peers[id]; if (!o.on || !o.body.visible) return;
+          var a = at(o.body.position, 0), b = at(o.body.position, 0.222); if (!a || !b) return;   // เท้า ถึง ป้ายชื่อ
+          var dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
+          var t = len2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / len2)) : 0;
+          if (Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) > Math.max(24, Math.sqrt(len2) * 0.3)) return;
+          hits.push({ id: Number(id), o: o, d: cam.position.distanceTo(o.body.position) });
+        });
+        hits.sort(function (p, q) { return p.d - q.d; });   // ซ้อนกัน เอาคนหน้าสุด
+        for (var i = 0; i < hits.length; i++) if (seen(cam, hits[i].o)) { openFr(hits[i].id); return true; }
+        closeFr(); return false;
+      }
       function hint(text, bad) { info.textContent = text || (mode === 'all' ? 'ส่งถึงเพื่อนและทุกคนในโรงเรียนที่เปิดโหมด "ทุกคน" · ข้อความถูกตรวจ และแอดมินอ่านได้' : 'คุยกับเพื่อนที่ติดตามกันทั้งสองฝั่ง · แอดมินอ่านข้อความได้'); info.className = bad ? 'er' : ''; }
       function paintMode() {
         only.classList.toggle('hidden', allOn); bFr.classList.toggle('hidden', teacher || !allOn); bAll.classList.toggle('hidden', teacher || !allOn);
@@ -123,7 +221,7 @@
       function openSay() {
         if (!chatOn || m.view() !== 'walk') return;
         walk.key.f = walk.key.t = walk.key.s = 0;
-        emoOpen = false; panel.classList.remove('hidden'); paintMode(); sync(); input.focus();
+        closeFr(); emoOpen = false; panel.classList.remove('hidden'); paintMode(); sync(); input.focus();
       }
       function closeSay() { if (panel.classList.contains('hidden')) return; panel.classList.add('hidden'); input.blur(); sync(); }
       var sending = false;
@@ -347,6 +445,7 @@
       function add(p) { remove(p.id); var o = makeBody(p); peers[p.id] = o; if (p.s) target(p.s); }
       function remove(id) {
         var o = peers[id]; if (!o) return;
+        if (fr && fr.id === Number(id)) closeFr();
         undress(o);
         if (o.emo) drop(o.emo);
         if (o.say) drop(o.say);
@@ -383,15 +482,16 @@
           sock.onmessage = function (ev) {
             if (my !== gen) return;
             var d; try { d = JSON.parse(ev.data); } catch (e) { return; }
-            if (d.t === 'welcome') { clear(); tries = 0; sent = ''; shown = false; allOn = !!d.all; chatOn = !!d.chat && (!teacher || allOn); pickMode(); if (mode === 'all') sock.send(JSON.stringify({ t: 'cm', v: mode })); d.p.forEach(add); sync(); }
+            if (d.t === 'welcome') { clear(); tries = 0; sent = ''; shown = false; canAdd = !!d.fr; allOn = !!d.all; chatOn = !!d.chat && (!teacher || allOn); pickMode(); if (mode === 'all') sock.send(JSON.stringify({ t: 'cm', v: mode })); d.p.forEach(add); sync(); }
             else if (d.t === 'b') {   // คนพูดอาจอยู่คนละห้องออนไลน์: ไม่มีตัวในจอ ก็ยังขึ้นในรายการข้อความ
               var f = peers[d.id], said = String(d.m).slice(0, 80);
               addLine(String(d.n || (f && f.n) || 'เพื่อน').slice(0, 20), said, !!d.f);
               if (f && f.on) { bubble(f.body, said, d.f, f); m.req(); }
             }
             else if (d.t === 'join') add(d.p);
+            else if (d.t === 'f') gotFr(d);
             else if (d.t === 'leave') remove(d.id);
-            else if (d.t === 'hide') { if (peers[d.id]) { peers[d.id].on = false; peers[d.id].body.visible = false; } }
+            else if (d.t === 'hide') { if (fr && fr.id === d.id) closeFr(); if (peers[d.id]) { peers[d.id].on = false; peers[d.id].body.visible = false; } }
             else if (d.t === 's') d.p.forEach(target);
             else if (d.t === 'e') { var o = peers[d.id]; if (o && o.on) pop(o.body, d.i, o); }
           };
@@ -412,7 +512,8 @@
         if (on && walking) dressNear();
         if (!walking || !on || !chatOn) panel.classList.add('hidden');
         if (!walking) rules.classList.add('hidden');
-        var typing = !panel.classList.contains('hidden');
+        if (!walking || !on) closeFr();
+        var typing = !panel.classList.contains('hidden') || !!fr;
         dock.classList.toggle('hidden', !walking || typing);
         sayBtn.classList.toggle('hidden', !on || !chatOn);
         emoBtn.classList.toggle('hidden', !on);
@@ -423,6 +524,7 @@
       }
       setInterval(sync, 300);
 
+      g.CKMapNet.tap = tap;
       g.CKMapNet.step = function (dt) {
         var walking = m.view() === 'walk';
         Object.keys(peers).forEach(function (id) {

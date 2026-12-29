@@ -180,7 +180,7 @@ body.game .gclose{display:block;float:right;width:32px;height:32px;margin:-4px -
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>if (/[?&]ava=1\b/.test(location.search)) document.write('<script src="student.js"><\/script>');</script>
 <script>/* เลือกตัวละครใน play.html แล้ว = ใช้ตัวนั้นในแผนที่ (?ava=0 ปิด) */ (function () { var s = location.search, saved = null; try { saved = localStorage.getItem('classkhab_look3a'); } catch (e) { /* ไม่มี localStorage */ } if (/[?&]ava=2\b/.test(s) || (saved && !/[?&](ava|game|quiz)=/.test(s))) document.write('<script src="student2.js?v=3"><\/script>'); })();</script>
-<script src="mapnet.js?v=5"></script>
+<script src="mapnet.js?v=6"></script>
 <script>/* 10 ธ.ค.: โหมดคุณภาพสูงเป็นค่าเริ่มต้น (ปันสั่ง) · สำรอง: ?hq=0 เปิดแบบเดิม · เครื่องแรม ≤2 GB หรือเปิดโหมดประหยัดข้อมูล ใช้แบบเดิมอัตโนมัติ · ?hq=1 บังคับเปิด */ var HQ_ON = /[?&]hq=1/.test(location.search) || (!/[?&]hq=0/.test(location.search) && !(navigator.deviceMemory && navigator.deviceMemory <= 2) && !(navigator.connection && navigator.connection.saveData));
 if (HQ_ON) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"><\/script>');</script>
 <script>
@@ -1859,6 +1859,8 @@ function pick(e) {
   if (QZ.on) return;
   var r = cv.getBoundingClientRect(); mv.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   rc.setFromCamera(mv, activeCam()); var hit = rc.intersectObjects(meshes, false)[0];
+  // แตะตัวละครเพื่อนในมุมเดิน = การ์ดแอดเพื่อน (mapnet.js) ไม่เลือกอาคารด้านหลัง
+  if (view === 'walk' && window.CKMapNet && window.CKMapNet.tap && window.CKMapNet.tap(e.clientX - r.left, e.clientY - r.top, r.width, r.height, activeCam())) { out.replaceChildren(); return; }
   if (!hit) { if (!(view === 'walk' && isGame())) select(null); out.replaceChildren(); return; }   // เต็มจอ: แตะที่ว่าง = ปิดการ์ด ยังเก็บจุดหมายไว้
   var u = hit.object.userData;
   if (u.type === 'b') showBuilding(u.id, u.has ? u.level : null); else showPlace(u.id);

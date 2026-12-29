@@ -3,6 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyToken, verifyTeacherToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
+import { anonId, sealPerson } from '../_shared/mapref.ts';
 import { checkNick, checkText } from '../_shared/chatfilter.ts';
 
 const CORS = {
@@ -25,7 +26,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 20) : '');
 
-  let who = '', name = '';
+  let who = '', name = '', friend = '';   // friend = รหัสคนที่เข้ารหัสแล้ว ให้เพื่อนแตะตัวละครแล้วแอดได้ (เฉพาะนักเรียน)
   const tid = typeof b?.ttoken === 'string' ? await verifyTeacherToken(b.ttoken) : null;
   if (tid) {
     const { data: t } = await db.from('teachers').select('name').eq('code_id', tid).maybeSingle();
@@ -40,6 +41,7 @@ Deno.serve(async (req) => {
     if (!student) return json({ ok: false, error: 'login' }, 401);
     const nick = clean(b.nick);
     who = student;
+    friend = await sealPerson(await anonId(`${classId}|s:${student}`));
     name = nick && !checkNick(nick) ? nick : 'เพื่อน';   // ชื่อไม่ผ่านตัวกรอง (รวมชื่อที่แอบอ้างเป็นครู) ใช้ "เพื่อน"
   }
 
@@ -49,6 +51,7 @@ Deno.serve(async (req) => {
   const body = b64u(enc.encode(JSON.stringify({
     u: (await sign('u:' + who)).slice(0, 22),
     n: name,
+    ...(friend ? { f: friend } : {}),
     e: Math.floor(Date.now() / 1000) + 120,
   })));
   return json({ ok: true, ticket: `${body}.${await sign(body)}` });

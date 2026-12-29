@@ -36,7 +36,9 @@ function readTicket(t) {
   try {
     const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (typeof p.u !== 'string' || typeof p.n !== 'string' || !(p.e > Date.now() / 1000)) return null;
-    return { u: p.u.slice(0, 64), n: Array.from(p.n).slice(0, 20).join('') || 'เพื่อน' };
+    // f = รหัสคนที่ Supabase เข้ารหัสไว้ (เครื่องนี้อ่านไม่ออก) ถือไว้ส่งให้คนที่แตะตัวละครเท่านั้น
+    const f = typeof p.f === 'string' && /^[A-Za-z0-9_-]{40,200}$/.test(p.f) ? p.f : null;
+    return { u: p.u.slice(0, 64), n: Array.from(p.n).slice(0, 20).join('') || 'เพื่อน', f };
   } catch { return null; }
 }
 
@@ -67,11 +69,20 @@ function join(ws, who, all, a) {
   let room = rooms.find((r) => r.size < ROOM_MAX);
   if (!room) { room = new Set(); rooms.push(room); }
   let h = 0; for (const ch of who.u) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  const me = { ws, room, id: nextId++, u: who.u, n: who.n, c: COLORS[h % COLORS.length], x: 0, z: 0, y: 0, h: 0, m: 0, seen: false, dirty: false, at: Date.now(), allow: 0, emoteAt: 0, all, a };
-  send(ws, JSON.stringify({ t: 'welcome', id: me.id, c: me.c, p: [...room].map(card), chat: chat?.setMap ? 1 : 0, all: chat?.mapAll ? 1 : 0 }));
+  const me = { ws, room, id: nextId++, u: who.u, n: who.n, c: COLORS[h % COLORS.length], x: 0, z: 0, y: 0, h: 0, m: 0, seen: false, dirty: false, at: Date.now(), allow: 0, emoteAt: 0, all, a, f: who.f || null, askAt: 0, asks: 0 };
+  send(ws, JSON.stringify({ t: 'welcome', id: me.id, c: me.c, p: [...room].map(card), chat: chat?.setMap ? 1 : 0, all: chat?.mapAll ? 1 : 0, fr: 1 }));
   room.add(me); total++; byUser.set(me.u, me);
   others(me, JSON.stringify({ t: 'join', p: card(me) }));
   return me;
+}
+
+// แตะตัวละคร: ส่งรหัสของคนนั้นให้คนที่แตะคนเดียว เฉพาะคนในห้องเดียวกัน ไม่เกิน 10 ครั้ง/10 วินาที
+function askFriend(me, id) {
+  const now = Date.now();
+  if (now - me.askAt > 10000) { me.askAt = now; me.asks = 0; }
+  if (++me.asks > 10) return;
+  const p = [...me.room].find((x) => x.id === id && x !== me);
+  send(me.ws, JSON.stringify({ t: 'f', id, f: p?.f ?? null }));
 }
 
 // ลูกโป่งข้อความ: chat/ ตรวจข้อความแล้วเรียกตรงนี้ · รหัสในตั๋วเกมคำนวณจากเลขประจำตัวแบบเดียวกับ game-ticket
@@ -164,6 +175,7 @@ wss.on('connection', (ws, req) => {
     if (!me.room) return;
     if (d.t === 'p') move(me, d);
     else if (d.t === 'cm') me.all = d.v === 'all';
+    else if (d.t === 'f' && Number.isInteger(d.id)) askFriend(me, d.id);
     else if (d.t === 'v0') { me.seen = false; me.dirty = false; others(me, JSON.stringify({ t: 'hide', id: me.id })); }
     else if (d.t === 'e' && Number.isInteger(d.i) && d.i >= 0 && d.i < EMOTES && now - me.emoteAt > 1500) { me.emoteAt = now; others(me, JSON.stringify({ t: 'e', id: me.id, i: d.i })); }
   });

@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyToken, verifyTeacherToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
+import { anonId as anon, openPerson } from '../_shared/mapref.ts';
 import { checkNick, checkText } from '../_shared/chatfilter.ts';
 import { recordStrike } from '../_shared/strikes.ts';
 import { avatarsFor } from '../_shared/avatars.ts';
@@ -137,8 +138,6 @@ async function clipMeta(c) {
 const MODEL = 'claude-haiku-5-5';
 
 // งบและราคา AI อยู่ที่ _shared/aiPrice.ts (บทบาท moderation)
-const anon = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 6)
- .map((x) => x.toString(16).padStart(2, '0')).join('');
 // รหัสจัดกลุ่มเจ้าของโพสต์ในฟีด (au): ใช้คีย์ฝั่งเซิร์ฟเวอร์ คำนวณจากข้างนอกไม่ได้ · หน้าเว็บใช้แค่เทียบว่าเป็นคนเดียวกัน
 const auKey = crypto.subtle.importKey('raw', new TextEncoder().encode('social-au|' + (Deno.env.get('TOKEN_SECRET') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 const auCode = async (s) => Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', await auKey, new TextEncoder().encode(s)))).slice(0, 4).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -523,8 +522,7 @@ Deno.serve(safe(async (req) => {
  if (!enabled) return json({ ok: false, error: 'closed' }, 403);
  if (banned) return json({ ok: false, error: 'banned' }, 403);
  // คนจากรหัส u: ต้องตั้งชื่อเล่นแล้ว (chat_members) และห้องของเขาเปิดโซเชียลอยู่
- const personByHandle = async (u) => {
-  const poster = await posterOfHandle(me, u);
+ const memberByPoster = async (poster) => {
   if (!poster) return null;
   const { data: m } = await db.from('chat_members').select('class_id, poster, nick, student_id').eq('poster', poster).maybeSingle();
   if (!m) return null;
@@ -535,6 +533,7 @@ Deno.serve(safe(async (req) => {
   if (!rm?.enabled) return null;
   return { ...m, av: pf?.av ?? 0 };
  };
+ const personByHandle = async (u) => memberByPoster(await posterOfHandle(me, u));
  // ===== ค้นหาเพื่อนจากชื่อเล่น (แถบค้นหาในโซเชียล) =====
  // ค้นจากชื่อเล่นปัจจุบัน (chat_members) และชื่อบนโพสต์ · อ้างคนผ่าน id โพสต์ล่าสุด (pid) หรือรหัส u สำหรับคนที่ยังไม่เคยโพสต์ ไม่ส่ง poster ออกไป
  if (b.action === 'people') {
@@ -605,8 +604,14 @@ Deno.serve(safe(async (req) => {
  const FOLLOW_ACTIONS = ['follow', 'unfollow', 'follow_status', 'list_followers', 'list_following'];
  if (FOLLOW_ACTIONS.includes(b.action)) {
   // เป้าหมาย: ระบุด้วย id โพสต์ (เหมือนเปิดโปรไฟล์) · ไม่ส่ง id = ตัวเรา (ใช้ได้กับ follow_status / list_*)
-  let target = me, tk = null;
-  if (b.id != null) {
+  let target = me, tk = null, tnick = null;
+  if (b.m != null) {
+   // แตะตัวละครในแผนที่: รหัสเสีย/หมดอายุ ต้องตอบว่าไม่พบ ห้ามตกไปเป็นตัวเอง
+   const m = await memberByPoster(await openPerson(b.m));
+   if (!m) return json({ ok: false, error: 'gone' }, 404);
+   target = m.poster; tk = { class_id: m.class_id, poster: m.poster, av: m.av, student_id: m.student_id }; tnick = m.nick;
+  }
+  else if (b.id != null) {
    const pid = Number(b.id);
    if (!Number.isInteger(pid)) return json({ ok: false }, 400);
    const { data: k } = await db.from('social_kudos').select('id, class_id, poster, av, student_id, hidden').eq('id', pid).maybeSingle();
@@ -642,7 +647,8 @@ Deno.serve(safe(async (req) => {
    }
    return json({ ok: true, ...(await followInfo(target)) });
   }
-  if (b.action === 'follow_status') return json({ ok: true, ...(await followInfo(target)) });
+  // nick = ชื่อในโซเชียลของคนที่แตะ (ชื่อบนหัวในแผนที่ตั้งเองได้ จึงต้องให้เห็นชื่อจริงในระบบก่อนแอด)
+  if (b.action === 'follow_status') return json({ ok: true, ...(await followInfo(target)), ...(tnick != null ? { nick: tnick } : {}) });
   // list_followers / list_following: หน้าละ 30 คน เรียงคนล่าสุดก่อน
   const page = Number.isInteger(b.page) && b.page >= 0 && b.page < 1000 ? b.page : 0;
   const followers = b.action === 'list_followers';
