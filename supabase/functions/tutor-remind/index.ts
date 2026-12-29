@@ -62,6 +62,14 @@ async function reminders(now: Date, dry: boolean, k = PUPILS) {
   return { due: due?.length ?? 0, sent, failed };
 }
 
+// ชื่อการสอบในปฏิทินโรงเรียนของวันนั้น ไม่ใช่วันสอบ = '' (อ่านไม่ได้ถือว่าไม่ใช่ ส่งสรุปตามปกติ) · เงื่อนไขเดียวกับ notify-upcoming
+async function examOn(date: string): Promise<string> {
+  const { data, error } = await db.from('events').select('title')
+    .eq('kind', 'exam').lte('date', date).or(`date.eq.${date},end_date.gte.${date}`).limit(1);
+  if (error) { console.error('exam check', error.message); return ''; }
+  return data?.[0]?.title ?? '';
+}
+
 // ข้อมูลของห้องสำหรับสรุป: ประกาศจากเพื่อนขึ้นจอล็อกได้เมื่อเปิด ANNOUNCE_PUSH เท่านั้น (เหมือน homework-remind) ของครูส่งเสมอ
 async function facts(classId: string, date: string, now: Date) {
   const q = { from: (t: string) => chain(db.from(t)) };
@@ -81,7 +89,7 @@ async function facts(classId: string, date: string, now: Date) {
   const pick = async (rows: any[]) => (await visibleRows(q, rows, now)).filter((a) => a.teacher_id || open);
   const due = await pick(dueRows ?? []), news = await pick(newsRows ?? []);
   for (const a of [...due, ...news]) if (a.teacher_name) teachers.push(a.teacher_name);
-  return { day, due, news, teachers };
+  return { day, due, news, teachers, exam: await examOn(date) };
 }
 
 type Facts = Awaited<ReturnType<typeof facts>>;
@@ -90,7 +98,8 @@ const cutBody = (s: string) => (s.length > BODY_MAX ? s.slice(0, BODY_MAX - 1) +
 function template(f: Facts): string {
   const [first] = f.day.lessons;
   const parts = [
-    first ? `วันนี้ ${f.day.lessons.length} คาบ เริ่ม ${scrub(first.subject, f.teachers)} ${first.time}` : '',
+    // ช่วงสอบไม่ได้เรียนตามตารางปกติ จึงบอกเรื่องสอบแทนคาบ
+    f.exam ? `วันนี้${f.exam} เช็กเวลาและห้องสอบตามที่โรงเรียนประกาศ ขอให้โชคดี` : first ? `วันนี้ ${f.day.lessons.length} คาบ เริ่ม ${scrub(first.subject, f.teachers)} ${first.time}` : '',
     f.due.length ? `ใกล้ส่ง/สอบ: ${scrub(String(f.due[0].title), f.teachers)}${f.due.length > 1 ? ` และอีก ${f.due.length - 1}` : ''}` : '',
     f.news.length ? `ประกาศใหม่ ${f.news.length}` : '',
   ].filter(Boolean);
@@ -128,8 +137,9 @@ async function summaryOf(classId: string, date: string, now: Date): Promise<stri
   if (error) throw new Error('summary ' + error.code);
   if (have) return have.body;
   const f = await facts(classId, date, now);
-  const empty = f.day.holiday !== null || (!f.day.lessons.length && !f.due.length && !f.news.length);
-  const body = empty ? '' : (await written(f, date).catch((e) => { console.error('summary ai', (e as Error).message.slice(0, 40)); return null; })) ?? template(f);
+  const empty = f.day.holiday !== null || (!f.exam && !f.day.lessons.length && !f.due.length && !f.news.length);
+  // วันสอบใช้ข้อความสำเร็จรูปเสมอ ไม่ให้ AI เห็นตารางปกติแล้วบอกคาบที่ไม่ได้เรียน
+  const body = empty ? '' : (f.exam ? null : await written(f, date).catch((e) => { console.error('summary ai', (e as Error).message.slice(0, 40)); return null; })) ?? template(f);
   await db.from('tutor_summary').upsert({ class_id: classId, day: date, body }, { onConflict: 'class_id,day', ignoreDuplicates: true });
   return body;
 }

@@ -49,6 +49,8 @@ const table = (name: string) => {
     lte: (k: string, v: string) => where((r) => r[k] != null && r[k] <= v),
     gte: (k: string, v: string) => where((r) => r[k] != null && r[k] >= v),
     order: () => q,
+    // เฉพาะรูปแบบ 'date.eq.X,end_date.gte.X'
+    or: (expr: string) => where((r) => expr.split(',').some((p) => { const [k, op, v] = p.split('.'); return op === 'eq' ? r[k] === v : r[k] != null && r[k] >= v; })),
     limit: (n: number) => { to = from + n; return q; },
     range: (a: number, b: number) => { from = a; to = b + 1; return q; },
     maybeSingle: () => { one = true; return q; },
@@ -200,4 +202,26 @@ test('เตือนของครูส่งไปเครื่องค�
   const [a, b] = await Promise.all([run(SAT), run(SAT)]);
   assert.equal(a.teacher.sent + b.teacher.sent, 1);
   assert.deepEqual(pushed.map((p) => [p.to, p.body]), [['t1', 'เก็บใบงาน']]);
+});
+
+test('วันสอบ: สรุปเช้าบอกเรื่องสอบแทนคาบปกติ ไม่เรียก AI · พ้นช่วงสอบกลับเป็นปกติ', async () => {
+  reset();
+  tables.events = [{ date: '2026-12-28', end_date: '2026-12-29', kind: 'exam', title: 'สอบกลางภาค' }];
+  tables.push_subscriptions = [sub('e1', '90001')];
+  await run(MON);
+  assert.ok(pushed[0].body.startsWith('วันนี้สอบกลางภาค') && !pushed[0].body.includes('ฟิสิกส์') && pushed[0].body.includes('ใบงานแรง') && !pushed[0].body.includes('สมศรี'), pushed[0].body);
+  assert.ok(pushed[0].body.length <= 160);
+  assert.equal(asked.length, 0);
+  // สอบวันเดียว (end_date ว่าง) และห้องที่ไม่มีคาบ งาน หรือประกาศ ก็ยังได้
+  reset();
+  tables.schedule_items = []; tables.announcements = [];
+  tables.events = [{ date: '2026-12-28', end_date: null, kind: 'exam', title: 'สอบกลางภาค' }];
+  tables.push_subscriptions = [sub('e1', '90001')];
+  await run(MON);
+  assert.ok(pushed[0].body.startsWith('วันนี้สอบกลางภาค'), pushed[0]?.body);
+  reset();
+  tables.events = [{ date: '2026-12-21', end_date: '2026-12-25', kind: 'exam', title: 'สอบกลางภาค' }, { date: '2026-12-28', end_date: null, kind: 'event', title: 'กีฬาสี' }];
+  tables.push_subscriptions = [sub('e1', '90001')];
+  await run(MON);
+  assert.equal(pushed[0].body, aiText);
 });
