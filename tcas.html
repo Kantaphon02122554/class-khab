@@ -134,21 +134,21 @@
     <div class="grid" id="subjects"></div>
   </section>
 
-  <section id="math2" hidden>
+  <section id="subject" hidden>
     <button class="back" data-go="courses"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>ทุกวิชา</button>
-    <h1>คณิตประยุกต์ 2</h1>
+    <h1 id="subName"></h1>
     <p class="warn">เนื้อหาและข้อสอบชุดนี้ร่างโดย AI <b>ยังไม่ผ่านครูตรวจ</b> ถ้าเจอข้อผิด ให้จดรหัสข้อแล้วแจ้งทีมพัฒนา</p>
     <div id="summary"></div>
 
-    <button class="exam" data-go="exam">
-      <div><b>สอบจำลอง</b><span>30 ข้อ · 90 นาที · เต็ม 100</span></div>
+    <button class="exam" id="examBtn" data-go="">
+      <div><b>สอบจำลอง</b><span id="examInfo"></span></div>
       <em id="examGo">เริ่ม</em>
     </button>
 
     <h2>เรียนทีละหัวข้อ</h2>
-    <p class="sub">สอนทีละขั้นและมีแบบฝึกทุกหัวข้อ<br>จำนวนข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว</p>
+    <p class="sub" id="topicsSub"></p>
     <div class="grid three" id="topics"></div>
-    <a class="link" href="#r-all">สำหรับครูตรวจ: ดูบทเรียนและเฉลยทั้งหมด</a>
+    <a class="link" id="teacherLink">สำหรับครูตรวจ: ดูบทเรียนและเฉลยทั้งหมด</a>
   </section>
 
   <section id="view" hidden></section>
@@ -234,42 +234,87 @@
   const photo = k => `<img class="art" src="tcas-cover-${k}.jpg" alt="" width="720" height="384">`;
   for (const k of ['math2', 'math1', 'eng', 'thai']) ART[k] = photo(k);
 
-  const subjects = [
-    ['คณิตประยุกต์ 2', '9 หัวข้อ', ART.math2, true],
-    ['คณิตประยุกต์ 1', 'เร็ว ๆ นี้', ART.math1],
-    ['ภาษาอังกฤษ', 'เร็ว ๆ นี้', ART.eng],
-    ['ภาษาไทย', 'เร็ว ๆ นี้', ART.thai]
-  ];
-  document.getElementById('subjects').innerHTML = subjects.map(([name, note, art, open]) =>
-    `<button class="card${open ? '' : ' off'}" ${open ? 'data-go="math2"' : 'disabled'}>${art}<span class="t"><b>${name}</b><small>${note}</small></span></button>`).join('');
-
-  const topics = [
-    ['set', 'เซต', 2, 6], ['logic', 'ตรรกศาสตร์', 2, 6], ['pow', 'เลขยกกำลังและราก', 2, 6],
-    ['fn', 'ฟังก์ชัน', 4, 6], ['seq', 'ลำดับและอนุกรม', 3, 6], ['money', 'ดอกเบี้ยและมูลค่าเงิน', 2, 6],
-    ['count', 'การนับ', 5, 6], ['prob', 'ความน่าจะเป็น', 2, 6], ['stat', 'สถิติ', 8, 15]
-  ];
-  document.getElementById('topics').innerHTML = topics.map(([key, name, n, m]) =>
-    `<button class="card" data-go="t-${key}">${ART[key]}<span class="t"><b>${name}</b><small class="soon">ข้อสอบปี 68 ออก ${n} ข้อ</small><small>ฝึก ${m} ข้อ</small></span></button>`).join('');
+  // วิชาที่เปิดแล้ว · เพิ่มวิชาใหม่ = เพิ่มหนึ่งรายการที่นี่ + ไฟล์ json ของวิชานั้น (รูปแบบเดียวกับ tcas-math2.json)
+  // id วิชาห้ามมี "/" · key หัวข้อห้ามมี "-" เพราะใช้แยกลิงก์และรหัสข้อ (<key>-เลขข้อ)
+  const SUBJECTS = {
+    math2: {
+      name: 'คณิตประยุกต์ 2',
+      data: 'tcas-math2.json?v=5',
+      // ช่องเก็บคะแนนในเครื่อง แยกกันต่อวิชา · ของคณิต 2 ห้ามเปลี่ยนชื่อ ไม่งั้นคะแนนของนักเรียนหาย
+      store: 'ck_tcas_math2',
+      // [key, ชื่อหัวข้อ, จำนวนข้อในข้อสอบจริงปี 68 (ยังไม่ได้นับ = null), จำนวนข้อฝึก]
+      topics: [
+        ['set', 'เซต', 2, 6], ['logic', 'ตรรกศาสตร์', 2, 6], ['pow', 'เลขยกกำลังและราก', 2, 6],
+        ['fn', 'ฟังก์ชัน', 4, 6], ['seq', 'ลำดับและอนุกรม', 3, 6], ['money', 'ดอกเบี้ยและมูลค่าเงิน', 2, 6],
+        ['count', 'การนับ', 5, 6], ['prob', 'ความน่าจะเป็น', 2, 6], ['stat', 'สถิติ', 8, 15]
+      ],
+      // ไม่มีสอบจำลอง = ไม่ต้องใส่ exam · choice / number = คะแนนต่อข้อปรนัย / เติมตัวเลข
+      exam: { count: 30, minutes: 90, full: 100, choice: 3, number: 5 },
+      // เรื่องที่ขอให้ครูยืนยัน (หน้าครู)
+      ask: [
+        'ตำแหน่งควอร์ไทล์และเปอร์เซ็นไทล์ใช้ k(n+1)/4 และ k(n+1)/100 แล้วเทียบระหว่างข้อมูลที่ติดกัน ใช้ได้หรือไม่',
+        'โจทย์ส่วนเบี่ยงเบนมาตรฐานระบุเสมอว่าเป็นประชากร (หารด้วย N) หรือตัวอย่าง (หารด้วย n−1) ใช้ได้หรือไม่',
+        'แผนภาพกล่องที่มีค่านอกเกณฑ์ (เกิน 1.5×IQR) ให้หนวดหยุดก่อนค่านอกเกณฑ์ ใช้ได้หรือไม่',
+        'สถิติไม่ได้ใส่ค่ามาตรฐาน (z) การแจกแจงปกติ ตัวแปรสุ่ม และสหสัมพันธ์หรือการถดถอย เหมาะหรือไม่',
+        'ตัวบ่งปริมาณ สัจนิรันดร์ ประพจน์ที่สมมูลกัน และสมการเลขยกกำลัง อยู่ในขอบเขตคณิตประยุกต์ 2 หรือไม่ มีหัวข้อไหนขาด'
+      ]
+    }
+  };
+  const SOON = [['math1', 'คณิตประยุกต์ 1'], ['eng', 'ภาษาอังกฤษ'], ['thai', 'ภาษาไทย']];
+  const artOf = key => ART[key] || cover('#475569', '');
+  document.getElementById('subjects').innerHTML = [
+    ...Object.entries(SUBJECTS).map(([id, x]) => [id, x.name, `${x.topics.length} หัวข้อ`, true]),
+    ...SOON.filter(([id]) => !SUBJECTS[id]).map(([id, name]) => [id, name, 'เร็ว ๆ นี้'])
+  ].map(([id, name, note, open]) =>
+    `<button class="card${open ? '' : ' off'}" ${open ? `data-go="${id}"` : 'disabled'}>${artOf(id)}<span class="t"><b>${name}</b><small>${note}</small></span></button>`).join('');
 
   const $ = id => document.getElementById(id);
   const view = $('view');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // เว้นวรรคแบบไม่ตัดบรรทัด: เครื่องหมายอยู่กับตัวถัดไป ตัวเชื่อมตรรกศาสตร์อยู่กับทั้งสองข้าง
   const math = s => esc(s).replace(/ (→|↔|∧|∨) /g, '\u00a0$1\u00a0').replace(/ (=|\+|−|×|÷|≡|≤|≥|&lt;|&gt;) /g, ' $1\u00a0').replace(/~\(/g, '~\u2060(').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
-  const nameOf = key => topics.find(t => t[0] === key)[1];
-  const backTo = (go, label) => `<button class="back" data-go="${go}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${label}</button>`;
+  // วิชาที่เปิดอยู่
+  let cur = 'math2', S = SUBJECTS.math2, topics = S.topics, store = null, DATA = null;
+  const datas = {}, loading = {};
+  // คณิต 2 ใช้ลิงก์เดิมที่ไม่มีชื่อวิชานำหน้า (#t-set-1, #exam) · วิชาอื่นเป็น #<วิชา>/<หน้า> · หน้าวิชา = route ว่าง
+  const path = route => cur === 'math2' ? route || 'math2' : route ? `${cur}/${route}` : cur;
+  const link = route => '#' + path(route);
+  function parse(hash) {
+    const i = hash.indexOf('/'), head = i < 0 ? hash : hash.slice(0, i);
+    return Object.prototype.hasOwnProperty.call(SUBJECTS, head) ? [head, i < 0 ? '' : hash.slice(i + 1)] : ['math2', hash];
+  }
+  const onPage = route => { const [sub, r] = parse(location.hash.slice(1)); return sub === cur && r === route; };
+  const nameOf = key => topics.find(t => t[0] === key)?.[1] ?? key;
+  const backTo = (route, label) => `<button class="back" data-go="${path(route)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>${label}</button>`;
   const warn = '<p class="warn">ยังไม่ผ่านครูตรวจ</p>';
 
   // ผลเรียนเก็บในเครื่องนี้เท่านั้น ไม่ส่งขึ้นเซิร์ฟเวอร์
-  const KEY = 'ck_tcas_math2';
-  let store = { practice: {}, mocks: [], run: null };
-  try { Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(S.store, JSON.stringify(store)); } catch (e) {} };
 
-  let DATA = null, loading = null;
-  const load = () => loading || (loading = fetch('tcas-math2.json?v=5').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => DATA = d).catch(e => { loading = null; throw e; }));
+  const load = id => loading[id] || (loading[id] = fetch(SUBJECTS[id].data).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => datas[id] = { ...d, mock: d.mock || [] }).catch(e => { delete loading[id]; throw e; }));
   const topicData = key => DATA.topics.find(t => t.key === key);
+
+  function fillSubject() {
+    $('subName').textContent = S.name;
+    $('examBtn').hidden = !S.exam;
+    if (S.exam) {
+      $('examInfo').textContent = `${S.exam.count} ข้อ · ${S.exam.minutes} นาที · เต็ม ${S.exam.full}`;
+      $('examBtn').dataset.go = path('exam');
+    }
+    $('topicsSub').innerHTML = 'สอนทีละขั้นและมีแบบฝึกทุกหัวข้อ' + (topics.some(t => t[2] != null) ? '<br>จำนวนข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว' : '');
+    $('topics').innerHTML = topics.map(([key, name, n, m]) =>
+      `<button class="card" data-go="${path(`t-${key}`)}">${artOf(key)}<span class="t"><b>${name}</b>${n == null ? '' : `<small class="soon">ข้อสอบปี 68 ออก ${n} ข้อ</small>`}<small>ฝึก ${m} ข้อ</small></span></button>`).join('');
+    $('teacherLink').href = link('r-all');
+  }
+  function useSubject(id) {
+    if (id === cur && store) return;
+    clearTimeout(advance);
+    cur = id; S = SUBJECTS[id]; topics = S.topics; P = null; sure = sureReset = false;
+    store = { practice: {}, mocks: [], run: null };
+    try { Object.assign(store, JSON.parse(localStorage.getItem(S.store)) || {}); } catch (e) {}
+    fillSubject();
+  }
 
   const NUM_HINT = 'พิมพ์ผลลัพธ์เป็นตัวเลข เช่น 12 หรือ 0.5';
   const num = v => {
@@ -364,13 +409,13 @@
   }
   function lessonPage(key, sec) {
     const t = topicData(key), n = t.lesson.length, i = Math.min(n, Math.max(1, parseInt(sec) || 1)), l = t.lesson[i - 1];
-    noteId = `${key}-L${i}`;
+    noteId = `${cur}/${key}-L${i}`;
     curTry = l.try;
-    return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>${t.name}</h1>${warn}`
-      + `<div class="dots">${t.lesson.map((x, k) => `<a href="#t-${key}-${k + 1}" class="${k + 1 === i ? 'on' : k + 1 < i ? 'done' : ''}" aria-label="ตอน ${k + 1} ${esc(x.title)}"></a>`).join('')}</div>`
+    return backTo('', S.name) + `<h1>${t.name}</h1>${warn}`
+      + `<div class="dots">${t.lesson.map((x, k) => `<a href="${link(`t-${key}-${k + 1}`)}" class="${k + 1 === i ? 'on' : k + 1 < i ? 'done' : ''}" aria-label="ตอน ${k + 1} ${esc(x.title)}"></a>`).join('')}</div>`
       + `<div class="meta"><span>ตอน ${i} จาก ${n}</span><span>รหัส ${key}-L${i}</span></div><h2 class="ltitle">${math(l.title)}</h2>${lessonBody(l)}`
-      + `<div class="two">${i > 1 ? `<a class="btn line" href="#t-${key}-${i - 1}">ตอนก่อน</a>` : `<a class="btn line" href="#math2">หน้าวิชา</a>`}`
-      + (i < n ? `<a class="btn" href="#t-${key}-${i + 1}">ตอนต่อไป</a></div>` : `<a class="btn" href="#q-${key}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a></div>`);
+      + `<div class="two">${i > 1 ? `<a class="btn line" href="${link(`t-${key}-${i - 1}`)}">ตอนก่อน</a>` : `<a class="btn line" href="${link('')}">หน้าวิชา</a>`}`
+      + (i < n ? `<a class="btn" href="${link(`t-${key}-${i + 1}`)}">ตอนต่อไป</a></div>` : `<a class="btn" href="${link(`q-${key}`)}">ฝึกทำโจทย์ ${t.questions.length} ข้อ</a></div>`);
   }
 
   let curTry = null;   // โจทย์ลองทำเองของตอนที่เปิดอยู่
@@ -383,23 +428,23 @@
   });
   function practicePage() {
     const n = P.list.length, title = P.key ? nameOf(P.key) : 'ข้อที่เคยผิด';
-    const back = P.key ? backTo(`t-${P.key}`, 'บทเรียน') : backTo('math2', 'คณิตประยุกต์ 2');
-    if (!n) return back + `<h1>${title}</h1><p class="sub">ยังไม่มีข้อที่ต้องทบทวน</p><a class="btn" href="#math2">กลับหน้าวิชา</a>`;
+    const back = P.key ? backTo(`t-${P.key}`, 'บทเรียน') : backTo('', S.name);
+    if (!n) return back + `<h1>${title}</h1><p class="sub">ยังไม่มีข้อที่ต้องทบทวน</p><a class="btn" href="${link('')}">กลับหน้าวิชา</a>`;
     if (P.i >= n) {
       const again = P.key ? 'ทำอีกรอบ' : wrongCount() ? `ทำข้อที่ยังผิดอีกรอบ (${wrongCount()} ข้อ)` : '';
       return back + `<h1>${title}</h1><p class="score">${P.right}/${n}</p><p class="sub">${P.key ? 'ทำแบบฝึกครบแล้ว' : 'ข้อที่ตอบถูกหลุดจากรายการแล้ว'}</p>`
         + (again ? `<button class="btn" data-act="again">${again}</button>` : '')
-        + (P.key && P.right < n ? '<a class="btn line" href="#w">ทบทวนข้อที่เคยผิด</a>' : '')
-        + (P.key ? `<a class="btn line" href="#r-${P.key}">ดูเฉลยแบบฝึก</a>` : '') + `<a class="btn line" href="#math2">${P.key ? 'เลือกหัวข้ออื่น' : 'กลับหน้าวิชา'}</a>`;
+        + (P.key && P.right < n ? `<a class="btn line" href="${link('w')}">ทบทวนข้อที่เคยผิด</a>` : '')
+        + (P.key ? `<a class="btn line" href="${link(`r-${P.key}`)}">ดูเฉลยแบบฝึก</a>` : '') + `<a class="btn line" href="${link('')}">${P.key ? 'เลือกหัวข้ออื่น' : 'กลับหน้าวิชา'}</a>`;
     }
     const q = P.list[P.i], k = q.topic || q.id.split('-')[0];
-    noteId = q.id;
+    noteId = `${cur}/${q.id}`;
     let out = back + question(q, P.mine, P.done ? 'show' : 'ask', `ข้อ ${P.i + 1} จาก ${n} · ${P.key ? esc(q.level) : nameOf(k)}`);
     if (!P.done) return out + (q.choices ? '' : '<button class="btn" data-act="check">ตรวจคำตอบ</button>')
       + (q.hint ? `<details class="hint"><summary>ดูคำใบ้</summary><p>${math(q.hint)}</p></details>` : '');
     const ok = isRight(q, P.mine);
     return out + `<p class="${ok ? 'ok' : 'no'}" style="margin-top:12px">${ok ? 'ถูกต้อง' : 'ยังไม่ถูก'}</p>` + solution(q, P.mine)
-      + (!ok && !P.key ? `<a class="btn line" href="#t-${k}">อ่านบทเรียน ${nameOf(k)}</a>` : '')
+      + (!ok && !P.key ? `<a class="btn line" href="${link(`t-${k}`)}">อ่านบทเรียน ${nameOf(k)}</a>` : '')
       + `<button class="btn" data-act="next">${P.i + 1 < n ? 'ข้อต่อไป' : 'ดูผล'}</button>`;
   }
   function grade(v) {
@@ -410,13 +455,6 @@
     store.practice[q.id] = ok; save(); render();
   }
 
-  const ASK = [
-    'ตำแหน่งควอร์ไทล์และเปอร์เซ็นไทล์ใช้ k(n+1)/4 และ k(n+1)/100 แล้วเทียบระหว่างข้อมูลที่ติดกัน ใช้ได้หรือไม่',
-    'โจทย์ส่วนเบี่ยงเบนมาตรฐานระบุเสมอว่าเป็นประชากร (หารด้วย N) หรือตัวอย่าง (หารด้วย n−1) ใช้ได้หรือไม่',
-    'แผนภาพกล่องที่มีค่านอกเกณฑ์ (เกิน 1.5×IQR) ให้หนวดหยุดก่อนค่านอกเกณฑ์ ใช้ได้หรือไม่',
-    'สถิติไม่ได้ใส่ค่ามาตรฐาน (z) การแจกแจงปกติ ตัวแปรสุ่ม และสหสัมพันธ์หรือการถดถอย เหมาะหรือไม่',
-    'ตัวบ่งปริมาณ สัจนิรันดร์ ประพจน์ที่สมมูลกัน และสมการเลขยกกำลัง อยู่ในขอบเขตคณิตประยุกต์ 2 หรือไม่ มีหัวข้อไหนขาด'
-  ];
   const reasons = q => q.wrong && Object.keys(q.wrong).length ? `<p class="sub" style="margin-top:8px">ตัวเลือกอื่น: ${Object.entries(q.wrong).map(([n, t]) => `(${n}) ${math(t)}`).join(' ')}</p>` : '';
   // หน้าครู: บทเรียนของหัวข้อ อยู่เหนือโจทย์ของหัวข้อนั้น
   const lessonsFor = name => {
@@ -425,15 +463,15 @@
   };
   function reviewPage(key) {
     const list = key === 'all'
-      ? [...DATA.topics.map(t => [t.name, t.questions]), ['สอบจำลอง', DATA.mock]]
+      ? [...DATA.topics.map(t => [t.name, t.questions]), ...(DATA.mock.length ? [['สอบจำลอง', DATA.mock]] : [])]
       : [[topicData(key).name, topicData(key).questions]];
-    return backTo(key === 'all' ? 'math2' : `t-${key}`, 'กลับ') + `<h1>${key === 'all' ? 'บทเรียนและเฉลย' : 'โจทย์พร้อมเฉลย'}</h1>${warn}`
-      + (key === 'all' ? `<div class="box"><h3>ขอให้ครูยืนยัน</h3><ul>${ASK.map(a => `<li>${a}</li>`).join('')}</ul></div>` : '')
+    return backTo(key === 'all' ? '' : `t-${key}`, 'กลับ') + `<h1>${key === 'all' ? 'บทเรียนและเฉลย' : 'โจทย์พร้อมเฉลย'}</h1>${warn}`
+      + (key === 'all' && S.ask ? `<div class="box"><h3>ขอให้ครูยืนยัน</h3><ul>${S.ask.map(a => `<li>${a}</li>`).join('')}</ul></div>` : '')
       + list.map(([name, qs]) => (key === 'all' ? lessonsFor(name) : '') + `<h2>${name} (${qs.length} ข้อ)</h2>` + qs.map((q, i) =>
         `<div class="box">${question(q, null, 'show', `ข้อ ${i + 1} · ${esc(q.level)}`)}${q.hint ? `<p class="sub" style="margin-top:8px">คำใบ้: ${math(q.hint)}</p>` : ''}${solution(q)}${reasons(q)}</div>`).join('')).join('');
   }
 
-  const points = q => q.choices ? 3 : 5;
+  const points = q => q.choices ? S.exam.choice : S.exam.number;
   function finishExam() {
     const run = store.run;
     if (!run) return;
@@ -453,12 +491,12 @@
   // เริ่มรอบใหม่: ล้างคำตอบ กระดาษทด และจับเวลา 90 นาทีใหม่ (รอบที่ทิ้งไม่ถูกให้คะแนน)
   function startExam() {
     clearTimeout(advance);
-    for (const q of DATA.mock) delete notes[q.id];
-    store.run = { end: Date.now() + 90 * 60e3, ans: {}, i: 0 };
+    for (const q of DATA.mock) delete notes[`${cur}/${q.id}`];
+    store.run = { end: Date.now() + S.exam.minutes * 60e3, ans: {}, i: 0 };
     sure = sureReset = false; save(); scrollTo(0, 0); render();
   }
   function nextQuestion(from) {
-    if (location.hash !== '#exam' || !store.run || (store.run.i || 0) !== from) return;
+    if (!onPage('exam') || !store.run || (store.run.i || 0) !== from) return;
     store.run.i = from + 1; sure = sureReset = false; save(); render();
     // ถ้าเลื่อนจอลงไปแตะตัวเลือก ให้เลื่อนกลับมาเห็นโจทย์ข้อใหม่
     const top = view.querySelector('.meta').getBoundingClientRect().top;
@@ -467,28 +505,29 @@
   function examPage() {
     if (!store.run) {
       const last = store.mocks[store.mocks.length - 1];
-      return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>สอบจำลอง</h1>${warn}<div class="box"><ul><li>30 ข้อ เวลา 90 นาที เต็ม 100 คะแนน</li><li>ปรนัย 25 ข้อ ข้อละ 3 คะแนน</li><li>เติมตัวเลข 5 ข้อ ข้อละ 5 คะแนน</li><li>กดเริ่มแล้วเวลาจะเดินต่อแม้ปิดหน้า หมดเวลาแล้วส่งให้เอง</li><li>คะแนนเก็บไว้ในเครื่องนี้เท่านั้น</li></ul></div>`
-        + `<button class="btn" data-act="start">เริ่มจับเวลา</button>` + (last ? `<a class="btn line" href="#result">ดูผลครั้งล่าสุด (${last.score} คะแนน)</a>` : '');
+      const n = DATA.mock.length, nc = DATA.mock.filter(x => x.choices).length;
+      return backTo('', S.name) + `<h1>สอบจำลอง</h1>${warn}<div class="box"><ul><li>${n} ข้อ เวลา ${S.exam.minutes} นาที เต็ม ${S.exam.full} คะแนน</li>${nc ? `<li>ปรนัย ${nc} ข้อ ข้อละ ${S.exam.choice} คะแนน</li>` : ''}${n - nc ? `<li>เติมตัวเลข ${n - nc} ข้อ ข้อละ ${S.exam.number} คะแนน</li>` : ''}<li>กดเริ่มแล้วเวลาจะเดินต่อแม้ปิดหน้า หมดเวลาแล้วส่งให้เอง</li><li>คะแนนเก็บไว้ในเครื่องนี้เท่านั้น</li></ul></div>`
+        + `<button class="btn" data-act="start">เริ่มจับเวลา</button>` + (last ? `<a class="btn line" href="${link('result')}">ดูผลครั้งล่าสุด (${last.score} คะแนน)</a>` : '');
     }
-    const run = store.run, i = run.i || 0, q = DATA.mock[i];
-    noteId = q.id;
+    const run = store.run, i = run.i || 0, q = DATA.mock[i], n = DATA.mock.length;
+    noteId = `${cur}/${q.id}`;
     const done = DATA.mock.filter(x => answered(x, run.ans[x.id])).length;
-    return `<div class="top">${backTo('math2', 'ออก (เวลายังเดิน)')}<span id="clock">${mmss(left())}</span></div>`
-      + `<div class="nums">${DATA.mock.map((x, n) => `<button data-n="${n}" class="${answered(x, run.ans[x.id]) ? 'done' : ''}${n === i ? ' on' : ''}" aria-label="ข้อ ${n + 1}">${n + 1}</button>`).join('')}</div>`
-      + question(q, run.ans[q.id], 'ask', `ข้อ ${i + 1} จาก 30 · ${points(q)} คะแนน`)
-      + `<div class="two"><button class="btn line" data-n="${i - 1}" ${i ? '' : 'disabled'}>ก่อนหน้า</button><button class="btn line" data-n="${i + 1}" ${i < 29 ? '' : 'disabled'}>ถัดไป</button></div>`
-      + `<button class="btn" data-act="submit">${sure ? `กดอีกครั้งเพื่อส่ง (ยังไม่ตอบ ${30 - done} ข้อ)` : `ส่งคำตอบ (ตอบแล้ว ${done}/30)`}</button>`
+    return `<div class="top">${backTo('', 'ออก (เวลายังเดิน)')}<span id="clock">${mmss(left())}</span></div>`
+      + `<div class="nums">${DATA.mock.map((x, k) => `<button data-n="${k}" class="${answered(x, run.ans[x.id]) ? 'done' : ''}${k === i ? ' on' : ''}" aria-label="ข้อ ${k + 1}">${k + 1}</button>`).join('')}</div>`
+      + question(q, run.ans[q.id], 'ask', `ข้อ ${i + 1} จาก ${n} · ${points(q)} คะแนน`)
+      + `<div class="two"><button class="btn line" data-n="${i - 1}" ${i ? '' : 'disabled'}>ก่อนหน้า</button><button class="btn line" data-n="${i + 1}" ${i < n - 1 ? '' : 'disabled'}>ถัดไป</button></div>`
+      + `<button class="btn" data-act="submit">${sure ? `กดอีกครั้งเพื่อส่ง (ยังไม่ตอบ ${n - done} ข้อ)` : `ส่งคำตอบ (ตอบแล้ว ${done}/${n})`}</button>`
       + `<button class="btn line" data-act="restart">${sureReset ? 'กดอีกครั้งเพื่อล้างคำตอบและจับเวลาใหม่' : 'เริ่มทำใหม่'}</button>`;
   }
   function resultPage() {
     const r = store.mocks[store.mocks.length - 1];
-    if (!r) return backTo('math2', 'คณิตประยุกต์ 2') + '<h1>ยังไม่มีผลสอบ</h1>';
+    if (!r) return backTo('', S.name) + '<h1>ยังไม่มีผลสอบ</h1>';
     const rows = Object.entries(r.by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
     const weak = rows.filter(([, [ok, n]]) => ok / n < .6);
-    return backTo('math2', 'คณิตประยุกต์ 2') + `<h1>ผลสอบจำลอง</h1><p class="score">${r.score}<span class="sub"> / 100</span></p>`
-      + (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="#t-${k}">${nameOf(k)}</a>`).join('')}</div>` : '')
+    return backTo('', S.name) + `<h1>ผลสอบจำลอง</h1><p class="score">${r.score}<span class="sub"> / ${S.exam.full}</span></p>`
+      + (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="${link(`t-${k}`)}">${nameOf(k)}</a>`).join('')}</div>` : '')
       + `<h2>แยกตามหัวข้อ</h2>` + rows.map(([k, [ok, n]]) => `<div class="row"><span>${nameOf(k)}</span><span>${ok}/${n}</span></div><div class="meter"><span style="width:${ok / n * 100}%"></span></div>`).join('')
-      + `<a class="btn far" href="#exam">สอบอีกครั้ง</a><h2>เฉลยรายข้อ</h2>`
+      + `<a class="btn far" href="${link('exam')}">สอบอีกครั้ง</a><h2>เฉลยรายข้อ</h2>`
       + DATA.mock.map((q, i) => {
         const v = r.ans[q.id], has = answered(q, v), ok = isRight(q, v);
         return `<div class="box">${question(q, v, 'show', `ข้อ ${i + 1} · <span class="${ok ? 'ok' : 'no'}">${ok ? 'ถูก' : has ? 'ผิด' : 'ไม่ได้ตอบ'}</span>`)}${!q.choices && has ? `<p class="sub">คำตอบของคุณ: ${esc(v)}</p>` : ''}${solution(q, v)}</div>`;
@@ -504,9 +543,9 @@
     if (last) for (const [k, [ok, n]] of Object.entries(last.by)) add(k, ok, n);
     const weak = Object.entries(stat).filter(([, [ok, n]]) => ok / n < .6).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 3);
     const wrong = wrongCount();
-    $('summary').innerHTML = (wrong ? `<a class="btn line" href="#w">ทบทวนข้อที่เคยผิด (${wrong} ข้อ)</a>` : '')
-      + (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="#t-${k}">${nameOf(k)}</a>`).join('')}</div>` : '')
-      + (last ? `<a class="link" href="#result">ผลสอบจำลองล่าสุด ${last.score}/100</a>` : '');
+    $('summary').innerHTML = (wrong ? `<a class="btn line" href="${link('w')}">ทบทวนข้อที่เคยผิด (${wrong} ข้อ)</a>` : '')
+      + (weak.length ? `<h2>ควรทบทวน</h2><div class="chips">${weak.map(([k]) => `<a href="${link(`t-${k}`)}">${nameOf(k)}</a>`).join('')}</div>` : '')
+      + (last && S.exam ? `<a class="link" href="${link('result')}">ผลสอบจำลองล่าสุด ${last.score}/${S.exam.full}</a>` : '');
   }
 
   let timer;
@@ -589,28 +628,34 @@
   let shown = '';
   function render() { noteId = null; renderPage(); setPad(noteId); }
   function renderPage() {
-    const hash = location.hash.slice(1), [kind, key, sec] = hash.split('-');
+    const hash = location.hash.slice(1), [sub, route] = parse(hash), [kind, key, sec] = route.split('-');
     const moved = hash !== shown; shown = hash;
     clearInterval(clockTimer);
     if (moved) { scrollTo(0, 0); sure = sureReset = false; }
-    const need = hash && (hash !== 'math2' || store.run || store.mocks.length);
+    useSubject(hash ? sub : cur);
+    DATA = datas[cur] || null;
+    const need = hash && (route || store.run || store.mocks.length);
     if (need && !DATA) {
-      show('view'); view.innerHTML = backTo('math2', 'คณิตประยุกต์ 2') + '<p class="sub">กำลังโหลด…</p>';
-      load().then(render).catch(() => { view.innerHTML = backTo('math2', 'คณิตประยุกต์ 2') + '<p class="sub">โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่</p><button class="btn" data-act="retry">ลองใหม่</button>'; if (hash === 'math2') show('math2'); });
+      const back = backTo('', S.name);
+      show('view'); view.innerHTML = back + '<p class="sub">กำลังโหลด…</p>';
+      load(cur).then(render).catch(() => {
+        if (location.hash.slice(1) !== hash) return;
+        view.innerHTML = back + '<p class="sub">โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่</p><button class="btn" data-act="retry">ลองใหม่</button>'; if (!route) { summary(); show('subject'); }
+      });
       return;
     }
-    if (store.run && DATA && Date.now() >= store.run.end) { finishExam(); toast('หมดเวลา ส่งคำตอบให้แล้ว'); if (hash === 'exam') { location.hash = 'result'; return; } }
+    if (store.run && DATA && Date.now() >= store.run.end) { finishExam(); toast('หมดเวลา ส่งคำตอบให้แล้ว'); if (route === 'exam') { location.hash = path('result'); return; } }
     if (!hash) return show('courses');
-    if (hash === 'math2') { summary(); return show('math2'); }
+    if (!route) { summary(); return show('subject'); }
     const known = DATA.topics.some(t => t.key === key);
     let html;
     if (kind === 't' && known) html = lessonPage(key, sec);
     else if (kind === 'q' && known) { if (moved || !P) P = startPractice(key); html = practicePage(); }
-    else if (hash === 'w') { if (moved || !P) P = startPractice(''); html = practicePage(); }
+    else if (route === 'w') { if (moved || !P) P = startPractice(''); html = practicePage(); }
     else if (kind === 'r' && (known || key === 'all')) html = reviewPage(key);
-    else if (kind === 'exam') html = examPage();
-    else if (kind === 'result') html = resultPage();
-    else { location.hash = 'math2'; return; }
+    else if (kind === 'exam' && S.exam) html = examPage();
+    else if (kind === 'result' && S.exam) html = resultPage();
+    else { location.hash = path(''); return; }
     view.innerHTML = html; show('view');
     if (kind === 'exam' && store.run) clockTimer = setInterval(() => {
       if (left() <= 0) return render();
@@ -621,7 +666,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    const d = b.dataset, inExam = location.hash === '#exam' && store.run;
+    const d = b.dataset, inExam = onPage('exam') && store.run;
     if (d.go) { location.hash = d.go === 'courses' ? '' : d.go; return; }
     if (d.act === 'retry') return render();
     if (d.act === 'step' || d.act === 'allsteps') {   // แก้เฉพาะกล่องตัวอย่าง ไม่วาดหน้าใหม่
@@ -641,7 +686,7 @@
     }
     if (d.act === 'submit') {
       if (!sure) { sure = true; return render(); }
-      finishExam(); location.hash = 'result'; return;
+      finishExam(); location.hash = path('result'); return;
     }
     if (d.act === 'again') { P = null; scrollTo(0, 0); return render(); }
     if (d.act === 'next') { P.i++; P.mine = null; P.done = false; scrollTo(0, 0); return render(); }
@@ -666,20 +711,20 @@
     if (e.key === 'Enter' && e.target.matches('[data-tryin]') && !e.isComposing) { e.preventDefault(); return checkTry(e.target.closest('.tryb').querySelector('[data-act="trycheck"]')); }
     if (e.key !== 'Enter' || e.target.id !== 'numIn' || e.isComposing) return;
     e.preventDefault();
-    if (location.hash !== '#exam') return view.querySelector('[data-act="check"]')?.click();
+    if (!onPage('exam')) return view.querySelector('[data-act="check"]')?.click();
     const i = store.run?.i || 0;
     if (store.run && i < DATA.mock.length - 1 && num(e.target.value) !== null) nextQuestion(i);
   });
   // พิมพ์คำตอบตัวเลข: เก็บทันทีโดยไม่วาดหน้าใหม่ (แป้นพิมพ์จะได้ไม่หุบ)
   view.addEventListener('input', e => {
-    if (e.target.id !== 'numIn' || location.hash !== '#exam' || !store.run) return;
+    if (e.target.id !== 'numIn' || !onPage('exam') || !store.run) return;
     const i = store.run.i || 0, q = DATA.mock[i];
     store.run.ans[q.id] = e.target.value; sure = sureReset = false; save();
     // มีเครื่องหมายคำนวณค้างอยู่: บอกว่ายังไม่นับ
     $('numHint').textContent = num(e.target.value) === null && /[×x*+^()=]/.test(e.target.value) ? 'ยังไม่นับ ' + NUM_HINT : '';
     view.querySelector('[data-act="restart"]').textContent = 'เริ่มทำใหม่';
     view.querySelector(`.nums button[data-n="${i}"]`).classList.toggle('done', answered(q, e.target.value));
-    view.querySelector('[data-act="submit"]').textContent = `ส่งคำตอบ (ตอบแล้ว ${DATA.mock.filter(x => answered(x, store.run.ans[x.id])).length}/30)`;
+    view.querySelector('[data-act="submit"]').textContent = `ส่งคำตอบ (ตอบแล้ว ${DATA.mock.filter(x => answered(x, store.run.ans[x.id])).length}/${DATA.mock.length})`;
   });
   // แตะช่องพิมพ์คำตอบ: พับกระดาษทด ไม่ให้บังโจทย์ร่วมกับแป้นพิมพ์
   view.addEventListener('focusin', e => { if ((e.target.id === 'numIn' || e.target.matches('[data-tryin]')) && padOn) { padOn = false; setPad(padId); } });
