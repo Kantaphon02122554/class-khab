@@ -55,6 +55,13 @@ Deno.serve(async (req) => {
   const holiday = await holidayNote(db, date);
   if (holiday !== null) return Response.json({ skipped: 'holiday', note: holiday });
 
+  // ช่วงสอบ (ปฏิทินโรงเรียนชนิด exam) ไม่เตือนคาบ เพราะไม่ได้เรียนตามตารางปกติ · สอบวันเดียว end_date เป็นค่าว่าง
+  // อ่านปฏิทินไม่สำเร็จให้ส่งตามปกติ ดีกว่าวันเรียนธรรมดาเงียบทั้งวัน
+  const { data: exams, error: examErr } = await db.from('events').select('title')
+    .eq('kind', 'exam').lte('date', date).or(`date.eq.${date},end_date.gte.${date}`).limit(1);
+  if (examErr) console.error('exam check', examErr.message);
+  else if (exams?.length) return Response.json({ skipped: 'exam', note: exams[0].title });
+
   const T = await periodTimes(db, date);   // เวลาคาบของวันนี้ (ปกติ หรือตารางชั่วคราวที่โรงเรียนประกาศ)
   const { data: all, error } = await db
     .from('schedule_items').select('class_id, period, subject, subject_name, room, teacher').eq('day', dow);

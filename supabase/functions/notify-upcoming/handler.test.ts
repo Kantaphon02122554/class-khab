@@ -16,6 +16,7 @@ registerHooks({
 // deno-lint-ignore no-explicit-any
 const g = globalThis as any;
 const row = (period: number, subject = 'ค21101') => ({ class_id: 'ม.1/1', period, subject, subject_name: 'คณิต', room: '111', teacher: 'ครูทดสอบ' });
+let exams: unknown[] = [], examError: unknown = null;
 let holiday: unknown = null, claimed = new Set<string>(), pushes: { title: string; body: string }[] = [], deleted = 0, sendResult = { sent: 1, failed: 0 };
 
 g.__db = {
@@ -26,6 +27,7 @@ g.__db = {
         if (p === 'then') return (ok: (v: unknown) => void) => {
           let out: unknown = [];
           if (table === 'holidays') out = holiday;
+          else if (table === 'events') { ok({ data: examError ? null : exams, error: examError }); return; }
           else if (table === 'period_schedules') out = null;
           else if (table === 'schedule_items') out = [row(1), row(2, 'ว21101'), row(4, 'พักกลางวัน'), row(5, 'ส21101')];
           else if (table === 'push_subscriptions') out = [{ endpoint: 'e', p256dh: 'p', auth: 'a' }];
@@ -53,7 +55,7 @@ const run = async (hhmm: string, date = '2026-12-24') => {
   const res = await handler(new Request(`http://x/n?at=${date}T${hhmm}:00%2B07:00`, { headers: { Authorization: 'Bearer test-only-key' } }));
   return { status: res.status, body: await res.json() };
 };
-const reset = () => { holiday = null; claimed = new Set(); pushes = []; deleted = 0; sendResult = { sent: 1, failed: 0 }; };
+const reset = () => { exams = []; examError = null; holiday = null; claimed = new Set(); pushes = []; deleted = 0; sendResult = { sent: 1, failed: 0 }; };
 
 test('คาบแรกแจ้งก่อนเริ่ม 15 นาที คาบถัดไปแจ้งตอนคาบก่อนหน้าจบ', async () => {
   reset();
@@ -91,4 +93,15 @@ test('วันหยุด เสาร์อาทิตย์ และคน
   const res = await handler(new Request('http://x/n', { headers: { Authorization: 'Bearer wrong' } }));
   assert.equal(res.status, 401);
   assert.equal(pushes.length, 0);
+});
+
+test('วันที่อยู่ในช่วงสอบไม่ส่ง พ้นช่วงสอบหรืออ่านปฏิทินไม่ได้ ส่งตามปกติ', async () => {
+  reset(); exams = [{ title: 'สอบกลางภาค' }];
+  const res = await run('08:05');
+  assert.equal(res.body.skipped, 'exam');
+  assert.equal(pushes.length, 0);
+  exams = [];
+  await run('08:05'); assert.equal(pushes.length, 1);
+  reset(); examError = { message: 'x' };
+  await run('08:05'); assert.equal(pushes.length, 1);
 });
