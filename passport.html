@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Passport · ClassKhab</title>
+<meta name="description" content="ออกคีย์ AI ของ ClassKhab ไว้ฝึกเขียนโปรแกรม ฟรี มีโควตาต่อวัน" />
+<link rel="icon" href="icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root { --bg: #fff; --surface: #f7f8fa; --line: #e4e7ed; --t1: #0f172a; --t2: #475569; --t3: #5b6b82; --acc: #2563eb; --bad: #b91c1c; }
+html.dark { --bg: #0b1220; --surface: #111a2e; --line: #223050; --t1: #f1f5f9; --t2: #cbd5e1; --t3: #94a3b8; --acc: #3b82f6; --bad: #f87171; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Anuphan', 'Sarabun', sans-serif; background: var(--bg); color: var(--t1); font-size: 15px; line-height: 1.6; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+a { color: var(--acc); }
+h1 { font-size: 24px; font-weight: 600; }
+h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.sub { color: var(--t3); font-size: 13px; }
+section { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.hidden { display: none !important; }
+button { font: 500 14px 'Anuphan', sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--t1); cursor: pointer; transition: transform .12s, background-color .2s; }
+button:active { transform: scale(.98); }
+button.pri { background: #2563eb; border-color: #2563eb; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar { height: 8px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; background: var(--acc); }
+pre, .key { font: 13px/1.6 ui-monospace, Consolas, monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; white-space: pre; }
+.key { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
+label { display: block; font-size: 13px; color: var(--t2); margin: 8px 0 4px; }
+input, textarea { font: inherit; width: 100%; color: var(--t1); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+ul { padding-left: 20px; }
+#msg { color: var(--bad); font-size: 14px; }
+.ans { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border-radius: 8px; padding: 12px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>try { if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="./">กลับ ClassKhab</a>
+    <h1>AI Passport</h1>
+    <p class="sub">คีย์ AI ของตัวเอง ไว้ฝึกเขียนโปรแกรมหรือทำโครงงาน ใช้ฟรี มีโควตาต่อวัน</p>
+  </header>
+
+  <p id="msg" role="alert"></p>
+
+  <section id="boxState"><p id="state" class="sub">กำลังตรวจบัญชี…</p></section>
+
+  <section id="boxKey" class="hidden">
+    <h2>คีย์ของฉัน</h2>
+    <p id="keyInfo" class="sub"></p>
+    <div id="newKey" class="hidden">
+      <p><b>คีย์นี้แสดงครั้งเดียว</b> คัดลอกเก็บไว้ตอนนี้ ห้ามส่งให้คนอื่น ห้ามใส่ลง GitHub</p>
+      <div class="key" id="keyText"></div>
+    </div>
+    <div class="acts">
+      <button type="button" class="pri" id="bMake">ออกคีย์</button>
+      <button type="button" id="bCopy" class="hidden">คัดลอกคีย์</button>
+      <button type="button" id="bRevoke" class="hidden">ยกเลิกคีย์</button>
+    </div>
+    <p class="sub" style="margin-top:12px">โควตาวันนี้</p>
+    <div class="bar" aria-hidden="true"><i id="fill" style="width:0"></i></div>
+    <p id="quota" class="sub"></p>
+  </section>
+
+  <section id="boxTry" class="hidden">
+    <h2>ลองยิงคำถาม</h2>
+    <form id="tryForm">
+      <label for="tryKey">คีย์</label>
+      <input id="tryKey" type="password" autocomplete="off" spellcheck="false" placeholder="ck_…" />
+      <label for="tryQ">คำถาม</label>
+      <textarea id="tryQ" rows="3" maxlength="1500"></textarea>
+      <div class="acts"><button type="submit" class="pri" id="bAsk">ส่ง</button><button type="button" id="bReport" class="hidden">รายงานคำตอบนี้</button></div>
+    </form>
+    <div id="ans" class="ans hidden" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>ใช้ในโค้ดยังไง</h2>
+    <p class="sub">JavaScript</p>
+    <pre id="exJs"></pre>
+    <p class="sub" style="margin-top:12px">Python</p>
+    <pre id="exPy"></pre>
+  </section>
+
+  <section>
+    <h2>กติกาและความปลอดภัย</h2>
+    <ul>
+      <li>คำตอบมาจาก AI (Claude ของ Anthropic) ไม่ใช่คน ผิดได้ ตรวจก่อนใช้เสมอ</li>
+      <li>ข้อความที่ส่งจะถูกส่งให้ Anthropic ประมวลผล อย่าใส่ชื่อจริง เลขประจำตัว เบอร์ หรือรูปของใคร</li>
+      <li>ห้ามใช้ทำเรื่องผิดกฎหมาย เรื่องทางเพศ หรือแกล้งคนอื่น ถ้าฝ่าฝืนจะถูกยกเลิกคีย์</li>
+      <li>ระบบเก็บแค่จำนวนครั้งและจำนวนโทเค็น ไม่เก็บคำถามกับคำตอบ ยกเว้นคำตอบที่กดรายงาน</li>
+      <li>ถ้ามีเรื่องไม่สบายใจ คุยกับครูหรือผู้ใหญ่ที่ไว้ใจ หรือโทรสายด่วนสุขภาพจิต 1323</li>
+    </ul>
+  </section>
+</main>
+<script>
+(() => {
+  const URL_ = 'https://apolfnkholadtprbyehh.supabase.co/functions/v1/passport';
+  const $ = (id) => document.getElementById(id);
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+  const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const me = () => { let sid; try { sid = JSON.parse(read('classkhab_student') || 'null')?.sid; } catch (e) { sid = undefined; } return { token: read('classkhab_token'), sid }; };
+  let newKey = '', lastAnswer = '';
+
+  $('exJs').textContent = `const res = await fetch('${URL_}', {
+  method: 'POST',
+  headers: { 'x-classkhab-key': process.env.CLASSKHAB_KEY },
+  body: JSON.stringify({ question: 'อธิบาย for loop สั้นๆ' }),
+});
+console.log((await res.json()).answer);`;
+  $('exPy').textContent = `import json, os, urllib.request
+
+req = urllib.request.Request('${URL_}',
+    data=json.dumps({'question': 'อธิบาย for loop สั้นๆ'}).encode(),
+    headers={'x-classkhab-key': os.environ['CLASSKHAB_KEY']})
+print(json.load(urllib.request.urlopen(req))['answer'])`;
+
+  async function post(body, headers = {}) {
+    try {
+      const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+      const j = await res.json().catch(() => ({}));
+      return { ...j, status: res.status };
+    } catch (e) { return { ok: false, message: 'เชื่อมต่อไม่ได้ ลองใหม่' }; }
+  }
+  const app = (action) => post({ action, ...me() });
+
+  async function load() {
+    const id = me();
+    if (!id.token || !id.sid) { $('state').textContent = 'เข้าสู่ระบบด้วยบัญชีนักเรียนใน ClassKhab ก่อน แล้วกลับมาหน้านี้'; return; }
+    const r = await app('status');
+    if (!r.ok) { $('state').textContent = r.status === 401 ? 'เข้าสู่ระบบด้วยบัญชีนักเรียนใน ClassKhab ใหม่อีกครั้ง' : 'ยังเปิดใช้ไม่ได้ ลองใหม่ภายหลัง'; return; }
+    const open = r.enabled && !r.blocked;
+    $('state').textContent = !r.enabled ? 'ตอนนี้ปิดให้บริการอยู่' : r.blocked ? 'บัญชีนี้ถูกระงับการใช้ AI Passport ถ้าคิดว่าผิดพลาดให้ติดต่อแอดมิน' : '';
+    show('boxState', !open); show('boxKey', open || !!r.key); show('boxTry', open);
+    $('keyInfo').textContent = r.key ? `มีคีย์ที่ใช้อยู่ ${r.key.prefix}… (ออกใหม่แล้วคีย์เก่าจะใช้ไม่ได้)` : 'ยังไม่มีคีย์';
+    $('bMake').textContent = r.key ? 'ออกคีย์ใหม่' : 'ออกคีย์';
+    $('bMake').disabled = !open;
+    show('bRevoke', !!r.key);
+    const left = Math.max(0, r.daily_tokens - r.used_today);
+    $('fill').style.width = (r.daily_tokens ? Math.min(100, r.used_today / r.daily_tokens * 100) : 0) + '%';
+    $('quota').textContent = `เหลือ ${left.toLocaleString('th-TH')} จาก ${r.daily_tokens.toLocaleString('th-TH')} โทเค็น (รีเซ็ตเที่ยงคืน)`;
+  }
+  const clearKey = () => { newKey = ''; $('keyText').textContent = ''; $('tryKey').value = ''; show('newKey', false); show('bCopy', false); };
+
+  $('bMake').onclick = async () => {
+    if ($('bRevoke').classList.contains('hidden') === false && !confirm('ออกคีย์ใหม่? คีย์เก่าจะใช้ไม่ได้ทันที')) return;
+    $('bMake').disabled = true; $('msg').textContent = '';
+    const r = await app('create');
+    if (r.ok) { newKey = r.key; $('keyText').textContent = r.key; $('tryKey').value = r.key; show('newKey', true); show('bCopy', true); }
+    else $('msg').textContent = r.message || 'ออกคีย์ไม่สำเร็จ';
+    $('bMake').disabled = false;
+    await load();
+  };
+  $('bCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(newKey); $('bCopy').textContent = 'คัดลอกแล้ว'; setTimeout(() => ($('bCopy').textContent = 'คัดลอกคีย์'), 2000); }
+    catch (e) { $('msg').textContent = 'คัดลอกไม่ได้ กดค้างที่คีย์เพื่อคัดลอกเอง'; }
+  };
+  $('bRevoke').onclick = async () => {
+    if (!confirm('ยกเลิกคีย์? โปรแกรมที่ใช้คีย์นี้จะหยุดทันที')) return;
+    const r = await app('revoke');
+    if (r.ok) clearKey(); else $('msg').textContent = 'ยกเลิกไม่สำเร็จ ลองอีกครั้ง';
+    await load();
+  };
+  $('tryForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const key = $('tryKey').value.trim(), question = $('tryQ').value.trim();
+    if (!key || question.length < 2) { $('msg').textContent = 'ใส่คีย์และคำถามก่อน'; return; }
+    $('bAsk').disabled = true; $('msg').textContent = ''; show('ans', true); $('ans').textContent = 'กำลังคิด…'; show('bReport', false);
+    const r = await post({ question }, { 'x-classkhab-key': key });
+    lastAnswer = r.ok ? r.answer : '';
+    if (r.ok) { $('ans').textContent = r.answer; show('bReport', true); }
+    else { show('ans', false); $('msg').textContent = r.message || 'ส่งไม่สำเร็จ'; }
+    $('bAsk').disabled = false;
+    await load();
+  };
+  $('bReport').onclick = async () => {
+    if (!lastAnswer || !confirm('ส่งคำตอบนี้ให้แอดมินตรวจ?')) return;
+    const r = await post({ action: 'report', answer: lastAnswer }, { 'x-classkhab-key': $('tryKey').value.trim() });
+    if (r.ok) show('bReport', false); else $('msg').textContent = r.message || 'ส่งรายงานไม่สำเร็จ';
+  };
+  load();
+})();
+</script>
+</body>
+</html>

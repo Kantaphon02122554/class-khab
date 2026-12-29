@@ -516,6 +516,10 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       <div class="card" id="sec-storage"><h2>พื้นที่เก็บข้อมูลเซิร์ฟเวอร์ (play.classkhab.com)</h2>
         <div id="storageBox" class="muted">กำลังโหลด…</div>
       </div>
+      <details class="fold" id="sec-passport"><summary>AI Passport (คีย์ของนักเรียน)<span class="bd" id="bd-passport"></span></summary>
+        <p class="sub">นักเรียนทุกคนที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
+        <div id="passBox" class="muted">กำลังโหลด…</div>
+      </details>
       <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI)<span class="bd" id="bd-tutor"></span></summary>
         <p class="sub">นักเรียนมีโควตาต่อคนต่อวันคิดเป็นโทเค็น ทั้งระบบรวมไม่เกิน 300 คำถาม/วัน งบ AI แยกตามบทบาท ไม่เก็บบทสนทนา</p>
         <div id="tutorBox" class="muted">กำลังโหลด…</div>
@@ -2115,6 +2119,58 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       }
     } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้'; }
   }
+  // ---------- AI Passport (ฟังก์ชัน passport ด้วยรหัสแอดมินเดียวกัน) ----------
+  async function passApi(extra) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/passport`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ ...extra, password: store.get() }) });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && body.error === 'admin') { signOut(); throw new Error('auth'); }
+    return body;
+  }
+  const PASS_ERR = { no_student: 'ไม่พบเลขประจำตัวนี้', rate: 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที', daily_tokens: 'โควตาต้องอยู่ระหว่าง 0 ถึง 200,000', cap_thb: 'เพดานต้องอยู่ระหว่าง 0 ถึง 2,000 บาท', usd_thb: 'อัตราต้องอยู่ระหว่าง 20 ถึง 60' };
+  async function loadPass(extra = { action: 'admin_get' }) {
+    const box = $('passBox'); if (!box) return false;
+    let r;
+    try { r = await passApi(extra); } catch (e) { if (e.message !== 'auth') box.textContent = 'เชื่อมต่อไม่ได้ (อาจยังไม่ได้ขึ้นฟังก์ชัน passport)'; return false; }
+    if (!r.ok) {
+      const why = PASS_ERR[r.error] || 'ทำรายการไม่สำเร็จ';
+      if (extra.action === 'admin_get') box.textContent = why + ' (อาจยังไม่ได้ขึ้นฟังก์ชัน passport)'; else alert(why);
+      return false;
+    }
+    const n = (v) => Number(v || 0).toLocaleString('th-TH'), s = r.settings;
+    setBd('passport', (s.enabled ? 'เปิด' : 'ปิด') + ' · เดือนนี้ ' + n(r.month.thb) + ' / ' + n(s.cap_thb) + ' บาท');
+    box.textContent = '';
+    const stats = mk('div', 'stats');
+    [['คีย์ที่ใช้อยู่', n(r.keys)], ['บล็อกอยู่', n(r.blocked)], ['โทเค็นที่แจกต่อวัน', n(r.granted_today)], ['ใช้วันนี้', n(r.today.tokens)], ['ใช้เดือนนี้', n(r.month.tokens)], ['ค่าใช้จ่ายเดือนนี้ (บาท)', n(r.month.thb)]]
+      .forEach(([label, v]) => { const d = mk('div', null, label); d.prepend(mk('b', null, v)); stats.append(d); });
+    box.append(stats);
+    const onoff = mk('button', s.enabled ? null : 'pri', s.enabled ? 'ปิดบริการ' : 'เปิดบริการ'); onoff.type = 'button';
+    onoff.onclick = () => { if (confirm(s.enabled ? 'ปิด AI Passport ตอนนี้?' : 'เปิด AI Passport ให้นักเรียนทุกคนในโรงเรียนใช้?')) loadPass({ action: 'admin_set', enabled: !s.enabled }); };
+    const form = mk('form'); form.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0';
+    const field = (label, value, width) => { const l = mk('label', 'sub', label), i = mk('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = value; i.style.cssText = 'display:block;width:' + width; l.append(i); form.append(l); return i; };
+    const daily = field('โทเค็นต่อคนต่อวัน', s.daily_tokens, '120px'), cap = field('เพดานต่อเดือน (บาท)', s.cap_thb, '120px'), rate = field('บาทต่อดอลลาร์', s.usd_thb, '90px');
+    const save = mk('button', null, 'บันทึก'); save.type = 'submit'; form.append(save, onoff);
+    form.onsubmit = (e) => { e.preventDefault(); loadPass({ action: 'admin_set', daily_tokens: daily.value.trim(), cap_thb: cap.value.trim(), usd_thb: rate.value.trim() }); };
+    box.append(form);
+    const add = mk('form'); add.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+    const sid = mk('input'); sid.type = 'text'; sid.inputMode = 'numeric'; sid.placeholder = 'เลขประจำตัวนักเรียน'; sid.setAttribute('aria-label', 'เลขประจำตัวนักเรียน');
+    const addB = mk('button', null, 'บล็อกคนนี้'); addB.type = 'submit'; add.append(sid, addB);
+    add.onsubmit = (e) => { e.preventDefault(); const id = sid.value.trim(); if (id && confirm('บล็อก ' + id + ' ไม่ให้ใช้ AI Passport? คีย์จะถูกยกเลิกด้วย')) loadPass({ action: 'admin_block', student_id: id }); };
+    box.append(add);
+    if (!r.people.length) box.append(mk('p', 'muted', 'ยังไม่มีใครออกคีย์'));
+    else if (r.total_people > r.people.length) box.append(mk('p', 'muted', 'แสดง ' + n(r.people.length) + ' คนที่ใช้มากสุด จากทั้งหมด ' + n(r.total_people) + ' คน'));
+    for (const p of r.people) {
+      const row = mk('div', 'row'), who = mk('span', null, p.student_id + ' · ' + (p.class_id || 'ไม่พบห้อง'));
+      who.append(mk('small', 'muted', ' · ' + (p.blocked ? 'ถูกบล็อก' : p.key ? 'คีย์ ' + p.key + '…' : 'ไม่มีคีย์') + ' · วันนี้ ' + n(p.today) + ' · เดือนนี้ ' + n(p.month)));
+      const acts = mk('span', 'chips');
+      const off = mk('button', null, 'ยกเลิกคีย์'); off.type = 'button'; off.disabled = !p.key;
+      off.onclick = () => { if (confirm('ยกเลิกคีย์ของ ' + p.student_id + '?')) loadPass({ action: 'admin_revoke', student_id: p.student_id }); };
+      const out = mk('button', null, p.blocked ? 'ปลดบล็อก' : 'บล็อก'); out.type = 'button';
+      out.onclick = () => { if (confirm(p.blocked ? 'ปลดบล็อก ' + p.student_id + '?' : 'บล็อก ' + p.student_id + '? คีย์จะถูกยกเลิกด้วย')) loadPass({ action: 'admin_block', student_id: p.student_id, on: !p.blocked }); };
+      acts.append(off, out); row.append(who, acts); box.append(row);
+    }
+    return true;
+  }
+  if ($('sec-passport')) $('sec-passport').addEventListener('toggle', () => { if ($('sec-passport').open && store.get()) loadPass(); });
   if ($('sec-att')) $('sec-att').addEventListener('toggle', () => { if ($('sec-att').open && store.get()) loadAtt(); });
   if ($('sec-adv')) $('sec-adv').addEventListener('toggle', () => { if ($('sec-adv').open && store.get()) loadAdv(); });
   if ($('sec-ss')) $('sec-ss').addEventListener('toggle', () => { if ($('sec-ss').open && !ssBusy && store.get()) loadSS(); });
