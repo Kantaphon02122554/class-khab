@@ -65,7 +65,7 @@
   bSize.onclick = () => { const s = sizeNow() % 3 + 1; if (s === 1) delete root.dataset.size; else root.dataset.size = s; store.set('art74_size', s); sizeLabel(); scene?.refresh(); toast('ตัวอักษร' + SZ[s - 1]); }; sizeLabel();
 
   /* ---------- หัวเว็บและเมนู ---------- */
-  const top = $('#top'), dock = $('.dock'); let typing = false; const onScroll = () => { top.classList.toggle('sc', scrollY > 56); dock.classList.toggle('off', typing || scrollY < hero.offsetHeight * .5); }; addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const top = $('#top'), dock = $('.dock'); let typing = false; const onScroll = () => { top.classList.toggle('sc', scrollY > 56); dock.classList.toggle('off', typing); }; addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const links = $$('.nav a, .dock a'), spy = new Map(); links.forEach((a) => { const id = a.hash.slice(1); if (!spy.has(id)) spy.set(id, []); spy.get(id).push(a); });
   const spyIO = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const own = spy.get(e.target.id) || []; for (const set of ['.nav', '.dock']) { const hit = own.find((a) => a.closest(set)); $$(set + ' a').forEach((a) => a === hit ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); } } }, { rootMargin: '-40% 0px -55% 0px' });
   $$('main > section').forEach((s) => spyIO.observe(s));
@@ -226,10 +226,23 @@
   function open(id, from) {
     const a = byId.get(id); if (!a) return; closing?.(); openId = id; select(a);
     if (wide.matches) { side.hidden = false; side.replaceChildren(detail(a)); anim(side.firstChild, [{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 320 }); pop(side); if (from !== 'load') { history.replaceState(history.state, '', '#a' + id); $('#shT', side).focus({ preventScroll: true }); } return; }
+    show(detail(a), id, '#a' + id, from); pop(sheet);
+  }
+  function show(body, state, url, from) {
     const grab = el('div', { class: 'grab' }, el('button', { type: 'button', 'aria-label': 'ปิด', on: { click: () => closeSheet() } }, icon('i-x')));
-    sheet.replaceChildren(grab, detail(a)); if (!sheet.open) { sheet.showModal(); if (from !== 'pop') history.pushState({ sheet: id }, '', '#a' + id); anim(sheet, [{ transform: flat.matches ? 'translateX(100%)' : 'translateY(100%)' }, { transform: 'none' }], { duration: 420 }); } $('#shT', sheet).focus({ preventScroll: true }); pop(sheet);
+    sheet.replaceChildren(grab, body); sheet.scrollTop = 0; if (!sheet.open) { sheet.showModal(); if (from !== 'pop') history.pushState({ sheet: state }, '', url); anim(sheet, [{ transform: flat.matches ? 'translateX(100%)' : 'translateY(100%)' }, { transform: 'none' }], { duration: 420 }); } $('#shT', sheet).focus({ preventScroll: true });
     let y0 = null, dy = 0; grab.onpointerdown = (e) => { if (e.target.closest('button') || innerWidth >= 640 || flat.matches) return; y0 = e.clientY; grab.setPointerCapture(e.pointerId); }; grab.onpointermove = (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }; grab.onpointerup = grab.onpointercancel = () => { if (y0 == null) return; y0 = null; if (dy > 90) closeSheet(); else { anim(sheet, [{ transform: sheet.style.transform }, { transform: 'none' }], { duration: 220 }); sheet.style.transform = ''; } dy = 0; };
   }
+  // ปุ่ม "บริการ" บนมือถือ: เปิดเมนูรวมได้จากทุกจุดของหน้า ไม่ต้องเลื่อนไปท้ายหน้า
+  function openMenu() {
+    closing?.(); const after = (f) => { closeSheet(); setTimeout(f, 320); };
+    const jump = (id, ic, t) => el('li', {}, el('a', { href: '#' + id, on: { click: (e) => { e.preventDefault(); after(() => $('#' + id).scrollIntoView()); } } }, icon(ic), el('span', {}, ...t.split('|').map((x) => el('i', {}, x)))));
+    const svc = $('.svc').cloneNode(true); svc.className = 'svc tiles';
+    $$('[id]', svc).forEach((n) => { n.removeAttribute('id'); n.onclick = () => after(() => $('#bTv').click()); });
+    svc.prepend(el('section', { class: 'k0' }, el('h3', {}, 'ในหน้านี้'), el('ul', {}, jump('now', 'i-clock', 'ต้องทำ|ตอนนี้'), jump('news', 'i-mega', 'ประกาศ'), jump('schools', 'i-school', 'โรงเรียน'))));
+    show(el('div', { class: 'menu' }, el('h2', { id: 'shT', tabindex: '-1' }, 'บริการ'), el('p', {}, 'นอกจากหัวข้อในหน้านี้ จะเปิดเว็บทางการในแท็บใหม่'), svc), 'menu', location.href);
+  }
+  const bMenu = $('.dock a[href="#more"]'); bMenu.setAttribute('aria-haspopup', 'dialog'); bMenu.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openMenu(); });
   sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); }); sheet.addEventListener('click', (e) => { if (e.target === sheet) { const r = sheet.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) closeSheet(); } });
   addEventListener('popstate', () => { if (tv.open) { closeTv(true); return; } const m = /^#a(\d{3,4})$/.exec(location.hash); if (sheet.open && !m) closeSheet(true); });
   ui.list.addEventListener('click', (e) => { const l = e.target.closest('.an'); if (!l || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); open(l.closest('.a').dataset.id); });
