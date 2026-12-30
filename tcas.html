@@ -85,6 +85,11 @@
   .dots a::after { content:''; width:100%; height:8px; border-radius:8px; background:var(--soft); }
   .dots a.on::after { background:var(--ink); } .dots a.done::after { background:var(--mut); }
   .idea { margin-top:8px; }
+  m-x { display:inline-grid; vertical-align:middle; column-gap:.8em; row-gap:.15em; margin:3px 2px; padding:2px 7px; text-align:center; line-height:1.35; white-space:nowrap;
+    background:linear-gradient(currentColor,currentColor) left top/5px 1.5px no-repeat, linear-gradient(currentColor,currentColor) left bottom/5px 1.5px no-repeat, linear-gradient(currentColor,currentColor) right top/5px 1.5px no-repeat, linear-gradient(currentColor,currentColor) right bottom/5px 1.5px no-repeat, linear-gradient(currentColor,currentColor) left top/1.5px 100% no-repeat, linear-gradient(currentColor,currentColor) right top/1.5px 100% no-repeat; }
+  m-x.det { background:linear-gradient(currentColor,currentColor) left top/1.5px 100% no-repeat, linear-gradient(currentColor,currentColor) right top/1.5px 100% no-repeat; }
+  v-ec { display:inline-block; position:relative; padding-top:.3em; }
+  v-ec::before { content:'→'; position:absolute; left:0; right:0; top:-.2em; text-align:center; font-size:.7em; line-height:1; }
   .box ol { padding-left:20px; } .box ol li { margin:8px 0; font-size:1rem; }
   .ans { margin-top:8px; font-weight:600; color:var(--ink); }
   .box.care { background:var(--soft); border-color:transparent; font-size:1rem; }
@@ -233,6 +238,11 @@
   // ปกวิชาเป็นภาพ (สร้างด้วย AI ไม่มีตัวหนังสือในภาพ) ส่วนปกหัวข้อยังวาดด้วย SVG
   const photo = k => `<img class="art" src="tcas-cover-${k}.jpg" alt="" width="720" height="384">`;
   for (const k of ['math2', 'math1', 'eng', 'thai']) ART[k] = photo(k);
+  // ปกหัวข้อของคณิตประยุกต์ 1
+  ART.calc = cover('#c2410c', shadow(120, 112, 80) + '<path d="M36 106H214M48 114V16" stroke="#fed7aa" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M84 106V78Q108 34 132 34V106Z" fill="#fdba74" opacity=".7"/><path d="M60 100Q108 30 132 34T196 90" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 36H170" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="36" r="7" fill="#fff" stroke="#f59e0b" stroke-width="4"/>' + txt(194, 44, 30, '#fff', '∫'));
+  ART.trig = cover('#0e7490', shadow(84, 112, 46) + '<circle cx="84" cy="64" r="44" fill="#cffafe"/><path d="M84 16V112M36 64H132" stroke="#0e7490" stroke-width="2"/><path d="M84 64L115 33V64Z" fill="#fde047" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/><circle cx="115" cy="33" r="6" fill="#fff" stroke="#f97316" stroke-width="3"/><path d="M140 64q11-34 22 0t22 0t22 0t22 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' + txt(186, 106, 20, '#fff', 'sin θ'));
+  ART.mat = cover('#4d7c0f', shadow(120, 114, 84) + [0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${75 + c * 31}" y="${20 + r * 31}" width="27" height="27" rx="5" fill="${r === c ? '#fde047' : '#ecfccb'}"/>`).join('')).join('') + '<path d="M66 14H56V116H66M174 14H184V116H174" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' + txt(212, 72, 24, '#fff', '×'));
+  ART.vec = cover('#9f1239', shadow(110, 112, 80) + '<path d="M58 100H158L190 36H90Z" fill="#fecdd3" opacity=".55"/><path d="M58 100H152" stroke="#fde047" stroke-width="6" stroke-linecap="round"/><path d="M146 90l18 10-18 10z" fill="#fde047"/><path d="M58 100L86 44" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M76 46l18-16 1 24z" fill="#fff"/><circle cx="58" cy="100" r="7" fill="#fff"/>' + txt(204, 70, 22, '#fff', 'u·v'));
 
   // วิชาที่เปิดแล้ว · เพิ่มวิชาใหม่ = เพิ่มหนึ่งรายการที่นี่ + ไฟล์ json ของวิชานั้น (รูปแบบเดียวกับ tcas-math2.json)
   // id วิชาห้ามมี "/" · key หัวข้อห้ามมี "-" เพราะใช้แยกลิงก์และรหัสข้อ (<key>-เลขข้อ)
@@ -258,6 +268,18 @@
         'สถิติไม่ได้ใส่ค่ามาตรฐาน (z) การแจกแจงปกติ ตัวแปรสุ่ม และสหสัมพันธ์หรือการถดถอย เหมาะหรือไม่',
         'ตัวบ่งปริมาณ สัจนิรันดร์ ประพจน์ที่สมมูลกัน และสมการเลขยกกำลัง อยู่ในขอบเขตคณิตประยุกต์ 2 หรือไม่ มีหัวข้อไหนขาด'
       ]
+    },
+    math1: {
+      name: 'คณิตประยุกต์ 1',
+      data: 'tcas-math1.json?v=1',
+      store: 'ck_tcas_math1',
+      note: 'ตอนนี้มี 4 หัวข้อ ยังไม่ครบทุกเรื่อง และยังไม่มีสอบจำลอง',
+      topics: [['calc', 'แคลคูลัส', 3, 6], ['trig', 'ตรีโกณมิติ', 2, 6], ['mat', 'เมทริกซ์', 2, 6], ['vec', 'เวกเตอร์', 2, 6]],
+      ask: [
+        'ขอบเขตแคลคูลัสในคณิตประยุกต์ 1 รวมกฎผลคูณ ผลหาร และลูกโซ่ ตามที่เขียนไว้ใน “แบบอื่นที่เจอบ่อย” หรือไม่',
+        'เวกเตอร์ใช้รูปเขียนแนวตั้ง [x; y] และ i, j ตรงกับที่โรงเรียนสอนหรือไม่',
+        'จำนวนข้อที่ออกต่อหัวข้อ นับจากข้อสอบคณิตประยุกต์ 1 ปี 68 ปีเดียว: แคลคูลัส 3 ตรีโกณมิติ 2 เมทริกซ์ 2 เวกเตอร์ 2'
+      ]
     }
   };
   const SOON = [['math1', 'คณิตประยุกต์ 1'], ['eng', 'ภาษาอังกฤษ'], ['thai', 'ภาษาไทย']];
@@ -272,7 +294,13 @@
   const view = $('view');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // เว้นวรรคแบบไม่ตัดบรรทัด: เครื่องหมายอยู่กับตัวถัดไป ตัวเชื่อมตรรกศาสตร์อยู่กับทั้งสองข้าง
-  const math = s => esc(s).replace(/ (→|↔|∧|∨) /g, '\u00a0$1\u00a0').replace(/ (=|\+|−|×|÷|≡|≤|≥|&lt;|&gt;) /g, ' $1\u00a0').replace(/~\(/g, '~\u2060(').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+  const math = s => esc(s).replace(/ (→|↔|∧|∨) /g, '\u00a0$1\u00a0').replace(/ (=|\+|−|×|÷|≡|≤|≥|&lt;|&gt;) /g, ' $1\u00a0').replace(/~\(/g, '~\u2060(').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+    // คณิตประยุกต์ 1: ⟦a, b; c, d⟧ = เมทริกซ์ · ⟪a, b; c, d⟫ = ดีเทอร์มิแนนต์ · vec{AB} = เวกเตอร์
+    .replace(/vec\{([^}]*)\}/g, '<v-ec>$1</v-ec>').replace(/⟦([^⟦⟧]*)⟧/g, (_, b) => grid(b, '')).replace(/⟪([^⟪⟫]*)⟫/g, (_, b) => grid(b, 'det'));
+  const grid = (body, cls) => {
+    const rows = body.split(';').map(r => r.split(','));
+    return `<m-x class="${cls}" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(c => `<m-c>${c.trim()}</m-c>`).join('')}</m-x>`;
+  };
   // วิชาที่เปิดอยู่
   let cur = 'math2', S = SUBJECTS.math2, topics = S.topics, store = null, DATA = null;
   const datas = {}, loading = {};
@@ -302,7 +330,7 @@
       $('examInfo').textContent = `${S.exam.count} ข้อ · ${S.exam.minutes} นาที · เต็ม ${S.exam.full}`;
       $('examBtn').dataset.go = path('exam');
     }
-    $('topicsSub').innerHTML = 'สอนทีละขั้นและมีแบบฝึกทุกหัวข้อ' + (topics.some(t => t[2] != null) ? '<br>จำนวนข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว' : '');
+    $('topicsSub').innerHTML = 'สอนทีละขั้นและมีแบบฝึกทุกหัวข้อ' + (topics.some(t => t[2] != null) ? '<br>จำนวนข้อที่ออกนับจากข้อสอบจริงปี 68 ปีเดียว' : '') + (S.note ? `<br>${S.note}` : '');
     $('topics').innerHTML = topics.map(([key, name, n, m]) =>
       `<button class="card" data-go="${path(`t-${key}`)}">${artOf(key)}<span class="t"><b>${name}</b>${n == null ? '' : `<small class="soon">ข้อสอบปี 68 ออก ${n} ข้อ</small>`}<small>ฝึก ${m} ข้อ</small></span></button>`).join('');
     $('teacherLink').href = link('r-all');
