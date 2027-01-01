@@ -871,3 +871,27 @@ test('ควิซในแชท: บอกว่าสร้างแล้ว
   const r = await post({ action: 'ask', v: 3, ttoken, question: 'ควิซเมื่อกี้สร้างยัง', history: [{ r: 'u', t: 'สร้างควิซ' }, { r: 'a', t: '(ควิซ สร้างแล้ว · ชื่อ: บวกเลข) ออกข้อให้แล้ว' }] });
   assert.equal(r.answer, 'ควิซสร้างแล้วครับ');
 });
+
+test('งานที่ทำแล้ว: บอก AI เฉพาะงานของห้องตัวเอง ไม่ปนเข้าแคชของห้อง แชทการบ้านไม่ส่ง', async () => {
+  const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const lastText = () => JSON.stringify(sent[0].messages.at(-1));
+  ready();
+  rows.announcements = [{ id: 3, kind: 'homework', title: 'ใบงานคลื่น', subject: 'ฟิสิกส์', due_date: today, ai_mode: 'hint' }];
+  replies = [say('เหลืองานเดียว')];
+  await post(await student({ done: [3, 3, -1, '4', 2.5] }));
+  assert.ok(lastText().includes('<done>') && lastText().includes('ใบงานคลื่น'), lastText());
+  const q = ops.filter((o) => o.table === 'announcements' && o.calls.some((c) => c[0] === 'in' && c[1] === 'id'));
+  assert.equal(q.length, 1);
+  assert.deepEqual(q[0].calls.find((c) => c[0] === 'in' && c[1] === 'id'), ['in', 'id', [3]]);
+  assert.ok(q[0].calls.some((c) => c[0] === 'eq' && c[1] === 'class_id' && c[2] === 'ม.3/1'));
+  ready();   // คนถัดไปในห้องเดียวกันที่ไม่ได้ติ๊ก ต้องไม่เห็น <done> ของคนก่อน
+  replies = [say('ได้เลย')];
+  await post(await student());
+  assert.ok(!JSON.stringify(sent[0]).includes('<done>\\n'), JSON.stringify(sent[0].messages));
+  ready();
+  rows.announcements = { kind: 'homework', title: 'ใบงานคลื่น', body: '', subject: 'ฟิสิกส์', start_at: null, ai_mode: 'hint' };
+  replies = [say('ลองคิดดู')];
+  await post(await student({ hw_id: 3, done: [3] }));
+  assert.ok(!lastText().includes('<done>'), lastText());
+  rows.announcements = undefined;
+});

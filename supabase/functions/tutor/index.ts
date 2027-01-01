@@ -3,7 +3,7 @@ import { verifyTeacherToken, verifyToken } from '../_shared/token.ts';
 import { studentOf } from '../_shared/student.ts';
 import { checkText } from '../_shared/chatfilter.ts';
 import { bkkMonth, capMicro, charge, overBudget, type Role, type Usage } from '../_shared/aiPrice.ts';
-import { studentContext } from './context.ts';
+import { doneBlock, studentContext } from './context.ts';
 import { parseDraft, parseQuiz } from './parse.ts';
 import { budgetFacts, gapFacts, healthFacts, roomFacts, statsFacts } from './adminfacts.ts';
 import { adminPage, nongkhabStats, OPEN_SECTION_TOOL } from './adminChat.ts';
@@ -311,6 +311,7 @@ async function student(b: any): Promise<Response> {
   try {
     const context = hw ? '' : await studentContext(db, classId).catch((e) => { console.error('context', (e as Error).message.slice(0, 40)); return 'ระบบอ่านตาราง การบ้าน และประกาศไม่ได้ในตอนนี้ (ไม่ได้แปลว่าไม่มี) ให้บอกนักเรียนดูในแอป'; });
     const known = hw ? await knownIds(hw.title, hw.body ?? '', hw.subject ?? '') : undefined;
+    const ticked = hw ? '' : await doneBlock(db, classId, b.done).catch((e) => { console.error('done', (e as Error).message.slice(0, 40)); return ''; });
     const memory: Memory = await memoryState(db, sid);
     const agent = !hw && Number(b.v) >= 2;
     const canCode = !hw && Number(b.v) >= 4;
@@ -320,7 +321,7 @@ async function student(b: any): Promise<Response> {
     const clock = `${String(Math.floor(bkk.minutes / 60)).padStart(2, '0')}:${String(bkk.minutes % 60).padStart(2, '0')} น. วัน${DAY_TH[bkk.dow]} ${bkk.date}`;
     const state = agent ? await reminderState(db, sid).catch(() => null) : null;
     const system: SystemBlock[] = studentSystem({ subject, exam, hw, mode, context, known, now: clock, memory: memory.enabled ? memoryBlock(memory.items) : '', reminders: state ? reminderBlock(state) : '', code: canCode });
-    const text = `${recap ? `<recap>${recap}</recap>\n` : ''}${code ? `<last_code>\n${code}\n</last_code>\n` : ''}<q>${strip(question)}</q>${agent && question.includes('เตือน') ? '\n' + CLAIM_NOTE : ''}`;
+    const text = `${ticked ? `${ticked}\n` : ''}${recap ? `<recap>${recap}</recap>\n` : ''}${code ? `<last_code>\n${code}\n</last_code>\n` : ''}<q>${strip(question)}</q>${agent && question.includes('เตือน') ? '\n' + CLAIM_NOTE : ''}`;
     const r = await converse({
       apiKey, system, tools, classId, sid, known: mine, used,
       messages: [...hist, { role: 'user', content: image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text }] : text }],

@@ -1,7 +1,7 @@
 // ดึงข้อมูลของห้องให้น้องคาบ (ตารางวันนี้/พรุ่งนี้ การบ้านและสอบ 7 วัน ประกาศ วันหยุด 14 วัน) เก็บไว้ 5 นาทีต่อห้องในหน่วยความจำ
 // เลือกเฉพาะคอลัมน์ที่ไม่ระบุตัวคน ส่วนชื่อครูใช้เพื่อ "ตัดออก" จากข้อความเท่านั้น
 import { bangkok, DAY_TH, dayItems, holidayNote, isReal, periodTimes } from '../_shared/schedule.ts';
-import { type ClassContext, contextBlock, type Day } from './prompt.ts';
+import { type ClassContext, contextBlock, type Day, dueText } from './prompt.ts';
 
 const TTL = 5 * 60_000;
 const cache = new Map<string, { at: number; text: string }>();
@@ -86,4 +86,21 @@ export async function studentContext(raw: any, classId: string, now = new Date()
   if (cache.size > 200) cache.clear();
   cache.set(classId, { at: now.getTime(), text });
   return text;
+}
+
+// งานที่นักเรียนคนนี้ติ๊กว่าทำแล้วหรือส่งแล้ว (เครื่องส่งมาเป็นเลขประกาศ) · อ่านชื่องานจากของห้องตัวเองเท่านั้น และไม่ปนกับแคชของห้อง
+// deno-lint-ignore no-explicit-any
+export async function doneBlock(raw: any, classId: string, ids: unknown, now = new Date()): Promise<string> {
+  const list = Array.isArray(ids) ? [...new Set(ids.filter((n): n is number => Number.isInteger(n) && n > 0))].slice(0, 50) : [];
+  if (!list.length) return '';
+  const db = { from: (table: string) => chain(raw.from(table)) };
+  const [{ data: rows }, { data: own }] = await Promise.all([
+    db.from('announcements').select(COLS).eq('class_id', classId).in('id', list).in('kind', ['homework', 'exam']).gte('due_date', bangkok(now).date).order('due_date').limit(20),
+    db.from('schedule_items').select('teacher').eq('class_id', classId),
+  ]);
+  const shown = await visibleRows(db, rows ?? [], now);
+  // deno-lint-ignore no-explicit-any
+  const teachers: string[] = [...(own ?? []).map((r: any) => r.teacher), ...shown.map((a) => a.teacher_name)].filter(Boolean);
+  const lines = shown.map((a) => dueText({ kind: a.kind, title: a.title, subject: a.subject, date: a.due_date, mode: 'explain' }, teachers));
+  return lines.length ? `<done>\n${lines.join('\n').slice(0, 900)}\n</done>` : '';
 }

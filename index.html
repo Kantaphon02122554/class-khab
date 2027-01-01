@@ -4674,7 +4674,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const KIND = { announce: 'ประกาศ', homework: 'การบ้าน', exam: 'สอบ/ทดสอบ' };
         examSrc.ann = r.items.filter((x) => x.kind === 'exam' && x.due_date && daysUntil(x.due_date) >= 0).map((x) => ({ title: x.title, date: x.due_date, end: null }));
         renderExamBanner();
-        // "ทำแล้ว" เก็บในเครื่องนี้เท่านั้น (ไม่ส่งขึ้นเซิร์ฟเวอร์)
+        // "ทำแล้ว" เก็บในเครื่องนี้ · ส่งแค่เลขประกาศไปกับคำถามของ Khabind (ไม่บันทึกที่เซิร์ฟเวอร์)
         const done = getDone();
         const isTask = (x) => (x.kind === 'homework' || x.kind === 'exam') && x.due_date && daysUntil(x.due_date) >= 0;
         // เรียงให้ที่มีกำหนดส่งใกล้ที่สุด (ยังไม่เลย) ขึ้นก่อน ที่ทำแล้วไปท้าย ที่เหลือเรียงตามเวลาโพสต์
@@ -8585,7 +8585,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const log = ttEl('ttLog'); log.onwheel = log.ontouchstart = log.onpointerdown = () => { got.moved = true; };
         ttBriefDraw();
         ttTmrInfo().then((v) => put('tmr', v), () => put('tmr', { holiday: null, times: {}, unsure: true }));
-        if (!ttT()) { if (getToken()) annCall({ action: 'work_list' }).then(take('work')); return; }
+        if (!ttT()) { if (getToken()) got.workWait = annCall({ action: 'work_list' }).then(take('work'), () => {}); return; }
         subCall({ action: 'board' }).then(take('board', 'items'));
         teachCall({ action: 'missing' }).then(take('hw', 'items'));
         apptCall({ action: 'mine' }).then(take('appts', 'items'));
@@ -8973,7 +8973,25 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const list = (window._annItems || []).filter((x) => (x.kind === 'homework' || x.kind === 'exam') && x.due_date >= today && x.due_date <= end && !done.has(x.id)).sort((a, b) => a.due_date.localeCompare(b.due_date));
         return list.length ? 'งานและสอบใน 7 วัน\n' + list.slice(0, 8).map((x) => thDate(x.due_date) + ' ' + (x.kind === 'exam' ? '[สอบ] ' : '') + x.title).join('\n') : 'ไม่เห็นงานหรือสอบที่ใกล้ถึงกำหนด (ตามที่โพสต์ในเว็บ)';
       }
-      const TT_QUICK = [['คาบต่อไป', ttNextClass], ['พรุ่งนี้มีอะไร', async () => (await ttTomorrow()) + '\n\n' + ttDueSoon()], ['ฝึกโจทย์', null]];   // null = ส่งให้น้องคาบ
+      // งานและสอบของห้อง · sent = ติ๊ก "ทำแล้ว" ในเครื่องนี้ หรือส่งในแอปแล้ว
+      const ttTasks = () => ttBriefData().tasks;
+      // เลขงานที่ทำแล้วไว้ส่งไปกับคำถาม · พังก็ไม่ส่ง ไม่ให้แชทค้าง
+      function ttDoneIds() { try { const t = bkkToday(); return ttTasks().filter((x) => x.sent && x.date >= t).map((x) => x.id).slice(0, 50); } catch (e) { return undefined; } }
+      async function ttLeft() {   // ปุ่ม "เหลืออะไร" ตอบจากข้อมูลในแอป ไม่เรียก AI
+        if (ttBrief && ttBrief.workWait) await ttBrief.workWait;
+        const today = bkkToday(), since = new Date(Date.parse(today) - 14 * 86400000).toISOString().slice(0, 10);
+        const all = ttTasks(), byDate = (a, b) => a.date.localeCompare(b.date);
+        const now = all.filter((x) => x.date >= today), left = now.filter((x) => !x.sent).sort(byDate), n = now.length - left.length;
+        const late = all.filter((x) => x.kind === 'homework' && !x.sent && x.date < today && x.date >= since).sort(byDate);
+        if (!all.length && !window._annOk) return 'ยังโหลดการบ้านไม่ได้ ลองกดใหม่อีกครั้ง';
+        const rows = (list) => list.slice(0, 8).map((x) => thDate(x.date) + ' ' + (x.kind === 'exam' ? '[สอบ] ' : '') + x.title).join('\n') + (list.length > 8 ? '\nและอีก ' + (list.length - 8) + ' รายการ' : '');
+        let out = left.length ? 'งานและสอบตั้งแต่วันนี้ที่ยังเหลือ ' + left.length + ' รายการ\n' + rows(left) : 'ไม่เห็นงานหรือสอบตั้งแต่วันนี้ที่เหลือ (ตามที่โพสต์ในเว็บ)';
+        if (late.length) out += '\n\nเลยกำหนดแล้ว ยังไม่ได้ติ๊กหรือส่ง (14 วันล่าสุด)\n' + rows(late);
+        if (n) out += '\n\nไม่นับที่ทำแล้วหรือส่งแล้ว ' + n + ' รายการ';
+        if (!(ttBrief && ttBrief.work) || ttBrief.work.cached) out += '\n\nตอนนี้เช็กสถานะส่งงานในแอปล่าสุดไม่ได้';
+        return out;
+      }
+      const TT_QUICK = [['คาบต่อไป', ttNextClass], ['พรุ่งนี้มีอะไร', async () => (await ttTomorrow()) + '\n\n' + ttDueSoon()], ['เหลืออะไร', ttLeft], ['ฝึกโจทย์', null]];   // null = ส่งให้น้องคาบ
       const TT_QUICK_T = [['คาบต่อไป', ttNextClass], ['พรุ่งนี้สอนอะไร', () => ttTomorrow()], ['ใครยังไม่ส่งงาน', null, 'ใครยังไม่ส่งงานบ้าง'], ['สอนแทน', null, 'มีคาบสอนแทนที่ยังว่างไหม'], ['ร่างประกาศ', null, '']];
       function ttType(text) { const t = ttEl('ttInput'); if (!t.value) t.value = text; ttGrow(); t.focus(); }
       // รายงานคำตอบ: ยืนยันก่อน แล้วส่งเฉพาะคำถามกับคำตอบนี้
@@ -9056,7 +9074,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
         if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
         const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
-        const r = await tutorCall(ttT() ? { action: 'ask', v: 3, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c && c.type === 'quiz' ? '(ควิซ ' + (c.quizId ? 'สร้างแล้ว' : 'ร่าง ยังไม่ได้สร้าง') + ' · ชื่อ: ' + c.title + ' · ' + c.questions.length + ' ข้อ · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 4, code: ttHw ? undefined : ttLastCode(), hw_id: ttHw ? ttHw.id : undefined, question: q, subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t, c }) => ({ r: who, t: ttHw ? t : (c && c.type === 'game' ? '(การ์ดเกมที่เสนอ: ' + c.title + ' · ' + c.brief + ') ' : '') + ttNoCode(t) })) });
+        const r = await tutorCall(ttT() ? { action: 'ask', v: 3, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c && c.type === 'quiz' ? '(ควิซ ' + (c.quizId ? 'สร้างแล้ว' : 'ร่าง ยังไม่ได้สร้าง') + ' · ชื่อ: ' + c.title + ' · ' + c.questions.length + ' ข้อ · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 4, code: ttHw ? undefined : ttLastCode(), hw_id: ttHw ? ttHw.id : undefined, question: q, done: ttHw ? undefined : ttDoneIds(), subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t, c }) => ({ r: who, t: ttHw ? t : (c && c.type === 'game' ? '(การ์ดเกมที่เสนอ: ' + c.title + ' · ' + c.brief + ') ' : '') + ttNoCode(t) })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
         ttQuotaSet(r);
