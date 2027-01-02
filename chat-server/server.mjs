@@ -26,6 +26,10 @@ try { chat = await import('./chat/index.mjs'); console.log('chat: พร้อ�
 let att = null;
 try { att = await import('./attend.mjs'); await att.open(); console.log('attend: พร้อม'); } catch (e) { att = null; console.error('attend: ปิดอยู่', e.message); }
 
+// สำเนาแชท Khabind ตามบัญชี (chat/khabind.mjs) เปิดไม่ได้ก็ไม่กระทบเกมและแชท หน้าเว็บยังเก็บแชทในเครื่องตามเดิม
+let kb = null;
+try { kb = await import('./chat/khabind.mjs'); await kb.open(); console.log('khabind: พร้อม'); } catch (e) { kb = null; console.error('khabind: ปิดอยู่', e.message); }
+
 function readTicket(t) {
   if (typeof t !== 'string' || t.length > 600) return null;
   const [body, sig] = t.split('.');
@@ -122,9 +126,10 @@ function move(me, d) {
 const safe = (ws, fn) => { try { fn(); } catch (e) { console.error('chess', e); ws.close(1011, 'error'); } };
 
 const http = createServer((req, res) => {
-  if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, players: total, chess: chess.count(), rooms: games.count(), chat: chat ? chat.stats().online : null })); return; }
+  if (req.url === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, kb: kb ? 1 : 0, players: total, chess: chess.count(), rooms: games.count(), chat: chat ? chat.stats().online : null })); return; }
   if (chat && req.url.startsWith('/chat/')) { chat.http(req, res); return; }
   if (att && req.url.startsWith('/att/')) { att.http(req, res); return; }
+  if (kb && req.url.startsWith('/kb/')) { kb.http(req, res); return; }
   res.writeHead(404); res.end();
 });
 const wss = new WebSocketServer({

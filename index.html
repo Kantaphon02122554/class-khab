@@ -49,6 +49,7 @@
          ทุกจุดที่เรียกใช้เช็ก window.lucide ก่อน และการวาดไอคอนครั้งแรกอยู่ใน DOMContentLoaded ซึ่งทำงานหลังสคริปต์ defer เสมอ -->
     <script src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" defer></script>
     <script src="chatws.js?v=12" defer></script>
+    <script src="khabsync.js?v=1" defer></script>
 
     <script>
       // ตั้งโหมดมืดก่อนวาดหน้า กันกะพริบ (จำค่าที่เลือกไว้ ไม่งั้นตามการตั้งค่าของเครื่อง)
@@ -2359,7 +2360,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
                   <div id="ttMemItems"></div>
                   <button id="ttClearAll" type="button" class="tt-danger">ลบความจำทั้งหมด</button>
                 </div>
-                <div id="ttWipeGroup"><p class="tt-group">แชทนี้ (เก็บในเครื่องนี้เท่านั้น)</p><button id="ttWipe" type="button" class="tt-danger">ล้างแชท</button></div>
+                <div id="ttWipeGroup"><p class="tt-group">แชทนี้ (ล้างแล้วหายจากทุกเครื่องที่ใช้บัญชีนี้)</p><button id="ttWipe" type="button" class="tt-danger">ล้างแชท</button></div>
               </div>
             </div>
             <!-- แนวข้อสอบ/ชีทจากครู: โพสต์ลงคลังของห้อง (ข้อความ + ลิงก์) -->
@@ -8170,12 +8171,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const r = await foodCall({ action: 'cancel', id }); if (!r.ok) foNote(FO_ERR[r.error] || 'ยกเลิกไม่สำเร็จ'); else foNote(''); await foodLoad();
       }
       // ===== น้องคาบ: แชตถามเรื่องเรียน (ทั่วไป) หรือถามจากหน้าการบ้าน (hw_id) =====
-      // ประวัติอยู่ในเครื่องนี้เท่านั้น (TT_KEY) แยกแชตทั่วไปกับแชตของแต่ละงาน · ไม่เก็บรูป · ลบเองเมื่อครบ TT_DAYS วัน ออกจากระบบ หรือเปลี่ยนคน
+      // ประวัติเก็บในเครื่องนี้ (TT_KEY) แยกแชตทั่วไปกับแชตของแต่ละงาน · ไม่เก็บรูป · ลบเองเมื่อครบ TT_DAYS วัน ออกจากระบบ หรือเปลี่ยนคน
+      // คนที่ล็อกอินอีเมลโรงเรียนหรือครูมีสำเนาตามบัญชีที่ play.classkhab.com ด้วย (khabsync.js) เครื่องยังเป็นหลัก เซิร์ฟเวอร์ล่มก็ใช้ได้
       // แชตทั่วไปยาว: ย่อของเก่าเป็นสรุป (recap) เก็บในเครื่อง ส่งให้เซิร์ฟเวอร์แค่สรุปกับข้อความที่ยังไม่ย่อ · แชตการบ้านส่ง 4 รายการล่าสุด ไม่ย่อ
       const TT_SUBJECTS = ['ทั่วไป', 'คณิตศาสตร์', 'วิทยาศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาไทย', 'ภาษาอังกฤษ', 'สังคมศึกษา', 'ประวัติศาสตร์'];
       const TT_EXAMS = [['', 'ไม่ระบุ'], ['A-Level', 'A-Level'], ['TGAT', 'TGAT'], ['TPAT', 'TPAT'], ['O-NET', 'O-NET'], ['สอบกลางภาค/ปลายภาค', 'กลางภาค/ปลายภาค']];
       const TT_ERR = { bad_output: 'AI ตอบมาไม่ครบ ลองใหม่อีกครั้ง (นับสิทธิ์แล้ว)', login: 'ต้องเข้าสู่ระบบด้วยอีเมลโรงเรียนก่อน (โปรไฟล์ > ออกจากระบบ แล้วเข้าด้วยเลขประจำตัวหรืออีเมล)', limit: 'วันนี้ถามครบแล้ว พรุ่งนี้มาใหม่นะ', busy: 'วันนี้มีคนใช้เยอะมาก ลองใหม่พรุ่งนี้', budget: 'โควตา AI ของโรงเรียนเดือนนี้หมดแล้ว', off: 'ผู้ดูแลปิด ' + BOT_NAME + ' ชั่วคราว', unavailable: 'ตอนนี้ตอบไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', empty: 'พิมพ์คำถามก่อน', auth: 'ต้องเข้าสู่ระบบห้องใหม่ก่อน', filter_link: 'ห้ามใส่ลิงก์ในคำถาม', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'คำถามมีคำที่ไม่อนุญาต', net: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', image: 'รูปนี้ใช้ไม่ได้ ลองถ่ายใหม่หรือเลือกรูปอื่น', image_big: 'รูปใหญ่เกินไป ลองครอบให้เหลือเฉพาะโจทย์', hw_off: 'ครูปิด AI สำหรับงานนี้', hw_gone: 'ไม่พบงานนี้แล้ว', refused: 'AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่ด้วยคำอื่น' };
       const TT_KEY = 'classkhab_tutor', TT_DAYS = 30, TT_KEEP = 40, TT_CHATS = 12;
+      const KB_URL = 'https://play.classkhab.com/kb/';
       const TT_COMPACT_AT = 12, TT_COMPACT_KEEP = 4;   // ข้อความที่ยังไม่ย่อครบ 12 = ย่อของเก่า เหลือ 4 ข้อความล่าสุดไว้เต็ม
       const TT_MODE = { hint: 'ครูให้ใบ้ได้อย่างเดียว ไม่บอกคำตอบ', explain: 'ครูให้อธิบายวิธีทำได้' };
       const TT_CHIPS = [['ขอใบ้', 'ขอใบ้หน่อย ควรเริ่มจากตรงไหน'], ['ขั้นต่อไป', 'ขั้นต่อไปควรทำอะไร'], ['ตรวจวิธีของฉัน', null], ['อธิบายใหม่ง่ายกว่านี้', 'อธิบายใหม่ให้ง่ายกว่านี้หน่อย']];
@@ -8217,9 +8220,31 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const d = ttLoad();
         if (ttHist.length) d.chats[ttChat()] = { at: Date.now(), m: ttHist, ...(ttRecap && !ttHw ? { recap: ttRecap } : {}) }; else delete d.chats[ttChat()];
         for (const k of Object.keys(d.chats).sort((a, b) => d.chats[b].at - d.chats[a].at).slice(TT_CHATS)) delete d.chats[k];
+        if (window.CKKb) CKKb.mark(d, Date.now());
         try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: คุยต่อได้ แค่ไม่จำ */ }
+        if (ttKb()) ttKb().soon();
       }
-      function ttForget() { if (ttBusy) return; ttHist = []; ttRecap = ''; ttSave(); ttDraw(); }
+      // ล้างแชท = ล้างทุกเครื่อง: จดเวลาไว้ในเครื่องก่อน ออฟไลน์อยู่ก็ส่งทีหลังได้
+      function ttForget() {
+        if (ttBusy) return;
+        const d = ttLoad(), now = Date.now();
+        d.wipes = Object.fromEntries(Object.entries({ ...d.wipes, [ttChat()]: now }).filter(([, at]) => at > now - TT_DAYS * 864e5));
+        try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ไม่มีที่เก็บ */ }
+        ttHist = []; ttRecap = ''; ttSave(); ttDraw();
+      }
+      // ---- สำเนาตามบัญชี ----
+      let ttKbC = null, ttOwner = '';
+      const ttKb = () => (window.CKKb ? (ttKbC ||= CKKb.client({
+        url: KB_URL, gate: `${SUPABASE_URL}/functions/v1/chat-gate`, anon: SUPABASE_ANON_KEY, keep: TT_KEEP, maxChats: TT_CHATS,
+        auth: () => { if (ttT()) return { ttoken: teacherToken() }; const t = getToken(), sid = getSid(); return !teacherMode && t && sid ? { token: t, sid } : null; },
+        me: ttMe, busy: () => ttBusy || !!document.querySelector('#ttLog .tt-gen'),
+        // แชตที่เปิดอยู่ใช้ array เดียวกับบนจอ (ttHist) การ์ดบนจอจะได้ชี้ของเดิม
+        load: () => { const d = ttLoad(); if (ttOwner && ttOwner === ttMe()) { const k = ttChat(), c = d.chats[k]; if (c) c.m = ttHist; else if (ttHist.length) d.chats[k] = { at: Date.now(), m: ttHist }; else d.chats[k] = { at: 0, m: ttHist }; } return d; },
+        store: (d) => { for (const k of Object.keys(d.chats)) if (!d.chats[k].m.length) delete d.chats[k]; try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม */ } },
+        redraw: (changed) => { const c = changed[ttChat()]; if (!c) return; if (c.wiped) ttRecap = ''; if (!ttEl('ttSheet').classList.contains('hidden')) ttDraw(); },
+      })) : null);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && ttKbC && !ttEl('ttSheet').classList.contains('hidden')) ttKbC.refresh(); });
+      addEventListener('online', () => { if (ttKbC) ttKbC.soon(); });
       function tutorClose() { ttMicStop(); document.getElementById('ttSheet').classList.add('hidden'); document.getElementById('ttMem').classList.add('hidden'); document.documentElement.classList.remove('tt-tab'); navMark(); }
       // โชว์แชต: เปิดเอง (ไม่ได้มาจากการบ้าน) = หน้าแบบแท็บ บนมือถือแถบล่างยังกดได้ · จากการบ้าน = แผ่นทับตามเดิม
       function ttShow(cover) {   // cover = บังคับเป็นแผ่นทับ (เปิดจากการบ้านตอนคำตอบเก่ายังค้างอยู่)
@@ -8301,7 +8326,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       }
       // การ์ดที่กดจากปุ่มยังไม่อยู่ในประวัติแชท: ใส่ให้ จะได้กลับมาดูรูปได้หลังปิดหน้า
       function ttImgKeep(c) {
-        if (!ttHist.some((h) => h.c === c)) { const d = bkkToday(); ttHist = [...ttHist, { r: 'u', t: 'สร้างรูป: ' + c.text, d }, { r: 'a', t: 'กดสร้างรูปจากการ์ดด้านล่างแล้ว', d, c }].slice(-TT_KEEP); }
+        if (!ttHist.some((h) => h.c === c)) { const d = bkkToday(), now = Date.now(); ttHist = [...ttHist, { r: 'u', t: 'สร้างรูป: ' + c.text, d, i: ttUuid(), a: now }, { r: 'a', t: 'กดสร้างรูปจากการ์ดด้านล่างแล้ว', d, c, i: ttUuid(), a: now + 1 }].slice(-TT_KEEP); }
         ttSave();
       }
       // ตัวโหลดระหว่างรอรูป: จุดเรียงกัน + เปอร์เซ็นต์ · เซิร์ฟเวอร์ไม่บอกความคืบหน้า ตัวเลขจึงประมาณจากเวลา (ปกติราว 20 วินาที) และไม่ถึง 100 เอง
@@ -8968,10 +8993,11 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttEl('ttQuick').classList.toggle('hidden', !!ttHw); ttEl('ttChips').classList.toggle('hidden', !ttHw); ttEl('ttHw').classList.toggle('hidden', !ttHw);
         ttEl('ttHw').replaceChildren(...(ttHw ? [mk('b', null, 'การบ้าน: ' + ttHw.title), mk('span', null, TT_MODE[ttHw.mode] || '')] : []));
         ttMicStop(); ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
-        const saved = ttLoad().chats[ttChat()] || { m: [] }; ttHist = saved.m; ttRecap = ttHw ? '' : saved.recap || '';
+        const saved = ttLoad().chats[ttChat()] || { m: [] }; ttHist = saved.m; ttRecap = ttHw ? '' : saved.recap || ''; ttOwner = ttMe();
         const top = document.querySelector('header'); ttEl('ttSheet').style.setProperty('--tt-top', (top && top.offsetParent !== null ? Math.max(0, Math.round(top.getBoundingClientRect().bottom)) : 0) + 'px');
         ttImgOn = null; ttEl('ttImgBtn').classList.add('hidden');   // แสดงเมื่อเซิร์ฟเวอร์บอกว่าเปิดให้บทบาทและชั้นนี้
         ttShow(); ttDraw(); ttRemDraw(); if (window.lucide) lucide.createIcons();
+        if (ttKb()) ttKb().pull();   // ในเครื่องขึ้นจอก่อน ของจากเครื่องอื่นตามมาทีหลัง
         if (!ttHw) imgCall({ action: 'quota' }).then((r) => { if (seq !== ttSeq || !r.ok || !r.enabled) return; ttImgOn = { left: r.left }; ttEl('ttImgBtn').classList.remove('hidden'); });
         if (!ttHw) ttBriefLoad();
         const q = await tutorCall({ action: 'quota', hw_id: ttHw ? ttHw.id : undefined });
@@ -9203,7 +9229,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const a = r.answer + (r.cut && r.answer.split('```').length % 2 ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');   // ตัดกลางกล่องโค้ด: ไม่เติมข้อความลงในโค้ด
         const d = bkkToday(), g = r.page && Object.hasOwn(TT_PAGES, r.page.key) ? r.page.key : undefined;
         const draft = (r.cards || []).find((c) => c.type === 'quiz') || (r.cards || []).find((c) => c.type === 'draft' || c.type === 'game' || c.type === 'image');   // เก็บแค่ร่าง การ์ดที่มีเลขประจำตัวไม่เก็บในเครื่อง
-        const asked = { r: 'u', t: q, d, ...(pic ? { p: 1 } : {}) }, got = { r: 'a', t: a, d, ...(g ? { g } : {}), ...(draft ? { c: draft } : {}) };
+        const now = Date.now(), asked = { r: 'u', t: q, d, i: ttUuid(), a: now, ...(pic ? { p: 1 } : {}) }, got = { r: 'a', t: a, d, i: ttUuid(), a: now + 1, ...(g ? { g } : {}), ...(draft ? { c: draft } : {}) };
         if (!ttHist.some((h) => h.d === d) && !log.querySelector('.tt-day + .tt-card')) mine.before(mk('div', 'tt-day', ttDayLabel(d)));
         const bubble = ttAdd('a', a, null, q);
         if (g) log.append(ttPageBtn(g));
