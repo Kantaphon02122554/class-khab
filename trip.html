@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- หน้านี้แก้ด้วยมือไม่ได้: ถ้าสคริปต์เปลี่ยนแม้ตัวเดียว ค่า sha256 ในบรรทัดถัดไปจะไม่ตรงและหน้าจะไม่ทำงาน (กันคนแทรกโค้ดเข้าเว็บโรงเรียน) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lv945VxZVYPRCIF8ONkyhCCsEm8s62t3Pq8noABBFsM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://apolfnkholadtprbyehh.supabase.co; img-src data: https://thumb.wikimedia.org https://upload.wikimedia.org https://i.ytimg.com https://tile.openstreetmap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iSgGzOHlVQ2axGf3MiybOUwq5yeGsT1KVRA5b81CAyw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://apolfnkholadtprbyehh.supabase.co; img-src data: https://thumb.wikimedia.org https://upload.wikimedia.org https://i.ytimg.com https://tile.openstreetmap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>ทริปพัทยา</title>
 <meta name="description" content="แผนทริปของกลุ่ม เปิดดูและช่วยกันแก้ได้">
@@ -226,8 +226,9 @@ textarea{min-height:84px;resize:vertical}
 <script>
 {
 const LIVE=true,COAST=null,OWN={},FULL='',ROOMS={},CACHE='trip_cache';
-// กุญแจของทริปอยู่หลัง # ในลิงก์ ไม่ได้อยู่ในไฟล์นี้ และข้อมูลทริปไม่ได้อยู่ในไฟล์นี้
-const KEY=/^#[A-Za-z0-9]{20,80}$/.test(location.hash)?location.hash.slice(1):'';
+// ข้อมูลทริปไม่ได้อยู่ในไฟล์นี้ ลิงก์สั้นใช้รหัสเปิดด้านล่าง ลิงก์ยาวใช้กุญแจหลัง #
+// OPEN คือรหัสของลิงก์สั้น ตั้งใจให้สาธารณะ เปิดได้แค่แผนทริปนี้
+const OPEN='2d2ad8f2a4391265d3eaac07056957bbb9642902',KEY=/^#[A-Za-z0-9]{20,80}$/.test(location.hash)?location.hash.slice(1):OPEN;
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwb2xmbmtob2xhZHRwcmJ5ZWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzODA4MzQsImV4cCI6MjEwODk1NjgzNH0.v1dzcZmhtQheVCtecQnWfnihSVEkRt9iIyiJjz-XpxM';
 const rpc=async(fn,body)=>{if(!KEY)return{error:'key'};const r=await fetch('https://apolfnkholadtprbyehh.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:ANON,Authorization:'Bearer '+ANON,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY,...body}),signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw Error(r.status);return r.json()};
 const API={load:r=>rpc('trip_load',{p_rev:r}),save:(ops,l,w)=>rpc('trip_save',{p_ops:ops,p_label:l,p_who:w}),history:()=>rpc('trip_history',{}),restore:(r,w)=>rpc('trip_restore',{p_rev:r,p_who:w})};
@@ -432,7 +433,7 @@ const KS={items:IK,hotels:HK,meta:MK};
 const raw=(t,id)=>t==='meta'?S.doc.meta:S.doc[t]?.[id];
 const put=(t,id,val)=>({op:'put',in:t,id,v:raw(t,id)?.v??0,val:{...(raw(t,id)?pick(raw(t,id),KS[t]):{}),...val}});
 const del=(t,id)=>({op:'del',in:t,id,v:raw(t,id)?.v??0});
-const ERR={key:'ลิงก์นี้ใช้ไม่ได้แล้ว ขอลิงก์ใหม่จากคนในกลุ่ม',slow:'มีคนแก้ถี่มาก รอสักครู่แล้วลองใหม่',full:'แผนเต็มแล้ว ลบรายการที่ไม่ใช้ก่อน',bad:'บันทึกไม่ได้ เช็กข้อความที่ยาวเกินไปหรือลิงก์ (ต้องขึ้นต้นด้วย https://)',net:'ต่อเน็ตไม่ได้ ยังไม่ได้บันทึก',conflict:'มีคนเพิ่งแก้รายการนี้ก่อนคุณ แผนล่าสุดแสดงแล้ว ปิดหน้าต่างนี้เพื่อดู แล้วค่อยแก้อีกครั้ง'};
+const ERR={key:'ลิงก์นี้ใช้ไม่ได้แล้ว เปิดหน้าใหม่แล้วลองอีกครั้ง',slow:'มีคนแก้ถี่มาก รอสักครู่แล้วลองใหม่',full:'แผนเต็มแล้ว ลบรายการที่ไม่ใช้ก่อน',bad:'บันทึกไม่ได้ เช็กข้อความที่ยาวเกินไปหรือลิงก์ (ต้องขึ้นต้นด้วย https://)',net:'ต่อเน็ตไม่ได้ ยังไม่ได้บันทึก',conflict:'มีคนเพิ่งแก้รายการนี้ก่อนคุณ แผนล่าสุดแสดงแล้ว ปิดหน้าต่างนี้เพื่อดู แล้วค่อยแก้อีกครั้ง'};
 async function save(ops,label,noUndo){
   if(busy)return'slow';busy=true;
   const before=S.doc;let r;
@@ -549,7 +550,7 @@ async function history_(){
 if('ResizeObserver'in window)new ResizeObserver(()=>{if(S.doc)drawMap()}).observe($('map'));
 $('editmeta').onclick=metaForm;$('addhotel').onclick=()=>hotelForm();$('addmain').onclick=()=>itemForm(null,tab);$('addmaybe').onclick=()=>itemForm(null,0);$('hist').onclick=history_;
 $('addday').onclick=async()=>{if(days().length>=10)return toast('ใส่ได้ไม่เกิน 10 วัน');const e=await save([put('meta',undefined,{days:[...days(),'']})],'เพิ่มวัน');if(e)toast(ERR[e]||ERR.net)};
-$('copy').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ กดค้างที่ช่องที่อยู่เว็บแทน'));
+$('copy').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ กดค้างที่ช่องที่อยู่เว็บแทน'));
 
 /* ---------- เปิดหน้า + ดึงของใหม่ ---------- */
 function show(){$('state').hidden=true;$('main').hidden=$('dock').hidden=$('editmeta').hidden=false;$('copy').hidden=!LIVE}
@@ -558,7 +559,7 @@ async function pull(first){
   if(busy)return;let r;
   try{r=await API.load(first?0:S.rev)}catch{r={error:'net'}}
   if(busy)return;
-  if(r.error==='key')return fail('ลิงก์นี้ไม่ครบ เลยยังเปิดแผนไม่ได้ครับ ขอลิงก์เต็มจากคนที่ส่งมาให้ ลิงก์เต็มมีเครื่องหมาย # และตัวอักษรยาวๆ ต่อท้าย');
+  if(r.error==='key')return fail(location.hash.length>1?'ลิงก์นี้ใช้ไม่ได้แล้วครับ เปิดที่ classkhab.com/trip.html แทนได้เลย':'ตอนนี้แผนนี้ปิดอยู่ครับ ขอลิงก์จากคนในกลุ่มได้เลย');
   if(r.error){online=false;
     if(!S.doc){try{const c=JSON.parse(localStorage.getItem(CACHE));if(c?.doc?.meta)S=c}catch{}}
     if(!S.doc)return fail('ต่อเน็ตไม่ได้ ลองเปิดใหม่อีกครั้งครับ');
