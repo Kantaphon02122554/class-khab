@@ -170,6 +170,17 @@ test('แอดมินทดลองได้ตอนปิดสวิต�
   assert.equal((await test1('รหัสทดสอบ')).error, 'budget'); assert.equal(sent.length, 0);
 });
 
+test('ตัวหนังสือในรูปบังคับเป็นภาษาไทย เว้นแต่ขอเป็นอังกฤษ', async () => {
+  setup(); plan = { ok: true, prompt: 'A fraction worksheet headed “ใบงานเศษส่วน”' };
+  await make({ template: 'worksheet' });
+  assert.match(String(gen()[0].body.prompt), /ใบงานเศษส่วน.*No English words/s);
+  const rewrite = sent[0].body;
+  assert.match(String(rewrite.system), /Write in English only/);
+  setup(); plan = { ok: true, prompt: 'An English vocabulary sheet', english: true };
+  await make({ template: 'worksheet' });
+  assert.ok(!String(gen()[0].body.prompt).includes('No English words'));
+});
+
 test('ตัวช่วย: คิดเงินจาก usage และเกณฑ์ตรวจเข้มกว่าค่าเริ่มต้น', () => {
   assert.equal(gptMicro({ output_tokens: 196, input_tokens_details: { text_tokens: 50, image_tokens: 0 } }, 9), 50 * 5 + 196 * 30);
   assert.equal(gptMicro(undefined, 9), 9);

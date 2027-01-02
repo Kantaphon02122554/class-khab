@@ -5,7 +5,7 @@ import { checkText } from '../_shared/chatfilter.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
 import { arabic, redact } from '../tutor/prompt.ts';
-import { CHECK_SYSTEM, generate, GPT_MODEL, haiku, haikuMicro, HOLD_MICRO, moderate, MUSE_MODEL, rewriteSystem, templateOf, TEMPLATES } from './gen.ts';
+import { CHECK_SYSTEM, finalPrompt, generate, GPT_MODEL, haiku, haikuMicro, HOLD_MICRO, moderate, MUSE_MODEL, rewriteSystem, templateOf, TEMPLATES } from './gen.ts';
 
 // Khabind สร้างรูป · เว็บเรียกด้วย anon key + โทเค็น (verify_jwt เปิด) · บทบาทและห้องตัดสินจากโทเค็นที่ตรวจผ่านเท่านั้น
 // นักเรียน {action, token, sid} · ครู {action, ttoken}: quota | make {req, template, text} | get {req} | report {req, text?, reason?}
@@ -130,10 +130,12 @@ async function make(b: any, u: User): Promise<Response> {
   const refuse = async () => { await settle(generated ? 'blocked' : 'failed'); return json({ ok: false, error: 'refused', ...(await quota(u)) }, 422); };
   const deadline = Date.now() + DEADLINE;
   try {
-    const plan = await haiku(fetch, anthropic, rewriteSystem(template), `<req>${text}</req>`);
+    // คำที่ผู้ใช้ให้ใส่ในรูปถูกคัดลอกมาด้วย ตัดกลางคัน = JSON เสีย จึงให้เพดานสูงกว่าตัวตรวจ
+    const plan = await haiku(fetch, anthropic, rewriteSystem(template), `<req>${text}</req>`, 15_000, 1_200);
     spent += haikuMicro(plan.usage);
-    const prompt = plan.json?.ok === true ? clean(plan.json.prompt, 1500) : '';
-    if (plan.refused || !prompt) return await refuse();
+    const draft = plan.json?.ok === true ? clean(plan.json.prompt, 2500) : '';
+    if (plan.refused || !draft) return await refuse();
+    const prompt = finalPrompt(draft, plan.json?.english === true);
     if (await moderate(fetch, openai, [text, prompt])) return await refuse();
 
     calling = true;
