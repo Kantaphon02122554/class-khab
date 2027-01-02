@@ -5,13 +5,13 @@ import { checkText } from '../_shared/chatfilter.ts';
 import { adminGate, ipOf } from '../_shared/admin.ts';
 import { reserve, safe } from '../_shared/limit.ts';
 import { arabic, redact } from '../tutor/prompt.ts';
-import { CHECK_SYSTEM, finalPrompt, generate, GPT_MODEL, haiku, haikuMicro, HOLD_MICRO, moderate, MUSE_MODEL, rewriteSystem, templateOf, TEMPLATES } from './gen.ts';
+import { CHECK_SYSTEM, finalPrompt, generate, GPT_MODEL, haiku, haikuMicro, HOLD_MICRO, moderate, MUSE_MODEL, rewriteSystem, TEACHER_PROVIDER, templateOf, TEMPLATES } from './gen.ts';
 
 // Khabind สร้างรูป · เว็บเรียกด้วย anon key + โทเค็น (verify_jwt เปิด) · บทบาทและห้องตัดสินจากโทเค็นที่ตรวจผ่านเท่านั้น
 // นักเรียน {action, token, sid} · ครู {action, ttoken}: quota | make {req, template, text} | get {req} | report {req, text?, reason?}
 // แอดมิน {password}: admin_get | admin_set {...} | admin_done {who, req} | admin_test {req, template, text}
 // admin_test = ลองสร้างจริงโดยไม่ต้องเปิดสวิตช์ (GPT เท่านั้น ยังติดเพดานเงินและตรวจเนื้อหาเหมือนกัน)
-// นักเรียนใช้ GPT Image (OpenAI) · ครูใช้ Muse Image (Meta) · ม.1 ใช้ไม่ได้ · สวิตช์ปิดทั้งคู่จนกว่าแอดมินจะเปิด
+// นักเรียนใช้ GPT Image (OpenAI) · ครูเลือกผู้ให้บริการที่ TEACHER_PROVIDER ใน gen.ts (ตอนนี้ GPT ชั่วคราว) · ม.1 ใช้ไม่ได้ · สวิตช์ปิดทั้งคู่จนกว่าแอดมินจะเปิด
 // ลำดับ: กรองข้อความ → จองโควตาและเงิน → Haiku เรียบเรียง → ตรวจคำสั่ง → สร้าง → ตรวจรูป → ส่ง · ตรวจไม่สำเร็จ = ไม่แสดงรูป
 // ไม่ส่งชื่อ เลขประจำตัว รหัสห้อง อีเมลให้ AI · ไม่เก็บข้อความคำสั่งนอกจากตอนรายงาน · ห้าม log ข้อความ รูป หรือเลขประจำตัว
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -96,7 +96,7 @@ async function make(b: any, u: User): Promise<Response> {
   const req = String(b.req ?? '');
   if (!UUID.test(req)) return json({ ok: false, error: 'req' }, 400);
   const openai = Deno.env.get('OPENAI_API_KEY'), anthropic = Deno.env.get('ANTHROPIC_API_KEY');
-  const provider = u.role === 'teacher' ? 'muse' as const : 'gpt' as const;
+  const provider = u.role === 'teacher' ? TEACHER_PROVIDER : 'gpt';
   const genKey = provider === 'gpt' ? openai : Deno.env.get('META_MODEL_API_KEY');
   if (!openai || !anthropic || !genKey) return json({ ok: false, error: 'unavailable' }, 503);
 
@@ -224,7 +224,7 @@ async function admin(b: any, ip: string): Promise<Response> {
   }
   // บอกแค่ว่ามีคีย์ตามชื่อนี้ไหม ไม่ส่งค่าคีย์
   const keys = { OPENAI_API_KEY: !!Deno.env.get('OPENAI_API_KEY'), META_MODEL_API_KEY: !!Deno.env.get('META_MODEL_API_KEY') };
-  return json({ ok: true, settings: s, totals, reports, keys, models: { student: GPT_MODEL, teacher: MUSE_MODEL } });
+  return json({ ok: true, settings: s, totals, reports, keys, models: { student: GPT_MODEL, teacher: TEACHER_PROVIDER === 'muse' ? MUSE_MODEL : GPT_MODEL } });
 }
 
 Deno.serve(safe(async (req) => {

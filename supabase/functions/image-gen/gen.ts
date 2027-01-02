@@ -5,6 +5,9 @@ import { microUsd, type Usage } from '../_shared/aiPrice.ts';
 export const GPT_MODEL = 'gpt-image-2.5-flare';   // รุ่นถัดไป gpt-image-2.6-flare ราคาต่อโทเค็นเท่ากัน เปลี่ยนที่บรรทัดนี้
 export const MUSE_MODEL = 'muse-image-2.0';
 export const HAIKU = 'claude-haiku-5-5';
+// ครูใช้ GPT ชั่วคราว ระหว่างรอ Meta ตอบเรื่องข้อกำหนด 10.1 (ส่งคำถาม 3 ม.ค. 2570)
+// ได้รับอนุญาตแล้วจึงเปลี่ยนเป็น 'muse' ที่บรรทัดนี้ และแก้หน้า privacy กับข้อความแจ้งครูใน index.html ให้ระบุ Meta ด้วย
+export const TEACHER_PROVIDER = 'gpt' as 'gpt' | 'muse';
 
 export type Template = 'poster' | 'worksheet' | 'illustration';
 export const TEMPLATES: Record<Template, { size: string; brief: string }> = {

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { env, files, load, missing, reset, rpcs, tables } from '../_shared/testkit.ts';
-import { flaggedBy, gptMicro } from './gen.ts';
+import { flaggedBy, generate, gptMicro } from './gen.ts';
 
 const IMG = '/9j/AAAA';
 type Sent = { url: string; body: Record<string, unknown> };
@@ -91,12 +91,20 @@ test('ปิดไว้ก่อน: สวิตช์ปิด ม.1 คร�
   assert.equal((await make()).status, 503); assert.equal(sent.length, 0);
 });
 
-test('ครูใช้ Muse เมื่อเปิดสวิตช์', async () => {
+test('ครูใช้ GPT ชั่วคราวเมื่อเปิดสวิตช์ และไม่ส่งอะไรให้ Meta', async () => {
   setup({ teacher_on: true });
   tables.teachers = [{ code_id: 'AB12' }];
   const r = await call({ action: 'make', req: uuid(), text: 'ใบงานเศษส่วน', template: 'worksheet', ttoken: await signToken('T:AB12', 1) });
   assert.equal(r.status, 200, JSON.stringify(r));
-  assert.equal(gen()[0].url, 'https://api.meta.ai/v1/images/generations'); assert.equal(gen()[0].body.model, 'muse-image-2.0');
+  assert.equal(gen()[0].url, 'https://api.openai.com/v1/images/generations'); assert.equal(gen()[0].body.model, 'gpt-image-2.5-flare');
+  assert.ok(!sent.some((x) => String(x.url).includes('meta.ai')));
+});
+
+test('ทาง Muse ยังส่งคำสั่งถูกรูปแบบ ไว้สลับกลับเมื่อ Meta อนุญาต', async () => {
+  let url = '', body: Record<string, unknown> = {};
+  const f = (async (u: string, o: { body: string }) => { url = u; body = JSON.parse(o.body); return new Response(JSON.stringify({ data: [{ b64_json: '/9j/x' }] })); }) as unknown as typeof fetch;
+  await generate(f, { provider: 'muse', key: 'test-only', prompt: 'p', size: '1024x1024', quality: 'low', user: 'u', ms: 1000 });
+  assert.equal(url, 'https://api.meta.ai/v1/images/generations'); assert.equal(body.model, 'muse-image-2.0');
 });
 
 test('ครบโควตาและชนเพดานเงินแล้วหยุด', async () => {

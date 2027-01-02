@@ -8315,7 +8315,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
           const ta = mk('textarea'); ta.rows = 3; ta.maxLength = 400; ta.value = c.text || ''; ta.placeholder = 'อยากได้รูปอะไร เช่น โปสเตอร์ชวนแยกขยะในโรงเรียน'; ta.setAttribute('aria-label', 'อยากได้รูปอะไร');
           ta.oninput = () => { c.text = ta.value; delete c.req; };   // แก้คำสั่ง = คำขอใหม่
           const go = ttBtn('tt-act tt-fill', null, make); go.append(ttIco('image-plus'), 'สร้างรูป');
-          draw(picks, ta, say(msg), go, say((ttImgOn ? 'วันนี้สร้างได้อีก ' + ttImgOn.left + ' รูป · ' : '') + 'คำสั่งจะส่งให้ AI ของ ' + (ttT() ? 'Meta, OpenAI' : 'OpenAI') + ' และ Anthropic อย่าใส่ชื่อคนหรือข้อมูลส่วนตัว'));
+          draw(picks, ta, say(msg), go, say((ttImgOn ? 'วันนี้สร้างได้อีก ' + ttImgOn.left + ' รูป · ' : '') + 'คำสั่งจะส่งให้ AI ของ OpenAI และ Anthropic อย่าใส่ชื่อคนหรือข้อมูลส่วนตัว'));
         };
         const show = (msg) => {
           const src = ttImgs.get(c.req);

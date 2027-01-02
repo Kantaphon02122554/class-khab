@@ -2225,11 +2225,11 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
       sw.append(b);
     };
     toggle('student_on', 'นักเรียน', 'เปิดให้นักเรียนสร้างรูป?\n\nข้อตกลงของ OpenAI: ผู้ใช้อายุต่ำกว่า 18 ต้องได้รับความยินยอมจากผู้ปกครองก่อน เปิดเมื่อโรงเรียนจัดการเรื่องนี้แล้วเท่านั้น');
-    toggle('teacher_on', 'ครู', 'เปิดให้ครูสร้างรูปด้วย Muse Image?\n\nข้อตกลงของ Meta กำหนดว่าผู้ใช้ต้องอายุ 18 ปีขึ้นไป และห้ามทำแอปที่มุ่งให้คนอายุต่ำกว่า 18 ใช้ ClassKhab มีนักเรียนเป็นผู้ใช้ ควรได้คำตอบจาก Meta ก่อนเปิด');
+    toggle('teacher_on', 'ครู', !String(r.models.teacher).startsWith('muse') ? 'เปิดให้ครูสร้างรูป?\n\nช่วงนี้ครูใช้ GPT ของ OpenAI ชั่วคราว (รอคำตอบจาก Meta) ใช้เพดานเงินเดียวกับนักเรียน' : 'เปิดให้ครูสร้างรูปด้วย Muse Image?\n\nข้อตกลงของ Meta กำหนดว่าผู้ใช้ต้องอายุ 18 ปีขึ้นไป และห้ามทำแอปที่มุ่งให้คนอายุต่ำกว่า 18 ใช้ ClassKhab มีนักเรียนเป็นผู้ใช้ ควรได้คำตอบจาก Meta ก่อนเปิด');
     box.append(sw);
     const form = mk('form'); form.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0';
     const field = (label, value, width) => { const l = mk('label', 'sub', label), i = mk('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = value; i.style.cssText = 'display:block;width:' + width; l.append(i); form.append(l); return i; };
-    const ql = mk('label', 'sub', 'คุณภาพของนักเรียน'), q = mk('select'); q.style.cssText = 'display:block';
+    const ql = mk('label', 'sub', 'คุณภาพรูป GPT'), q = mk('select'); q.style.cssText = 'display:block';
     for (const [v, label] of [['low', 'ต่ำ'], ['medium', 'กลาง']]) { const o = mk('option', null, label); o.value = v; q.append(o); }
     q.value = s.student_quality; ql.append(q); form.append(ql);
     const sp = field('รูปต่อนักเรียนต่อวัน', s.student_per_day, '90px'), tp = field('รูปต่อครูต่อวัน', s.teacher_per_day, '90px'), cap = field('เพดานต่อเดือน (ดอลลาร์)', s.cap_usd, '110px');
