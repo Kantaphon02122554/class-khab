@@ -103,3 +103,34 @@ export function gameOf(input: unknown): GameCard | null {
   if (!title || brief.length < 2 || checkText(title) || checkText(brief)) return null;
   return { type: 'game', title, kind: i.kind === 'map' ? 'map' : '2d', brief };
 }
+
+// สร้างรูป: เครื่องมือนี้แค่ขึ้นการ์ดให้กด ตัวสร้างจริงคือฟังก์ชัน image-gen (สวิตช์ โควตา เพดานเงิน ตัวตรวจ)
+export const MAKE_IMAGE_TOOL = {
+  name: 'make_image',
+  description: 'ขึ้นการ์ดให้ผู้ใช้กดสร้างรูปด้วย AI (โปสเตอร์ ใบงาน ภาพประกอบบทเรียน) ใช้เมื่อผู้ใช้ขอให้สร้าง วาด หรือทำรูปใหม่ ยังไม่ได้สร้างจนกว่าผู้ใช้จะกดปุ่มเอง',
+  input_schema: {
+    type: 'object',
+    properties: {
+      template: { type: 'string', enum: ['poster', 'worksheet', 'illustration'], description: 'poster = โปสเตอร์ · worksheet = ใบงาน · illustration = ภาพประกอบบทเรียน' },
+      text: { type: 'string', description: 'สิ่งที่อยากได้ในรูปเป็นภาษาไทย รวมข้อความที่ต้องมีในรูป ไม่เกิน 300 ตัวอักษร ห้ามใส่ชื่อคนหรือข้อมูลส่วนตัว' },
+    },
+    required: ['template', 'text'],
+  },
+};
+export type ImageCard = { type: 'image'; template: 'poster' | 'worksheet' | 'illustration'; text: string };
+export function imageCardOf(input: unknown): ImageCard | null {
+  const i = (input ?? {}) as { template?: unknown; text?: unknown };
+  const text = typeof i.text === 'string' ? i.text.replace(/\s+/g, ' ').trim().slice(0, 400) : '';
+  if (text.length < 4 || checkText(text)) return null;
+  return { type: 'image', template: i.template === 'worksheet' || i.template === 'illustration' ? i.template : 'poster', text };
+}
+export const IMAGE_NOTE = 'ขึ้นการ์ดให้แล้ว ยังไม่ได้สร้างรูป ผู้ใช้ต้องกดปุ่ม "สร้างรูป" บนการ์ดเอง บอกสั้นๆ ให้กด ห้ามบอกว่าสร้างแล้ว';
+// เสนอการ์ดเฉพาะเมื่อแอดมินเปิดสวิตช์ของบทบาทนั้น · อ่านไม่ได้หรือยังไม่มีตาราง = ปิด · ม.1 ปิดเสมอ
+// deno-lint-ignore no-explicit-any
+export async function imageOn(db: any, role: 'student' | 'teacher', classId = ''): Promise<boolean> {
+  if (classId.startsWith('ม.1/')) return false;
+  try {
+    const { data, error } = await db.from('image_settings').select('student_on, teacher_on').eq('id', 1).maybeSingle();
+    return !error && data?.[role === 'student' ? 'student_on' : 'teacher_on'] === true;
+  } catch { return false; }
+}

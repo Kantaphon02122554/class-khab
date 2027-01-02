@@ -490,6 +490,18 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
         <p class="sub">นักเรียนและครูที่ล็อกอินบัญชีตัวเองออกคีย์ได้ที่ <a href="passport.html" target="_blank" rel="noopener">passport.html</a> · โควตาและเพดานงบแยกจากน้องคาบ เต็มแล้วหยุดเอง</p>
         <div id="passBox" class="muted">กำลังโหลด…</div>
       </details>
+      <details class="fold" id="sec-image"><summary>Khabind สร้างรูป<span class="bd" id="bd-image"></span></summary>
+        <p class="sub">โควตารูปและเพดานเงินแยกจากน้องคาบ เต็มแล้วหยุดเอง · ม.1 ใช้ไม่ได้ · รูปถูกลบจากที่เก็บใน 24 ชั่วโมง (ที่ถูกรายงานเก็บ 30 วัน)</p>
+        <div id="imgBox" class="muted">กำลังโหลด…</div>
+        <form id="imgTest" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px">
+          <b>ทดลองสร้างรูป (เฉพาะแอดมิน)</b>
+          <p class="sub" style="margin:0">ใช้ GPT ของจริง เสียเงินจริง นับในเพดานเดียวกัน · ไม่ต้องเปิดสวิตช์ · ได้วันละ 20 รูป</p>
+          <select id="imgTestTpl" aria-label="แบบสำเร็จ"><option value="poster">โปสเตอร์</option><option value="worksheet">ใบงาน</option><option value="illustration">ภาพประกอบบทเรียน</option></select>
+          <textarea id="imgTestText" rows="3" maxlength="400" aria-label="อยากได้รูปอะไร" placeholder="อยากได้รูปอะไร" style="width:100%"></textarea>
+          <button type="submit" id="imgTestGo">สร้างรูปทดลอง</button>
+          <div id="imgTestOut" aria-live="polite"></div>
+        </form>
+      </details>
       <details class="fold" id="sec-tutor"><summary>แชตบอทนักเรียน (AI)<span class="bd" id="bd-tutor"></span></summary>
         <p class="sub">นักเรียนมีโควตาต่อคนต่อวันคิดเป็นโทเค็น ทั้งระบบรวมไม่เกิน 300 คำถาม/วัน งบ AI แยกตามบทบาท ไม่เก็บบทสนทนา</p>
         <div id="tutorBox" class="muted">กำลังโหลด…</div>
@@ -2180,6 +2192,81 @@ html.dark .st-crit { background: #3b0d0d; color: #fecaca; border-color: #8a2a2a;
     }
     return true;
   }
+  // ---------- Khabind สร้างรูป (ฟังก์ชัน image-gen ด้วยรหัสแอดมินเดียวกัน) ----------
+  const IMG_ERR = { rate: 'ใส่รหัสผิดหลายครั้ง รอ 10 นาที', student_per_day: 'รูปต่อคนของนักเรียนต้องอยู่ระหว่าง 0 ถึง 20', teacher_per_day: 'รูปต่อคนของครูต้องอยู่ระหว่าง 0 ถึง 50', cap_usd: 'เพดานต้องอยู่ระหว่าง 0 ถึง 100 ดอลลาร์' };
+  async function loadImage(extra = { action: 'admin_get' }) {
+    const box = $('imgBox'); if (!box) return;
+    let r;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/image-gen`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ ...extra, password: store.get() }) });
+      r = await res.json().catch(() => ({}));
+      if (res.status === 401 && r.error === 'admin') return signOut();
+    } catch (e) { box.textContent = 'เชื่อมต่อไม่ได้ (อาจยังไม่ได้ขึ้นฟังก์ชัน image-gen)'; return; }
+    if (!r.ok) {
+      const why = IMG_ERR[r.error] || 'ทำรายการไม่สำเร็จ';
+      if (extra.action === 'admin_get') box.textContent = why + ' (อาจยังไม่ได้ขึ้นฟังก์ชันหรือยังไม่ได้รัน migration)'; else alert(why);
+      return;
+    }
+    const n = (v) => Number(v || 0).toLocaleString('th-TH'), s = r.settings;
+    const usd = (micro) => '$' + (Number(micro || 0) / 1e6).toFixed(3);
+    const of = (role) => r.totals.find((t) => t.role === role) || {};
+    const st = of('student'), te = of('teacher'), sum = (k) => r.totals.reduce((a, t) => a + Number(t[k] || 0), 0), spent = sum('micro');
+    setBd('image', 'นักเรียน' + (s.student_on ? 'เปิด' : 'ปิด') + ' ครู' + (s.teacher_on ? 'เปิด' : 'ปิด') + ' · ' + usd(spent) + ' / $' + n(s.cap_usd) + (r.reports.length ? ' · รายงาน ' + n(r.reports.length) : ''));
+    box.textContent = '';
+    const stats = mk('div', 'stats');
+    [['รูปวันนี้ (นักเรียน / ครู)', n(st.day_images) + ' / ' + n(te.day_images)], ['รูปเดือนนี้ (นักเรียน / ครู)', n(st.images) + ' / ' + n(te.images)], ['ไม่ผ่านตรวจเดือนนี้', n(Number(st.blocked || 0) + Number(te.blocked || 0))], ['ค่าใช้จ่ายวันนี้ (ประมาณ)', usd(sum('day_micro'))], ['ค่าใช้จ่ายเดือนนี้ (ประมาณ)', usd(spent) + ' / $' + n(s.cap_usd)]]
+      .forEach(([label, v]) => { const d = mk('div', null, label); d.prepend(mk('b', null, v)); stats.append(d); });
+    box.append(stats);
+    box.append(mk('p', 'sub', 'คีย์ใน Supabase: ' + Object.entries(r.keys).map(([k, on]) => k + (on ? ' มีแล้ว' : ' ไม่พบ')).join(' · ') + ' · รุ่น: นักเรียน ' + r.models.student + ' ครู ' + r.models.teacher));
+    const sw = mk('div', 'chips');
+    const toggle = (key, who, warn) => {
+      const b = mk('button', s[key] ? null : 'pri', (s[key] ? 'ปิด' : 'เปิด') + 'ให้' + who); b.type = 'button';
+      b.onclick = () => { if (confirm(s[key] ? 'ปิดการสร้างรูปของ' + who + '?' : warn)) loadImage({ action: 'admin_set', [key]: !s[key] }); };
+      sw.append(b);
+    };
+    toggle('student_on', 'นักเรียน', 'เปิดให้นักเรียนสร้างรูป?\n\nข้อตกลงของ OpenAI: ผู้ใช้อายุต่ำกว่า 18 ต้องได้รับความยินยอมจากผู้ปกครองก่อน เปิดเมื่อโรงเรียนจัดการเรื่องนี้แล้วเท่านั้น');
+    toggle('teacher_on', 'ครู', 'เปิดให้ครูสร้างรูปด้วย Muse Image?\n\nข้อตกลงของ Meta กำหนดว่าผู้ใช้ต้องอายุ 18 ปีขึ้นไป และห้ามทำแอปที่มุ่งให้คนอายุต่ำกว่า 18 ใช้ ClassKhab มีนักเรียนเป็นผู้ใช้ ควรได้คำตอบจาก Meta ก่อนเปิด');
+    box.append(sw);
+    const form = mk('form'); form.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0';
+    const field = (label, value, width) => { const l = mk('label', 'sub', label), i = mk('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = value; i.style.cssText = 'display:block;width:' + width; l.append(i); form.append(l); return i; };
+    const ql = mk('label', 'sub', 'คุณภาพของนักเรียน'), q = mk('select'); q.style.cssText = 'display:block';
+    for (const [v, label] of [['low', 'ต่ำ'], ['medium', 'กลาง']]) { const o = mk('option', null, label); o.value = v; q.append(o); }
+    q.value = s.student_quality; ql.append(q); form.append(ql);
+    const sp = field('รูปต่อนักเรียนต่อวัน', s.student_per_day, '90px'), tp = field('รูปต่อครูต่อวัน', s.teacher_per_day, '90px'), cap = field('เพดานต่อเดือน (ดอลลาร์)', s.cap_usd, '110px');
+    const save = mk('button', null, 'บันทึก'); save.type = 'submit'; form.append(save);
+    form.onsubmit = (e) => { e.preventDefault(); loadImage({ action: 'admin_set', student_quality: q.value, student_per_day: sp.value.trim(), teacher_per_day: tp.value.trim(), cap_usd: cap.value.trim() }); };
+    box.append(form);
+    box.append(mk('p', 'sub', r.reports.length ? 'รูปที่ถูกรายงาน' : 'ไม่มีรูปที่ถูกรายงาน'));
+    for (const x of r.reports) {
+      const row = mk('div', 'row'), left = mk('span'), ok = mk('button', null, 'ตรวจแล้ว'); ok.type = 'button';
+      if (x.url) { const a = mk('a'), im = mk('img'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; im.src = x.url; im.alt = 'รูปที่ถูกรายงาน'; im.style.cssText = 'display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-bottom:4px'; a.append(im); left.append(a); }
+      left.append(mk('div', null, x.report_text || '(ไม่มีข้อความ)'), mk('small', 'muted', (x.role === 'teacher' ? 'ครู' : 'นักเรียน ' + x.who) + ' · ' + new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(x.created_at)) + ' · ' + x.model + (x.url ? '' : ' · ไฟล์รูปถูกลบแล้ว')));
+      ok.onclick = () => loadImage({ action: 'admin_done', who: x.who, req: x.req_id });
+      row.append(left, ok); box.append(row);
+    }
+  }
+  const IMG_TEST_ERR = { unavailable: 'ใช้ไม่ได้ตอนนี้ เช็กคีย์ OPENAI_API_KEY และ ANTHROPIC_API_KEY ใน Supabase หรือลองใหม่', refused: 'คำสั่งหรือรูปไม่ผ่านการตรวจ', budget: 'ถึงเพดานเงินของเดือนแล้ว', limit: 'ครบ 20 รูปของวันนี้แล้ว', rate: 'ลองบ่อยเกินไป รอสักครู่', empty: 'พิมพ์อย่างน้อย 4 ตัวอักษร' };
+  if ($('imgTest')) $('imgTest').onsubmit = async (e) => {
+    e.preventDefault();
+    const go = $('imgTestGo'), out = $('imgTestOut'), text = $('imgTestText').value.trim();
+    if (!text || go.disabled) return;
+    go.disabled = true; out.textContent = 'กำลังสร้าง รอได้ถึง 2 นาที…';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/image-gen`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${ANON}` }, body: JSON.stringify({ action: 'admin_test', req: crypto.randomUUID(), template: $('imgTestTpl').value, text, password: store.get() }) });
+      const r = await res.json().catch(() => ({}));
+      if (res.status === 401 && r.error === 'admin') return signOut();
+      out.textContent = '';
+      if (!r.ok) out.textContent = IMG_TEST_ERR[r.error] || (String(r.error || '').startsWith('filter_') ? 'ข้อความไม่ผ่านตัวกรอง' : 'สร้างไม่สำเร็จ (ฟังก์ชันอาจยังไม่ได้ขึ้น)');
+      else {
+        const src = 'data:image/jpeg;base64,' + r.image, im = mk('img'), a = mk('a', null, 'ดาวน์โหลด');
+        im.src = src; im.alt = 'รูปทดลอง'; im.style.cssText = 'display:block;max-width:100%;border-radius:8px;margin-bottom:4px'; a.href = src; a.download = 'khabind-test.jpg';
+        out.append(im, mk('p', 'sub', 'ใช้เงินประมาณ $' + (Number(r.micro || 0) / 1e6).toFixed(4) + ' (รวมค่าเรียบเรียงและตรวจ) · ตรวจตัวหนังสือภาษาไทย'), a);
+      }
+      loadImage();
+    } catch (err) { out.textContent = 'เชื่อมต่อไม่ได้'; }
+    finally { go.disabled = false; }
+  };
+  if ($('sec-image')) $('sec-image').addEventListener('toggle', () => { if ($('sec-image').open && store.get()) loadImage(); });
   if ($('sec-passport')) $('sec-passport').addEventListener('toggle', () => { if ($('sec-passport').open && store.get()) loadPass(); });
   if ($('sec-att')) $('sec-att').addEventListener('toggle', () => { if ($('sec-att').open && store.get()) loadAtt(); });
   if ($('sec-adv')) $('sec-adv').addEventListener('toggle', () => { if ($('sec-adv').open && store.get()) loadAdv(); });

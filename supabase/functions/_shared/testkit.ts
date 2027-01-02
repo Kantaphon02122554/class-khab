@@ -72,6 +72,7 @@ export const db = {
       createSignedUrl: async (p: string) => ({ data: { signedUrl: `http://s/${bucket}/${p}?sig` }, error: null }),
       createSignedUrls: async (l: string[]) => ({ data: l.map((p) => ({ path: p, signedUrl: `http://s/${bucket}/${p}?sig`, error: null })), error: null }),
       upload: async (p: string) => { files.push(bucket + '/' + p); return { data: { path: p }, error: null }; },
+      download: async (p: string) => (files.includes(bucket + '/' + p) ? { data: new Blob([new Uint8Array([255, 216, 255, 1])]), error: null } : { data: null, error: { message: 'not found' } }),
       move: async (a: string, b: string) => { const i = files.indexOf(bucket + '/' + a); if (i < 0) return { data: null, error: { message: 'not found' } }; files[i] = bucket + '/' + b; return { data: {}, error: null }; },
       remove: async (l: string[]) => { for (const p of l) files.splice(files.indexOf(bucket + '/' + p) >>> 0, 1); return { data: [], error: null }; },
     }),

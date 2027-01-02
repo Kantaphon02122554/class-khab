@@ -681,6 +681,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       .tt-foot { border-top: 1px solid var(--tt-line); padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); } .tt-foot .pf-err { margin: 0 0 0.5rem; }
       .tt-dock { position: relative; }
       .tt-draft { white-space: pre-wrap; margin: 0.25rem 0; }
+      .tt-tpl { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+      .tt-img textarea { width: 100%; border: 1px solid var(--tt-line); border-radius: 0.75rem; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; background: transparent; color: inherit; font: inherit; font-size: 1rem; resize: vertical; }
+      .tt-img img { display: block; width: 100%; height: auto; border-radius: 0.75rem; margin: 0.5rem 0; } .tt-img a.tt-act { text-decoration: none; } .tt-img .tt-lead { margin: 0.25rem 0; }
       .tt-qz { margin: 0.5rem 0; font-size: 0.875rem; overflow-wrap: anywhere; } .tt-qz summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; cursor: pointer; } .tt-qz > p { margin-top: 0.5rem; } .tt-qz ul { list-style: disc; padding-left: 1.25rem; color: var(--mut); } .tt-qz li.ok { font-weight: 600; color: var(--tt-link); }
       .tt-qz-err:empty { display: none; }
       .tt-chips { display: flex; gap: 0.25rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; } .tt-chips::-webkit-scrollbar { display: none; } .tt-chips button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--tt-line); border-radius: 99px; font-size: 0.875rem; font-weight: 600; color: var(--tt-link); white-space: nowrap; } .tt-chips button svg { width: 1rem; height: 1rem; } .tt-chips button.on { border-color: #2563eb; background: var(--tt-soft); } .tt-chips button:disabled { opacity: 0.5; }
@@ -8282,6 +8285,84 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         card.append(h, mk('p', 'tt-lead', c.kind === 'map' ? 'เกมในแผนที่โรงเรียน' : 'เกมหน้าจอ'), mk('p', 'tt-draft', c.brief), go, mk('p', 'tt-lead', 'ใช้โควตาสร้างเกม คนละส่วนกับโควตาแชท'));
         return card;
       }
+      // ===== สร้างรูปด้วย AI (ฟังก์ชัน image-gen) · ในเครื่องเก็บแค่รหัสคำขอ ไม่เก็บตัวรูป รูปอยู่บนเซิร์ฟเวอร์ 24 ชั่วโมง =====
+      const TT_TPL = [['poster', 'โปสเตอร์'], ['worksheet', 'ใบงาน'], ['illustration', 'ภาพประกอบบทเรียน']];
+      const TT_IMG_ERR = { limit: 'วันนี้สร้างรูปครบแล้ว พรุ่งนี้มาใหม่นะ', rate: 'วันนี้ลองบ่อยเกินไปแล้ว พรุ่งนี้มาใหม่นะ', budget: 'งบสร้างรูปของเดือนนี้หมดแล้ว', off: 'ผู้ดูแลยังไม่เปิดให้สร้างรูป', grade: 'ม.1 ยังใช้สร้างรูปไม่ได้', refused: 'สร้างรูปนี้ให้ไม่ได้ ลองเปลี่ยนคำอธิบาย (ห้ามมีคนจริง ความรุนแรง หรือเรื่องที่ไม่เหมาะกับโรงเรียน)', unavailable: 'ตอนนี้สร้างรูปไม่ได้ ลองใหม่ภายหลัง (ไม่นับสิทธิ์)', failed: 'ครั้งก่อนสร้างไม่สำเร็จ กดสร้างอีกครั้ง', filter_link: 'ห้ามใส่ลิงก์', filter_contact: 'ห้ามใส่เบอร์โทร ไอดี หรืออีเมล', filter_word: 'มีคำที่ไม่อนุญาต' };
+      let ttImgOn = null; const ttImgs = new Map();   // ttImgs = รหัสคำขอ -> รูป (เฉพาะตอนที่หน้ายังเปิดอยู่)
+      const ttUuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (x) => (x ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (x / 4)))).toString(16)));
+      async function imgCall(body) {
+        const tt = ttT() ? teacherToken() : null, token = tt ? null : getToken(); if (!tt && !token) return { ok: false, error: 'auth' };
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/image-gen`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify(tt ? { ...body, ttoken: tt } : { ...body, token, sid: getSid() }) });
+          const j = await res.json().catch(() => ({})); return j.ok || j.error ? j : { ok: false, error: 'net' };   // ตอบไม่เป็นรูปแบบ (เช่นหมดเวลา) = เหมือนเน็ตหลุด
+        } catch (e) { return { ok: false, error: 'net' }; }
+      }
+      // การ์ดที่กดจากปุ่มยังไม่อยู่ในประวัติแชท: ใส่ให้ จะได้กลับมาดูรูปได้หลังปิดหน้า
+      function ttImgKeep(c) {
+        if (!ttHist.some((h) => h.c === c)) { const d = bkkToday(); ttHist = [...ttHist, { r: 'u', t: 'สร้างรูป: ' + c.text, d }, { r: 'a', t: 'กดสร้างรูปจากการ์ดด้านล่างแล้ว', d, c }].slice(-TT_KEEP); }
+        ttSave();
+      }
+      function ttImageCard(c) {
+        const card = mk('div', 'tt-card tt-img'), h = mk('h3'), body = mk('div'); h.append(ttIco('image-plus'), 'สร้างรูปด้วย AI'); card.append(h, body);
+        const draw = (...nodes) => { body.replaceChildren(...nodes.filter(Boolean)); refreshIcons(); };
+        const say = (t) => (t ? mk('p', 'tt-lead', t) : null);
+        const form = (msg) => {
+          const picks = mk('div', 'tt-tpl'); picks.setAttribute('role', 'group'); picks.setAttribute('aria-label', 'แบบรูป');
+          for (const [v, label] of TT_TPL) {
+            const b = ttBtn('tt-act' + (c.template === v ? ' tt-fill' : ''), label, () => { c.template = v; delete c.req; for (const x of picks.children) { x.classList.toggle('tt-fill', x === b); x.setAttribute('aria-pressed', String(x === b)); } });
+            b.setAttribute('aria-pressed', String(c.template === v)); picks.append(b);
+          }
+          const ta = mk('textarea'); ta.rows = 3; ta.maxLength = 400; ta.value = c.text || ''; ta.placeholder = 'อยากได้รูปอะไร เช่น โปสเตอร์ชวนแยกขยะในโรงเรียน'; ta.setAttribute('aria-label', 'อยากได้รูปอะไร');
+          ta.oninput = () => { c.text = ta.value; delete c.req; };   // แก้คำสั่ง = คำขอใหม่
+          const go = ttBtn('tt-act tt-fill', null, make); go.append(ttIco('image-plus'), 'สร้างรูป');
+          draw(picks, ta, say(msg), go, say((ttImgOn ? 'วันนี้สร้างได้อีก ' + ttImgOn.left + ' รูป · ' : '') + 'คำสั่งจะส่งให้ AI ของ ' + (ttT() ? 'Meta, OpenAI' : 'OpenAI') + ' และ Anthropic อย่าใส่ชื่อคนหรือข้อมูลส่วนตัว'));
+        };
+        const show = (msg) => {
+          const src = ttImgs.get(c.req);
+          if (!src) return draw(mk('p', 'tt-draft', c.text), say(msg), ttBtn('tt-act', 'ดูรูปที่สั่งไว้', load));
+          const img = mk('img'); img.src = src; img.alt = 'รูปจาก AI: ' + c.text;
+          const acts = mk('div', 'tt-acts'), dl = mk('a', 'tt-act tt-fill'); dl.href = src; dl.download = 'khabind-ai-' + bkkToday() + '.jpg'; dl.append(ttIco('download'), 'ดาวน์โหลด');
+          acts.append(dl, ttBtn('tt-act', 'แก้แล้วสร้างใหม่', () => { const n = { type: 'image', template: c.template, text: c.text }; ttImageNew(n); }));
+          const rep = mk('button', 'tt-rep', 'รายงานรูปนี้'); rep.type = 'button';
+          rep.onclick = async () => {
+            if (!confirm('ส่งรูปนี้กับคำสั่งที่พิมพ์ให้ผู้ดูแลตรวจ? เก็บไว้ไม่เกิน 30 วัน')) return;
+            rep.disabled = true;
+            const r = await imgCall({ action: 'report', req: c.req, text: c.text });
+            rep.textContent = r.ok ? 'ส่งรายงานแล้ว ขอบคุณนะ' : 'ส่งไม่สำเร็จ แตะเพื่อลองใหม่'; rep.disabled = !!r.ok;
+          };
+          draw(img, say('รูปจาก AI · ตรวจตัวหนังสือภาษาไทยก่อนใช้'), say('ดาวน์โหลดเก็บไว้ (หรือกดค้างที่รูป) เซิร์ฟเวอร์ลบรูปหลัง 24 ชั่วโมง'), acts, rep);
+        };
+        const load = async () => {
+          draw(say('กำลังโหลดรูป'));
+          const r = await imgCall({ action: 'get', req: c.req });
+          if (r.ok) { ttImgs.set(c.req, 'data:image/jpeg;base64,' + r.image); return show(); }
+          if (r.error === 'working') return show('กำลังสร้างอยู่ ลองกดอีกครั้งในอีกสักครู่');
+          if (r.error !== 'gone') return show(TT_IMG_ERR[r.error] || TT_ERR[r.error] || 'โหลดไม่สำเร็จ');
+          delete c.req; delete c.made; ttSave(); form('ไม่พบรูปนี้แล้ว (เก็บไว้ 24 ชั่วโมง) สร้างใหม่ได้');
+        };
+        const make = async () => {
+          c.text = String(c.text || '').trim(); if (c.text.length < 4) return form('พิมพ์ก่อนว่าอยากได้รูปอะไร');
+          if (!c.req) c.req = ttUuid();
+          const me = ttMe(), seq = ttSeq; ttImgKeep(c);
+          const wait = mk('div', 'tt-wait'); wait.setAttribute('aria-label', 'กำลังสร้างรูป'); wait.append(mk('i'), mk('i'), mk('i'));
+          draw(say('กำลังสร้างรูป อาจใช้เวลา 1–2 นาที'), wait);
+          const r = await imgCall({ action: 'make', req: c.req, template: c.template, text: c.text });
+          if (me !== ttMe()) return;
+          if (typeof r.left === 'number') ttImgOn = { left: r.left };
+          if (r.ok) { ttImgs.set(c.req, 'data:image/jpeg;base64,' + r.image); c.made = 1; if (seq === ttSeq) ttImgKeep(c); return show(); }
+          // เน็ตหลุดหรือยังสร้างอยู่: ใช้รหัสคำขอเดิม จะได้รูปเดิมโดยไม่หักสิทธิ์ซ้ำ
+          if (r.error === 'net' || r.error === 'working') return form('ยังไม่ได้รับรูป กดสร้างรูปอีกครั้ง (ไม่หักสิทธิ์ซ้ำ)');
+          delete c.req; if (seq === ttSeq) ttSave();
+          form(TT_IMG_ERR[r.error] || TT_ERR[r.error] || 'สร้างไม่สำเร็จ ลองใหม่อีกครั้ง');
+        };
+        if (c.req) show(); else form();
+        return card;
+      }
+      function ttImageNew(c) {
+        if (!c) { c = { type: 'image', template: 'poster', text: ttEl('ttInput').value.trim().slice(0, 400) }; ttEl('ttInput').value = ''; ttGrow(); }
+        ttTab(false); const node = ttImageCard(c); ttEl('ttLog').append(node); refreshIcons(); ttScroll(node);
+        const ta = node.querySelector('textarea'); if (ta) ta.focus({ preventScroll: true });
+      }
       function ttAdd(role, text, pic, asked) {
         const b = mk('div', 'tt-b ' + (role === 'u' ? 'tt-u' : 'tt-a')), log = ttEl('ttLog');
         if (typeof pic === 'string') { const i = mk('img'); i.src = pic; i.alt = 'รูปที่ส่ง'; b.append(i); } else if (pic) b.append(mk('div', null, '[แนบรูป]'));
@@ -8318,6 +8399,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       const ttDay = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+07:00')) : '');
       function ttCardOf(c) {
         if (c.type === 'game') return ttGameCard(c);
+        if (c.type === 'image') return ttImageCard(c);
         if (c.type === 'draft') {
           const card = mk('div', 'tt-card'), h = mk('h3'); h.append(ttIco('notebook-pen'), (HW_KIND_T[c.kind] || 'ประกาศ') + ': ' + c.title);
           card.append(h, mk('p', 'tt-draft', c.body), mk('p', 'tt-lead', c.rooms.length ? 'ห้อง ' + c.rooms.join(', ') : 'ยังไม่ได้เลือกห้อง'), ttBtn('tt-act tt-fill', 'เติมลงฟอร์ม', () => ttLeave(() => hwtFill(c))));
@@ -8817,6 +8899,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         opt.id = 'ttOptBtn'; opt.dataset.who = 's'; opt.setAttribute('aria-controls', 'ttOpts'); opt.append(ttIco('sliders-horizontal'), 'ตัวเลือก'); ttEl('ttQuick').append(opt);
         const pic = ttBtn('tt-menu-only', null, () => ttEl('ttPick').click());
         pic.dataset.who = 's'; pic.append(ttIco('image'), 'แนบรูปโจทย์'); ttEl('ttQuick').prepend(pic);
+        const draw = ttBtn(null, null, () => ttImageNew()); draw.id = 'ttImgBtn'; draw.append(ttIco('image-plus'), 'สร้างรูป'); ttEl('ttQuick').prepend(draw);
         ttEl('ttPlus').onclick = () => ttMenu(!ttEl('ttQuick').classList.contains('open'));
         ttEl('ttQuick').addEventListener('click', (e) => { if (e.target.closest('button')) ttMenu(false); });
         ttEl('ttBell').onclick = () => ttTab(ttEl('ttTodo').classList.contains('hidden'));
@@ -8852,7 +8935,9 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         ttMicStop(); ttEl('ttInput').value = ''; ttPicked(); ttGrow(); ttPicSet(null); ttNote('');
         const saved = ttLoad().chats[ttChat()] || { m: [] }; ttHist = saved.m; ttRecap = ttHw ? '' : saved.recap || '';
         const top = document.querySelector('header'); ttEl('ttSheet').style.setProperty('--tt-top', (top && top.offsetParent !== null ? Math.max(0, Math.round(top.getBoundingClientRect().bottom)) : 0) + 'px');
+        ttImgOn = null; ttEl('ttImgBtn').classList.add('hidden');   // แสดงเมื่อเซิร์ฟเวอร์บอกว่าเปิดให้บทบาทและชั้นนี้
         ttShow(); ttDraw(); ttRemDraw(); if (window.lucide) lucide.createIcons();
+        if (!ttHw) imgCall({ action: 'quota' }).then((r) => { if (seq !== ttSeq || !r.ok || !r.enabled) return; ttImgOn = { left: r.left }; ttEl('ttImgBtn').classList.remove('hidden'); });
         if (!ttHw) ttBriefLoad();
         const q = await tutorCall({ action: 'quota', hw_id: ttHw ? ttHw.id : undefined });
         if (seq !== ttSeq) return;
@@ -9063,6 +9148,7 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
       function ttPickImage() {
         gfPick('image/*', async (file) => { const seq = ttSeq; ttNote(''); try { const d = await ttShrink(file); if (seq === ttSeq) ttPicSet(d); } catch (e) { ttNote(TT_ERR[e.message] || TT_ERR.image); } });
       }
+      const ttImgNote = (c) => '(การ์ดสร้างรูป: ' + c.text + (c.made ? ' · สร้างแล้ว' : ' · ยังไม่ได้สร้าง') + ') ';
       async function tutorSend(preset) {
         if (ttBusy) return;
         const pic = ttPic, q = preset || ttEl('ttInput').value.trim() || (pic ? 'ช่วยดูรูปนี้ให้หน่อย' : '');
@@ -9074,14 +9160,14 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         const wait = mk('div', 'tt-b tt-a tt-wait'); wait.setAttribute('aria-label', 'กำลังพิมพ์'); wait.append(mk('i'), mk('i'), mk('i')); log.append(wait); ttScroll();
         if (ttCompacting) await ttCompacting;   // ให้สรุปเสร็จก่อน จะได้ไม่จองโควตาซ้อนกัน
         const past = ttHw ? ttHist.slice(-4) : ttHist.filter((h) => !h.s).slice(-TT_COMPACT_AT);
-        const r = await tutorCall(ttT() ? { action: 'ask', v: 3, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c && c.type === 'quiz' ? '(ควิซ ' + (c.quizId ? 'สร้างแล้ว' : 'ร่าง ยังไม่ได้สร้าง') + ' · ชื่อ: ' + c.title + ' · ' + c.questions.length + ' ข้อ · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 4, code: ttHw ? undefined : ttLastCode(), hw_id: ttHw ? ttHw.id : undefined, question: q, done: ttHw ? undefined : ttDoneIds(), subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t, c }) => ({ r: who, t: ttHw ? t : (c && c.type === 'game' ? '(การ์ดเกมที่เสนอ: ' + c.title + ' · ' + c.brief + ') ' : '') + ttNoCode(t) })) });
+        const r = await tutorCall(ttT() ? { action: 'ask', v: 4, question: q, history: past.map(({ r: who, t, c }) => ({ r: who, t: c && c.type === 'image' ? ttImgNote(c) + t : c && c.type === 'quiz' ? '(ควิซ ' + (c.quizId ? 'สร้างแล้ว' : 'ร่าง ยังไม่ได้สร้าง') + ' · ชื่อ: ' + c.title + ' · ' + c.questions.length + ' ข้อ · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : c ? '(ร่างที่แสดงให้ครู · ประเภท ' + c.kind + ' · หัวข้อ: ' + c.title + ' · รายละเอียด: ' + c.body + ' · ห้อง: ' + (c.rooms.join(', ') || 'ยังไม่เลือก') + ') ' + t : t })) } : { action: 'ask', v: 5, code: ttHw ? undefined : ttLastCode(), hw_id: ttHw ? ttHw.id : undefined, question: q, done: ttHw ? undefined : ttDoneIds(), subject: ttEl('ttSubject').value, exam: ttEl('ttExam').value, image: pic ? pic.split(',')[1] : undefined, recap: !ttHw && ttRecap ? ttRecap : undefined, history: past.map(({ r: who, t, c }) => ({ r: who, t: ttHw ? t : (c && c.type === 'game' ? '(การ์ดเกมที่เสนอ: ' + c.title + ' · ' + c.brief + ') ' : c && c.type === 'image' ? ttImgNote(c) : '') + ttNoCode(t) })) });
         wait.remove(); lock(false);
         if (me !== ttMe()) return;   // ออกจากระบบระหว่างรอ ไม่เก็บคำตอบไว้ในเครื่อง
         ttQuotaSet(r);
         if (!r.ok) { mine.remove(); if (!preset && !ttEl('ttInput').value) { ttEl('ttInput').value = q; ttGrow(); } if (pic) ttPicSet(pic); return ttNote(r.error === 'limit' && ttHw ? 'วันนี้ถามเรื่องการบ้านครบแล้ว พรุ่งนี้มาใหม่นะ' : TT_ERR[r.error] || 'ถามไม่สำเร็จ ลองใหม่อีกครั้ง'); }   // คืนคำถามและรูปให้กดส่งใหม่ได้
         const a = r.answer + (r.cut && r.answer.split('```').length % 2 ? '…\n(ยาวเกินไป พิมพ์ "ต่อ" เพื่ออ่านต่อ)' : '');   // ตัดกลางกล่องโค้ด: ไม่เติมข้อความลงในโค้ด
         const d = bkkToday(), g = r.page && Object.hasOwn(TT_PAGES, r.page.key) ? r.page.key : undefined;
-        const draft = (r.cards || []).find((c) => c.type === 'quiz') || (r.cards || []).find((c) => c.type === 'draft' || c.type === 'game');   // เก็บแค่ร่าง การ์ดที่มีเลขประจำตัวไม่เก็บในเครื่อง
+        const draft = (r.cards || []).find((c) => c.type === 'quiz') || (r.cards || []).find((c) => c.type === 'draft' || c.type === 'game' || c.type === 'image');   // เก็บแค่ร่าง การ์ดที่มีเลขประจำตัวไม่เก็บในเครื่อง
         const asked = { r: 'u', t: q, d, ...(pic ? { p: 1 } : {}) }, got = { r: 'a', t: a, d, ...(g ? { g } : {}), ...(draft ? { c: draft } : {}) };
         if (!ttHist.some((h) => h.d === d) && !log.querySelector('.tt-day + .tt-card')) mine.before(mk('div', 'tt-day', ttDayLabel(d)));
         const bubble = ttAdd('a', a, null, q);

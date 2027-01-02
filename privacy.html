@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>นโยบายความเป็นส่วนตัว ClassKhab</title>
+    <link rel="icon" href="icon-192.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Sarabun', 'sans-serif'] } } } };
+    </script>
+    <script>
+      // ใช้โหมดสว่าง/มืดเดียวกับหน้าหลัก (จำค่าที่เลือกไว้)
+      try {
+        if (localStorage.getItem('classkhab_theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <style>
+      body { font-family: 'Sarabun', sans-serif; }
+      .crest { border-radius: 22%; }
+    </style>
+  </head>
+  <body class="h-full bg-slate-50 text-slate-800 antialiased dark:bg-[#0b1220] dark:text-slate-200">
+    <header class="sticky top-0 z-10 border-b border-slate-200/70 bg-white/85 backdrop-blur dark:border-slate-700/60 dark:bg-[#0b1220]/85">
+      <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+        <a href="./" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"><img src="crest.svg" alt="" class="crest h-8 w-8" />ClassKhab</a>
+        <a href="./" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:opacity-90 dark:bg-slate-700">← กลับหน้าตาราง</a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl space-y-6 px-4 py-6 text-sm leading-7">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">นโยบายความเป็นส่วนตัว</h1>
+        <p class="text-slate-500 dark:text-slate-400">ปรับปรุง 2 มกราคม 2570</p>
+        <p class="mt-2">ClassKhab เป็นเว็บเสริมที่นักเรียนโรงเรียนท่าบ่อทำขึ้น สำหรับนักเรียนและครูของโรงเรียน หน้านี้บอกว่าเก็บข้อมูลอะไร ส่งให้ใคร และเก็บนานแค่ไหน</p>
+      </div>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">ข้อมูลที่เก็บ</h2>
+        <ul class="list-disc space-y-1 pl-5">
+          <li><b>ยืนยันตัว:</b> เลขประจำตัว ห้อง และอีเมลโรงเรียนของนักเรียน · ชื่อ อีเมล และรหัสครู</li>
+          <li><b>สิ่งที่คุณสร้าง:</b> ชื่อที่แสดง รูปโปรไฟล์ อวตาร โพสต์ ข้อความ และรูปที่ส่ง</li>
+          <li><b>การเรียน:</b> การส่งงาน การเช็กชื่อ การนัดครู คำขอเอกสาร และใบลา</li>
+          <li><b>สั่งอาหาร:</b> รายการที่สั่งและรูปสลิปที่แนบ (ClassKhab ไม่ถือและไม่โอนเงินของใคร)</li>
+          <li><b>Khabind (AI):</b> สิ่งที่คุณให้จำ การเตือนที่ตั้งไว้ และจำนวนการใช้ต่อวัน</li>
+          <li><b>อุปกรณ์:</b> ที่อยู่สำหรับส่งการแจ้งเตือน (เมื่อคุณเปิดรับ) และรหัสสุ่มประจำเครื่องกับห้อง เพื่อนับจำนวนผู้ใช้ต่อวันโดยไม่มีชื่อ</li>
+          <li><b>เก็บในเครื่องของคุณ:</b> การล็อกอิน การตั้งค่า และประวัติแชทกับ Khabind (ไม่เกิน 30 วัน)</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">ส่งข้อมูลให้บริการใดบ้าง</h2>
+        <ul class="list-disc space-y-1 pl-5">
+          <li><b>Supabase:</b> ฐานข้อมูล ระบบหลังบ้าน และที่เก็บไฟล์</li>
+          <li><b>GitHub Pages:</b> ให้บริการหน้าเว็บ</li>
+          <li><b>DigitalOcean:</b> เซิร์ฟเวอร์สำหรับส่วนที่ใช้งานพร้อมกัน เช่น แผนที่ หมากรุก และเช็กชื่อด้วย QR</li>
+          <li><b>Brevo:</b> ส่งอีเมลรหัสเข้าสู่ระบบ</li>
+          <li><b>Anthropic (Claude):</b> ตอบคำถามใน Khabind รวมรูปโจทย์ที่แนบ ตรวจเนื้อหาที่โพสต์ ตรวจสลิป และฟีเจอร์ AI อื่นในแอป</li>
+          <li><b>OpenAI:</b> เมื่อนักเรียนใช้ "สร้างรูป" ใช้สร้างรูปและตรวจความเหมาะสมของคำสั่งและรูป · การสร้างรูปของครูใช้ OpenAI ตรวจความเหมาะสมเช่นกัน</li>
+          <li><b>Meta:</b> สร้างรูปเมื่อครูใช้ "สร้างรูป"</li>
+          <li>OpenAI และ Meta ได้รับรหัสแทนตัวผู้สร้างรูปเพื่อกันการใช้ผิด ซึ่งย้อนกลับเป็นเลขประจำตัวไม่ได้ (ไม่ส่งชื่อ เลขประจำตัว หรืออีเมล)</li>
+          <li><b>Telegram:</b> แจ้งร้านอาหารว่ามีออเดอร์ใหม่ (รายการ ราคา เวลารับ ไม่มีชื่อหรือเลขประจำตัว)</li>
+          <li><b>ระบบ Smart School ของโรงเรียน:</b> ข้อมูลครูและตารางสอน การมาเรียน ใบลา และคำขอเอกสาร</li>
+          <li><b>บริการของเบราว์เซอร์และเว็บภายนอก:</b> การแจ้งเตือนส่งผ่านบริการของผู้ทำเบราว์เซอร์ ฟอนต์และไลบรารีโหลดจาก Google Fonts, jsDelivr, unpkg และวิดีโอถ่ายทอดสดจาก YouTube หรือ Facebook ซึ่งผู้ให้บริการเหล่านี้เห็นที่อยู่ไอพีของคุณได้</li>
+        </ul>
+        <p class="mt-2">บริการเหล่านี้ประมวลผลข้อมูลบนเซิร์ฟเวอร์ซึ่งอาจอยู่นอกประเทศไทย</p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">ฟีเจอร์ AI และการสร้างรูป</h2>
+        <ul class="list-disc space-y-1 pl-5">
+          <li>อย่าพิมพ์ชื่อคนหรือข้อมูลส่วนตัวลงในคำถามหรือคำสั่งสร้างรูป · ใน Khabind และ "สร้างรูป" ระบบพยายามตัดเลขประจำตัว อีเมล เบอร์โทร และชื่อห้องออกจากข้อความก่อนส่งให้ AI แต่ไม่ตัดชื่อคน และไม่ตัดสิ่งที่อยู่ในรูปที่แนบ</li>
+          <li>คำตอบและรูปจาก AI ผิดได้ ตัวหนังสือภาษาไทยในรูปต้องตรวจก่อนใช้</li>
+          <li>รูปที่สร้างหมดอายุใน 24 ชั่วโมง (ถ้าถูกรายงาน 30 วัน) แล้วระบบลบไฟล์ในรอบที่มีคนใช้ครั้งถัดไป · บันทึกการใช้งาน (ผูกกับเลขประจำตัวนักเรียนหรือบัญชีครู) เก็บประมาณ 2 เดือน มีข้อความคำสั่งเฉพาะรูปที่ถูกรายงาน และผู้ดูแลเห็นรูปที่ถูกรายงานพร้อมว่าใครสร้าง</li>
+          <li>คำตอบ Khabind ที่กด "รายงาน" เก็บไว้ไม่เกิน 90 วันโดยไม่เก็บว่าใครรายงาน</li>
+          <li>"สร้างรูป" เปิดเมื่อผู้ดูแลเปิดใช้เท่านั้น และ ม.1 ใช้ไม่ได้</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">ขอดู แก้ หรือลบข้อมูล</h2>
+        <p>ความจำและแชทของ Khabind ลบเองได้ในหน้าแชท (ปุ่มรูปที่คั่นหนังสือ) ข้อมูลอื่นยังไม่มีปุ่มลบเองทั้งหมด แจ้งแอดมินได้ทาง "คุยกับแอดมิน" ในหน้าโซเชียล หรือดูหัวข้อ "ถามแอดมิน / ติดต่อ" ใน <a class="underline" href="help.html">หน้าวิธีใช้</a></p>
+      </section>
+    </main>
+
+    <footer class="pb-8 text-center text-xs text-slate-400">© ClassKhab · โรงเรียนท่าบ่อ</footer>
+  </body>
+</html>
