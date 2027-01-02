@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- หน้านี้แก้ด้วยมือไม่ได้: ถ้าสคริปต์เปลี่ยนแม้ตัวเดียว ค่า sha256 ในบรรทัดถัดไปจะไม่ตรงและหน้าจะไม่ทำงาน (กันคนแทรกโค้ดเข้าเว็บโรงเรียน) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YOslRYI5iTV7K6C0muSn2HBnx6YpeU2CUUHTSlxnKc8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://apolfnkholadtprbyehh.supabase.co; img-src data: https://thumb.wikimedia.org https://upload.wikimedia.org https://i.ytimg.com https://tile.openstreetmap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lv945VxZVYPRCIF8ONkyhCCsEm8s62t3Pq8noABBFsM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://apolfnkholadtprbyehh.supabase.co; img-src data: https://thumb.wikimedia.org https://upload.wikimedia.org https://i.ytimg.com https://tile.openstreetmap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>ทริปของเรา</title>
+<title>ทริปพัทยา</title>
+<meta name="description" content="แผนทริปของกลุ่ม เปิดดูและช่วยกันแก้ได้">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ClassKhab"><meta property="og:locale" content="th_TH">
+<meta property="og:title" content="ทริปพัทยา"><meta property="og:description" content="แผนทริปของกลุ่ม เปิดดูและช่วยกันแก้ได้">
+<meta property="og:image" content="https://classkhab.com/trip-cover.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ภาพวาดเรือกลางทะเล มีคำว่าทริปพัทยา">
+<meta name="twitter:card" content="summary_large_image">
+<!-- ตั้งใจไม่ใส่ og:url: บางแอปใช้ที่อยู่นั้นแทนลิงก์ที่ส่ง แล้วส่วนหลัง # จะหาย -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&family=Sriracha&display=swap">
 <style>
@@ -552,7 +558,7 @@ async function pull(first){
   if(busy)return;let r;
   try{r=await API.load(first?0:S.rev)}catch{r={error:'net'}}
   if(busy)return;
-  if(r.error==='key')return fail('ลิงก์นี้ไม่ครบหรือใช้ไม่ได้แล้ว ขอลิงก์จากคนในกลุ่มอีกครั้งครับ');
+  if(r.error==='key')return fail('ลิงก์นี้ไม่ครบ เลยยังเปิดแผนไม่ได้ครับ ขอลิงก์เต็มจากคนที่ส่งมาให้ ลิงก์เต็มมีเครื่องหมาย # และตัวอักษรยาวๆ ต่อท้าย');
   if(r.error){online=false;
     if(!S.doc){try{const c=JSON.parse(localStorage.getItem(CACHE));if(c?.doc?.meta)S=c}catch{}}
     if(!S.doc)return fail('ต่อเน็ตไม่ได้ ลองเปิดใหม่อีกครั้งครับ');
