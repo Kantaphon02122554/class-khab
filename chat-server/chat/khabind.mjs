@@ -119,10 +119,11 @@ export async function open(dir = join(process.env.CHAT_DATA || '/srv/classkhab-c
   mkdirSync(dir, { recursive: true });
   const db = new Database(join(dir, 'khabind.db'));
   db.pragma('journal_mode = WAL');
-  db.pragma('secure_delete = ON');   // ล้างแล้วไม่เหลือเนื้อความค้างในไฟล์
+  db.pragma('secure_delete = ON');   // เขียนทับเนื้อความที่ลบ · ในไฟล์ -wal ของเก่าค้างได้จนถึงรอบล้างรายชั่วโมง
   api = makeKhabind(db);
-  api.purge();
-  setInterval(() => api.purge(), 3_600_000).unref();
+  const tidy = () => { api.purge(); db.pragma('wal_checkpoint(TRUNCATE)'); };
+  tidy();
+  setInterval(tidy, 3_600_000).unref();
 }
 
 export function http(req, res, use = api) {

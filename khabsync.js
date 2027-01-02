@@ -156,6 +156,7 @@
     function soon() { clearTimeout(timer); timer = setTimeout(function () { run(false); }, SOON_MS); }
     return {
       soon: soon,
+      now: function () { clearTimeout(timer); return run(false); },
       pull: function () { return run(true); },
       /** กลับมาที่หน้าเดิมหลังสลับไปเครื่องอื่น */
       refresh: function () { if (Date.now() - pulledAt > PULL_GAP) return run(true); },

@@ -8224,25 +8224,34 @@ html.cards.dark .bg-clip-text { color: #f1f5f9; }
         try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: คุยต่อได้ แค่ไม่จำ */ }
         if (ttKb()) ttKb().soon();
       }
-      // ล้างแชท = ล้างทุกเครื่อง: จดเวลาไว้ในเครื่องก่อน ออฟไลน์อยู่ก็ส่งทีหลังได้
+      // ล้างแชท = ล้างทุกเครื่อง: คำสั่งล้างที่ยังส่งไม่ถึงเก็บแยกตามบัญชี (แค่ชื่อแชทกับเวลา) ออกจากระบบไม่ลบ จะได้ไม่มีแชทที่ล้างแล้วกลับมา
+      const TT_WIPES = 'classkhab_tutor_wipes';
+      function ttWipes() { try { const w = JSON.parse(localStorage.getItem(TT_WIPES) || '{}'); return w && typeof w === 'object' ? w : {}; } catch (e) { return {}; } }
+      function ttWipesPut(me, list) {
+        const all = ttWipes(), old = Date.now() - TT_DAYS * 864e5, keep = Object.entries(list || {}).filter(([, at]) => at > old);
+        if (keep.length) all[me] = Object.fromEntries(keep); else delete all[me];
+        try { localStorage.setItem(TT_WIPES, JSON.stringify(all)); } catch (e) { /* ไม่มีที่เก็บ */ }
+      }
       function ttForget() {
         if (ttBusy) return;
-        const d = ttLoad(), now = Date.now();
-        d.wipes = Object.fromEntries(Object.entries({ ...d.wipes, [ttChat()]: now }).filter(([, at]) => at > now - TT_DAYS * 864e5));
-        try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ไม่มีที่เก็บ */ }
+        const me = ttMe(); if (me) ttWipesPut(me, { ...ttWipes()[me], [ttChat()]: Date.now() });
         ttHist = []; ttRecap = ''; ttSave(); ttDraw();
+        if (ttKb()) ttKb().now();   // ส่งทันที ไม่รอ: อาจกดออกจากระบบต่อเลย
       }
       // ---- สำเนาตามบัญชี ----
       let ttKbC = null, ttOwner = '';
-      const ttKb = () => (window.CKKb ? (ttKbC ||= CKKb.client({
+      const ttKb = () => {
+        if (!ttKbC && window.CKKb) ttKbC = CKKb.client({
         url: KB_URL, gate: `${SUPABASE_URL}/functions/v1/chat-gate`, anon: SUPABASE_ANON_KEY, keep: TT_KEEP, maxChats: TT_CHATS,
         auth: () => { if (ttT()) return { ttoken: teacherToken() }; const t = getToken(), sid = getSid(); return !teacherMode && t && sid ? { token: t, sid } : null; },
         me: ttMe, busy: () => ttBusy || !!document.querySelector('#ttLog .tt-gen'),
         // แชตที่เปิดอยู่ใช้ array เดียวกับบนจอ (ttHist) การ์ดบนจอจะได้ชี้ของเดิม
-        load: () => { const d = ttLoad(); if (ttOwner && ttOwner === ttMe()) { const k = ttChat(), c = d.chats[k]; if (c) c.m = ttHist; else if (ttHist.length) d.chats[k] = { at: Date.now(), m: ttHist }; else d.chats[k] = { at: 0, m: ttHist }; } return d; },
-        store: (d) => { for (const k of Object.keys(d.chats)) if (!d.chats[k].m.length) delete d.chats[k]; try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม */ } },
+        load: () => { const d = ttLoad(); d.wipes = { ...ttWipes()[d.me] }; if (ttOwner && ttOwner === ttMe()) { const k = ttChat(), c = d.chats[k]; if (c) c.m = ttHist; else if (ttHist.length) d.chats[k] = { at: Date.now(), m: ttHist }; else d.chats[k] = { at: 0, m: ttHist }; } return d; },
+        store: (d) => { ttWipesPut(d.me, d.wipes); delete d.wipes; for (const k of Object.keys(d.chats)) if (!d.chats[k].m.length) delete d.chats[k]; try { localStorage.setItem(TT_KEY, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม */ } },
         redraw: (changed) => { const c = changed[ttChat()]; if (!c) return; if (c.wiped) ttRecap = ''; if (!ttEl('ttSheet').classList.contains('hidden')) ttDraw(); },
-      })) : null);
+        });
+        return ttKbC;
+      };
       document.addEventListener('visibilitychange', () => { if (!document.hidden && ttKbC && !ttEl('ttSheet').classList.contains('hidden')) ttKbC.refresh(); });
       addEventListener('online', () => { if (ttKbC) ttKbC.soon(); });
       function tutorClose() { ttMicStop(); document.getElementById('ttSheet').classList.add('hidden'); document.getElementById('ttMem').classList.add('hidden'); document.documentElement.classList.remove('tt-tab'); navMark(); }

@@ -28,14 +28,16 @@ function world() {
 }
 let n = 0;
 function device(w, uid = '90001') {
-  const d = { uid, store: '', hist: [], busy: false, drawn: [] };
+  const d = { uid, store: '', wipes: {}, hist: [], busy: false, drawn: [] };
   const load = () => {
     const s = JSON.parse(d.store || 'null');
     const x = s && s.me === d.uid ? s : { me: d.uid, chats: {} };
     if (x.chats.all) x.chats.all.m = d.hist; else x.chats.all = { at: 0, m: d.hist };
+    x.wipes = { ...d.wipes[d.uid] };
     return x;
   };
-  const save = (x) => { for (const k of Object.keys(x.chats)) if (!x.chats[k].m.length) delete x.chats[k]; d.store = JSON.stringify(x); };
+  // คำสั่งล้างเก็บแยกตามบัญชี เหมือน index.html (ออกจากระบบไม่หาย)
+  const save = (x) => { d.wipes[x.me] = x.wipes; delete x.wipes; for (const k of Object.keys(x.chats)) if (!x.chats[k].m.length) delete x.chats[k]; d.store = JSON.stringify(x); };
   d.open = () => { const s = JSON.parse(d.store || 'null'); d.hist = s && s.me === d.uid && s.chats.all ? s.chats.all.m : []; };
   d.client = CKKb.client({ url: 'kb/', gate: 'gate', anon: 'anon', keep: 40, maxChats: 12, fetch: w.fetch, auth: () => (d.uid ? { token: 't', sid: 'sid-' + d.uid } : null), me: () => d.uid, load, store: save, busy: () => d.busy, redraw: (c) => d.drawn.push(c) });
   d.say = (t, extra = {}) => { d.hist.push({ r: 'u', t, i: 'message-' + String(++n).padStart(6, '0'), a: Date.now() + n, ...extra }); d.save(); };
@@ -81,15 +83,27 @@ test('ล้างแชทไปถึงอีกเครื่อง แม�
   a.say('หนึ่ง'); await a.client.pull(); await b.client.pull();
   b.open(); b.hist.unshift({ r: 'u', t: 'ข้อความเก่าก่อนมีระบบ' }); b.save();
   w.down = 'net'; a.wipe();
-  const a2 = device(w); a2.store = a.store; a2.open(); await a2.client.pull();
+  const a2 = device(w); a2.store = a.store; a2.wipes = a.wipes; a2.open(); await a2.client.pull();
   w.down = null;
-  const a3 = device(w); a3.store = a2.store; a3.open(); await a3.client.pull();
+  const a3 = device(w); a3.store = a2.store; a3.wipes = a2.wipes; a3.open(); await a3.client.pull();
   assert.deepEqual(a3.texts(), []);
   await b.client.pull();
   assert.deepEqual(b.texts(), []);
   b.say('หลังล้าง'); await b.client.pull(); await a3.client.pull();
   assert.deepEqual(a3.texts(), ['หลังล้าง']);
   assert.deepEqual(b.texts(), ['หลังล้าง']);
+});
+
+test('ล้างตอนออฟไลน์แล้วออกจากระบบ พอล็อกอินใหม่ของบนเซิร์ฟเวอร์ถูกลบ ไม่กลับมา', async () => {
+  const w = world(), a = device(w);
+  a.say('ลับ'); await a.client.pull();
+  w.down = 'net'; a.wipe(); await a.client.now();
+  a.store = ''; a.hist = [];   // ออกจากระบบ: สำเนาในเครื่องหาย คำสั่งล้างยังอยู่
+  w.down = null;
+  const a2 = device(w); a2.wipes = a.wipes; a2.open(); await a2.client.pull();
+  assert.deepEqual(a2.texts(), []);
+  assert.equal(w.db.prepare('SELECT count(*) n FROM msgs').get().n, 0);
+  assert.deepEqual(a2.wipes['90001'], {});
 });
 
 test('ฐานข้อมูลบนเซิร์ฟเวอร์ว่าง/หาย เครื่องไม่ลบอะไร และข้อความเก่าที่ไม่มีรหัสไม่ถูกส่งขึ้น', async () => {
